@@ -577,11 +577,13 @@ th { color: var(--muted); font-weight: 600; }
 @media (max-height: 680px) { .gate-logo { height: 170px; } }   /* short screens: keep the password box and button on screen */
 .gate-subtitle { color: var(--muted); margin: -6px 0 8px; font-size: 2rem; }
 /* #gate-status is a <p>, which carries a default browser margin — visible
-   as extra space below the Unlock button even while the status text is
+   as extra space below the Login button even while the status text is
    empty (min-height:1.2em above already reserves room for the message
    itself, so this margin was pure excess, not needed for the no-layout-jump
    behavior that min-height exists for). */
 #gate .status { margin: 0; }
+/* The password box and Login button were as wide as the whole card; capping the form shortens both and keeps them centred. */
+#gate-form { width: 100%; max-width: 300px; margin: 0 auto; }
 
 .hidden { display: none !important; }
 
@@ -934,8 +936,13 @@ body.is-compact .sheet-filter-card .pill-row::-webkit-scrollbar { display: none;
 /* An overflow-x:auto box also clips vertically, so the active pill's glow (and the hover lift) were cut off in a hard rectangle. Padding gives
    the pills room to draw it; the equal negative margin hands that room back, so the row takes exactly the same space in the layout as before
    (nothing the sticky stack / syncPillsCardCollapse measures moves). Top and bottom only while both pills fit (side padding would push them into scrolling on a phone); once the row does scroll, the pills get side room too, so the first and last never sit on the clipped edge. */
-body.is-compact .sheet-filter-card .pill-row { padding: 8px 0 20px; margin: -8px 0 -20px; }
-body.is-compact .sheet-filter-card .pill-row.has-overflow { padding-left: 14px; padding-right: 14px; }
+body.is-compact .sheet-filter-card .pill-row { padding: 8px 0 20px; margin: -8px -14px -20px; }
+/* The same room on the LEFT and RIGHT, always (22 Nov: the row is exactly as wide as its pills, so the glow and the hover lift were sliced off flat
+   at the sides, and an overflowing row cut its last pill at the edge). The room is two empty flex items (6px + the 6px compact gap = 12px) and not
+   padding, because Safari ignores the padding at the END of a scrolling flex row. The side margins above (-14px) cover it, so the
+   pills sit exactly where they did and nothing the sticky stack / syncPillsCardCollapse measures moves. */
+body.is-compact .sheet-filter-card .pill-row::before,
+body.is-compact .sheet-filter-card .pill-row::after { content: ""; flex: 0 0 6px; }
 /* has-overflow set by syncPillRowOverflow (app.js) only when the row
    actually has more content than fits — fades the trailing edge into a
    "more content, scroll for it" cue instead of the last pill's rounded
@@ -944,8 +951,10 @@ body.is-compact .sheet-filter-card .pill-row.has-overflow { padding-left: 14px; 
    states, but it's inert in the expanded state since no CSS here matches
    without body.is-compact. */
 body.is-compact .sheet-filter-card .pill-row.has-overflow {
-  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+  /* Both ends fade, but only over the 12px of spare room: a pill resting at the start or the end is not faded, and a pill scrolling away
+     on either side fades out instead of being sliced flat. */
+  mask-image: linear-gradient(to right, transparent 0, black 12px, black calc(100% - 12px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 12px, black calc(100% - 12px), transparent 100%);
 }
 
 .pill {

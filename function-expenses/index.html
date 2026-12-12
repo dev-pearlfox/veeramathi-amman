@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" />
-<link rel="stylesheet" href="style.css?v=20261122b" />
+<link rel="stylesheet" href="style.css?v=20261123b" />
 <link rel="stylesheet" href="date-picker.css?v=20261115a" />
 <link rel="stylesheet" href="receipt.css?v=20261118b" />
 <link rel="stylesheet" href="expenses.css?v=20261117d" />
@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="../password-toggle.css?v=20261116a" />
 <link rel="stylesheet" href="../filter-clear.css?v=20261120b" />
 <link rel="stylesheet" href="../button-zoom.css?v=20261121a" />
+<link rel="stylesheet" href="entrance.css?v=20261123l" />
 </head>
 <body class="is-compact">
 
@@ -39,7 +40,7 @@
   </div>
 </noscript>
 
-<div id="gate">
+<div id="gate" class="gate-pending">
   <div class="card">
     <h1 class="gate-name">ஸ்ரீ வீரமாத்தி அம்மன் துணை</h1>
     <img src="../logo-gate.jpg" alt="ஸ்ரீ வீரமாத்தி அம்மன் துணை" class="gate-logo" width="385" height="520" fetchpriority="high" />
@@ -48,7 +49,7 @@
       <label>Password
         <input type="password" id="gate-password" required autofocus autocomplete="current-password" />
       </label>
-      <button type="submit">Unlock</button>
+      <button type="submit">Login</button>
       <p class="status error" id="gate-status" role="alert" aria-live="polite"></p>
     </form>
   </div>
@@ -172,6 +173,7 @@
 <script src="receipt-folder.js?v=20261118a" defer></script>
 <script src="receipt.js?v=20261118c" defer></script>
 <script src="receipt-settings.js?v=20261118d" defer></script>
-<script src="app.js?v=20261122c" defer></script>
+<script src="tab-slide.js?v=20261123b" defer></script>
+<script src="app.js?v=20261123f" defer></script>
 </body>
 </html>

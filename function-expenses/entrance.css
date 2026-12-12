@@ -1,0 +1,227 @@
+/* Smooth landing after login (index.html only). Purely additive — it never
+   touches the sticky stack, the header h1 scale, or any Heart Logic rule.
+
+   Two body classes drive everything (set/cleared in app.js):
+     body.app-loading  — from unlock until the first ledger fetch settles:
+                         skeleton shimmer in the table, totals hidden.
+     body.app-entering — from unlock until ~1.5s after loading ends: each
+                         container fades/slides in, staggered top to bottom.
+
+   Rules of the road:
+   - Entrance: only opacity + translateY. (Boliammanur has alignTotalsBanner(),
+     which measures the table's getBoundingClientRect(): no horizontal motion
+     there. This repo has no such measuring, so the tab slide below is sideways.)
+   - Never put transform on header h1 (Heart Logic rule 3) — we animate the
+     <header> box instead.
+   - fill-mode `backwards` = hidden during the delay, and nothing sticks
+     afterwards, so removing the class leaves no residue. */
+
+@keyframes enter-up {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes enter-down {
+  from { opacity: 0; transform: translateY(-14px); }
+}
+@keyframes enter-fade {
+  from { opacity: 0; }
+}
+@keyframes enter-banner {
+  from { opacity: 0; transform: translateY(100%); }
+}
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0, 0 0; }
+  to   { background-position: -100% 0, 0 0; }
+}
+
+/* ---- Gate: soft arrival, soft exit ---- */
+/* The gate starts invisible (.gate-pending in index.html) until the session
+   check finishes, so a returning, still-logged-in visitor never sees it
+   flash. Then it fades in, with its logo/card rising slightly after. */
+#gate { transition: opacity 0.4s ease; }
+#gate.gate-pending { opacity: 0; pointer-events: none; }
+/* Failsafe with NO JavaScript: if app.js never runs (for example the CDN script is blocked, which
+   crashes app.js on its first line), the gate would stay invisible forever. After 2.5s CSS itself
+   reveals it. (app.js normally removes .gate-pending long before that, which cancels this.) */
+@keyframes gate-failsafe { to { opacity: 1; transform: none; pointer-events: auto; } }
+#gate.gate-pending, #gate.gate-pending .card { animation: gate-failsafe 0.4s ease 2.5s forwards; }
+/* Entry: the card slides up from below the fold. */
+#gate .card { transition: opacity 0.5s ease 0.1s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s; }
+#gate.gate-pending .card { opacity: 0; transform: translateY(90px); }
+/* Exit: the whole gate lifts off like a curtain (fixed so it leaves the
+   document flow while the app animates in underneath). Keep the duration in
+   sync with GATE_SLIDE_MS in app.js. */
+#gate.gate-leaving {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  transform: translateY(-100%);
+  transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+}
+#gate button[type="submit"]:disabled { opacity: 0.7; cursor: progress; }
+
+/* The Login button's hover/press zoom is 30% of the site-wide one (button-zoom.css: 1.18 on hover,
+   1.1 pressed), so it grows only slightly. Derived from --button-zoom, so it follows if that changes.
+   The #gate id beats button-zoom.css's selectors; its reduced-motion !important rule still wins. */
+#gate button[type="submit"]:is(:hover, :focus-visible):not(:disabled) { scale: calc(1 + (var(--button-zoom) - 1) * 0.3); }
+#gate button[type="submit"]:active:not(:disabled) { scale: calc(1 + (1.1 - 1) * 0.3); }
+
+/* Wrong password: the Login button pulses red three times (app.js blinkGateError
+   adds/removes .gate-error), and the red glows outside the button too.
+   Why --blink: the button's background is a gradient, and browsers can't fade a
+   gradient into a solid colour (it would flip instantly). Instead a red layer sits
+   on top of the normal gradient and --blink (a registered number, so it CAN be
+   animated) is its opacity. Where @property is unsupported it degrades to a flip. */
+@property --blink { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes gate-error-blink {
+  /* same 3 shadow layers at both ends so the browser can interpolate them smoothly */
+  0%, 100% {
+    --blink: 0;
+    box-shadow: 0 8px 18px -6px rgba(234, 88, 12, 0.5), 0 0 0 0 rgba(225, 29, 29, 0), 0 0 0 0 rgba(225, 29, 29, 0);
+  }
+  50% {
+    --blink: 1;
+    box-shadow: 0 8px 18px -6px rgba(234, 88, 12, 0.5), 0 0 0 6px rgba(225, 29, 29, 0.4), 0 0 30px 12px rgba(225, 29, 29, 0.55);
+  }
+}
+#gate button[type="submit"].gate-error {
+  background:
+    linear-gradient(rgba(225, 29, 29, var(--blink)), rgba(225, 29, 29, var(--blink))),
+    linear-gradient(90deg, var(--accent), var(--accent-2));
+  animation: gate-error-blink 0.5s ease-in-out 3;
+}
+
+/* Correct password: the label becomes "Success" (app.js playGateSuccess) and the button
+   blinks to green, with a green glow outside it, then HOLDS green until the gate slides
+   away. Same --blink technique as the error pulse above, just a green layer. */
+@keyframes gate-success-blink {
+  0% {
+    --blink: 0;
+    box-shadow: 0 8px 18px -6px rgba(234, 88, 12, 0.5), 0 0 0 0 rgba(22, 163, 74, 0), 0 0 0 0 rgba(22, 163, 74, 0);
+  }
+  35% {
+    --blink: 1;
+    box-shadow: 0 8px 18px -6px rgba(22, 163, 74, 0.5), 0 0 0 6px rgba(22, 163, 74, 0.4), 0 0 30px 12px rgba(22, 163, 74, 0.55);
+  }
+  60% {
+    --blink: 0.45;
+    box-shadow: 0 8px 18px -6px rgba(22, 163, 74, 0.4), 0 0 0 3px rgba(22, 163, 74, 0.2), 0 0 18px 6px rgba(22, 163, 74, 0.3);
+  }
+  100% {
+    --blink: 1;
+    box-shadow: 0 8px 18px -6px rgba(22, 163, 74, 0.5), 0 0 0 5px rgba(22, 163, 74, 0.35), 0 0 26px 10px rgba(22, 163, 74, 0.5);
+  }
+}
+#gate button[type="submit"].gate-success {
+  background:
+    linear-gradient(rgba(22, 163, 74, var(--blink)), rgba(22, 163, 74, var(--blink))),
+    linear-gradient(90deg, var(--accent), var(--accent-2));
+  animation: gate-success-blink 0.9s ease-in-out forwards;
+}
+/* The button is disabled while signing in (dimmed to 0.7 above); green should be full strength. */
+#gate button[type="submit"].gate-success:disabled { opacity: 1; cursor: default; }
+
+/* ---- App: staggered container entrance ---- */
+body.app-entering header                { animation: enter-down 0.45s ease-out backwards; }
+body.app-entering .sheet-filter-card    { animation: enter-up   0.45s ease-out 0.12s backwards; }
+body.app-entering #sheet-title          { animation: enter-up   0.45s ease-out 0.20s backwards; }
+body.app-entering .sheet-thead-wrap     { animation: enter-up   0.45s ease-out 0.28s backwards; }
+body.app-entering .sheet-tbody-wrap     { animation: enter-up   0.45s ease-out 0.36s backwards; }
+body.app-entering .totals-banner        { animation: enter-banner 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards; }
+
+/* Pills are rendered after the fetch, so they fade in as they appear. */
+body.app-entering .pill { animation: enter-fade 0.35s ease-out backwards; }
+body.app-entering .pill:nth-child(2) { animation-delay: 0.05s; }
+body.app-entering .pill:nth-child(3) { animation-delay: 0.10s; }
+body.app-entering .pill:nth-child(4) { animation-delay: 0.15s; }
+body.app-entering .pill:nth-child(n+5) { animation-delay: 0.20s; }
+
+/* Ledger rows: opacity only (no transform on <tr>), first screenful only —
+   app.js sets --i on those rows; the rest render instantly. */
+body.app-entering #sheet-body tr[style*="--i"] {
+  animation: enter-fade 0.4s ease-out backwards;
+  animation-delay: calc(0.1s + var(--i) * 0.035s);
+}
+
+/* ---- Loading state: skeleton + hidden totals ---- */
+.totals-track { transition: opacity 0.4s ease; }
+body.app-loading .totals-track { opacity: 0; }
+
+/* The skeleton is its OWN layer (::after) laid over the table wrapper, never an `animation` on
+   the wrapper itself. When it was, the wrapper's shimmer and its entrance fade (enter-up) were
+   the same CSS property: the moment loading ended the browser swapped one for the other, so the
+   entrance restarted from invisible (with its delay) and the table looked like it loaded twice:
+   skeleton, blank flash, table fading in again. As a separate layer it just fades out while the
+   rows fade in underneath (a crossfade). Hidden (visibility) once faded, so it costs nothing. */
+body.app-loading .sheet-tbody-wrap { min-height: 300px; }
+.sheet-tbody-wrap::after {
+  content: "";
+  position: absolute;   /* the wrapper has `contain: layout`, so it is the containing block already */
+  top: 0; left: 0; right: 0;
+  height: 300px;        /* only the first screenful; matches the loading min-height above */
+  pointer-events: none;
+  background-color: var(--surface);
+  background-repeat: no-repeat, repeat;
+  background-size: 60% 100%, 100% 100%;
+  background-image:
+    linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+    repeating-linear-gradient(to bottom, transparent 0 14px, var(--surface-2) 14px 30px, transparent 30px 46px);
+  animation: skeleton-shimmer 1.3s linear infinite;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s 0.4s;
+}
+body.app-loading .sheet-tbody-wrap::after {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s ease, visibility 0s;
+}
+
+/* The title ("Ledger Sheet" until the real one is known) and the pills arrive with the data: hide the
+   placeholder title while loading, and fade whatever is drawn in. The title's own `transition:
+   transform` (style.css, Heart Logic) is untouched: this only uses animation. */
+body.app-loading .sheet-title-inner { visibility: hidden; }
+body.app-entering .sheet-title-inner > * { animation: enter-fade 0.45s ease-out backwards; }
+
+/* ---- Tab slide (tab-slide.js): the table comes in from the side of the button that was clicked ----
+   Uses the individual `translate` property, not `transform`: it composes with any transform already on an
+   element (Heart Logic's scale rules stay untouched) and never changes layout. The header table, the body table
+   and the income card all move together, so the columns stay lined up. Only visible ones animate (the hidden
+   ones are display:none). body has overflow-x:hidden, so the off-screen start cannot cause a sideways scrollbar. */
+@keyframes tab-slide-from-right { from { translate: 100vw 0; } }
+@keyframes tab-slide-from-left  { from { translate: -100vw 0; } }
+body.tab-slide-right :is(.sheet-thead-wrap, .sheet-table-card, #income-card) { animation: tab-slide-from-right 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+body.tab-slide-left  :is(.sheet-thead-wrap, .sheet-table-card, #income-card) { animation: tab-slide-from-left  0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* The slide starts a whole screen away, so for its 0.5s the page would be one screen wider than the phone. `clip` (unlike
+   `hidden`) cuts that off without becoming a scroll container, so sticky headers keep sticking and nothing can pan sideways.
+   Only while a slide plays, so the rest of the time the page is exactly as before. */
+body.tab-slide-left #app, body.tab-slide-right #app { overflow-x: clip; }
+
+/* ---- Year pills: room for the hover zoom ----
+   button-zoom.css grows a hovered button to 1.18x. This row scrolls sideways (overflow-x:auto), which also CLIPS, and it only had
+   ~12px of spare room at each end and 6px between the pills: the zoomed pill was sliced flat at the edge and ran into its neighbour.
+   --pill-room is the gap between the pills AND the empty room at each end (one number, so they can't disagree); the ::before / ::after
+   spacers from style.css shrink to 0 because the gap already provides the room next to them. The side margins are -(room + 2px), the
+   same 2px surplus style.css had (-14px for 6px + 6px), so the row sits exactly where it did and nothing the sticky stack measures moves:
+   only the width of the row's own contents grows (by the bigger gap). Horizontal only: no height changes. */
+body.is-compact .sheet-filter-card #function-pills {
+  --pill-room: 22px;
+  gap: var(--pill-room);
+  margin-left: calc(-1 * var(--pill-room) - 2px);
+  margin-right: calc(-1 * var(--pill-room) - 2px);
+}
+body.is-compact .sheet-filter-card #function-pills::before,
+body.is-compact .sheet-filter-card #function-pills::after { flex-basis: 0; }
+
+/* Respect people who ask their OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  body.app-entering *,
+  body.tab-slide-left *, body.tab-slide-right *,
+  .sheet-tbody-wrap::after { animation: none !important; }
+  #gate, #gate .card, .totals-track { transition: none; }
+  #gate.gate-leaving { transform: none; opacity: 0; }
+  /* No blinking: the error just shows as a steady red button until app.js clears it. */
+  #gate button[type="submit"].gate-error { animation: none; background: #e11d1d; }
+  #gate button[type="submit"].gate-success { animation: none; background: #16a34a; }
+}
