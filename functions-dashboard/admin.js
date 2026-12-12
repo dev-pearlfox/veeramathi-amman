@@ -55,7 +55,7 @@ function renderFunctionsList() {
   if (!mudiColumnMissing && !mudiLoading && functionsList.some((f) => !(f.id in mudiAmounts))) loadMudiAmounts();
   $("functions-list").innerHTML = functionsList
     .slice()
-    .sort((a, b) => b.year - a.year || a.name.localeCompare(b.name))
+    .sort((a, b) => a.year - b.year || a.name.localeCompare(b.name))   // oldest function first
     .map(
       (f) => `<tr data-function="${f.id}">
         <td>${escapeHtml(f.name)}</td>
@@ -94,18 +94,37 @@ $("function-form").addEventListener("submit", async (e) => {
     setStatus("function-status", `"${name}" already exists for ${year}.`, true);
     return;
   }
+  // Last look before it is saved: the popup repeats everything that was entered (confirm-dialog.js). Edit goes back to the form as it was.
+  // The popup also lists the tabs the function will start with (new-function-tabs.js): the clerk can remove some and add new ones before saving.
+  const tabs = createTabsPicker(await hiddenKindsColumnExists());
+  const confirmed = await askDialog({
+    title: "Add this function?",
+    message: "Check the details and tabs. Only the prices can be changed later.",
+    extra: tabs.mount,
+    rows: [["Function name", name], ["Year", year], ["தலைக்கட்டு வரி Amount (fixed price)", money(santhaAmount)], ["முடி காணிக்கை Amount (fixed price)", money(mudiAmount)]],
+    okText: "Confirm and add", cancelText: "Edit",
+  });
+  if (!confirmed) return;
   submitBtn.disabled = true;
   setStatus("function-status", "Adding...", false);
   try {
-    const { error } = await client.from("functions").insert({ name, year, santha_amount: santhaAmount, mudi_kanikai_amount: mudiAmount });
+    const newFunction = { name, year, santha_amount: santhaAmount, mudi_kanikai_amount: mudiAmount };
+    if (tabs.closedKeys().length) newFunction[HIDDEN_KINDS_COLUMN] = tabs.closedKeys();   // the standard tabs removed in the popup
+    const { data: created, error } = await client.from("functions").insert(newFunction).select("id").single();
     if (error) {
       // 23505 = unique violation: someone else added it a moment ago and our list was stale.
       const message = error.code === "23505" ? `"${name}" already exists for ${year}.` : "Error: " + error.message;
       setStatus("function-status", message, true);
       return;
     }
+    // The tabs typed in the popup are Fund Collections of the new function (funds.js does the same for one).
+    const titles = tabs.customTitles();
+    const { error: tabsError } = titles.length
+      ? await client.from("fund_collections").insert(titles.map((title) => ({ function_id: created.id, title })))
+      : { error: null };
     $("function-form").reset();
-    setStatus("function-status", "Added.", false);
+    setStatus("function-status", tabsError
+      ? `Added, but the new tabs could not be created (${tabsError.message}). Add them under Fund Collections on this Admin tab.` : "Added.", !!tabsError);
     await refreshAll();   // app.js
   } finally {
     submitBtn.disabled = false;

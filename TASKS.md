@@ -9,6 +9,18 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 
 ---
 
+## 00. Add Function confirmation popup with the function's tabs (13-14 Dec; the Dashboard part is pushed, the Accounts part is NOT committed yet)
+
+- [x] Dashboard: Add Function opens a popup with every entered value (name, year, both prices) AND the tabs the function will start with, one below the other
+  (a - at each row's right edge switches the tab off and turns into +, which switches it on again; + New tab; `new-function-tabs.js/css`). Edit goes back, Confirm and add saves the function, its hidden tabs and its new Fund Collections.
+- [x] Accounts: NO x and NO "+ New tab" there any more (owner decision, 14 Dec). It only shows the tabs chosen on the Dashboard: the standard tabs
+  not switched off, plus the Fund Collections; the tabs pop in one by one (`tab-manage.js`, `tab-manage.css`, shared `confirm-dialog.js/css`).
+- [x] **P0 (owner)** `functions-dashboard/supabase/migrate-hidden-tabs.sql` was run in Supabase (14 Dec, owner reported Success; the file was rewritten into short lines on 14 Dec: the
+  one-line version broke when pasted, "not n / ull"). Until then the - buttons on the standard tabs in the popup are greyed out (new custom tabs work).
+- [ ] **P1 (device)** Try the Add Function popup on a real phone; not tested there.
+- [ ] Commit the Accounts part (`tab-manage.js/css`, hooks in `income.js`, `function-expenses/index.html`): stage only my parts, others' unpushed edits are in them.
+  Until then the Accounts page still shows a tab that was switched off in the popup.
+
 ## 0. Invitation booklet 2026 Final proof (12 Dec, NOT committed yet)
 
 Source: `Invitation-softcopy/Veeramathiymman Kula thaiva valipadu_2026_Final.pdf`. The committee head's review sheet and the SQL are in
@@ -116,7 +128,7 @@ Everything below was only tested in headless Chrome with a fake database.
 
 
 - [x] Dashboard Admin -> Add New Function has a second fixed-price row, முடி காணிக்கை Amount (default 201, digits only), saved with the function as `mudi_kanikai_amount`.
-  **Run `functions-dashboard/supabase/migrate-mudi-kanikai.sql` in Supabase BEFORE this goes live** (until the column exists, Add Function fails with a clear error; nothing else breaks,
+  **`functions-dashboard/supabase/migrate-mudi-kanikai.sql` was run in Supabase (14 Dec, owner reported Success)** (until the column exists, Add Function fails with a clear error; nothing else breaks,
   because the Dashboard's read list in data.js was deliberately NOT extended). Tested with the fake DB: row shows, digits only, the insert carries both amounts, reset gives back 1200 / 201.
   Not done on purpose: nothing READS the new price yet (not in `COLUMNS`, data.js) and the letter's `ரூ.201/-` (invitation-text.js) is still fixed wording. Each is a small follow-up if wanted.
 - [x] Dashboard Admin -> "Functions & fixed prices" list has a முடி காணிக்கை Amount column (box + Save per function, digits only). It is read by its own query in admin.js

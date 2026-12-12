@@ -43,6 +43,7 @@ create table if not exists functions (
   year          int not null,
   santha_amount numeric not null default 1200,   -- the fixed price of one santha, set on the Dashboard
   mudi_kanikai_amount numeric not null default 201,   -- the fixed முடி காணிக்கை price, set on the Dashboard (supabase/migrate-mudi-kanikai.sql)
+  hidden_income_kinds text[] not null default '{}',   -- keys of the standard வரவு tabs switched off for THIS function in the Add Function popup (supabase/migrate-hidden-tabs.sql)
   created_at    timestamptz not null default now(),
   constraint functions_name_year_unique unique (name, year)   -- one function name per year
 );
