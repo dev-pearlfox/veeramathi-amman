@@ -24,7 +24,9 @@ const INV = {
 };
 
 const invYearText = (f) => `${f.year}-ம் ஆண்டு`;
-const invAmount = (n) => (Number(n) > 0 ? money(n) : "-");   // an amount cell: "-" when there is nothing, like the printed booklet
+// Pages 3, 11 and 12 print an amount as "₹.1,03,200" (the Final proof: rupee sign, a dot, no space). The member lists on pages 4 to 9 stay plain.
+const invRupee = (n) => `₹.${money(n)}`;
+const invAmount = (n) => (Number(n) > 0 ? invRupee(n) : "-");   // an amount cell: "-" when there is nothing, like the printed booklet
 const invByAmountDesc = (a, b) => b.amount - a.amount || (a.name || "").localeCompare(b.name || "");
 
 // ---------- the data, as table rows ----------
@@ -63,7 +65,7 @@ function invExpenseRows(f) {
   return expenseEntries
     .filter((r) => r.function_id === f.id)
     .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
-    .map((r) => [escapeHtml(r.name), money(r.amount)]);
+    .map((r) => [escapeHtml(r.name), Number(r.amount) || 0]);   // the amount stays a number: the sum below adds it up
 }
 
 // ---------- flowing a long list over pages ----------
@@ -104,9 +106,9 @@ function invFlow(sections) {
 const invCorners = (set) => (set === "top" ? ["tl", "tr"] : ["tl", "tr", "bl", "br"]).map((c) => `<img class="inv-corner inv-corner-${c}" src="invitation/corner.png" alt="" />`).join("");
 
 // One page: the frame, an optional ornate corner set (ornate: true = four corners, "top" = the top two), the content, and the page number (the cover has none).
-function invPage(no, inner, { ornate = false } = {}) {
+function invPage(no, inner, { ornate = false, credit = "" } = {}) {
   return `<section class="inv-page" data-page="${no}" contenteditable="false" spellcheck="false">
-    <div class="inv-frame${ornate ? " inv-ornate" : ""}">${ornate ? invCorners(ornate) : ""}<div class="inv-body">${inner}</div>${no > 1 ? `<span class="inv-badge" contenteditable="false">${no}</span>` : ""}</div>
+    <div class="inv-frame${ornate ? " inv-ornate" : ""}">${ornate ? invCorners(ornate) : ""}<div class="inv-body">${inner}</div>${no > 1 ? `<span class="inv-badge" contenteditable="false">${no}</span>` : ""}</div>${credit ? `<p class="inv-credit">${credit}</p>` : ""}
   </section>`;
 }
 
@@ -162,10 +164,11 @@ function invFundSection(f, fund) {
 }
 
 function invExpenseSection(f) {
-  const rows = invExpenseRows(f);
-  const sum = rows.reduce((t, r) => t + parseMoney(r[1]), 0);
-  return { title: `${invYearText(f)} ${escapeHtml(f.name)} செலவினங்கள்`, head: null, cols: [6.5, 0.8], cls: ["name", "amt"], rh: 0.2, fs: 9.5, rows,
-    total: { label: "மொத்த செலவுகள்", amount: money(sum) } };
+  const expenses = invExpenseRows(f);
+  const sum = expenses.reduce((t, r) => t + r[1], 0);
+  const rows = expenses.map(([name, amount]) => [name, invRupee(amount)]);
+  return { title: `${invYearText(f)} ${escapeHtml(f.name)} செலவினங்கள்`, head: null, cols: [6.3, 1.0], cls: ["name", "amt"], rh: 0.2, fs: 9.5, rows,   // the amount column fits "₹.2,00,260" in the total row
+    total: { label: "மொத்த செலவுகள்", amount: invRupee(sum) } };
 }
 
 // ---------- the fixed-layout pages (the cover and the letter are in invitation-cover.js) ----------
@@ -173,19 +176,17 @@ function invExpenseSection(f) {
 function invDonorsPage(no, f) {   // page 3
   const rows = invIncomeRows(f, "thirupani");
   const total = rows.reduce((t, r) => t + r.amount, 0);
-  const rh = Math.max(0.17, Math.min(0.27, 3.5 / Math.max(rows.length, 1)));
-  const list = rows.map((r) => `<tr><td class="name">${escapeHtml(r.name)}</td><td class="amt">${money(r.amount)}/-</td></tr>`).join("");
-  const contacts = INV_TEXT.contacts.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join("");
+  const rh = Math.max(0.17, Math.min(0.27, 4.2 / Math.max(rows.length, 1)));   // 4.2in for the rows (3.5 while the contacts table was on this page)
+  const list = rows.map((r) => `<tr><td class="name">${escapeHtml(r.name)}</td><td class="amt">${invRupee(r.amount)}/-</td></tr>`).join("");
   return invPage(no, `
     ${invTitle(INV_TEXT.annadhanamTitle)}
     <div class="inv-center">${INV_TEXT.annadhanamLines.map((l) => `<p>${l}</p>`).join("")}</div>
     <hr class="inv-rule" />
     ${invTitle(INV_TEXT.thirupaniTitle)}
     <table class="inv-t inv-plain" style="--rh:${rh}in;--fs:10.5pt"><colgroup><col><col style="width:1.2in"></colgroup><tbody>${list}</tbody></table>
-    <p class="inv-total-line"><span>மொத்தம்</span><b>${money(total)}/-</b></p>
+    <p class="inv-total-line"><span>மொத்தம்</span><b>${invRupee(total)}/-</b></p>
     <div class="inv-appeal">${INV_TEXT.appeal.map((l) => `<p>${l}</p>`).join("")}</div>
-    <p class="inv-signoff">${INV_TEXT.signoff}</p>
-    <table class="inv-contacts"><tbody>${contacts}</tbody></table>`, { ornate: true });
+    <p class="inv-signoff">${INV_TEXT.signoff}</p>`, { ornate: true });
 }
 
 // Page 10: gifts in kind. Nothing in the database for it: the rows come from INV_TEXT.gifts for the year (typed in from the
@@ -209,24 +210,28 @@ function invSummaryPage(no, f) {   // page 12
     [`${y} பௌர்ணமி பூஜை, கோவில் பராமரிப்பு மற்றும் முடி காணிக்கை வரவுகள்`, x.pournami],
     [`${y} தலைக்கட்டு வரி ரசீது படி வரவு`, s.income.santha],
     [`${y} திருவிழாவிற்கு நன்கொடை ரசீது படி வரவு`, x.donation],
-    [`${y} திருவிழாவில் பௌர்ணமி பூஜை, காது குத்துதல் மற்றும் முடி காணிக்கை இரசீது படி வரவுகள்`, 0],
   ];
   const totalIncome = incomeRows.reduce((t, r) => t + (Number(r[1]) || 0), 0);
+  const { iyer = 0, cleaners = 0, abhishekam = 0 } = INV_TEXT.templeCosts[f.year] ?? {};
+  const totalExpense = s.expense + iyer + cleaners + abhishekam;   // the festival's expenses plus the temple's running costs
   const tr = (label, amount, cls = "") => `<tr class="${cls}"><td class="name">${label}</td><td class="amt">${invAmount(amount)}</td></tr>`;
   const table = (rows) => `<table class="inv-sum"><colgroup><col><col style="width:1.45in"></colgroup><tbody>${rows}</tbody></table>`;
   const requests = INV_TEXT.requests.map(([n, text]) => `<p><span>${n}</span>${text}</p>`).join("");
+  const contacts = INV_TEXT.contacts.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join("");
   return invPage(no, `
     ${invTitle(`${y} மொத்த வரவுகள் விபரம்`)}
     ${table(incomeRows.map(([l, a]) => tr(l, a)).join("") + tr("மொத்த வரவுகள்", totalIncome, "ctr"))}
-    <h3 class="inv-sub">${y} கோவில் பௌர்ணமி பூஜை மற்றும் பராமரிப்பு செலவுகள்</h3>
-    ${table(tr(`${y} ${escapeHtml(f.name)} செலவினங்கள்`, s.expense) + tr("ஐயர் சம்பளம் + போனஸ் உட்பட", 0) + tr("தூய்மை பணியாளர் சம்பளம் + போனஸ் உட்பட", 0) +
-      tr("அபிஷேக பொருட்கள் + பராமரிப்பு செலவுகள் மாலைகள் மற்றும் பூக்கள் + அன்னதானம்", 0) + tr("மொத்தம்", s.expense, "ctr"))}
+    <h3 class="inv-sub">${y} ${escapeHtml(f.name)}, கோவில் பௌர்ணமி பூஜை மற்றும் பராமரிப்பு செலவுகள்</h3>
+    ${table(tr(`${y} ${escapeHtml(f.name)} செலவினங்கள்`, s.expense) + tr("ஐயர் சம்பளம் + போனஸ் உட்பட", iyer) + tr("தூய்மை பணியாளர் சம்பளம் + போனஸ் உட்பட", cleaners) +
+      tr("அபிஷேக பொருட்கள் + பராமரிப்பு செலவுகள் மாலைகள் மற்றும் பூக்கள் + அன்னதானம்", abhishekam) + tr("மொத்தம்", totalExpense, "ctr"))}
     ${table(tr(`${y} ${escapeHtml(f.name)} தலைக்கட்டு வரி, நன்கொடை மற்றும் முடி காணிக்கை, பௌர்ணமி பூஜை, கோவில் பராமரிப்பு மொத்த வரவுகள்`, totalIncome) +
-      tr(`${y}ன் ${escapeHtml(f.name)}, பௌர்ணமி பூஜை கோயில் பராமரிப்பு மொத்த செலவினங்கள்`, s.expense) +
-      tr(`${y} டிசம்பர் மாத மொத்த கையிருப்பு`, totalIncome - s.expense, "ctr"))}
+      tr(`${y}ன் ${escapeHtml(f.name)}, பௌர்ணமி பூஜை கோயில் பராமரிப்பு மொத்த செலவினங்கள்`, totalExpense) +
+      tr(`${y} டிசம்பர் மாத மொத்த கையிருப்பு`, totalIncome - totalExpense, "ctr"))}
     <hr class="inv-rule" />
     <h3 class="inv-request-title">${INV_TEXT.requestsTitle}</h3>
-    <div class="inv-requests">${requests}</div>`, { ornate: true });
+    <div class="inv-requests">${requests}</div>
+    <h3 class="inv-contacts-title">${INV_TEXT.contactsTitle}</h3>
+    <table class="inv-contacts"><tbody>${contacts}</tbody></table>`, { ornate: true, credit: INV_TEXT.designerCredit });
 }
 
 // ---------- the whole booklet ----------

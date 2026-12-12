@@ -9,6 +9,27 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 
 ---
 
+## 0. Invitation booklet 2026 Final proof (12 Dec, NOT committed yet)
+
+Source: `Invitation-softcopy/Veeramathiymman Kula thaiva valipadu_2026_Final.pdf`. The committee head's review sheet and the SQL are in
+`backups/invitation-2026-final/` (git-ignored: real names and amounts). Reasons are in MEMORY.md section 5a.
+
+- [x] Database data (86 payers, 132 donors, 16 thirupani, 28 expenses, Pournami, carry-forward, hundi): done and checked with `4-check.sql`.
+- [x] Donor / head-tax / thirupani name spellings (`2b`, `2d`, `2e`): done. `2e` was found already applied (no row to fix). `2d` refused to run a second time
+  ("backup_final_thirupani already exists"), so it ran earlier; confirmed 12 Dec with `2d-check-counts.sql`: 16 backup rows, 16 thirupani rows, total 85020, all 16 start with "திரு.".
+- [x] Code: wording (pages 2, 3, 11, 12), page 10 gifts (24 rows), the ₹ format on pages 3, 11 and 12, contacts moved from page 3 to page 12,
+  the income row dropped, the designer credit line, the three temple-cost sub-rows, row/column tweaks so everything fits (verified in headless Chrome).
+- [ ] **P1 (owner)** Send `Doubts-and-changes-2026.pdf` to the committee head. Then send the designer the 5 points in its part 4 (page 7 serial 20 twice; page 3
+  SM.Ramesh Raja amount touches the bracket; page 11 "thiruvizhaviRku" spelling; page 10 Kamalakannan and Osur spellings).
+- [ ] **P1 (owner)** The 4 new head-tax members: fill mobile, address and English name on the Members page, and confirm their towns (read from the proof).
+- [ ] **P1** Commit when the owner says so (the 3 changed files in `functions-dashboard/`, plus `index.html` for the cache-busters). Not mine to mix in:
+  `function-expenses/app.js`, `index.html`, `members.html`, `style.css`, `entrance.css`.
+- [ ] **P2 (device)** Real print and real phone of the new page 12 (corner ornaments vs the contact list is tight: 0.01in spare) and page 3.
+- [ ] **P3** The app builds 16 pages for 2026 (7 list pages, 3 blank fillers) against the designer's 12. Fine while the designer's PDF is what is printed
+  (owner, 12 Dec). If the app's booklet is ever printed directly, the list rows need tightening.
+- [ ] **P3** The proof prints the rupee sign with a space ("₹. 64,722") on page 12's top table and without in the bottom tables. The app uses no space everywhere.
+- [ ] **P3** The old "admin poliyamannur@gmail.com" question was never answered (not in the repo).
+
 ## 1. Checks on real devices (device)
 
 - [ ] **P1** Donor Roll Nos. (D1, D2 ...) and no repeated name / Roll No. (new, 22 Nov; a mobile number MAY be shared): run `backups/donor-numbers-check.sql` in Supabase (must list nothing; if it lists repeats, fix those people first), then `backups/donor-numbers.sql` (numbers the existing donors D1.. in S.No. order, adds the rules). Undo: `donor-numbers-undo.sql`. Then on the Members page, Donors tab: add a donor (gets the next D number), try a repeated name (must be refused), check the wider table on a real screen. SQL not tested on a real database (no Postgres here).

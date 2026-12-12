@@ -83,6 +83,22 @@ Deployed through `pages.yml`; the last run succeeded and the new files were fetc
 **Not verified**: a real phone or tablet, a real database save of the new features, real printing, a real WhatsApp
 PDF, the real folder picker, a duplicate-number guard (does not exist), a full-booklet PDF. See TASKS.md section 1.
 
+## 5a. Invitation booklet, 2026 Final proof (12 Dec 2026, not yet committed)
+
+- The designer's PDF (12 pages, 6 sheets at 18 x 12 in) is what is printed; the app's booklet is a draft and the WhatsApp PDF. The proof's text is
+  outlined curves, so it was read from page renders and typed in by hand. Receipt books are the source of truth for spellings.
+- Every decision (page 12 amounts, thirupani sort = amount then name, 23 donor and 7 head-tax name changes, the designer credit line, page 10 spellings)
+  is in `backups/invitation-2026-final/make-doubts-pdf.py` (it builds the review PDF from the CSVs and SQL, nothing typed twice).
+- Page 12 temple costs (Iyer 65,000, cleaners 26,000, abhishekam 45,740) are typed per year in `INV_TEXT.templeCosts` (invitation-text.js). No database field
+  by the owner's choice. They add to the database expenses: total 3,37,000, closing balance 89,228 (2026).
+- ₹ format: `invRupee` in invitation-pages.js (the rupee sign, a dot, no space) is used on pages 3, 11 and 12 only. Expense rows keep numbers and the sign is added
+  at print time (a sum must never read a printed string back).
+- The contacts list lives on page 12 now. It has about 0.01in spare before it touches the bottom corner ornaments: any new line on page 12 must be paid for
+  by trimming space (see `.inv-sum td`, `.inv-requests p` in invitation.css).
+- Verified with a harness in `/tmp/inv/test` (lost on restart): the real scripts and CSS, the 2026 CSV data as the fake database, headless Chrome, print to PDF
+  in Normal, WhatsApp and Festive. A page measured while hidden reports 0 for everything: turn `inv-measuring` on first, or the overflow check proves nothing.
+- Not verified: real phone, real print, the real database (the harness uses the CSVs).
+
 ## 6. Test tooling (not in the repo)
 
 Scripts used in `/tmp` (lost on restart; rebuild as needed): a fake-Supabase copy of the Accounts page served on a
