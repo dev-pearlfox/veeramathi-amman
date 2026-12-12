@@ -12,6 +12,15 @@
 // do not: any country outside India, any state outside India, any district outside Tamil Nadu. Country also has
 // "Other…" which opens a text box for a country that is not on the list.
 
+// The home icon at the front of the Home Address and Postal Address cells (an SVG so it is crisp and takes the CSS colour);
+// its popup is below in this file. Grey outline = no address yet, orange and filled = address saved. `field` is the
+// people column the icon edits: "address" (Home Address) or "postal_address".
+const HOME_ICON_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg>';
+const addressButton = (p, field) => {
+  const label = field === "address" ? "Home Address" : "Postal Address";   // the column names (members.js MEMBER_LABELS, the Accounts All tab)
+  return `<button type="button" class="addr-btn ${isAddressComplete(p[field]) ? "address-complete" : ""}" data-addr="${field}" title="${label}" aria-label="${label} of ${escapeHtml(displayName(p))}">${HOME_ICON_SVG}</button>`;
+};
+
 // One field per row, label on the left and the box on the right (see member-address.css), so the popup stays short.
 const ADDRESS_FIELDS = [
   { key: "door", label: "கதவு எண் / Door No.", max: 40 },
@@ -43,6 +52,9 @@ const newMemberDraft = {
   postal_address: null,
   get name() { return document.getElementById("new-m-name").value.trim() || "New member"; },
 };
+// Where the popup's "Saved." goes. The Members page uses its own setStatus(message, isError); the Accounts page (all-view.js) sets
+// window.addrStatusHook, because app.js's setStatus takes a box id first.
+const addrSay = (message, isError) => (window.addrStatusHook ?? setStatus)(message, isError);
 const addrPersonOf = (button) =>
   button.closest("tr").id === "new-member-row" ? newMemberDraft : allPeople.find((p) => p.id === button.closest("tr").dataset.person);
 
@@ -68,6 +80,7 @@ addrPop.innerHTML = `
   <p class="addr-pop-note"></p>
   <p class="addr-pop-error" role="alert"></p>
   <div class="addr-pop-actions">
+    <label class="addr-same" hidden><input type="checkbox" class="addr-same-box" /> Same as home address</label>
     <button type="button" class="addr-pop-save">Save</button>
     <button type="button" class="addr-pop-cancel secondary">Cancel</button>
   </div>`;
@@ -81,6 +94,9 @@ ADDRESS_FIELDS.forEach((f) => {
 const addrError = addrPop.querySelector(".addr-pop-error");
 const addrNote = addrPop.querySelector(".addr-pop-note");
 const addrCancelBtn = addrPop.querySelector(".addr-pop-cancel");
+const addrSameLabel = addrPop.querySelector(".addr-same");
+const addrSameBox = addrPop.querySelector(".addr-same-box");
+let addrHome = null;   // the home address the "Same as home address" box copies from (null: nothing to copy, the box is disabled)
 
 // View mode = the page is locked. Edit mode = the page is unlocked.
 const addrViewOnly = () => document.body.classList.contains("master-locked");
@@ -179,6 +195,28 @@ function splitPlace(place) {
   return { country: country ?? ADDR_INDIA, state, area, town: (isCity ? rest.slice(0, -1) : rest).join(", "), city: isCity ? last : "" };
 }
 
+// "Same as home address" (Postal popup, edit mode only). Ticking COPIES the member's home address into the form and holds the boxes
+// still; unticking frees them again with the copy left in place to adjust. It is a copy, not a link: a later change to the home
+// address does not follow. The home address is the saved one, else what the Home Address popup would pre-fill from the ஊர் text
+// (splitPlace), so both popups agree on what "home" means. Nothing is written until Save, like everything else here.
+function homeAddressOf(person, button) {
+  if (hasAddress(person.address)) return person.address;
+  const placeBox = person === newMemberDraft
+    ? document.getElementById("new-m-place")
+    : button.closest("tr").querySelector('.addr-btn[data-addr="address"]')?.closest("td").querySelector(".cell-input");
+  const place = placeBox?.value.trim();
+  return place ? splitPlace(place) : null;
+}
+const sameAddress = (a, b) => hasAddress(a) && hasAddress(b) && ADDRESS_FIELDS.every((f) => (a[f.key] ?? "") === (b[f.key] ?? ""));
+
+function lockAddressForm(on) {
+  addrPop.classList.toggle("same-as-home", on);
+  if (addrViewOnly()) return;   // view mode keeps its own read-only look
+  addrPop.querySelectorAll("input[data-key]").forEach((input) => { input.readOnly = on; input.tabIndex = on ? -1 : 0; });
+  addrPop.querySelectorAll("select").forEach((select) => { select.disabled = on; });
+  addrPop.querySelectorAll(".addr-paste").forEach((button) => { button.disabled = on; });
+}
+
 function closeAddressPopup() {
   addrPop.classList.add("hidden");
   addrPersonId = null;
@@ -210,6 +248,13 @@ function openAddressPopup(button) {
   addrDefaults = viewOnly ? {} : addrKind === "address" ? fromPlace() : { country: ADDR_INDIA, state: ADDR_DEFAULT_STATE };
   fillAddressForm({ ...addrDefaults, ...(hasAddress(saved) ? saved : {}) });
   applyAddressMode(viewOnly);
+  const postalEdit = !viewOnly && addrKind === "postal_address";
+  addrHome = postalEdit ? homeAddressOf(person, button) : null;
+  addrSameLabel.hidden = !postalEdit;
+  addrSameBox.disabled = !addrHome;
+  addrSameLabel.title = addrHome || !postalEdit ? "" : "No home address yet: fill in the Home Address first.";
+  addrSameBox.checked = postalEdit && sameAddress(saved, addrHome);   // reopening shows the box ticked while the postal address still matches home
+  lockAddressForm(addrSameBox.checked);
   addrNote.textContent = viewOnly && !hasAddress(saved) ? "No address saved yet. Click Edit to add one." : "";
   addrError.textContent = "";
   addrPop.classList.remove("hidden");
@@ -244,13 +289,13 @@ async function saveAddress() {
       }
     }
     person[addrKind] = address;
-    const icon = isDraft ? document.getElementById("new-m-postal-btn") : document.querySelector(`#members-body tr[data-person="${person.id}"] .addr-btn[data-addr="${addrKind}"]`);
+    const icon = isDraft ? document.getElementById("new-m-postal-btn") : document.querySelector(`tr[data-person="${person.id}"] .addr-btn[data-addr="${addrKind}"]`);
     if (icon) {
       icon.classList.toggle("address-complete", isAddressComplete(address));
       const town = icon.closest("td").querySelector(".postal-town");   // only the Postal cell has one: its town text follows the form
       if (town) town.value = addrPlaceText(address);
     }
-    setStatus(isDraft ? "Postal address kept. It is saved when you add the member." : "Saved.", false);
+    addrSay(isDraft ? "Postal address kept. It is saved when you add the member." : "Saved.", false);
   }
   closeAddressPopup();
 }
@@ -310,6 +355,16 @@ addrCtl.country.select.addEventListener("change", () => {
   cascadeFromCountry();
 });
 addrCtl.country.text.addEventListener("input", () => { updatePincodeRules(); });
+addrSameBox.addEventListener("change", () => {
+  addrError.textContent = "";
+  if (addrSameBox.checked && addrHome) {
+    fillAddressForm(addrHome);
+    lockAddressForm(true);
+  } else {
+    lockAddressForm(false);
+    addrCtl.door.text.focus();
+  }
+});
 addrCtl.state.select.addEventListener("change", () => setAddrChoice("district", ""));
 
 // Pincode takes digits only in India.
@@ -329,8 +384,11 @@ function onAddressIconClick(e) {
   if (sameOpen && !addrPop.classList.contains("hidden")) closeAddressPopup();
   else openAddressPopup(button);
 }
-document.getElementById("members-body").addEventListener("click", onAddressIconClick);
-document.getElementById("new-member-row").addEventListener("click", onAddressIconClick);
+// The add row now also sits INSIDE the members body (members.js, renderAddRows), so a click on its icon would reach both listeners and the
+// popup would open and shut at once: the body listener leaves the add row to its own.
+// The Accounts page has neither: its All tab rows (#income-body) are listened to the same way, and its add rows have no Postal icon.
+(document.getElementById("members-body") ?? document.getElementById("income-body")).addEventListener("click", (e) => { if (!e.target.closest("#new-member-row")) onAddressIconClick(e); });
+document.getElementById("new-member-row")?.addEventListener("click", onAddressIconClick);
 addrPop.querySelector(".addr-pop-save").addEventListener("click", saveAddress);
 addrPop.querySelector(".addr-pop-cancel").addEventListener("click", closeAddressPopup);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAddressPopup(); });

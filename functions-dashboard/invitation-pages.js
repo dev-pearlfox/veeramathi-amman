@@ -59,7 +59,7 @@ const invNameCell = (p) => `${escapeHtml(p.name || p.name_en || "")}${p.place ? 
 function invIncomeRows(f, kind, order = invByAmountDesc) {
   return incomeEntries
     .filter((r) => r.function_id === f.id && r.kind === kind)
-    .map((r) => ({ name: r.name || "", receipt: r.receipt_no || "", amount: Number(r.amount) || 0 }))
+    .map((r) => ({ name: r.name || r.name_en || "", receipt: r.receipt_no || "", amount: Number(r.amount) || 0 }))
     .sort(order);
 }
 

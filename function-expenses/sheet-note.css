@@ -15,7 +15,7 @@ body.is-compact table.sheet:not(.members-table) thead th.note-th { padding-left:
 .note-btn svg { display: block; width: 18px; height: 18px; }
 .note-btn:hover, .note-btn:focus-visible { opacity: 1; color: var(--accent); background: var(--accent-soft); }
 .note-btn.has-note { opacity: 1; color: var(--accent); }               /* bright: the row has a note */
-.note-btn.has-note svg { fill: var(--accent); fill-opacity: 0.25; }
+.note-btn.has-note .note-paper { fill: var(--accent); fill-opacity: 0.25; }
 
 .note-pop {
   position: fixed; z-index: 1000; width: 340px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 12px 14px;

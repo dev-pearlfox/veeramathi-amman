@@ -4,9 +4,23 @@
 // `key` is what is stored in income_entries.kind (functions-dashboard/supabase/schema.sql); never rename a
 // key once data exists. Labels and placeholders are wording and can be changed freely.
 // `columns` is the table, left to right (the date comes after the amount). `field` is one of: date, name (Tamil name), nameEn (English name), phone,
-// amount, receipt (இரசீது எண், income_entries.receipt_no), note. Each kind lists only the columns it needs (see FIELD_TYPES in function-expenses/income.js).
+// amount, receipt (இரசீது எண், income_entries.receipt_no), roll (the person's Roll No., income_entries.roll_no: it links the line to the All tab), note. Each kind lists only the columns it needs (see FIELD_TYPES in function-expenses/income.js).
 // `isCarryOver: true` marks last year's leftover money. The dashboard counts it in வரவு/மீதி only when a single
 // year is selected; across several years it would count the same rupees twice (once when earned, once carried).
+// The table of a tab where a PERSON gives money (திருப்பணி நன்கொடை, நன்கொடை, பௌர்ணமி / முடி காணிக்கை and every fund tab): ONE copy, so they
+// can never drift apart. A table with an இரசீது எண் column also gets the receipt icon beside the தொகை (function-expenses/receipt-icon.js).
+const PERSON_COLUMNS = [
+  { field: "receipt", label: "இரசீது எண்" },   // right after S.No, like the Accounts sheet
+  { field: "roll", label: "Roll No." },       // the person's Roll No. (1001, D3 ...): the All tab shows this line against that person
+  { field: "name", label: "பெயர்", placeholder: "பெயர்" },
+  { field: "nameEn", label: "English Name", placeholder: "English Name" },
+  { field: "phone", label: "மொபைல் எண்" },
+  { field: "amount", label: "தொகை" },
+  { field: "date", label: "தேதி" },
+  { field: "note", label: "குறிப்பு" },
+];
+const PERSON_COL_WIDTHS = { roll: 80, name: 220, nameEn: 200, phone: 140, amount: 140, date: 130, receipt: 100, note: 150 };   // 1160 + S.No 70 + delete 50 = the sheet's 1280px
+
 const INCOME_KINDS = [
   { key: "carry-forward", label: "முந்தைய இருப்பு",   // money left over from last year's festival
     isCarryOver: true,
@@ -28,36 +42,17 @@ const INCOME_KINDS = [
       { field: "note", label: "குறிப்பு" },
     ] },
   { key: "thirupani", label: "திருப்பணி நன்கொடை",   // temple repair / painting donations
-    colWidths: { name: 240, phone: 140, amount: 110, date: 140, receipt: 110, note: 210 },   // 950 + S.No 70 + delete 50 = the sheet's 1070px
+    colWidths: PERSON_COL_WIDTHS,
     totalLabel: "மொத்த திருப்பணி நன்கொடை",
-    columns: [
-      { field: "name", label: "பெயர்", placeholder: "பெயர்" },
-      { field: "phone", label: "மொபைல் எண்" },
-      { field: "amount", label: "தொகை" },
-      { field: "date", label: "தேதி" },
-      { field: "receipt", label: "இரசீது எண்" },
-      { field: "note", label: "குறிப்பு" },
-    ] },
+    columns: PERSON_COLUMNS },
   { key: "donation", label: "நன்கொடை",   // festival gifts from people outside the house-head list
-    colWidths: { name: 240, phone: 140, amount: 110, date: 140, receipt: 110, note: 210 },   // 950 + S.No 70 + delete 50 = the sheet's 1070px
+    colWidths: PERSON_COL_WIDTHS,
     totalLabel: "மொத்த நன்கொடை",
-    columns: [
-      { field: "name", label: "பெயர்", placeholder: "பெயர்" },
-      { field: "phone", label: "மொபைல் எண்" },
-      { field: "amount", label: "தொகை" },
-      { field: "date", label: "தேதி" },
-      { field: "receipt", label: "இரசீது எண்" },
-      { field: "note", label: "குறிப்பு" },
-    ] },
+    columns: PERSON_COLUMNS },
   { key: "pournami", label: "பௌர்ணமி / முடி காணிக்கை",   // full-moon puja, upkeep, hair offering
-    colWidths: { name: 160, amount: 100, date: 140, note: 200 },
+    colWidths: PERSON_COL_WIDTHS,   // the same table as நன்கொடை: who gave, their mobile, the receipt (older rows keep their wording in the பெயர் column)
     totalLabel: "மொத்தம்",
-    columns: [
-      { field: "name", label: "விவரம்", placeholder: "எ.கா. பூஜை, பராமரிப்பு" },
-      { field: "amount", label: "தொகை" },
-      { field: "date", label: "தேதி" },
-      { field: "note", label: "குறிப்பு" },
-    ] },
+    columns: PERSON_COLUMNS },
 ];
 
 // ---------- Fund collections (made by the admin, stored in the fund_collections table: functions-dashboard/supabase/schema.sql) ----------

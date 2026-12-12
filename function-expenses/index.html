@@ -22,15 +22,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" />
-<link rel="stylesheet" href="style.css?v=20261123b" />
+<link rel="stylesheet" href="style.css?v=20261124c" />
 <link rel="stylesheet" href="date-picker.css?v=20261115a" />
-<link rel="stylesheet" href="receipt.css?v=20261118b" />
+<link rel="stylesheet" href="receipt.css?v=20261124a" />
+<link rel="stylesheet" href="receipt-icon.css?v=20261213b" />
 <link rel="stylesheet" href="expenses.css?v=20261117d" />
-<link rel="stylesheet" href="sheet-note.css?v=20261116b" />
+<link rel="stylesheet" href="name-suggest.css?v=20261212a" />
+<link rel="stylesheet" href="all-view.css?v=20261214h" />
+<link rel="stylesheet" href="sheet-note.css?v=20261213a" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261116a" />
 <link rel="stylesheet" href="../filter-clear.css?v=20261120b" />
 <link rel="stylesheet" href="../button-zoom.css?v=20261121a" />
 <link rel="stylesheet" href="entrance.css?v=20261124a" />
+<link rel="stylesheet" href="tab-manage.css?v=20261214a" />
 </head>
 <body class="is-compact">
 
@@ -77,11 +81,12 @@
       <div class="sheet-thead-wrap" id="sheet-thead-wrap">
         <table class="sheet wide">
           <thead>
-            <tr><th>S.No</th><th>இரசீது எண்</th><th>பெயர்</th><th>Home Address</th><th>மொபைல் எண்</th><th>தலைக்கட்டு வரி</th><th class="note-th" title="குறிப்பு (notes)"><span class="sr-only">குறிப்பு</span></th></tr>
+            <tr><th>S.No</th><th>இரசீது எண்</th><th>பெயர்</th><th>English Name</th><th>Home Address</th><th>மொபைல் எண்</th><th>தலைக்கட்டு வரி</th><th class="note-th" title="குறிப்பு (notes)"><span class="sr-only">குறிப்பு</span></th></tr>
             <tr class="filter-row">
               <td><input type="text" id="filter-sno" class="filter-input" placeholder="Filter" aria-label="Filter by S.No" /></td>
               <td><input type="text" id="filter-receipt" class="filter-input" placeholder="Filter" aria-label="Filter by இரசீது எண் (receipt number)" /></td>
               <td><input type="text" id="filter-name" class="filter-input" placeholder="Filter" aria-label="Filter by Tamil name (பெயர்)" /></td>
+              <td><input type="text" id="filter-name-en" class="filter-input" placeholder="Filter" aria-label="Filter by English Name" /></td>
               <td>
                 <label for="filter-place" class="sr-only">Filter by Home Address</label>
                 <select id="filter-place" class="filter-input" aria-label="Filter by Home Address">
@@ -156,24 +161,32 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" defer crossorigin="anonymous"></script>
 <script src="supabase-config.js?v=20261105t" defer></script>
 <script src="../member-order.js?v=20261122a" defer></script>
-<script src="shared.js?v=20261122b" defer></script>
+<script src="shared.js?v=20261214a" defer></script>
 <script src="date-picker.js?v=20261117a" defer></script>
 <script src="../money-format.js?v=20261113b" defer></script>
 <script src="../password-toggle.js?v=20261116a" defer></script>
-<script src="../filter-clear.js?v=20261120b" defer></script>
+<script src="../filter-clear.js?v=20261213a" defer></script>
 <script src="../expense-lines.js?v=20261114a" defer></script>
-<script src="../income-categories.js?v=20261122a" defer></script>
+<script src="../income-categories.js?v=20261214a" defer></script>
 <script src="../function-rules.js?v=20261122a" defer></script>
-<script src="income.js?v=20261124a" defer></script>
+<script src="digits-only.js?v=20261124a" defer></script>
+<script src="income.js?v=20261214b" defer></script>
+<script src="tab-manage.js?v=20261214a" defer></script>
+<script src="name-suggest.js?v=20261214a" defer></script>
+<script src="address-data.js?v=20261114g" defer></script>
+<script src="all-payments.js?v=20261214e" defer></script>
+<script src="all-view.js?v=20261214j" defer></script>
+<script src="all-controls.js?v=20261214a" defer></script>
 <script src="print-table.js?v=20261114a" defer></script>
 <script src="print.js?v=20261114g" defer></script>
-<script src="sheet-note.js?v=20261116a" defer></script>
+<script src="sheet-note.js?v=20261213b" defer></script>
 <script src="receipt-art.js?v=20261117a" defer></script>
-<script src="receipt-image.js?v=20261121b" defer></script>
-<script src="receipt-folder.js?v=20261118a" defer></script>
-<script src="receipt.js?v=20261118c" defer></script>
-<script src="receipt-settings.js?v=20261118d" defer></script>
-<script src="tab-slide.js?v=20261124b" defer></script>
-<script src="app.js?v=20261212a" defer></script>
+<script src="receipt-image.js?v=20261213a" defer></script>
+<script src="receipt-folder.js?v=20261124a" defer></script>
+<script src="receipt.js?v=20261213c" defer></script>
+<script src="receipt-icon.js?v=20261214a" defer></script>
+<script src="receipt-settings.js?v=20261124a" defer></script>
+<script src="tab-slide.js?v=20261124c" defer></script>
+<script src="app.js?v=20261213b" defer></script>
 </body>
 </html>

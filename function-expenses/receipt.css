@@ -22,7 +22,9 @@
 .receipt-status { margin: 0 0 8px; font-size: 0.8rem; color: #166534; }
 .receipt-status.error { color: #b91c1c; }
 .receipt-status:empty { display: none; }
-.receipt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.receipt-actions { display: flex; flex-wrap: wrap; gap: 8px; --button-zoom: 1.09; }   /* half of the site's 1.18 hover zoom (button-zoom.css): these buttons are close together and the card clips what grows past its edge */
+/* The press stays smaller than the hover (button-zoom.css uses 1.1, which would now be BIGGER than the hover). The longer selector wins whichever file loads last. */
+.receipt-box .receipt-actions button:active:not(:disabled) { scale: 1.04; }
 .receipt-actions button { flex: 1 1 auto; min-height: 42px; padding: 8px 14px; }
 .receipt-actions .receipt-wa { background: #16a34a; box-shadow: 0 6px 14px -6px rgba(22, 163, 74, 0.6); }
 .receipt-actions button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
@@ -40,3 +42,4 @@
 .receipt-folder span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .receipt-folder button { flex: none; min-height: 36px; padding: 6px 12px; }
 .receipt-folder button[hidden] { display: none; }
+.receipt-folder[hidden] { display: none; }

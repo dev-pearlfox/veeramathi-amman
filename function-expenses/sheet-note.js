@@ -7,8 +7,8 @@
 // (app.js) like any other cell edit. app.js calls noteButton() while drawing the rows.
 
 const NOTE_SVG_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-// A sticky note with a folded corner and two text lines.
-const NOTE_ICON_SVG = `<svg ${NOTE_SVG_ATTRS}><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4"/><path d="M8.5 12h7M8.5 16h5"/></svg>`;
+// A note page with a pen writing on it (the pen is what tells it apart from the receipt icon, receipt-icon.js).
+const NOTE_ICON_SVG = `<svg ${NOTE_SVG_ATTRS}><path class="note-paper" d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>`;
 
 const noteButton = (note, who) =>
   `<button type="button" class="note-btn${note ? " has-note" : ""}" title="${escapeHtml(note || "Add note")}" aria-label="Note for ${escapeHtml(who)}">${NOTE_ICON_SVG}</button>`;
@@ -34,7 +34,7 @@ const noteText = notePop.querySelector("textarea");
 let notePersonId = null;
 let noteButtonEl = null;   // the icon the open popup hangs under
 
-const noteRow = () => noteBody.querySelector(`tr[data-person="${notePersonId}"]`);
+const noteRow = () => document.querySelector(`#sheet-body tr[data-person="${notePersonId}"], #income-body tr[data-person="${notePersonId}"]`);
 const noteSaved = () => noteRow()?.querySelector(".f-paid").value ?? "";
 const noteIsOpen = () => !notePop.classList.contains("hidden");
 const noteIsDirty = () => noteIsOpen() && noteText.value.trim() !== noteSaved();
@@ -83,12 +83,13 @@ function saveNote() {
   closeNotePopup();
 }
 
-noteBody.addEventListener("click", (e) => {
+// The All tab (all-view.js) draws the same note button in its rows, which sit in #income-body.
+[noteBody, document.getElementById("income-body")].forEach((body) => body.addEventListener("click", (e) => {
   const button = e.target.closest(".note-btn");
   if (!button) return;
   if (noteIsOpen() && noteButtonEl === button) closeNotePopup();
   else openNotePopup(button);
-});
+}));
 notePop.querySelector(".note-pop-save").addEventListener("click", saveNote);
 notePop.querySelector(".note-pop-cancel").addEventListener("click", closeNotePopup);
 notePop.addEventListener("keydown", (e) => {

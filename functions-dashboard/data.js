@@ -18,7 +18,7 @@ const COLUMNS = {
   materials: "id,function_id,item_name,quantity,unit,cost,created_at",
   expense_entries: "id,function_id,name,amount,created_at",
   fund_collections: "id,function_id,title,created_at",
-  income_entries: "id,function_id,kind,amount,name,receipt_no",   // name + receipt_no: the printed invitation booklet (invitation-pages.js)
+  income_entries: "id,function_id,kind,amount,name,name_en,receipt_no",   // name + name_en + receipt_no: the printed invitation booklet (invitation-pages.js)
 };
 
 // Supabase returns at most 1000 rows per request, so a plain select would SILENTLY drop rows once a table grows

@@ -80,8 +80,19 @@ columns keep their own widths), the header frame and pill row 1349px, the page m
 (owner's permission, 22 Nov: it holds D1, D2 ...; it used to be hidden and the table was 1270px / 1273px / 1305px). Switching to Donors clears
 the birth date filter box (a hidden filter must not silently hide people), and the printout leaves those two columns off.
 
+**Accounts Ledger Sheet gained an English Name column (12 Dec, owner's permission; the owner chose to WIDEN the sheet rather than
+split பெயர்).** It is the 4th column, right after பெயர், with its own filter box (`#filter-name-en`) and read-only inputs
+(`.f-name-en`; the receipt, note box and filter still read the Tamil `.f-name`). The sheet is now **1280px** (was 1070px): S.No 70,
+இரசீது எண் 80, பெயர் 450, English Name 210, Home Address 170, மொபைல் எண் 150, தலைக்கட்டு வரி 120, குறிப்பு 30. Everything that
+followed the old number moved together: `--sheet-w` 1073px to 1283px (title, pinned header, filter card, table card, `.expense-card`),
+the table's own `width`, `TABLE_PX` in income.js 1070 to 1280, and the two வரவு kinds that were "the sheet's 1070px" in
+income-categories.js (their name column 240 to 450). Columns 5 to 8 of the shared `table.sheet nth-child` width rules moved up by
+one (Home Address 5, மொபைல் 6, வரி 7, குறிப்பு 8); the members table and the income tables have their own overrides / `<col>`s and
+measured the same as before. Nothing reads the ledger's cells by position (only by class), and print reads the columns on screen,
+so it includes English Name by itself. The 1320px container (1288px of content) still holds the 1283px sheet; **a window narrower
+than about 1315px now scrolls the sheet sideways inside its frame** (it did not at 1073px).
 The Accounts Ledger Sheet (`table.sheet:not(.members-table)`, index.html) has the same rule, also
-fixed px and 1070px in total. Its குறிப்பு column was cut from 170px to 30px (an icon only,
+fixed px, now 1280px in total (it was 1070px). Its குறிப்பு column was cut from 170px to 30px (an icon only,
 sheet-note.js) and the freed 140px went to பெயர், now 450px, with the owner's permission. Only the
 widths changed: the sticky header/filter stack and the scroll shrink animations are untouched. The
 filter box for that column was dropped.
@@ -122,7 +133,9 @@ so an Others member appears there only after paying; their table starts after th
 On the Members page they have no Roll No., birth date or Avoid column.
 **`people.name` (பெயர்) may be empty for an Others member who has an English name** (the 62 people imported from the English pages of
 the address PDF have only English names). `name` is nullable, unique when given (NULLs never clash), and the check `people_has_a_name`
-needs `name` or `name_en`. A thalaikattu member always has a பெயர். Use `displayName(p)` (shared.js) wherever a name is shown as text,
+needs `name` or `name_en`. **Every member, தலைக்கட்டு too, needs at least ONE of the two names (the பெயர், the English Name, or both)** (12 Dec,
+owner's permission; it used to say a thalaikattu member always has a பெயர்). The add row accepts either name box on its own and both are
+always typeable; editing a member only refuses emptying the LAST name (members.js `nameWouldVanish`). Use `displayName(p)` (shared.js) wherever a name is shown as text,
 and never call `.name.trim()` on a person without `?? ""`. Not movable between தலைக்கட்டு and Others (owner's decision).
 
 ## 9c. Family tables inside தலைக்கட்டு (`people.family_group`)
@@ -136,9 +149,19 @@ The Members page stays ONE table: above the first row of each later family table
 never touches it, and it is never the first row, so the fixed column widths of #7 do not move). **The first table showing gets its
 bar as the body table's `<caption id="members-caption">`, NOT as a row**: `table.sheet` is `table-layout: fixed`, which reads the
 column widths from the first row, and a full-width first row collapsed every column to about 174px (tested). Never make a bar the
-first row. The caption follows the filters (the first table that is showing) and is hidden on Others. The "Add to" picker row
-(`#new-member-table-row`) is in the `tfoot` AFTER the add row, because the add row must stay the first row that gives the table
-its widths. The invitation draws a real gap row (`inv-gap`, `INV.tableGap`) and restarts its own S.No. per table; the page
+first row. The caption follows the filters (the first table that is showing) and is hidden on Others. **The add row (changed 2026-11-24, Manoj
+gave permission to touch #7 and #9c for this):** there is no "Add to" picker any more. The end of EVERY family table has an empty
+row. There is still only ONE real add row (`#new-member-row`, all `new-m-*` ids, `addNewMember`, the address popup): `renderAddRows()`
+(members.js) puts it at the end of the table `newMemberFamily` names, and every other table end, plus the end of the list (a NEW
+table, under an orange `tr.new-table-strip`), gets a look-alike "ghost" (`tr.new-member-ghost`, a clone with no ids and disabled boxes).
+Clicking a ghost saves what was typed in the real row first (`activateAddRow`), then the real row takes that spot. Rules that keep
+this safe: (a) before `#members-body.innerHTML` is rebuilt the real row is moved back to the `tfoot` (`addRowHome`), or the rebuild
+would delete it; (b) on Donors, or when a filter leaves no table showing, the real row stays in the `tfoot` so the table still has a
+row to take its widths from; (c) the body's delegated handlers (`cell-input` commit, `change` for Avoid) skip the add row because it
+has no `data-person` and its inputs are not `.cell-input`, and the address handler on the body ignores `#new-member-row` (it has its
+own listener); (d) printing selects `tr[data-person], tr.family-strip` only, so ghosts and the live row never print; (e) the add rows
+paint their green over `var(--surface)` (a bare translucent green shows the grey page behind and looks muddy). Column widths, the
+orange bars and the T1, T2 buttons are unchanged. The invitation draws a real gap row (`inv-gap`, `INV.tableGap`) and restarts its own S.No. per table; the page
 flow counts that gap, so change both together. Moving a member between tables is not built (not needed yet).
 
 Also on the Members page: the round **T1, T2 ...** buttons (`#table-jump`, members.js `renderTableJump`) are a direct child of `<body>`
@@ -191,3 +214,67 @@ The click listener is on `document`, because the title is redrawn often and a li
 Owner decision (permission given): `body.view-income #sheet-title { pointer-events: none; }`, with `:is(button, a, input, select)` inside it
 switched back on. The title box overhangs the first table row; without this it swallowed taps and swipes meant for row 1 (and kept the date
 from opening on touch). The members ledger sheet has the same overhang and has NOT been changed: ask first.
+
+## 15. The All tab: every person in one table (all-view.js, all-controls.js, all-view.css; hooks in app.js, income.js, sheet-note.js)
+Owner decision (permission given for the small hooks in `app.js`): a button **All** is the first of the வரவு buttons (before தலைக்கட்டு). It is
+a view key (`ALL_VIEW = "all"`) of the same engine as the வரவு tabs (`income.js` `incomeView`), so the tab highlight and slide are the existing ones,
+and it draws into the same `#income-head` / `#income-body`. The people and the head tax come from `people` and `ledgerEntries` (nothing fetched for them); the payment columns (below) are fetched.
+- **The தலைக்கட்டு ledger sheet is NOT changed** and still lists தலைக்கட்டு members only (the 12 Dec rule). The All tab is a separate table.
+- The hooks in `app.js`: `allButtonHtml()` in `updateSheetTitle()`; `renderAllView()` after the ledger reloads; and the ticked-box code moved out of the
+  `#sheet-body` listener into `santhaTicked(checkbox)` so the All tab calls the same code (receipt number, save, receipt box). `income.js` sets
+  `body.view-all` and calls `renderAllView()` instead of loading income. Nothing in `rowValues` / `saveRow` / `scheduleSave` changed.
+- The All rows reuse the sheet's classes (`.f-receipt`, `.f-santha-check`, `.santha-amount`, `.f-paid`, the note button), because `saveRow` reads
+  them. **Donors get a hidden, disabled `.f-santha-check`** (no visible head-tax box: they do not pay it) so that `saveRow` still works for their
+  receipt number and note, and keeps whatever head-tax value was already saved.
+- **No receipt-number column** on the All tab (owner decision): each row keeps a hidden `.f-receipt` (inside the S.No cell) that the receipt box
+  writes and the row saves as before. Do not remove it: `saveRow` and the receipt box need it. The receipt icon beside the head tax (receipt-icon.js)
+  opens the same box.
+- People's details are read-only here, **addresses included (owner decision, 14 Dec): no home icons, no address popup**; Home Address and Postal Address are plain read-only text. The
+  note button still opens the note popup (sheet-note.js). The address is edited on the Members page; `member-address.js/.css` are no longer loaded by the Accounts page (`address-data.js`
+  stays: it gives `addrPlaceText` for the Postal Address text).
+- **No adding of people on the All tab (owner decision, 14 Dec, reverses the earlier add rows):** there is no add row at the end of தலைக்கட்டு or of Donors, no `all-members.js` (the
+  file is now `all-controls.js`: only the tick and the receipt number). A person is added on the Members page (HEART_LOGIC 9c). Do not bring an add row back here.
+- **Header filters (13 Dec, owner request, permission given):** `#income-head` holds a second row, `tr.filter-row.all-filter-row`, one box per column
+  (a dropdown for தலைக்கட்டு வரி). ONE set of boxes filters BOTH parts, so தலைக்கட்டு and Donors read as one continuous table. A person stays when they
+  match every box; the bars count what is showing and a table with no rows left loses its bar; the bottom total ignores the filters.
+  The filter row is built once per visit (a redraw on each key would drop the cursor); the typed values live in `allFilters` (all-view.js) and survive
+  a visit to another tab. Only the content of `#income-head` changed: no sticky CSS, scale constant or offset code was touched.
+  `filter-clear.js` gained `window.attachFilterClear(root)` (additive) so boxes drawn after load get the x and the highlighted border.
+- **No பிறந்த தேதி and no Avoid column** (owner decision, 14 Dec): neither is shown, filtered or typed on the All tab (set them on the Members page). A person marked
+  Avoid still shows as a faded row (`row-avoided`). Columns today (13 + payment tabs): S.No, Roll No.,
+  பெயர், English Name, Home Address, Postal Address, மொபைல் எண், தலைக்கட்டு வரி, one column per person tab, குறிப்பு.
+- **Payment columns (14 Dec, owner request; `all-payments.js`, SQL `functions-dashboard/supabase/migrate-roll-no.sql`):** one amount column per person tab (those whose
+  `columns` have `roll`: திருப்பணி நன்கொடை, நன்கொடை, பௌர்ணமி / முடி காணிக்கை and every open fund tab; `allCols()` is a function because the tabs change). A tab line belongs to a
+  person when `income_entries.roll_no` equals their `rollText()` (matched by roll number, not name). Both ways: the All tab fetches the function's lines each time it
+  opens (after `flushIncomeSaves()` / `flushPaySaves()` and `whenSavesDone()` so a line typed a moment ago is stored first); a box typed here updates that person's
+  single line, or creates one (roll, name, English name, mobile filled), and marks `incomeLoadedFor = null` so the tab re-reads. Two or more lines: the box shows the
+  total, is read-only and tinted (change them in the tab). Clearing a box sets the amount to 0, never deletes. Saves for one box are queued (`payQueues`) so a second
+  save never creates a twin. A person with no Roll No. gets empty cells. The tabs got a `Roll No.` column (`PERSON_COLUMNS`) and the name list fills it. The
+  boxes are disabled until the fetch has finished. `income.js` now waits for `whenSavesDone()` (shared.js) before reading its lines. The தலைக்கட்டு வரி is untouched.
+- **Receipt icon in the payment cells (14 Dec, owner request; all-payments.js, receipt-icon.js hooks):** each payment box has the receipt icon at its right (`.pay-flex`, `data-pay-kind`).
+  It is on when the person has exactly ONE line in that tab with an amount; two or more lines (the box shows a total) or no money keep it faded. A click first stores what was typed
+  (`flushPaySaves` + the box's queue), then opens `openReceiptBox` on a detached `<tr data-id data-pay-kind>` built by `payReceiptRow` (the `.f-income` inputs receipt.js reads;
+  receipt.js itself is untouched). The receipt number typed in the box is saved on that line (`income_entries.receipt_no`, `savePayReceipt`), so it also shows in the tab.
+  `receipt-icon.js` got three one-line hooks: `receiptIconButton(on, who, extraAttrs)`, `setReceiptIcon`, and `incomeReceiptDetails` names the tab from `data-pay-kind`; its click handler
+  skips `[data-pay-kind]` buttons. **`renderAllView` sets `incomeLoadedFor = null`**: without it, tab -> All -> the same tab left the All table on screen under that tab's name.
+- **Wide frame and pinned columns (14 Dec, owner request; all-view.css, `--all-pin-1/2` set in `renderAllView`):** on `body.view-all` ONLY, `#income-thead-wrap` and `#income-card` break out of the
+  1320px page column: `width: min(--income-w, 100vw - 48px)` with `margin-inline: calc((100% - width) / 2)` (equal negative margins, so the page stays centred and nothing else moves).
+  `#sheet-title`, the buttons, the ledger sheet, the செலவு table and the other வரவு tabs keep the 1283px column (#6, #8): do NOT widen them from here. The table is 1741px with
+  four payment tabs (Home Address 150 and Postal Address 130 are kept compact on purpose, owner request 14 Dec; the full text is in the box's tooltip), so a 1920px screen shows it whole; narrower windows scroll sideways inside the frame. S.No, Roll No. and பெயர் are `position: sticky` (header, filter row, people
+  and add rows; not the colspan bars) with solid backgrounds; dividers are inset box-shadows (collapsed borders do not travel with a sticky cell). The "Table N" / Donors labels are
+  `.all-bar-label` (sticky, centred in the visible part). **An avoided person fades the CONTENT of each cell (`td > *`), never the row** (a translucent row lets cell borders and
+  button shadows show through the pinned cells); plain cell text is therefore inside a `<span>`.
+- `table.sheet.income-table tbody tr.all-strip > td` is long on purpose: the zebra/hover rules of #8 are more specific than a short selector.
+
+## 16. The வரவு tab row: no closing or adding here (tab-manage.js, tab-manage.css; hooks in income.js)
+
+- **Owner decision (14 Dec): the Accounts page has NO x on a tab and NO "+ New tab" button.** They were added on 13 Dec (an x laid over each closable pill, a dashed
+  "+ New tab" ending the வரவு group, closing = delete the tab's lines, adding = insert a `fund_collections` row) and removed again; nothing of that code is left
+  (`tab-wrap`, `tab-close`, `tab-add`, `closeTab`, `addTab`, and the popup files `confirm-dialog.*` are no longer loaded by `index.html`; the Dashboard still uses them).
+  A function's tabs are now chosen on the Dashboard (the new-function popup, Fund Collections); this page only shows the result. The "+ புதிய வரி" button that adds a LINE
+  inside a tab is a different thing and stays.
+- Kept: `visibleIncomeKinds()` / `hiddenKindsOf()`. A standard tab listed in `functions.hidden_income_kinds` (written by the Dashboard's new-function popup) is not shown, and a
+  view that points at it is left (`syncIncomeView`). Fund collections of the function show after the standard tabs.
+- Kept: the pop-in. Each tab fades up one after another when a function is first shown or picked (`playTabsEntrance`, `opacity` + `translate` only, `backwards` fill, so it never
+  changes layout and never overrides hover or the open-tab colour). The title row is rebuilt on every save, so it does not replay on every redraw.
+- No sticky rule, scale constant, collapse or offset code was touched by this section, before or after.

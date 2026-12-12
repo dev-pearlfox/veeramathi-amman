@@ -218,6 +218,16 @@ function trackedSave(request) {   // request = a Supabase query; calling .then()
   return request.then((result) => { done(); return result; }, (error) => { done(); throw error; });
 }
 
+// Resolves once no save is in flight (or after maxMs, so a dead network can never hold a screen back for good).
+// A page that is about to READ what another page of this app just saved waits for this first.
+function whenSavesDone(maxMs = 5000) {
+  const started = Date.now();
+  return new Promise((resolve) => {
+    const check = () => (savesInFlight === 0 || Date.now() - started > maxMs ? resolve() : setTimeout(check, 40));
+    check();
+  });
+}
+
 function registerLeaveSaver(fn) {
   leaveSavers.push(fn);
 }

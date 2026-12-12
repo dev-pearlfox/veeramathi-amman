@@ -1,0 +1,15 @@
+/* The receipt icon next to the money (receipt-icon.js): faded and off until the money is in, then coloured and clickable. */
+.receipt-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; min-height: 0; padding: 0;
+  border: 1px solid var(--accent); border-radius: 8px; background: #fff; color: var(--accent); cursor: pointer;
+  transition: opacity 0.2s ease, color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.receipt-btn svg { display: block; width: 18px; height: 18px; }
+.receipt-btn:not(:disabled) .receipt-paper { fill: var(--accent); fill-opacity: 0.18; }
+.receipt-btn:not(:disabled):hover, .receipt-btn:not(:disabled):focus-visible { background: var(--accent-soft); }
+.receipt-btn:disabled { opacity: 0.3; color: var(--muted); border-color: var(--border); background: transparent; cursor: default; }
+
+/* The tax cell is 120px wide (HEART_LOGIC #7): tick ball, amount and icon have to fit in it, so the gaps and side padding are tighter. */
+.santha-cell { gap: 6px; padding: 0 6px; }
+
+@media print { .receipt-btn { display: none !important; } }
