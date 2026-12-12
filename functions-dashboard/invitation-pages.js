@@ -24,6 +24,10 @@ const INV = {
 };
 
 const invYearText = (f) => `${f.year}-ம் ஆண்டு`;
+// The designer's proof writes the festival three ways: "தை திருவிழா" (expenses, gifts), "திருவிழா" (the head-tax and donor titles) and
+// "தைத்திருவிழா" (page 12 sub-heading). The database name is "தை திருவிழா"; these derive the other two from it.
+const invFestivalShort = (f) => escapeHtml(f.name).replace(/^தை\s+/, "");
+const invFestivalJoined = (f) => escapeHtml(f.name).replace(/^தை\s+/, "தைத்");
 // Pages 3, 11 and 12 print an amount as "₹.1,03,200" (the Final proof: rupee sign, a dot, no space). The member lists on pages 4 to 9 stay plain.
 const invRupee = (n) => `₹.${money(n)}`;
 const invAmount = (n) => (Number(n) > 0 ? invRupee(n) : "-");   // an amount cell: "-" when there is nothing, like the printed booklet
@@ -145,14 +149,14 @@ function invListCols(total) {
 function invPayerSection(f) {
   const { rows, gaps } = invPayerRows(f);
   const sum = rows.reduce((t, r) => t + parseMoney(r[3]), 0);
-  return { title: `${invYearText(f)} ${escapeHtml(f.name)} தலைக்கட்டு வரி செலுத்தியவர்கள்`, head: ["வ.<br>எண்", "இரசீது<br>எண்", "பெயர்", "தொகை"],
+  return { title: `${invYearText(f)} ${invFestivalShort(f)} தலைக்கட்டு வரி செலுத்தியவர்கள்`, head: ["வ.<br>எண்", "இரசீது<br>எண்", "பெயர்", "தொகை"],
     cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: 0.26, fs: 10.5, rows, gaps, total: { label: "மொத்தம்", amount: money(sum) } };
 }
 
 function invDonorSection(f) {
   const rows = invDonorRows(f);
   const sum = rows.reduce((t, r) => t + parseMoney(r[3]), 0);
-  return { title: `${invYearText(f)} ${escapeHtml(f.name)} நன்கொடை வழங்கியவர்கள்`, head: ["வ.<br>எண்", "இரசீது<br>எண்", "பெயர்", "தொகை"],
+  return { title: `${invYearText(f)} ${invFestivalShort(f)} நன்கொடை வழங்கியவர்கள்`, head: ["வ.<br>எண்", "இரசீது<br>எண்", "பெயர்", "தொகை"],
     cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: 0.2, fs: 9, rows, total: { label: "மொத்தம்", amount: money(sum) } };
 }
 
@@ -223,11 +227,11 @@ function invSummaryPage(no, f) {   // page 12
   return invPage(no, `
     ${invTitle(`${y} மொத்த வரவுகள் விபரம்`)}
     ${table(incomeRows.map(([l, a]) => tr(l, a)).join("") + tr("மொத்த வரவுகள்", totalIncome, "ctr"))}
-    <h3 class="inv-sub">${y} ${escapeHtml(f.name)}, கோவில் பௌர்ணமி பூஜை மற்றும் பராமரிப்பு செலவுகள்</h3>
+    <h3 class="inv-sub">${y} ${invFestivalJoined(f)}, கோவில் பௌர்ணமி பூஜை மற்றும் பராமரிப்பு செலவுகள்</h3>
     ${table(tr(`${y} ${escapeHtml(f.name)} செலவினங்கள்`, s.expense) + tr("ஐயர் சம்பளம் + போனஸ் உட்பட", iyer) + tr("தூய்மை பணியாளர் சம்பளம் + போனஸ் உட்பட", cleaners) +
       tr("அபிஷேக பொருட்கள் + பராமரிப்பு செலவுகள் மாலைகள் மற்றும் பூக்கள் + அன்னதானம்", abhishekam) + tr("மொத்தம்", totalExpense, "ctr"))}
     ${table(tr(`${y} ${escapeHtml(f.name)} தலைக்கட்டு வரி, நன்கொடை மற்றும் முடி காணிக்கை, பௌர்ணமி பூஜை, கோவில் பராமரிப்பு மொத்த வரவுகள்`, totalIncome) +
-      tr(`${y}ன் ${escapeHtml(f.name)}, பௌர்ணமி பூஜை கோயில் பராமரிப்பு மொத்த செலவினங்கள்`, totalExpense) +
+      tr(`${f.year}-ம் ஆண்டின் ${invFestivalJoined(f)}, பௌர்ணமி பூஜை கோயில் பராமரிப்பு மொத்த செலவினங்கள்`, totalExpense) +
       tr(`${y} டிசம்பர் மாத மொத்த கையிருப்பு`, totalIncome - totalExpense, "ctr"))}
     <hr class="inv-rule" />
     <h3 class="inv-request-title">${INV_TEXT.requestsTitle}</h3>

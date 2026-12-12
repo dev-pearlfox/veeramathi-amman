@@ -100,6 +100,8 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   by trimming space (see `.inv-sum td`, `.inv-requests p` in invitation.css).
 - Verified with a harness in `/tmp/inv/test` (lost on restart): the real scripts and CSS, the 2026 CSV data as the fake database, headless Chrome, print to PDF
   in Normal, WhatsApp and Festive. A page measured while hidden reports 0 for everything: turn `inv-measuring` on first, or the overflow check proves nothing.
+- The festival name is written three ways in the proof, on purpose: "தை திருவிழா" (expenses, gifts, page 12 rows), "திருவிழா" (head-tax and donor titles),
+  "தைத்திருவிழா" (page 12 sub-heading and the "ஆண்டின்" row). `invFestivalShort` and `invFestivalJoined` derive these from the database name. Amounts keep the thousands comma ("1,200") although the proof has "1200": owner's choice.
 - The harness CSVs (`backups/invitation-2026-final/*.csv`) have unquoted commas in the name column (a town after a comma); a plain csv reader cuts the name
   at the first comma and silently drops every town. Glue the extra fields back on. (This hid a clipped row on page 3 for a while.)
 - Not verified: real phone, real print, the real database (the harness uses the CSVs).
