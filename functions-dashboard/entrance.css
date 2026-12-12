@@ -1,0 +1,155 @@
+/* Smooth landing and tab slide for the Dashboard (the Admin page), the same feel as the Accounts page
+   (function-expenses/entrance.css) in this page's green. Purely additive: only opacity, `translate` and animation, never
+   layout, so nothing here can move a header, a table or a chart.
+
+   Body classes that drive it (set/cleared in app.js):
+     body.app-loading  - from unlock until the first data load settles: a shimmer skeleton stands in for the sections.
+     body.app-entering - from unlock until ~1.5s after loading ends: header, tabs and the section's blocks fade in, staggered.
+     body.tab-slide-left / -right - while a tab change plays: the new section comes in from the side of the tab pressed.
+
+   fill-mode `backwards` = hidden during the delay and nothing sticks afterwards, so removing a class leaves no residue. */
+
+@keyframes enter-up   { from { opacity: 0; transform: translateY(14px); } }
+@keyframes enter-down { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes enter-fade { from { opacity: 0; } }
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0, 0 0; }
+  to   { background-position: -100% 0, 0 0; }
+}
+
+/* ---- Gate: soft arrival, soft exit ---- */
+/* The gate starts invisible (.gate-pending in index.html) until the session check finishes, so a returning, still-signed-in
+   visitor never sees it flash. Then it fades in and the card rises. */
+#gate { transition: opacity 0.4s ease; }
+#gate.gate-pending { opacity: 0; pointer-events: none; }
+/* Failsafe with NO JavaScript: if app.js never runs (the CDN script blocked, say), CSS itself reveals the gate after 2.5s. */
+@keyframes gate-failsafe { to { opacity: 1; transform: none; pointer-events: auto; } }
+#gate.gate-pending, #gate.gate-pending .card { animation: gate-failsafe 0.4s ease 2.5s forwards; }
+#gate .card { transition: opacity 0.5s ease 0.1s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s; }
+#gate.gate-pending .card { opacity: 0; transform: translateY(90px); }
+/* Exit: the whole gate lifts off like a curtain while the app animates in underneath. Keep the time in step with GATE_SLIDE_MS (app.js). */
+#gate.gate-leaving {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  transform: translateY(-100%);
+  transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+}
+#gate button[type="submit"]:disabled { opacity: 0.7; cursor: progress; }
+
+/* The Sign in button is a wide one, so it takes the page's small level for wide controls (style.css: 1.02x, pressed half of that). The #gate id
+   beats button-zoom.css's selectors; its reduced-motion !important rule still wins. */
+#gate button[type="submit"] { --button-zoom: 1.02; }
+#gate button[type="submit"]:is(:hover, :focus-visible):not(:disabled) { scale: var(--button-zoom); }
+#gate button[type="submit"]:active:not(:disabled) { scale: calc(1 + (var(--button-zoom) - 1) * 0.5); }
+
+/* Wrong password: the button pulses red three times (app.js blinkGateError). A gradient cannot fade into a solid colour, so a
+   coloured layer sits on top of the normal background and --blink (a registered number, so it CAN animate) is its opacity. */
+@property --blink { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes gate-error-blink {
+  0%, 100% {
+    --blink: 0;
+    box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.5), 0 0 0 0 rgba(225, 29, 29, 0), 0 0 0 0 rgba(225, 29, 29, 0);
+  }
+  50% {
+    --blink: 1;
+    box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.5), 0 0 0 6px rgba(225, 29, 29, 0.4), 0 0 30px 12px rgba(225, 29, 29, 0.55);
+  }
+}
+#gate button[type="submit"].gate-error {
+  background: linear-gradient(rgba(225, 29, 29, var(--blink)), rgba(225, 29, 29, var(--blink))), var(--accent);
+  animation: gate-error-blink 0.5s ease-in-out 3;
+}
+
+/* Correct password: the label becomes "Success" (app.js playGateSuccess), the button deepens to a darker green with a glow, and
+   HOLDS there until the gate lifts. */
+@keyframes gate-success-blink {
+  0% {
+    --blink: 0;
+    box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.5), 0 0 0 0 rgba(5, 150, 105, 0), 0 0 0 0 rgba(5, 150, 105, 0);
+  }
+  35% {
+    --blink: 1;
+    box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.5), 0 0 0 6px rgba(16, 185, 129, 0.4), 0 0 30px 12px rgba(16, 185, 129, 0.55);
+  }
+  60% {
+    --blink: 0.6;
+    box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.4), 0 0 0 3px rgba(16, 185, 129, 0.2), 0 0 18px 6px rgba(16, 185, 129, 0.3);
+  }
+  100% {
+    --blink: 1;
+    box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.5), 0 0 0 5px rgba(16, 185, 129, 0.35), 0 0 26px 10px rgba(16, 185, 129, 0.5);
+  }
+}
+#gate button[type="submit"].gate-success {
+  background: linear-gradient(rgba(4, 120, 87, var(--blink)), rgba(4, 120, 87, var(--blink))), var(--accent);
+  animation: gate-success-blink 0.9s ease-in-out forwards;
+}
+#gate button[type="submit"].gate-success:disabled { opacity: 1; cursor: default; }
+
+/* ---- App: staggered entrance ---- */
+body.app-entering header { animation: enter-down 0.45s ease-out backwards; }
+/* The tabs bar is sticky, so it only fades: no transform on a sticky box. */
+body.app-entering .tabs { animation: enter-fade 0.45s ease-out 0.12s backwards; }
+
+/* While the first load runs, a shimmer skeleton stands in for the section (the numbers would only show 0 for a second). It is
+   its own box (::after of .page), so when loading ends it simply goes and the real blocks rise in. The sections are display:none
+   meanwhile, and app.js ends the loading state BEFORE it draws the section, so a chart is never sized inside a hidden box. */
+body.app-loading .page > .section { display: none; }
+body.app-loading .page::after {
+  content: "";
+  height: 340px;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  background-repeat: no-repeat, repeat;
+  background-size: 60% 100%, 100% 100%;
+  background-image:
+    linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+    repeating-linear-gradient(to bottom, transparent 0 14px, var(--surface-2) 14px 30px, transparent 30px 46px);
+  animation: skeleton-shimmer 1.3s linear infinite;
+}
+
+/* When loading ends the section's blocks (toolbar, tiles, cards ...) rise in, ONE AFTER ANOTHER (about a fifth of a second apart, so each
+   is seen arriving). This starts the moment .app-loading goes, because that is when the selector begins to match. Each block's
+   own numbers and charts start when it appears: they read this delay back (landingDelayMs, core.js), so keep the delays in this
+   list and ENTER_LINGER_MS (app.js, longer than the last block plus its charts) in step. The 4th Overview block is a usually empty note,
+   so it gets a short gap. */
+body.app-entering:not(.app-loading) .page > .section:not(.hidden) > * { animation: enter-up 0.5s ease-out backwards; }
+body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(2) { animation-delay: 0.22s; }
+body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(3) { animation-delay: 0.44s; }
+body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(4) { animation-delay: 0.56s; }
+body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(5) { animation-delay: 0.68s; }
+body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(6) { animation-delay: 0.95s; }
+body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(7) { animation-delay: 1.22s; }
+body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(n+8) { animation-delay: 1.5s; }
+
+/* ---- Tab slide (app.js playTabSlide): the new section comes in from the side of the tab that was pressed ----
+   Uses the individual `translate` property, not `transform`: it composes with any transform already on an element and never changes
+   layout. */
+@keyframes tab-slide-from-right { from { translate: 100vw 0; } }
+@keyframes tab-slide-from-left  { from { translate: -100vw 0; } }
+body.tab-slide-right .page > .section:not(.hidden) { animation: tab-slide-from-right 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+body.tab-slide-left  .page > .section:not(.hidden) { animation: tab-slide-from-left  0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+/* The slide starts a whole screen away, so for its 0.5s the page would be one screen wider than the phone. `clip` cuts that off
+   without becoming a scroll container, so the sticky tabs keep sticking. Only while a slide plays. */
+body.tab-slide-left #app, body.tab-slide-right #app { overflow-x: clip; }
+
+/* ---- Percentage bars (Explore's lists) grow from empty, on the landing and when a tab slides in ----
+   Only `width` is animated, on a bar 8px high, so nothing around it moves. On the landing they wait for the section to rise in; during a
+   slide they start at once (the slide class lasts only 0.6s, so the growth must fit inside it). */
+@keyframes bar-grow { from { width: 0; } }
+body.app-entering:not(.app-loading) .bar-fill { animation: bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; }
+body.tab-slide-left .bar-fill, body.tab-slide-right .bar-fill { animation: bar-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* Respect people who ask their OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  body.app-entering *,
+  body.tab-slide-left *, body.tab-slide-right *,
+  body.app-loading .page::after { animation: none !important; }
+  #gate, #gate .card { transition: none; }
+  #gate.gate-leaving { transform: none; opacity: 0; }
+  /* No blinking: the error just shows as a steady red button until app.js clears it. */
+  #gate button[type="submit"].gate-error { animation: none; background: #e11d1d; }
+  #gate button[type="submit"].gate-success { animation: none; background: #047857; }
+}

@@ -9,6 +9,29 @@ function setHeroTiles(prefix, s) {
   $(prefix + "-balance-tile").classList.toggle("negative", s.balance < 0);
 }
 
+// Count-up (the landing and a tab slide): the tile numbers run from 0 to their value over COUNT_UP_MS, each starting when its block appears. The
+// final text is put back exactly as it was. Skipped for people who ask their OS for less motion.
+const COUNT_UP_MS = 1100;
+function countUpNumbers(root) {
+  if (!root || prefersReducedMotion()) return;
+  root.querySelectorAll(".hero-tile .value, .tile .value").forEach((el) => {
+    const finalText = el.textContent;
+    const target = parseMoney(finalText);   // money-format.js
+    if (!target) return;                    // a 0 has nowhere to count to
+    let shown = formatMoney(0);
+    el.textContent = shown;
+    const start = performance.now() + landingDelayMs(el);   // core.js: on the landing each block's numbers wait for its turn
+    const step = (now) => {
+      if (el.textContent !== shown) return;   // something else drew this tile meanwhile (a redraw, or a newer count): it wins
+      const t = Math.min(Math.max((now - start) / COUNT_UP_MS, 0), 1);   // clamped: a frame's own time can be a hair before `start`
+      shown = t < 1 ? formatMoney(Math.round(target * (1 - Math.pow(1 - t, 4)))) : finalText;   // easeOutQuart, like Chart.js
+      el.textContent = shown;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 // A list of "label ... amount" rows, each with a bar showing its share of `total`. `tone` is "credit" (green) or
 // "expense" (red). Rows with nothing in them are the caller's business to leave out.
 function barList(items, total, tone) {

@@ -64,6 +64,9 @@
   const boxes = [...document.querySelectorAll(".filter-input")];
   boxes.forEach(attach);
 
+  // A page that draws filter boxes after load (the Accounts page's All tab header) calls this for the new ones.
+  window.attachFilterClear = (root) => root.querySelectorAll(".filter-input").forEach((el) => { if (!el.filterClearButton) attach(el); });
+
   document.addEventListener("input", (e) => e.target.filterClearButton && sync(e.target));
   document.addEventListener("change", (e) => e.target.filterClearButton && sync(e.target));
   // Back / forward can restore what was typed without any event.

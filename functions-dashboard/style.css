@@ -112,6 +112,14 @@ button {
   box-shadow: 0 6px 14px -6px rgba(16,185,129,0.5);
 }
 button:hover { opacity: 0.92; }
+/* Hover zoom on this page. The shared ../button-zoom.css grows every button 1.18x (and presses at 1.1x), which suits the Accounts page's
+   small buttons but is far too much here: the tabs are 380px wide (+70px) and the full-width form buttons up to 1100px (+200px). So one
+   gentle level (1.06x) for everything, and a smaller one (1.02x) for wide controls. `body` carries the value, not :root, because
+   button-zoom.css sets :root and a value on the nearest ancestor wins whatever the load order. The press is half the hover zoom, so it
+   is never bigger than the hover (the shared 1.1x would be). Reduced motion still switches all of it off (button-zoom.css). */
+body { --button-zoom: 1.06; }
+.tab, form > button, .inv-choice { --button-zoom: 1.02; }
+body :is(button:not(.table-jump-btn), .header-link-btn, .banner-btn):active:not(:disabled) { scale: calc(1 + (var(--button-zoom) - 1) * 0.5); }
 button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); box-shadow: none; }
 
 .status { font-size: 0.85rem; min-height: 1.2em; }
@@ -159,11 +167,14 @@ th { color: var(--muted); font-weight: 600; }
 
 .hidden { display: none !important; }
 
-.santha-amount-cell { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.santha-amount-input { width: 80px; min-height: 34px; padding: 6px 8px; }
-.santha-amount-save { padding: 6px 10px; min-height: 34px; font-size: 0.82rem; transition: transform 0.08s ease, opacity 0.15s ease; }
-.santha-amount-save:active:not(:disabled) { transform: scale(0.93); }   /* visible "pressed" reaction */
-.santha-amount-save:disabled { opacity: 0.6; cursor: progress; }
+/* The two price cells stay real table cells (display:flex on a <td> pulls it out of the table, so the second price column would drop under the first). */
+.santha-amount-cell, .mudi-amount-cell { white-space: nowrap; }
+.santha-amount-cell > *, .mudi-amount-cell > * { display: inline-block; vertical-align: middle; }
+.santha-amount-cell > * + *, .mudi-amount-cell > * + * { margin-left: 6px; }
+.santha-amount-input, .mudi-amount-input { width: 80px; min-height: 34px; padding: 6px 8px; }
+.santha-amount-save, .mudi-amount-save { padding: 6px 10px; min-height: 34px; font-size: 0.82rem; transition: transform 0.08s ease, opacity 0.15s ease; }
+.santha-amount-save:active:not(:disabled), .mudi-amount-save:active:not(:disabled) { transform: scale(0.93); }   /* visible "pressed" reaction */
+.santha-amount-save:disabled, .mudi-amount-save:disabled { opacity: 0.6; cursor: progress; }
 .fund-title-cell { display: flex; align-items: center; gap: 6px; }   /* Admin > Fund Collections (funds.js) */
 .fund-title-input { min-width: 180px; min-height: 34px; padding: 6px 8px; }
 .fund-rename, .fund-delete { padding: 6px 10px; min-height: 34px; font-size: 0.82rem; }
