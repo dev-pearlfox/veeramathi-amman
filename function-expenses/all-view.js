@@ -23,12 +23,18 @@ const ALL_VIEW = "all";
 // Between தலைக்கட்டு வரி and குறிப்பு come the payment columns, one per person tab (all-payments.js allPayCols: they change with the
 // function's tabs and funds), so the columns are a function, not a constant.
 const ALL_COLS_BEFORE_PAY = [
-  ["sno", "S.No", 60], ["roll", "Roll No.", 80], ["name", "பெயர்", 220], ["nameEn", "English Name", 190],
+  ["sno", "S.No", 46], ["roll", "Roll No.", 60], ["name", "பெயர்", 220], ["nameEn", "English Name", 190],
   ["place", "Home Address", 150], ["postal", "Postal Address", 130], ["mobile", "மொபைல் எண்", 140],
   ["santha", "தலைக்கட்டு வரி", 130],
 ];
-const ALL_NOTE_COL = ["note", "குறிப்பு", 80];
-const allCols = () => [...ALL_COLS_BEFORE_PAY, ...allPayCols(), ALL_NOTE_COL];
+const ALL_NOTE_COL = ["note", "குறிப்பு", 56];   // compact (owner, 14 Dec): the word needs ~39px + 12px padding, the note button 28px (33px zoomed)
+// On a phone the three pinned columns (S.No, Roll No., பெயர்) must leave room for the payment columns: at 220px the name alone took 326 of the 340px frame at 390px
+// wide and nothing else could be seen (14 Dec audit, owner-approved). The name box shows an ellipsis when it is cut; the full name is on the Members page.
+const ALL_NAME_PHONE_PX = 104;
+const allOnPhone = window.matchMedia("(max-width: 600px)");
+const allColsBeforePay = () => ALL_COLS_BEFORE_PAY.map((c) => (c[0] === "name" && allOnPhone.matches ? [c[0], c[1], ALL_NAME_PHONE_PX] : c));
+const allCols = () => [...allColsBeforePay(), ...allPayCols(), ALL_NOTE_COL];
+allOnPhone.addEventListener("change", () => { if (incomeView === ALL_VIEW) renderAllView(); });   // a rotated phone or a resized window: widths and pinned offsets again
 
 const allButtonHtml = () =>
   `<button type="button" class="members-toggle income-btn ${incomeView === ALL_VIEW ? "active" : ""}" data-income="${ALL_VIEW}">All</button>`;
@@ -92,9 +98,9 @@ const ALL_SANTHA_CHOICES = [["", "அனைத்தும்"], ["paid", "ச�
 function allFilterCell([key, label]) {
   if (ALL_NO_FILTER.includes(key)) return "<td></td>";
   const aria = `aria-label="Filter by ${label}"`;
-  if (key === "santha") {
-    const options = ALL_SANTHA_CHOICES.map(([value, text]) => `<option value="${value}"${allFilters.santha === value ? " selected" : ""}>${text}</option>`).join("");
-    return `<td><select class="filter-input" data-filter="santha" ${aria}>${options}</select></td>`;
+  if (key === "santha" || (key.startsWith(PAY_COL_PREFIX) && isFixedKind(key.slice(PAY_COL_PREFIX.length)))) {   // the two tick columns: all / paid / unpaid
+    const options = ALL_SANTHA_CHOICES.map(([value, text]) => `<option value="${value}"${allFilters[key] === value ? " selected" : ""}>${text}</option>`).join("");
+    return `<td><select class="filter-input" data-filter="${key}" ${aria}>${options}</select></td>`;
   }
   const numeric = key === "sno" || key === "mobile" || key.startsWith(PAY_COL_PREFIX) ? ' inputmode="numeric"' : "";
   return `<td><input type="text" class="filter-input" data-filter="${key}" placeholder="Filter" ${aria}${numeric} value="${escapeHtml(allFilters[key] || "")}" /></td>`;
@@ -110,7 +116,7 @@ function allRowMatches(p, e) {
   const has = (key, text, clean = allText) => !f[key] || clean(text).includes(clean(f[key]).trim());
   return has("sno", p.member_no) && has("roll", rollText(p)) && has("name", p.name) && has("nameEn", p.name_en) &&
     has("place", p.place) && has("postal", Object.values(p.postal_address ?? {}).join(" ")) && has("mobile", formatMobile(p.mobile), allSquash) &&
-    allPayCols().every(([key]) => has(key, paymentTotal(p, key.slice(PAY_COL_PREFIX.length)) || "")) &&
+    allPayCols().every(([key]) => { const kind = key.slice(PAY_COL_PREFIX.length), total = paymentTotal(p, kind); return isFixedKind(kind) ? payTickMatches(f[key], total) : has(key, total || ""); }) &&
     (f.santha !== "paid" || !!e.santha_checked) && (f.santha !== "unpaid" || (thal && !e.santha_checked));
 }
 

@@ -9,10 +9,24 @@
 //   - clearing the box sets the line's amount to 0; it never deletes a line (a receipt number or note may live on it).
 //   - the receipt icon beside each amount (receipt-icon.js) opens the receipt box for that person's ONE line in that tab; the receipt number typed
 //     there is saved on the line (income_entries.receipt_no), so it also shows in the tab. With two or more lines the icon stays off.
+// A tab of a FIXED price is not typed but ticked, like the தலைக்கட்டு வரி: the பௌர்ணமி / முடி காணிக்கை column is a tick box beside the price the admin set on the
+//   Dashboard (functions.mudi_kanikai_amount, 201 until set). Ticking stores a line with that amount (and the next receipt number, receipt-settings.js) and
+//   opens the receipt box; unticking sets the line to 0 (the line stays). Two or more lines in that tab: a ticked, locked box (change them in the tab).
 // Nothing here touches the தலைக்கட்டு வரி (that is the ledger sheet's tick box).
 
 const PAY_COL_PX = 140;   // an amount up to 99,99,999 fits; four of these keep the whole All table inside a 1920px screen
+const FIXED_COL_PX = 112;   // a tick-box column (முடி காணிக்கை, see FIXED_PRICE_FIELD): tick 18 + price up to 5 digits + receipt icon 26 + gaps (owner, 14 Dec: compact)
 const PAY_COL_PREFIX = "pay:";
+
+// Tabs whose money is a fixed price, shown as a tick box: tab key -> [the functions column holding the price, price while that column is empty].
+const FIXED_PRICE_FIELD = { pournami: ["mudi_kanikai_amount", 201] };
+const isFixedKind = (kindKey) => kindKey in FIXED_PRICE_FIELD;
+function fixedPrice(kindKey) {
+  const [field, fallback] = FIXED_PRICE_FIELD[kindKey];
+  return Number(functionsList.find((f) => f.id === selectedFunctionId)?.[field] ?? fallback);
+}
+// The column's filter box is "all / paid / unpaid" (like the தலைக்கட்டு வரி one): does a person who paid `total` in that tab pass it?
+const payTickMatches = (filter, total) => !filter || (filter === "paid") === (total > 0);
 
 // { funcId, rows: [{ id, kind, roll_no, amount, receipt_no, received_on }] of that function, byKey: "kind|roll" -> rows }: the last fetch.
 let allPay = { funcId: null, rows: [], byKey: new Map() };
@@ -20,7 +34,7 @@ const allPaySaveTimers = {};   // "personId|kind" -> { timer, personId, kind, fu
 
 // The tabs of the selected function that have a Roll No. column and are not switched off for it (tab-manage.js).
 const payKinds = () => [...visibleIncomeKinds(selectedFunctionId), ...fundKindsOf(selectedFunctionId)].filter((k) => k.columns.some((c) => c.field === "roll"));
-const allPayCols = () => payKinds().map((k) => [PAY_COL_PREFIX + k.key, k.label, PAY_COL_PX]);
+const allPayCols = () => payKinds().map((k) => [PAY_COL_PREFIX + k.key, k.label, FIXED_PRICE_FIELD[k.key] ? FIXED_COL_PX : PAY_COL_PX]);
 
 const payRollKey = (roll) => String(roll ?? "").trim().toLowerCase();
 const payMapKey = (kindKey, roll) => `${kindKey}|${payRollKey(roll)}`;
@@ -43,10 +57,22 @@ function payCellHtml(person, colKey) {
   const lines = paymentsOf(person, kindKey), total = paymentTotal(person, kindKey);
   const label = payKinds().find((k) => k.key === kindKey)?.label ?? "";
   const many = lines.length > 1;
+  if (isFixedKind(kindKey)) return fixedCellHtml(person, kindKey, label, lines, total);
   const readonly = many ? ` readonly title="${lines.length} payments: change them in the ${escapeHtml(label)} tab"` : "";
   const waiting = allPay.funcId !== selectedFunctionId ? " disabled" : "";   // not fetched yet (or could not be): nothing typed here could be matched to a line
   const icon = receiptIconButton(!waiting && lines.length === 1 && total > 0, `${displayName(person)} (${label})`, ` data-pay-kind="${escapeHtml(kindKey)}"`);
   return `<td><div class="cell-flex pay-flex"><input type="text" class="pay-input${many ? " pay-many" : ""}" data-pay="${escapeHtml(kindKey)}" inputmode="numeric" ${ariaLabelAttr(label, displayName(person))} value="${total ? formatMoney(total) : ""}"${readonly}${waiting} />${icon}</div></td>`;
+}
+
+// The tick-box cell of a fixed-price tab: [tick] [price, faded until ticked] [receipt icon], the same look as the தலைக்கட்டு வரி cell.
+function fixedCellHtml(person, kindKey, label, lines, total) {
+  const price = fixedPrice(kindKey), many = lines.length > 1, paid = total > 0, waiting = allPay.funcId !== selectedFunctionId;
+  const who = `${displayName(person)} (${label})`;
+  const hint = many ? `${lines.length} payments: change them in the ${label} tab` : !price ? "Set the price on the Dashboard first (Admin)" : "";
+  const off = waiting || many || !price;
+  const icon = receiptIconButton(!waiting && lines.length === 1 && paid, who, ` data-pay-kind="${escapeHtml(kindKey)}"`);
+  return `<td><div class="santha-cell pay-flex"><input type="checkbox" class="pay-check${many ? " pay-many" : ""}" data-pay="${escapeHtml(kindKey)}" ${ariaLabelAttr(label, displayName(person))}${paid ? " checked" : ""}${off ? " disabled" : ""}${hint ? ` title="${escapeHtml(hint)}"` : ""} />` +
+    `<span class="pay-fixed${paid ? "" : " faded"}">${formatMoney(paid ? total : price)}</span>${icon}</div></td>`;
 }
 
 // ---------- Fetching ----------
@@ -95,20 +121,23 @@ async function storePayment(personId, kindKey, funcId, text) {
   const amount = parseMoney(text), lines = paymentsOf(person, kindKey);
   if (lines.length > 1) return;   // the box is read-only then; nothing to save
   const stamp = new Date().toISOString();
-  let error = null;
+  let error = null, receiptNo = "";
   if (lines.length === 1) {
     if (Number(lines[0].amount) === amount) return;
-    ({ error } = await trackedSave(client.from("income_entries").update({ amount, updated_at: stamp }).eq("id", lines[0].id)));
-    if (!error) lines[0].amount = amount;
+    receiptNo = Number(lines[0].amount) > 0 || lines[0].receipt_no ? "" : takeReceiptNumber();   // the line's first money and no number yet: the next receipt number (receipt-settings.js)
+    ({ error } = await trackedSave(client.from("income_entries").update({ amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp }).eq("id", lines[0].id)));
+    if (!error) { lines[0].amount = amount; if (receiptNo) lines[0].receipt_no = receiptNo; }
   } else if (amount > 0) {
-    const line = { id: crypto.randomUUID(), function_id: funcId, kind: kindKey, roll_no: String(rollText(person)), name: person.name ?? "", name_en: person.name_en ?? "", phone: person.mobile ?? "", amount, updated_at: stamp };
+    receiptNo = takeReceiptNumber();
+    const line = { id: crypto.randomUUID(), function_id: funcId, kind: kindKey, roll_no: String(rollText(person)), name: person.name ?? "", name_en: person.name_en ?? "", phone: person.mobile ?? "", amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp };
     ({ error } = await trackedSave(client.from("income_entries").upsert(line, { onConflict: "id" })));
     if (!error) {
       const key = payMapKey(kindKey, line.roll_no);
-      allPay.byKey.set(key, [{ id: line.id, kind: kindKey, roll_no: line.roll_no, amount, receipt_no: "", received_on: null }]);
+      allPay.byKey.set(key, [{ id: line.id, kind: kindKey, roll_no: line.roll_no, amount, receipt_no: receiptNo, received_on: null }]);
       allPay.rows.push(allPay.byKey.get(key)[0]);
     }
   } else return;   // nothing typed, nothing stored
+  if (error && receiptNo) giveBackReceiptNumber(receiptNo);   // not saved, so that number was not used
   setStatus("sheet-status", error ? "Error saving: " + error.message : "", !!error);
   if (error) return;
   incomeLoadedFor = null;   // income.js: that tab must read its lines again the next time it is opened
@@ -171,13 +200,54 @@ function savePayReceipt(line, number) {
   }).catch((e) => setStatus("sheet-status", "Error saving the receipt number: " + (e?.message ?? e), true));
 }
 
-allPayBody.addEventListener("click", async (e) => {
-  const button = e.target.closest?.(".receipt-btn[data-pay-kind]");
-  if (!button || button.disabled || incomeView !== ALL_VIEW) return;
-  const personId = button.closest("tr").dataset.person, kindKey = button.dataset.payKind, funcId = selectedFunctionId;
-  flushPaySaves();   // an amount typed a moment ago is stored first, so the receipt shows it
+// Opens the receipt box of a person's ONE paid line in a tab, once everything typed or ticked a moment ago is stored (so the box shows it and its receipt number).
+async function openPaymentReceipt(personId, kindKey, undo = null) {
+  const funcId = selectedFunctionId;
+  flushPaySaves();
   await (payQueues[`${personId}|${kindKey}`] ?? Promise.resolve());
   const person = people.find((p) => p.id === personId), lines = person ? paymentsOf(person, kindKey) : [];
   if (funcId !== selectedFunctionId || lines.length !== 1 || !(Number(lines[0].amount) > 0)) return;
-  openReceiptBox(payReceiptRow(person, kindKey, lines[0]));
+  openReceiptBox(payReceiptRow(person, kindKey, lines[0]), undo);
+}
+
+allPayBody.addEventListener("click", (e) => {
+  const button = e.target.closest?.(".receipt-btn[data-pay-kind]");
+  if (!button || button.disabled || incomeView !== ALL_VIEW) return;
+  openPaymentReceipt(button.closest("tr").dataset.person, button.dataset.payKind);
 });
+
+// A fixed-price tick box (பௌர்ணமி / முடி காணிக்கை) was ticked or unticked: the price is stored (or 0), the icon follows, and a tick opens the receipt box, like the தலைக்கட்டு வரி.
+allPayBody.addEventListener("change", (e) => {
+  const box = e.target.closest?.(".pay-check");
+  if (!box || incomeView !== ALL_VIEW) return;
+  const cell = box.closest(".pay-flex"), personId = box.closest("tr").dataset.person, kindKey = box.dataset.pay;
+  cell.querySelector(".pay-fixed").classList.toggle("faded", !box.checked);
+  setReceiptIcon(cell.querySelector(".receipt-btn"), box.checked);
+  const person = people.find((p) => p.id === personId), before = person && paymentsOf(person, kindKey)[0], lineBefore = before ? { ...before } : null;   // the line as it was before this tick
+  savePayment(personId, kindKey, selectedFunctionId, box.checked ? String(fixedPrice(kindKey)) : "");
+  if (box.checked) openPaymentReceipt(personId, kindKey, () => undoPaymentTick(personId, kindKey, selectedFunctionId, lineBefore));
+});
+
+// Cancel in the receipt box after a tick: a line this tick created is deleted; a line that was already there (ticked before, then unticked) goes back to 0 with the number it had.
+// The number the counter handed out goes back to the counter. Queued after the tick's own save, so it sees the line that save made.
+function undoPaymentTick(personId, kindKey, funcId, lineBefore) {
+  const key = `${personId}|${kindKey}`;
+  payQueues[key] = (payQueues[key] ?? Promise.resolve()).then(async () => {
+    const person = people.find((p) => p.id === personId), line = person && allPay.funcId === funcId ? paymentsOf(person, kindKey)[0] : null;
+    if (!line) return;
+    const keptNumber = lineBefore?.receipt_no ?? "", takenNumber = keptNumber ? "" : (line.receipt_no ?? "");
+    let error;
+    if (!lineBefore) {
+      ({ error } = await trackedSave(client.from("income_entries").delete().eq("id", line.id)));
+      if (!error) setAllPayments(funcId, allPay.rows.filter((r) => r.id !== line.id));
+    } else {
+      ({ error } = await trackedSave(client.from("income_entries").update({ amount: 0, receipt_no: keptNumber, updated_at: new Date().toISOString() }).eq("id", line.id)));
+      if (!error) { line.amount = 0; line.receipt_no = keptNumber; }
+    }
+    setStatus("sheet-status", error ? "Error taking the payment back: " + error.message : "", !!error);
+    if (error) return;
+    if (takenNumber) giveBackReceiptNumber(takenNumber);
+    incomeLoadedFor = null;
+    if (incomeView === ALL_VIEW && allPay.funcId === funcId) renderAllView();
+  }).catch((e) => setStatus("sheet-status", "Error taking the payment back: " + (e?.message ?? e), true));
+}

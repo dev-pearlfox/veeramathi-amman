@@ -1,12 +1,16 @@
 // The "Send receipt" box. Ticking a member's தலைக்கட்டு வரி box (app.js) opens it; nothing is sent by itself, so a mis-tap
 // never messages anybody. The receipt is a picture (receipt-image.js), shown here as a preview, and from the box the clerk can:
-//   - WhatsApp: sends the PICTURE only, no text. A phone/tablet opens its share sheet (pick WhatsApp, then the member);
-//     a laptop copies the picture and opens that member's WhatsApp chat: click the message box, Ctrl+V, Send.
+//   - WhatsApp: sends the PICTURE only, no text. It copies the picture and opens that member's WhatsApp chat (https://wa.me/<number>), on a laptop and on a
+//     phone alike: click / long-press the message box, Paste, Send. The chat opens for ANY number on WhatsApp, saved in the phone's contacts or not
+//     (owner, 14 Dec). The phone's share sheet is NOT used: it only lists saved contacts, so an unsaved number could not be picked there.
 //     (A WhatsApp link can never attach a picture by itself; this is the closest a web page can get without a paid backend.)
 //   - Save image: saves the PNG (into the chosen Receipt folder when there is one, see receipt-folder.js; else a normal download).
-//     WhatsApp, Print and SMS save the picture too (same place: the folder, else Downloads), once per picture, so a clerk never has to remember.
+//     WhatsApp and Print save the picture too (same place: the folder, else Downloads), once per picture, so a clerk never has to remember.
 //   - Print receipt: the browser's print dialog, printing that same picture on an A5 page.
-//   - SMS: opens the messages app with a short text (a laptop has no SMS app).
+//   - Save and close: saves the picture and closes the box; the payment and its receipt number stay.
+//   - Cancel: takes the payment back, when this box was opened by the tick that made it (openReceiptBox(tr, undo): app.js santhaTicked, all-payments.js).
+//     Opened from a receipt icon (an old payment), or after the receipt was sent / printed / saved, there is nothing to take back and the button reads Close.
+//     Esc and a click outside the card just close, keeping the payment (never a silent undo).
 // Loaded BEFORE app.js, after receipt-image.js and receipt-folder.js. It reads app.js globals (functionsList, selectedFunctionId) only when a tick
 // happens, never at load. Needs formatMoney (money-format.js). Styles: receipt.css.
 
@@ -28,21 +32,24 @@ function receiptDetails(tr) {
 
 // 98765 43210 or 098765... or +91... all become 919876543210 (digits only, with the country code), "" if it cannot be a number.
 function receiptPhone(raw) {
+  if (/^\s*\+/.test(raw)) {   // "+971501234567": the number carries its own country code (any country), so it is used as it is
+    const full = String(raw).replace(/\D/g, "");
+    return full.length >= 8 ? full : "";
+  }
   const digits = String(raw).replace(/\D/g, "").replace(/^0+/, "");
   if (digits.length === 10) return `91${digits}`;
   return digits.length >= 11 ? digits : "";
 }
 
-// Tamil letters take more room in an SMS (70 characters each), so the SMS is short.
-const receiptSms = (d) =>
-  `ஸ்ரீ வீரமாத்தி அம்மன் துணை. ${d.name}, ${d.title || "தலைக்கட்டு வரி"} ரூ.${formatMoney(d.amount)} பெற்றோம்.${d.receipt ? ` இரசீது எண் ${d.receipt}.` : ""} நன்றி.`;
-
 // ---------- the box ----------
 let receiptBox = null, receiptRow = null, receiptData = null;
+let receiptDupTimer = null;
+let receiptOpener = null;   // the control that had the keyboard focus when the box opened; closing hands the focus back to it
 let receiptFolderNote = "";   // "Saved in the Receipts folder." shown with whatever else the status says
 let receiptBlobPromise = null, receiptImgUrl = "";   // the picture for the details in the box right now
+let receiptUndo = null;   // what Cancel does: takes back the tick that opened the box (null: nothing to take back, the button reads Close)
+let receiptHandedOut = false;   // WhatsApp, Print or a save was pressed in this box: the receipt exists now, so Cancel can no longer take the payment back
 let receiptKept = false;   // this picture is already saved (folder or Downloads): the other buttons need not save it again
-let receiptFile = null;   // the same picture as a File, ready BEFORE the click so the share sheet can be opened in the click itself
 let receiptStatusText = "", receiptStatusIsError = false;
 
 const receiptEl = (id) => receiptBox.querySelector(`#${id}`);
@@ -75,36 +82,21 @@ async function filePictureInFolder() {
 // Draws the picture again for the current details (on open, and each time the receipt number changes).
 function refreshReceiptImage() {
   const mine = receiptBlobPromise = renderReceiptBlob(receiptData);
-  receiptFile = null;
   receiptKept = false;   // a changed receipt number draws a new picture, which has not been saved yet
   mine.then((blob) => {
     if (mine !== receiptBlobPromise) return;   // a newer picture is already on its way
-    receiptFile = new File([blob], receiptFileName(), { type: "image/png" });
     if (receiptImgUrl) URL.revokeObjectURL(receiptImgUrl);
     receiptImgUrl = URL.createObjectURL(blob);
     receiptEl("receipt-img").src = receiptImgUrl;
   }).catch((err) => { if (mine === receiptBlobPromise) setReceiptStatus(err.message, true); });
 }
 
-// Phone/tablet: the share sheet. Laptop: copy the picture and open the member's chat. Either way the clerk presses Send.
-// The share sheet, the copy and the new tab only work in the moment right after the click, so they come FIRST and nothing is awaited
-// before them. (Filing the picture in the Receipt folder used to come first: its permission check or prompt used that moment up, and
-// WhatsApp then opened on the right number with no picture to send.) The folder save follows.
+// Copy the picture and open the member's chat; either way the clerk presses Send. The copy and the new tab only work in the moment right after the click,
+// so they come FIRST and nothing is awaited before them. (Filing the picture in the Receipt folder used to come first: its permission check or prompt used that
+// moment up, and WhatsApp then opened on the right number with no picture to send.) The folder save follows.
 async function sendReceiptOnWhatsApp() {
   const blobPromise = receiptBlobPromise;
   const touchDevice = window.matchMedia("(pointer: coarse)").matches;
-  if (touchDevice) {
-    const file = receiptFile ?? new File([await blobPromise], receiptFileName(), { type: "image/png" });   // the await only runs if the click beat the drawing
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file] });
-        await keepReceiptCopy();
-        return;
-      } catch (err) {
-        if (err.name === "AbortError") { await keepReceiptCopy(); return; }   // the clerk closed the share sheet: nothing went wrong
-      }
-    }
-  }
   let copied = true;
   try {
     // The picture's promise goes in as it is (Chrome and Safari both accept that), so no await sits between the click and the copy.
@@ -116,8 +108,10 @@ async function sendReceiptOnWhatsApp() {
   const tab = window.open(`https://wa.me/${receiptPhone(receiptData.mobile)}`, "_blank");
   if (tab) tab.opener = null;
   if (!tab) setReceiptStatus("The browser blocked the WhatsApp tab. Allow pop-ups for this site, then press WhatsApp again.", true);
-  else if (copied) setReceiptStatus("Receipt picture copied. In the WhatsApp chat that just opened, click the message box, press Ctrl+V (Cmd+V on a Mac), then Send.");
-  else setReceiptStatus("Could not copy the picture, so it was saved instead. In the WhatsApp chat that just opened, attach it with the clip icon, then Send.");
+  else if (copied) setReceiptStatus(touchDevice
+    ? "Receipt picture copied. In the WhatsApp chat that just opened, touch and hold the message box, choose Paste, then Send."
+    : "Receipt picture copied. In the WhatsApp chat that just opened, click the message box, press Ctrl+V (Cmd+V on a Mac), then Send.");
+  else setReceiptStatus("Could not copy the picture, so it was saved instead. In the WhatsApp chat that just opened, attach it with the clip (+) icon, then Send.");
   await keepReceiptCopy();
 }
 
@@ -133,8 +127,8 @@ async function saveReceiptImage() {
   setReceiptStatus(receiptStatusText, receiptStatusIsError);
 }
 
-// What WhatsApp, Print and SMS call: save the picture unless it already is.
-const keepReceiptCopy = () => (receiptKept ? Promise.resolve() : saveReceiptImage());
+// What WhatsApp and Print call: save the picture unless it already is.
+const keepReceiptCopy = () => (receiptKept || !receiptData?.receipt ? Promise.resolve() : saveReceiptImage());   // never a copy without a receipt number
 
 // The picture itself goes in the print-only block, on its own A5 page; the browser's dialog also has "Save as PDF".
 async function printReceipt() {
@@ -148,6 +142,20 @@ async function printReceipt() {
   window.print();
 }
 
+// The box is modal (aria-modal), so Tab and Shift+Tab go round its own controls instead of wandering off into the page behind it.
+// Disabled buttons (no receipt number yet) and the hidden folder row are skipped.
+function keepFocusInReceiptBox(e) {
+  if (e.key !== "Tab") return;
+  const card = receiptBox.querySelector(".receipt-card");
+  const stops = [...card.querySelectorAll("input, button")].filter((el) => !el.disabled && el.offsetParent !== null);
+  if (!stops.length) return;
+  const first = stops[0], last = stops[stops.length - 1], now = document.activeElement;
+  if (!card.contains(now) || (e.shiftKey && now === first) || (!e.shiftKey && now === last)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  }
+}
+
 function buildReceiptBox() {
   receiptBox = document.createElement("div");
   receiptBox.className = "receipt-box hidden";
@@ -158,32 +166,37 @@ function buildReceiptBox() {
       <label class="receipt-field">இரசீது எண் <input type="text" id="receipt-no" inputmode="numeric" /></label>
       <div class="receipt-preview"><img id="receipt-img" alt="Receipt preview" /></div>
       <p class="receipt-status" id="receipt-status" role="status" aria-live="polite"></p>
+      <p class="receipt-status error" id="receipt-dup" role="status" aria-live="polite"></p>
       <div class="receipt-folder" id="receipt-folder-row" hidden>
         <span>Receipts save loose in Downloads. Pick a folder named Receipts once (press New Folder in the window).</span>
         <button type="button" id="receipt-folder-pick" class="secondary">Choose Receipts folder</button>
       </div>
+      <p class="receipt-note">Nothing is sent from here by itself: WhatsApp opens with everything ready, and you press Send. Each button also saves the receipt picture. <span id="receipt-cancel-note">Cancel takes this payment back (until you send, print or save the receipt).</span></p>
       <div class="receipt-actions">
         <button type="button" id="receipt-wa" class="receipt-wa">WhatsApp</button>
         <button type="button" id="receipt-print">Print receipt</button>
         <button type="button" id="receipt-save" class="secondary">Save image</button>
-        <button type="button" id="receipt-sms" class="secondary">SMS</button>
-        <button type="button" id="receipt-close" class="secondary">Not now</button>
+        <button type="button" id="receipt-save-close" class="secondary">Save and close</button>
+        <button type="button" id="receipt-close" class="secondary">Cancel</button>
       </div>
-      <p class="receipt-note">Nothing is sent from here by itself: WhatsApp and SMS open with everything ready, and you press Send. Each button also saves the receipt picture.</p>
     </div>`;
   document.body.appendChild(receiptBox);
 
-  receiptEl("receipt-close").addEventListener("click", closeReceiptBox);
-  receiptBox.addEventListener("mousedown", (e) => { if (e.target === receiptBox) closeReceiptBox(); });
+  receiptEl("receipt-close").addEventListener("click", cancelReceipt);
+  receiptBox.addEventListener("mousedown", (e) => { if (e.target === receiptBox) closeReceiptBox(); });   // outside the card: close only, the payment stays
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !receiptBox.classList.contains("hidden")) closeReceiptBox(); });
+  receiptBox.addEventListener("keydown", keepFocusInReceiptBox);
 
   // Typing the receipt number here fills it into the sheet row too (which saves it), and draws the picture again.
   receiptEl("receipt-no").addEventListener("input", (e) => {
     receiptData.receipt = e.target.value.trim();
+    syncReceiptActions();
     const sheetInput = receiptRow.querySelector('.f-receipt, .f-income[data-field="receipt"]');
     sheetInput.value = receiptData.receipt;
     sheetInput.dispatchEvent(new Event("input", { bubbles: true }));
     refreshReceiptImage();
+    clearTimeout(receiptDupTimer);
+    receiptDupTimer = setTimeout(checkReceiptDuplicate, 400);   // receipt-duplicate.js: not on every key
   });
   // Must be the click's own first step: the folder window only opens right after a click.
   receiptEl("receipt-folder-pick").addEventListener("click", async () => {
@@ -200,10 +213,25 @@ function buildReceiptBox() {
   receiptEl("receipt-wa").addEventListener("click", sendReceiptOnWhatsApp);
   receiptEl("receipt-print").addEventListener("click", printReceipt);
   receiptEl("receipt-save").addEventListener("click", saveReceiptImage);
-  receiptEl("receipt-sms").addEventListener("click", () => {
-    keepReceiptCopy();   // not awaited: opening the messages app does not leave this page
-    window.location.href = `sms:+${receiptPhone(receiptData.mobile)}?&body=${encodeURIComponent(receiptSms(receiptData))}`;
+  receiptEl("receipt-save-close").addEventListener("click", async () => {
+    await keepReceiptCopy();   // the picture is filed first (the box forgets it when it closes); it needs a receipt number, the button is off without one
+    closeReceiptBox();
   });
+  // WhatsApp, Print, Save image and Save and close: from the first press the receipt exists. Its own listener, so the button's own click (the copy of the picture and
+  // the folder window need the click's first moment) is not delayed by anything.
+  ["receipt-wa", "receipt-print", "receipt-save", "receipt-save-close"].forEach((id) => receiptEl(id).addEventListener("click", () => { receiptHandedOut = true; syncCancelButton(); }));
+}
+
+// Cancel takes the payment back only while that is possible: this box was opened by the tick, and nothing was sent, printed or saved yet. Else it is just "Close".
+const receiptCanUndo = () => !!receiptUndo && !receiptHandedOut;
+function syncCancelButton() {
+  receiptEl("receipt-close").textContent = receiptCanUndo() ? "Cancel" : "Close";
+  receiptEl("receipt-cancel-note").hidden = !receiptCanUndo();
+}
+function cancelReceipt() {
+  const undo = receiptCanUndo() ? receiptUndo : null;
+  closeReceiptBox();
+  if (undo) undo();
 }
 
 // The "choose a Receipts folder" row: only while this browser can do it (desktop Chrome / Edge) and no folder is chosen yet.
@@ -212,9 +240,25 @@ async function showFolderPrompt() {
   if (receiptBox) receiptEl("receipt-folder-row").hidden = !needed;
 }
 
-function openReceiptBox(tr) {
+// A receipt without a receipt number must not leave the page (owner decision, 14 Dec): WhatsApp, Print, Save image and Save and close stay off until the
+// number box has something in it. (WhatsApp also needs a usable mobile number, as before.)
+function syncReceiptActions() {
+  const hasNumber = !!receiptData.receipt;
+  const phone = receiptPhone(receiptData.mobile);
+  receiptEl("receipt-wa").disabled = !phone || !hasNumber;
+  receiptEl("receipt-print").disabled = receiptEl("receipt-save").disabled = receiptEl("receipt-save-close").disabled = !hasNumber;
+  if (!hasNumber) setReceiptStatus("Type the இரசீது எண் first. Nothing can be sent, printed or saved without a receipt number.", true);
+  else setReceiptStatus(phone ? "" : "This person has no usable mobile number, so only Print and Save image are available.", !phone);
+}
+
+// `undo` (optional): what Cancel does, given by the tick that opens the box. Without it (a receipt icon) the button just closes.
+function openReceiptBox(tr, undo = null) {
   if (!receiptBox) buildReceiptBox();
+  receiptOpener = document.activeElement;
   receiptRow = tr;
+  receiptUndo = undo;
+  receiptHandedOut = false;
+  syncCancelButton();
   receiptData = receiptDetails(tr);
   const phone = receiptPhone(receiptData.mobile);
   receiptEl("receipt-title").textContent = receiptData.name;
@@ -222,15 +266,18 @@ function openReceiptBox(tr) {
   receiptFolderNote = "";
   receiptEl("receipt-no").value = receiptData.receipt;
   receiptEl("receipt-img").removeAttribute("src");
-  receiptEl("receipt-wa").disabled = receiptEl("receipt-sms").disabled = !phone;
-  setReceiptStatus(phone ? "" : "This person has no usable mobile number, so only Print and Save image are available.", !phone);
+  syncReceiptActions();
   receiptBox.classList.remove("hidden");
   showFolderPrompt();
   refreshReceiptImage();
-  (phone ? receiptEl("receipt-wa") : receiptEl("receipt-print")).focus();
+  checkReceiptDuplicate();   // receipt-duplicate.js: a number from another phone's counter can already be taken
+  (!receiptData.receipt ? receiptEl("receipt-no") : phone ? receiptEl("receipt-wa") : receiptEl("receipt-print")).focus();   // no number yet: the cursor goes to the number box
 }
 
 function closeReceiptBox() {
   receiptBox.classList.add("hidden");
-  receiptRow = receiptData = receiptBlobPromise = receiptFile = null;
+  receiptRow = receiptData = receiptBlobPromise = receiptUndo = null;
+  clearTimeout(receiptDupTimer);
+  if (receiptOpener?.isConnected && receiptOpener !== document.body) receiptOpener.focus({ preventScroll: true });   // a redrawn table has no such control any more: nothing to return to
+  receiptOpener = null;
 }

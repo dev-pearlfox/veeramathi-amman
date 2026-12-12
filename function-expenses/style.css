@@ -913,7 +913,8 @@ table.sheet tr.row-blink-error td input, table.sheet tr.row-blink-error td selec
 
 .santha-cell input[type="checkbox"] { width: 18px; height: 18px; min-height: auto; flex-shrink: 0; }
 
-.santha-amount {
+.santha-amount,
+.pay-fixed {   /* the price beside a tick box: the head tax here, the fixed முடி காணிக்கை price on the All tab (all-payments.js) */
   font-size: 1rem;
   font-weight: 700;
   color: var(--text);
@@ -921,7 +922,8 @@ table.sheet tr.row-blink-error td input, table.sheet tr.row-blink-error td selec
   transition: color 0.15s ease, opacity 0.15s ease;
 }
 
-.santha-amount.faded { color: var(--muted); opacity: 0.45; font-weight: 400; }
+.santha-amount.faded,
+.pay-fixed.faded { color: var(--muted); opacity: 0.45; font-weight: 400; }
 
 /* ---------- Year / function pills ---------- */
 
@@ -1007,6 +1009,10 @@ body.is-compact .sheet-filter-card .pill-row.has-overflow {
    is drawn at 0.7 scale: these sizes are what stays readable after that. Scoped to .title-actions, so the Print button is untouched. */
 .title-actions .members-toggle { font-size: 1.1rem; padding: 9px 20px; min-height: 40px; }
 .title-actions .title-group-label { font-size: 1.2rem; }
+/* The tab pills (All, தலைக்கட்டு, ... செலவு, Next) are many and close together, so they take half of the site-wide hover zoom (button-zoom.css: 1.18, so 1.09; owner, 14 Dec)
+   and a smaller press (it uses 1.1, which would now be bigger than the hover). The hover rule reads --button-zoom, so setting it on the group is enough. */
+.title-actions { --button-zoom: 1.09; }
+.title-actions .members-toggle:active:not(:disabled) { scale: 1.04; }
 /* A little bigger (+15%, owner-approved Heart Logic change): the two function pills in the pinned card and the Print button, Accounts only
    (the Members page uses .members-filter-card, not these). Sizes only: no sticky, scale or collapse rule is touched; syncPillsCardCollapse
    measures the card's real height, so the taller pills are picked up by itself. */
@@ -1303,10 +1309,11 @@ table.members-table td:nth-child(6) input, table.members-table td:nth-child(8) i
 /* Postal Address cell: its town text is display-only (the form in the icon's popup edits it), so it reads like a locked cell. */
 .postal-town { cursor: default; color: var(--muted); background: transparent; border-color: transparent; }   /* same grey as a locked .cell-input */
 .postal-town:focus { outline: none; box-shadow: none; }
-/* Mobile column (7th): a fixed "+91" sits in front of the number, so people type only the 10 digits. Display only: the
-   saved value stays the plain 10 digits. Widths are untouched (HEART LOGIC: literal px columns). */
-table.members-table td:nth-child(7) { position: relative; }
-table.members-table td:nth-child(7)::before {
+/* Mobile column (7th): in the member rows and the add row a country-code button (country-picker.js, country-picker.css) sits in front of the
+   number; its "+91" is India, whose number is stored as the plain 10 digits. In the filter row (the header's second row) a fixed "+91" stays
+   as a label. Widths are untouched (HEART LOGIC: literal px columns). */
+table.members-table thead td:nth-child(7) { position: relative; }
+table.members-table thead td:nth-child(7)::before {
   content: "+91";
   position: absolute;
   left: 14px;
@@ -1316,8 +1323,9 @@ table.members-table td:nth-child(7)::before {
   font-weight: 600;
   pointer-events: none;
 }
-/* Inputs are right-aligned by default; left-align so the digits sit right after the +91. */
-table.members-table td:nth-child(7) input { padding-left: 49px; text-align: left; }
+/* Inputs are right-aligned by default; left-align so the digits sit right after the code. */
+table.members-table td:nth-child(7) input { text-align: left; padding-left: 6px; padding-right: 4px; }   /* the code button takes 46px of the fixed column; this keeps all 10 digits visible */
+table.members-table thead td:nth-child(7) input { padding-left: 49px; }   /* room for the fixed +91 label of the filter box */
 table.members-table thead th:nth-child(3) { font-weight: 800; }
 table.members-table thead th { padding: 4px 3px; }
 

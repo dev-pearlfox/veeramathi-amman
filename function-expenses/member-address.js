@@ -16,9 +16,11 @@
 // its popup is below in this file. Grey outline = no address yet, orange and filled = address saved. `field` is the
 // people column the icon edits: "address" (Home Address) or "postal_address".
 const HOME_ICON_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg>';
+// The Postal Address icon is an envelope (post), the Home Address one stays the house above. Same size and stroke, so the two buttons match.
+const POST_ICON_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg>';
 const addressButton = (p, field) => {
   const label = field === "address" ? "Home Address" : "Postal Address";   // the column names (members.js MEMBER_LABELS, the Accounts All tab)
-  return `<button type="button" class="addr-btn ${isAddressComplete(p[field]) ? "address-complete" : ""}" data-addr="${field}" title="${label}" aria-label="${label} of ${escapeHtml(displayName(p))}">${HOME_ICON_SVG}</button>`;
+  return `<button type="button" class="addr-btn ${isAddressComplete(p[field]) ? "address-complete" : ""}" data-addr="${field}" title="${label}" aria-label="${label} of ${escapeHtml(displayName(p))}">${field === "address" ? HOME_ICON_SVG : POST_ICON_SVG}</button>`;
 };
 
 // One field per row, label on the left and the box on the right (see member-address.css), so the popup stays short.

@@ -14,7 +14,9 @@ function printCellText(cell) {
   if (avoid) return avoid.checked ? "Yes" : "";
   const input = cell.querySelector("input");
   if (input?.type === "date") return input.value.split("-").reverse().join("-");   // 1980-05-12 prints as 12-05-1980
-  return (input ? input.value : cell.textContent).trim();
+  const text = (input ? input.value : cell.textContent).trim();
+  const code = cell.querySelector(".cc-btn")?.dataset.cc;   // a mobile number from another country prints with its code (India's +91 is left off, as before)
+  return code && code !== "+91" && text ? `${code} ${text}` : text;
 }
 
 const printRow = (tr) => [...tr.children].filter((c) => !c.classList.contains("ic-del")).map(printCellText);
