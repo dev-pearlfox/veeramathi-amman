@@ -38,11 +38,12 @@ function incomeReceiptDetails(tr) {
   return details;
 }
 
-document.addEventListener("click", (e) => {
+document.addEventListener("click", async (e) => {
   const button = e.target.closest(".receipt-btn");
   if (!button || button.disabled || button.dataset.payKind) return;   // the All tab's payment icons are opened by all-payments.js
   const tr = button.closest("tr");
   if (tr.classList.contains("all-row")) fillReceiptFields(tr);   // all-view.js: the hidden .f-name / .f-place / .f-mobile the box reads
+  if (tr.dataset.id) await incomeNumberSettled(tr.dataset.id);   // income.js: the line's receipt number may still be coming from the counter
   openReceiptBox(tr);
 });
 

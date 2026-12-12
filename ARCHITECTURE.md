@@ -119,15 +119,21 @@ The header follows the body's sideways scroll and the other way round.
 
 ## 6. The receipt pipeline
 
-1. Tick (`app.js`) calls `openReceiptBox(tr)`; if the receipt field is empty and numbering is on, it takes the next
-   number (`receipt-settings.js`).
+1. A tick (`app.js`, the All tab's payment boxes, an income line's receipt icon) calls `openReceiptBox(tr)` (`receipt.js`).
+   If the receipt number is empty and numbering is on, the number comes from the shared counter (`receipt-settings.js`).
 2. `receipt-image.js` draws the PNG on a canvas.
-3. Buttons: WhatsApp (phone: share sheet; laptop: copies the picture and opens the chat, then paste), Print
-   (A5 page), Save image, SMS (short Tamil text).
-4. With a receipt folder chosen (`receipt-folder.js`), WhatsApp, Print, Save image and SMS file the PNG there first.
-   Without one, Save image downloads normally. Only laptop Chrome / Edge support the folder picker.
-5. Counter key: `localStorage["veeramathi.nextReceiptNo"]`. Folder handle: IndexedDB `veeramathi-receipts`. Both are
-   per device.
+3. Buttons: WhatsApp (copies the picture and opens `https://wa.me/<number>` on laptop and phone alike; paste the picture in
+   the chat), Print (A5 page), Save image, Save and close, Cancel / Close. There is no SMS button. All of them stay off
+   while the receipt number is empty.
+4. With a receipt folder chosen (`receipt-folder.js`), WhatsApp, Print, Save image and Save and close file the PNG there
+   first. Without one, Save image downloads normally. Only laptop Chrome / Edge support the folder picker.
+5. **The receipt number is ONE counter for every device**: the table `receipt_counter` in Supabase, handed out by the
+   functions `take_receipt_number`, `give_back_receipt_number` and `set_receipt_counter`
+   (`functions-dashboard/supabase/migrate-receipt-counter.sql`). No signal means the number stays empty and is typed by
+   hand; it is never made up. If that SQL is not installed, the page falls back to the old per-device counter
+   (`localStorage["veeramathi.nextReceiptNo"]`). "Turn off numbering" (`veeramathi.receiptAutoOff`) is per device.
+   The receipt folder handle is in IndexedDB `veeramathi-receipts`, also per device.
+6. The rules for when a number is taken and what Cancel undoes are in `function-expenses/HEART_LOGIC.md` (13a, 13d, 13g).
 
 ## 7. The invitation pipeline
 

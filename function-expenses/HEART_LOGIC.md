@@ -245,8 +245,11 @@ The "Next N" counter (receipt-settings.js) was only used by the தலைக்�
 - **Not installed yet = the old per-device counter** (`veeramathi.nextReceiptNo`): `counterNotInstalled` recognises a missing table / function (codes 42P01, 42883, PGRST202, PGRST205) as "SQL not run", which is
   different from a network error. Do not remove this fallback until the SQL has been run on the owner's database.
 - **WHEN a number is taken (owner, 14 Dec): once the money is typed AND finished** (Enter, or a click outside = the box's `change` event), never on the first digit. A head-tax tick takes it at the tick;
-  the All tab already works on `change`; the income lines (income.js) set `row.wantsNumber` while typing and `autoReceiptNumber` runs on `change`. Money typed and emptied again before finishing takes nothing;
+  the All tab takes it when its debounced save (about 700ms after the last key) stores the money, not on `change`; the income lines (income.js) set `row.wantsNumber` while typing and `autoReceiptNumber` runs on `change`. Money typed and emptied again before finishing takes nothing;
   changing the amount later takes nothing new.
+- **The receipt icon waits for a number on its way (14 Dec audit):** clicking the icon right after typing the money also finishes the money box, so the number is only just being asked for. income.js keeps
+  `numbersOnTheirWay` (line id -> promise, `incomeNumberSettled`) and receipt-icon.js awaits it before `openReceiptBox`, so the box never opens empty and stays empty. No signal: the promise ends with "" and the box opens
+  empty (13a). The All tab's icon already flushed and waited for its saves (`openPaymentReceipt`).
 - The pill label comes from `loadSharedCounter()` (first title draw, opening the gear box, the page becoming visible again, after a give-back).
 
 ### 13b. முடி காணிக்கை (the பௌர்ணமி / முடி காணிக்கை column of the All tab) is a TICK BOX (14 Dec, owner-requested)
