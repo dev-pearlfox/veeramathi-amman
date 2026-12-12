@@ -20,6 +20,7 @@ const INV = {
   rowBorder: 0.011,// a row's 1px border
   minRows: 3,      // a table is not started on a page that has room for fewer rows than this
   noteH: 1.7,      // the closing note under the expense list
+  donorRowH: 0.18, // a donor / fund row. At 0.20 the 2026 data (132 donors) needed 4 donor pages and so 3 blank pages to fill the folded sheets; at 0.18 they fit the designer's 3 (45 rows a page) and the booklet is 12 pages
   pageW: 9, pageH: 12,
 };
 
@@ -28,8 +29,8 @@ const invYearText = (f) => `${f.year}-ம் ஆண்டு`;
 // "தைத்திருவிழா" (page 12 sub-heading). The database name is "தை திருவிழா"; these derive the other two from it.
 const invFestivalShort = (f) => escapeHtml(f.name).replace(/^தை\s+/, "");
 const invFestivalJoined = (f) => escapeHtml(f.name).replace(/^தை\s+/, "தைத்");
-// Pages 3, 11 and 12 print an amount as "₹.1,03,200" (the Final proof: rupee sign, a dot, no space). The member lists on pages 4 to 9 stay plain.
-const invRupee = (n) => `₹.${money(n)}`;
+// Pages 3, 11 and 12 print an amount as "₹ 1,03,200" (rupee sign, no dot, then a small gap; the owner dropped the dot the proof had and asked for the gap). The member lists on pages 4 to 9 stay plain.
+const invRupee = (n) => `₹\u00a0${money(n)}`;   // a non-breaking space: the sign never wraps away from its number
 const invAmount = (n) => (Number(n) > 0 ? invRupee(n) : "-");   // an amount cell: "-" when there is nothing, like the printed booklet
 const invByAmountDesc = (a, b) => b.amount - a.amount || (a.name || "").localeCompare(b.name || "");
 // Donors: the same amount keeps the receipt order, as in the 2026 final proof (numeric, so 99 comes before 100).
@@ -79,6 +80,13 @@ function invExpenseRows(f) {
 // [{ frags: [{ sec, start, end, last }], used }]: which rows of which table go on which page, and how much of the
 // page that fills. A table continues on the next page with its title and heading repeated, like the printed booklet.
 
+// How many rows the family table that starts at row `from` has (its rows up to the next gap).
+function invGroupLen(sec, from) {
+  let end = from + 1;
+  while (end < sec.rows.length && !sec.gaps?.has(end)) end++;
+  return end - from;
+}
+
 function invFlow(sections) {
   const pages = [{ frags: [], used: 0 }];
   const page = () => pages[pages.length - 1];
@@ -95,6 +103,7 @@ function invFlow(sections) {
         const reserve = i + 1 === sec.rows.length && sec.total ? INV.totalH : 0;   // the last row must leave room for the total
         const gapH = i > start && sec.gaps?.has(i) ? INV.tableGap : 0;   // the blank line above a new family table (never at the top of a page)
         if (i > start && page().used + gapH + rowH + reserve > INV.bodyH) break;
+        if (i > start && gapH && Math.floor((INV.bodyH - page().used - gapH) / rowH) < Math.min(INV.minRows, invGroupLen(sec, i))) break;   // a family table whose first rows would sit alone at the foot of the page starts on the next page, whole
         page().used += gapH + rowH;
         i++;
       }
@@ -111,14 +120,18 @@ function invFlow(sections) {
 
 const invCorners = (set) => (set === "top" ? ["tl", "tr"] : ["tl", "tr", "bl", "br"]).map((c) => `<img class="inv-corner inv-corner-${c}" src="invitation/corner.png" alt="" />`).join("");
 
+// The gold ornaments in the middle of the top and bottom edges: only the rich festive WhatsApp PDF shows them (invitation-festive.css);
+// everywhere else they are display:none. Two scroll wings (the right one mirrored) and a centre piece; the bottom one leaves room for the page number.
+const invMiddle = () => ["top", "bottom"].map((edge) => `<div class="inv-mid inv-mid-${edge}" aria-hidden="true"><img class="inv-mid-wing inv-mid-left" src="invitation/gold-wing.svg" alt="" /><img class="inv-mid-center" src="invitation/gold-center.svg" alt="" /><img class="inv-mid-wing" src="invitation/gold-wing.svg" alt="" /></div>`).join("");
+
 // One page: the frame, an optional ornate corner set (ornate: true = four corners, "top" = the top two), the content, and the page number (the cover has none).
-function invPage(no, inner, { ornate = false, credit = "" } = {}) {
-  return `<section class="inv-page" data-page="${no}" contenteditable="false" spellcheck="false">
-    <div class="inv-frame${ornate ? " inv-ornate" : ""}">${ornate ? invCorners(ornate) : ""}<div class="inv-body">${inner}</div>${no > 1 ? `<span class="inv-badge" contenteditable="false">${no}</span>` : ""}</div>${credit ? `<p class="inv-credit">${credit}</p>` : ""}
+function invPage(no, inner, { ornate = false, credit = "", padding = false } = {}) {
+  return `<section class="inv-page" data-page="${no}"${padding ? ' data-padding="1"' : ""} contenteditable="false" spellcheck="false">
+    <div class="inv-frame${ornate ? " inv-ornate" : ""}${ornate === true ? " inv-ornate-all" : ""}">${ornate ? invCorners(ornate) : ""}${invMiddle()}<div class="inv-body">${inner}</div>${no > 1 ? `<span class="inv-badge" contenteditable="false">${no}</span>` : ""}</div>${credit ? `<p class="inv-credit">${credit}</p>` : ""}
   </section>`;
 }
 
-const invTitle = (text) => `<div class="inv-title-wrap"><h2 class="inv-title">${text}</h2></div>`;
+const invTitle = (text, wrapClass = "") => `<div class="inv-title-wrap ${wrapClass}"><h2 class="inv-title">${text}</h2></div>`;
 
 function invTable(sec, from, to, withTotal, blanks = 0) {
   const cols = `<colgroup>${sec.cols.map((w) => `<col style="width:${w}in">`).join("")}</colgroup>`;
@@ -157,7 +170,7 @@ function invDonorSection(f) {
   const rows = invDonorRows(f);
   const sum = rows.reduce((t, r) => t + parseMoney(r[3]), 0);
   return { title: `${invYearText(f)} ${invFestivalShort(f)} நன்கொடை வழங்கியவர்கள்`, head: ["வ.<br>எண்", "இரசீது<br>எண்", "பெயர்", "தொகை"],
-    cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: 0.2, fs: 9, rows, total: { label: "மொத்தம்", amount: money(sum) } };
+    cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: INV.donorRowH, fs: 9, rows, total: { label: "மொத்தம்", amount: money(sum) } };
 }
 
 // One fund collection of the function (funds.js): its donors, in a table with the fund's own title. buildInvitation flows each fund on
@@ -166,14 +179,14 @@ function invFundSection(f, fund) {
   const rows = invIncomeRows(f, fundKindKey(fund.id)).map((r, i) => [i + 1, escapeHtml(r.receipt), escapeHtml(r.name), money(r.amount)]);
   const sum = rows.reduce((t, r) => t + parseMoney(r[3]), 0);
   return { title: `${invYearText(f)} ${escapeHtml(f.name)} - ${escapeHtml(fund.title)} நன்கொடை வழங்கியவர்கள்`, head: ["வ.<br>எண்", "இரசீது<br>எண்", "பெயர்", "தொகை"],
-    cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: 0.2, fs: 9, rows, total: { label: "மொத்தம்", amount: money(sum) } };
+    cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: INV.donorRowH, fs: 9, rows, total: { label: "மொத்தம்", amount: money(sum) } };
 }
 
 function invExpenseSection(f) {
   const expenses = invExpenseRows(f);
   const sum = expenses.reduce((t, r) => t + r[1], 0);
   const rows = expenses.map(([name, amount]) => [name, invRupee(amount)]);
-  return { title: `${invYearText(f)} ${escapeHtml(f.name)} செலவினங்கள்`, head: null, cols: [6.3, 1.0], cls: ["name", "amt"], rh: 0.2, fs: 9.5, rows,   // the amount column fits "₹.2,00,260" in the total row
+  return { title: `${invYearText(f)} ${escapeHtml(f.name)} செலவினங்கள்`, head: null, cols: [6.3, 1.0], cls: ["name", "amt"], rh: 0.2, fs: 9.5, rows,   // the amount column fits "₹ 2,00,260" in the total row
     total: { label: "மொத்த செலவுகள்", amount: invRupee(sum) } };
 }
 
@@ -221,26 +234,46 @@ function invSummaryPage(no, f) {   // page 12
   const { iyer = 0, cleaners = 0, abhishekam = 0 } = INV_TEXT.templeCosts[f.year] ?? {};
   const totalExpense = s.expense + iyer + cleaners + abhishekam;   // the festival's expenses plus the temple's running costs
   const tr = (label, amount, cls = "") => `<tr class="${cls}"><td class="name">${label}</td><td class="amt">${invAmount(amount)}</td></tr>`;
-  const table = (rows) => `<table class="inv-sum"><colgroup><col><col style="width:1.45in"></colgroup><tbody>${rows}</tbody></table>`;
+  const table = (rows, cls = "") => `<table class="inv-sum ${cls}"><colgroup><col><col style="width:1.45in"></colgroup><tbody>${rows}</tbody></table>`;
   const requests = INV_TEXT.requests.map(([n, text]) => `<p><span>${n}</span>${text}</p>`).join("");
   const contacts = INV_TEXT.contacts.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join("");
   return invPage(no, `
-    ${invTitle(`${y} மொத்த வரவுகள் விபரம்`)}
+    ${invTitle(`${y} மொத்த வரவுகள் விபரம்`, "inv-title-low")}
     ${table(incomeRows.map(([l, a]) => tr(l, a)).join("") + tr("மொத்த வரவுகள்", totalIncome, "ctr"))}
-    <h3 class="inv-sub">${y} ${invFestivalJoined(f)}, கோவில் பௌர்ணமி பூஜை மற்றும் பராமரிப்பு செலவுகள்</h3>
+    <h3 class="inv-title inv-sub">${y} மொத்த செலவுகள் விபரம்</h3>
     ${table(tr(`${y} ${escapeHtml(f.name)} செலவினங்கள்`, s.expense) + tr("ஐயர் சம்பளம் + போனஸ் உட்பட", iyer) + tr("தூய்மை பணியாளர் சம்பளம் + போனஸ் உட்பட", cleaners) +
-      tr("அபிஷேக பொருட்கள் + பராமரிப்பு செலவுகள் மாலைகள் மற்றும் பூக்கள் + அன்னதானம்", abhishekam) + tr("மொத்தம்", totalExpense, "ctr"))}
+      tr("அபிஷேக பொருட்கள் + பராமரிப்பு செலவுகள் மாலைகள் மற்றும் பூக்கள் + அன்னதானம்", abhishekam) + tr("மொத்த செலவுகள்", totalExpense, "ctr"))}
+    <h3 class="inv-title inv-sub">${y} டிசம்பர் மாத மொத்த கையிருப்பு</h3>
     ${table(tr(`${y} ${escapeHtml(f.name)} தலைக்கட்டு வரி, நன்கொடை மற்றும் முடி காணிக்கை, பௌர்ணமி பூஜை, கோவில் பராமரிப்பு மொத்த வரவுகள்`, totalIncome) +
       tr(`${f.year}-ம் ஆண்டின் ${invFestivalJoined(f)}, பௌர்ணமி பூஜை கோயில் பராமரிப்பு மொத்த செலவினங்கள்`, totalExpense) +
-      tr(`${y} டிசம்பர் மாத மொத்த கையிருப்பு`, totalIncome - totalExpense, "ctr"))}
+      tr("மொத்த கையிருப்பு", totalIncome - totalExpense, "ctr"), "inv-sum-closing")}
     <hr class="inv-rule" />
     <h3 class="inv-request-title">${INV_TEXT.requestsTitle}</h3>
     <div class="inv-requests">${requests}</div>
-    <h3 class="inv-contacts-title">${INV_TEXT.contactsTitle}</h3>
-    <table class="inv-contacts"><tbody>${contacts}</tbody></table>`, { ornate: true, credit: INV_TEXT.designerCredit });
+    <div class="inv-contacts-block">
+      <h3 class="inv-contacts-title">${INV_TEXT.contactsTitle}</h3>
+      <table class="inv-contacts"><tbody>${contacts}</tbody></table>
+    </div>`, { ornate: true, credit: INV_TEXT.designerCredit });
 }
 
 // ---------- the whole booklet ----------
+
+// A padding page is one of the blank pages added so the folded sheets work out. The printer's booklet needs it; a PDF read page by page
+// (WhatsApp, festive) does not. Typed into in the preview, it is no longer blank and so is kept.
+const invIsPaddingPage = (page) => page.dataset.padding === "1" && !page.querySelector(".inv-body").textContent.trim();
+
+// The booklet's pages as copies, in page order (the sheets are in printing order), without the padding pages and with the
+// page numbers counted again. Used by the WhatsApp PDFs and the Word download.
+function invPagesInOrder() {
+  const pages = [...$("inv-sheets").querySelectorAll(".inv-page")].sort((a, b) => Number(a.dataset.page) - Number(b.dataset.page)).filter((p) => !invIsPaddingPage(p));
+  return pages.map((p, i) => {
+    const copy = p.cloneNode(true);
+    copy.contentEditable = "false";
+    const badge = copy.querySelector(".inv-badge");   // the cover has none
+    if (badge) badge.textContent = i + 1;
+    return copy;
+  });
+}
 
 // Page numbers on a sheet. n pages (a multiple of 4): sheet k front = [n-2k, 1+2k], back = [2+2k, n-1-2k].
 function invImpose(n) {
@@ -280,7 +313,7 @@ function buildInvitation(f) {
   blocks.push((no) => invSummaryPage(no, f));
 
   const pad = (4 - (blocks.length % 4)) % 4;   // blank pages so the folded sheets work out
-  blocks.splice(listEnd, 0, ...Array.from({ length: pad }, () => (no) => invPage(no, "")));
+  blocks.splice(listEnd, 0, ...Array.from({ length: pad }, () => (no) => invPage(no, "", { padding: true })));
 
   const pages = blocks.map((make, i) => make(i + 1));
   const sheets = invImpose(pages.length).map((s) =>

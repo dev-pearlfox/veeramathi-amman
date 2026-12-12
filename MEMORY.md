@@ -20,6 +20,7 @@ Last updated after commit `202c4b8` plus the mobile column and auto-fill (this c
 
 | Decision | Why |
 |---|---|
+| All tab filters (all-view.js `allFilters`) apply to BOTH groups | Owner wanted thalaikattu and Donors to read as one continuous table; kept in a variable, not read back from the boxes, because the header is redrawn on each visit |
 | Two static sites, one Supabase DB, no build | Cheap, nothing to host or maintain, easy for the owner to open and check |
 | Two separate logins (Accounts, Dashboard) with separate session keys | The clerk who enters data should not see or change the Dashboard's admin tools |
 | Dashboard is **not** read-only (audit M7) | Its Admin tab adds functions, sets the head-tax price and changes passwords |
@@ -144,3 +145,9 @@ stayed at 0), so a state check there is fine but animation is not. Drive Chrome 
 - Do not store or ask for passwords, and do not touch the owner's database.
 - Do not commit without being asked.
 - Do not run `migrate-hidden-tabs.sql` or any other SQL for the owner.
+- Invitation page count is driven by row heights: `INV.donorRowH` (0.18in) must match what invitation.css draws for the donor table. A padding page is marked `data-padding="1"`; only the printer booklet keeps them.
+- The Word download is HTML saved as `.doc` (no library, no build step). A real `.docx` or an exact copy of the preview is not possible without a library or pictures; the owner chose editable text with a simpler look.
+- The invitation preview unit is a page or, in sheet view (`.sheet-view` on `#inv-overlay`), a sheet. `invPageNo` counts units; use `invUnits()`. Printing does not depend on the view.
+
+- Invitation cover (invitation.css, block "cover (page 1)"): all parts are `position: absolute` in inches measured from the proof PDF, not flowed. Font sizes are small on purpose (the proof uses another Tamil font; ours is Noto Sans Tamil). If a cover text is changed, check it still fits via `invFitText`. The frame is off-centre on purpose (0.45 in fold side, 1.0 in outer edge); `body.inv-sharing` centres it.
+- Cover garland: `toran.png` is six copies of the proof's 303x93 stencil tile stitched at the proof's offsets (not the old 1111x65 picture). If it is ever redrawn, `toran-maroon.png` (festive) must be rebuilt from it in colour 122,16,32. Images carry `?v=` in `invitation-cover.js` and `invitation-festive.css`; bump it when a picture changes. The side thin lines on the cover are two segments each with a gap for the peacocks (the festive peacock is a separate tinted file, so a white box would not work).

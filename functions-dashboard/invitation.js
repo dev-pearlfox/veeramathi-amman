@@ -7,8 +7,9 @@
 
 let invFunctionId = null;   // the picked function
 let invBuiltFor = null;     // the function whose booklet is in #inv-sheets right now
-let invPageNo = 1;          // the page the preview shows (it shows one page at a time)
-let invPageCount = 0;
+let invPageNo = 1;          // what the preview shows, counted from 1: a page, or a sheet in sheet view (one at a time)
+let invSheetView = false;   // sheet view: a whole 18 x 12 in sheet (two pages side by side, as in the printer's proof); otherwise one 9 x 12 in page
+let invViewChosen = false;  // the Sheets / Pages button was pressed, so the preview no longer picks the view by the window's width
 let invTextFitted = false;   // the titles and list names of the booklet in #inv-sheets have been fitted to one row
 
 // The invitation is for the festival the year AFTER the accounts year (2026 accounts -> the January 2027 festival), so the
@@ -32,22 +33,43 @@ function invEnsureBuilt() {
   const f = invPickedFunction();
   const { sheets, pageCount } = buildInvitation(f);
   $("inv-sheets").innerHTML = sheets;
-  invPageCount = pageCount;
   $("inv-bar-title").textContent = `Invitation: ${invFunctionLabel(f)} (${pageCount} pages)`;
   invBuiltFor = invFunctionId;
   invTextFitted = false;
   showInvitationPage(1);
 }
 
-// The preview shows one page at a time. Every page stays in the page (just hidden), so edits survive moving around
-// and the print still gets the whole booklet.
+// The preview shows one page (or one sheet) at a time. Everything stays in the page (just hidden), so edits survive moving
+// around and the print still gets the whole booklet. In page view the units are the pages in page number order; in sheet view
+// they are the sheets in the printer's order (12|1, 2|11, 10|3, ...), like the pages of the proof PDF.
+const invPagesOf = (unit) => (unit.matches(".inv-page") ? [unit] : [...unit.querySelectorAll(".inv-page")]);
+const invUnits = () => invSheetView
+  ? [...document.querySelectorAll("#inv-sheets .inv-sheet-wrap")]
+  : [...document.querySelectorAll("#inv-sheets .inv-page")].sort((a, b) => Number(a.dataset.page) - Number(b.dataset.page));
+
 function showInvitationPage(n) {
-  invPageNo = Math.min(Math.max(1, n), invPageCount);
-  document.querySelectorAll("#inv-sheets .inv-page").forEach((p) => p.classList.toggle("current", Number(p.dataset.page) === invPageNo));
-  $("inv-page-pos").textContent = `Page ${invPageNo} of ${invPageCount}`;
+  const units = invUnits();
+  invPageNo = Math.min(Math.max(1, n), units.length);
+  document.querySelectorAll("#inv-sheets .current").forEach((el) => el.classList.remove("current"));
+  const unit = units[invPageNo - 1];
+  unit?.classList.add("current");
+  $("inv-page-pos").textContent = invSheetView
+    ? `Sheet ${invPageNo} of ${units.length} (pages ${invPagesOf(unit).map((p) => p.dataset.page).join(" | ")})`
+    : `Page ${invPageNo} of ${units.length}`;
   $("inv-prev").disabled = invPageNo === 1;
-  $("inv-next").disabled = invPageNo === invPageCount;
+  $("inv-next").disabled = invPageNo === units.length;
   $("inv-sheets").scrollTop = $("inv-sheets").scrollLeft = 0;
+}
+
+// Switch between sheets and pages, staying on the page that was showing.
+function setInvitationSheetView(on) {
+  const units = invUnits();
+  const pageNo = invPagesOf(units[invPageNo - 1])[0].dataset.page;
+  invSheetView = on;
+  $("inv-overlay").classList.toggle("sheet-view", on);
+  $("inv-view-toggle").textContent = on ? "Show pages" : "Show sheets";
+  showInvitationPage(invUnits().findIndex((u) => invPagesOf(u).some((p) => p.dataset.page === pageNo)) + 1);
+  invFitPage();
 }
 
 // Each title box belongs on one row, and so does each name in a list. Text too long for its box gets a smaller font, just
@@ -77,15 +99,16 @@ async function invFitText() {
   invTextFitted = true;
 }
 
-// A page is 9 x 12 in (864 x 1152 px); it is shrunk so the whole page fits the window (never enlarged).
+// A page is 9 x 12 in (864 x 1152 px), a sheet 18 x 12 in; it is shrunk so the whole page (or sheet) fits the window (never enlarged).
 // The zoom buttons and a two-finger pinch enlarge it from there (invZoomLevel times the fitted size, up to real size x 2); the box
 // then scrolls. The level is any number from 1 (fitted) up: a pinch lands anywhere, the buttons step through INV_ZOOM_STEPS.
 const INV_ZOOM_STEPS = [1, 1.5, 2, 3, 4];
+const INV_SHEET_VIEW_MIN_WIDTH = 900;   // px: a narrower window opens the preview as single pages
 let invZoomLevel = 1, invFit = 1;
 const invMaxLevel = () => Math.max(1, Math.min(INV_ZOOM_STEPS[INV_ZOOM_STEPS.length - 1], Math.max(invFit, 2) / invFit));
 function invFitPage() {
   const box = $("inv-sheets");
-  invFit = Math.max(0.2, Math.min(1, (box.clientWidth - 24) / (INV.pageW * 96), (box.clientHeight - 28) / (INV.pageH * 96)));
+  invFit = Math.max(0.2, Math.min(1, (box.clientWidth - 24) / (INV.pageW * (invSheetView ? 2 : 1) * 96), (box.clientHeight - 28) / (INV.pageH * 96)));
   invZoomLevel = Math.min(Math.max(invZoomLevel, 1), invMaxLevel());
   document.documentElement.style.setProperty("--inv-zoom", String(invFit * invZoomLevel));
   $("inv-zoom-out").disabled = $("inv-zoom-fit").disabled = invZoomLevel < 1.001;
@@ -114,6 +137,7 @@ async function openInvitationPreview() {
   $("inv-overlay").classList.add("open");
   document.body.classList.add("inv-open");
   invZoomLevel = 1;
+  if (!invViewChosen) setInvitationSheetView($("inv-overlay").clientWidth >= INV_SHEET_VIEW_MIN_WIDTH);   // a sheet is two pages wide: only on a wide window
   setInvitationEditing(false);   // always opens as view-only
   $("inv-bar-close").focus();
   await invFitText();
@@ -127,7 +151,7 @@ function setInvitationEditing(on) {
   invEditing = on;
   $("inv-overlay").classList.toggle("editing", on);
   document.querySelectorAll("#inv-sheets .inv-page").forEach((p) => { p.contentEditable = on ? "true" : "false"; });
-  ["inv-bar-edit", "inv-bar-print", "inv-bar-close"].forEach((id) => { $(id).disabled = on; });
+  ["inv-bar-edit", "inv-bar-download", "inv-bar-print", "inv-bar-close"].forEach((id) => { $(id).disabled = on; });
   invFitPage();   // the banner takes room from the page
 }
 function startInvitationEdit() {
@@ -157,20 +181,22 @@ function closeInvitationPreview() {
 // Two ways to print, chosen in the Print chooser:
 //  - "booklet": the sheets for the printer (two pages per 18 x 12 in sheet, in the printer's order), as usual;
 //  - "share":   a PDF for WhatsApp: the pages one by one, in page order, 9 x 12 in each, with the Amman photo in colour;
-//  - "festive": the same WhatsApp PDF in full colour (maroon and gold, invitation-festive.css).
+//  - "festive": the same WhatsApp PDF in full colour (maroon and gold, invitation-festive.css). The chooser calls it "Color";
+//  - "trend":   the colour PDF with the golden temple-pillar frame on the cover (body.inv-trend, invitation-festive.css). The chooser calls it "Rich Festive".
+//    (The code names are older than the chooser names: the owner swapped the labels on 15 Dec.)
 //    The booklet's sheets are in printing order, so the pages are copied (edits included) in page order into #inv-share,
 //    which only this print shows (invitation.css).
 async function printInvitation(mode) {
-  const festive = mode === "festive";
+  const trend = mode === "trend";
+  const festive = mode === "festive" || trend;   // the trend look is the festive look plus the new cover frame
   const share = mode === "share" || festive;
   invEnsureBuilt();
   await invFitText();
   const originalTitle = document.title;
-  document.title = `Invitation ${invFunctionLabel(invPickedFunction())}${share ? " WhatsApp" : ""}${festive ? " festive" : ""}`;   // the browser's default PDF file name
-  const bodyClasses = ["inv-printing", ...(share ? ["inv-sharing"] : []), ...(festive ? ["inv-festive"] : [])];
+  document.title = `Invitation ${invFunctionLabel(invPickedFunction())}${share ? " WhatsApp" : ""}${trend ? " rich festive" : festive ? " color" : ""}`;   // the browser's default PDF file name
+  const bodyClasses = ["inv-printing", ...(share ? ["inv-sharing"] : []), ...(festive ? ["inv-festive"] : []), ...(trend ? ["inv-trend"] : [])];
   if (share) {
-    const pages = [...$("inv-sheets").querySelectorAll(".inv-page")].sort((a, b) => Number(a.dataset.page) - Number(b.dataset.page));
-    $("inv-share").replaceChildren(...pages.map((p) => { const copy = p.cloneNode(true); copy.contentEditable = "false"; return copy; }));
+    $("inv-share").replaceChildren(...invPagesInOrder());   // no folding padding pages, so no empty pages and no gap in the numbers
   }
   document.body.classList.add(...bodyClasses);
   await document.fonts.ready;
@@ -203,6 +229,7 @@ $("inv-pills").addEventListener("click", (e) => {
   renderInvitationCard();
 });
 $("inv-preview").addEventListener("click", openInvitationPreview);
+$("inv-view-toggle").addEventListener("click", () => { invViewChosen = true; setInvitationSheetView(!invSheetView); });
 $("inv-bar-edit").addEventListener("click", startInvitationEdit);
 $("inv-edit-cancel").addEventListener("click", cancelInvitationEdit);
 $("inv-edit-save").addEventListener("click", saveInvitationEdit);
@@ -210,6 +237,7 @@ $("inv-bar-print").addEventListener("click", openPrintChooser);
 $("inv-print-booklet").addEventListener("click", () => printAs("booklet"));
 $("inv-print-share").addEventListener("click", () => printAs("share"));
 $("inv-print-festive").addEventListener("click", () => printAs("festive"));
+$("inv-print-trend").addEventListener("click", () => printAs("trend"));
 $("inv-choose-cancel").addEventListener("click", closePrintChooser);
 $("inv-choose").addEventListener("click", (e) => { if (e.target === $("inv-choose")) closePrintChooser(); });   // a click on the dark backdrop
 $("inv-bar-close").addEventListener("click", closeInvitationPreview);

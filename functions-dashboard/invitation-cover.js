@@ -29,7 +29,7 @@ const invFill = (line, fest) => line.replace("{tamilYear}", fest.tamilYear).repl
 function invCoverPage(no, f) {   // page 1
   const fest = invFestival(f);
   return invPage(no, `
-    <img class="inv-toran" src="invitation/toran.png" alt="" />
+    <img class="inv-toran" src="invitation/toran.png?v=20261214" alt="" />
     <p class="inv-cover-mark">${INV_TEXT.coverMark}</p>
     <div class="inv-cover-head">
       <img class="inv-dancer" src="invitation/dancer.png" alt="" />
