@@ -185,7 +185,7 @@ function invDonorsPage(no, f) {   // page 3
     <div class="inv-center">${INV_TEXT.annadhanamLines.map((l) => `<p>${l}</p>`).join("")}</div>
     <hr class="inv-rule" />
     ${invTitle(INV_TEXT.thirupaniTitle)}
-    <table class="inv-t inv-plain" style="--rh:${rh}in;--fs:10.5pt"><colgroup><col><col style="width:1.2in"></colgroup><tbody>${list}</tbody></table>
+    <table class="inv-t inv-plain" style="--rh:${rh}in;--fs:10pt"><colgroup><col><col style="width:0.95in"></colgroup><tbody>${list}</tbody></table>
     <p class="inv-total-line"><span>மொத்தம்</span><b>${invRupee(total)}/-</b></p>
     <div class="inv-appeal">${INV_TEXT.appeal.map((l) => `<p>${l}</p>`).join("")}</div>
     <p class="inv-signoff">${INV_TEXT.signoff}</p>`, { ornate: true });

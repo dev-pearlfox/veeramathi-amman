@@ -25,9 +25,10 @@ Source: `Invitation-softcopy/Veeramathiymman Kula thaiva valipadu_2026_Final.pdf
 - [ ] **P1** Commit when the owner says so (the 3 changed files in `functions-dashboard/`, plus `index.html` for the cache-busters). Not mine to mix in:
   `function-expenses/app.js`, `index.html`, `members.html`, `style.css`, `entrance.css`.
 - [ ] **P2 (device)** Real print and real phone of the new page 12 (corner ornaments vs the contact list is tight: 0.01in spare) and page 3.
-- [ ] **P2** Compare the whole app booklet with the 2026 proof, page by page (started 12 Dec): done = donor order (changed, see MEMORY 5a), page 1 (added the small உ above the title); next = pages 2, 3, then head-tax lists, gifts, expenses.
-- [ ] **P3** The app builds 16 pages for 2026 (7 list pages, 3 blank fillers) against the designer's 12. Fine while the designer's PDF is what is printed
-  (owner, 12 Dec). If the app's booklet is ever printed directly, the list rows need tightening.
+- [ ] **P2** Compare the whole app booklet with the 2026 proof, page by page (started 12 Dec): done = donor order (changed, see MEMORY 5a), page 1 (added the small உ above the title), page 2 (two times fixed), page 3 (the long SM.Ramesh Raja row was cut off with an ellipsis: list text 10pt, amount column 0.95in); next = pages 4 to 6, then head-tax lists, gifts, expenses.
+- [ ] **P3** The app builds 16 pages for 2026 (7 list pages, 3 blank fillers) against the designer's 12. This is REAL, not test data: the donor list holds 41 rows
+  a page, so 132 donors need 4 pages. The designer fits 3 by starting donors on the last head-tax page. Fine while the designer's PDF is what is printed
+  (owner, 12 Dec). If the app's booklet is ever printed directly: let the donor list start on the head-tax's last page, or tighten the rows to 44 a page.
 - [ ] **P3** The proof prints the rupee sign with a space ("₹. 64,722") on page 12's top table and without in the bottom tables. The app uses no space everywhere.
 - [ ] **P3** The old "admin poliyamannur@gmail.com" question was never answered (not in the repo).
 
