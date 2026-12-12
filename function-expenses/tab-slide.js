@@ -9,6 +9,9 @@
 (function () {
   const SLIDE_MS = 600;           // a little longer than the CSS animation (0.5s), so the class is gone before the next one
   const PENDING_MS = 1500;        // how long a function switch may wait for its data before we give up on sliding
+  // The title row also holds two buttons that are NOT tabs (Print / save as PDF, and the receipt-settings gear pill). They share the
+  // .members-toggle class for their looks, so they are left out here by name: clicking them must not slide the table.
+  const TAB = ".members-toggle:not(.print-btn):not(.settings-pill)";
   let clearTimer = null;
   let pendingDir = null;
   let pendingTimer = null;
@@ -42,12 +45,12 @@
     return buttons.indexOf(to) > buttons.indexOf(from) ? "right" : "left";
   }
 
-  // Title row: only .members-toggle buttons are tabs (members, வரவு kinds, funds, செலவு). Clicking the ACTIVE income tab again
+  // Title row: only the TAB buttons are tabs (members, வரவு kinds, funds, செலவு), not Print or the gear pill. Clicking the ACTIVE income tab again
   // closes it and goes back to members (income.js), so that button's destination is the members button.
   // Clicking the active members button just collapses the sheet: no tab change, no slide.
   document.getElementById("sheet-title").addEventListener("click", (e) => {
-    const buttons = [...document.querySelectorAll("#sheet-title .members-toggle")];
-    const clicked = e.target.closest(".members-toggle");
+    const buttons = [...document.querySelectorAll(`#sheet-title ${TAB}`)];
+    const clicked = e.target.closest(TAB);
     const from = buttons.find((b) => b.classList.contains("active"));
     if (!clicked || !from) return;
     const membersBtn = document.getElementById("toggle-members-btn");

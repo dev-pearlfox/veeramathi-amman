@@ -104,7 +104,7 @@ function drawReceipt(ctx, d, art, rows, height) {
   const boxY = height - 240, boxH = 120;
   ctx.fillStyle = band; roundRect(ctx, 70, boxY, W - 140, boxH, 28); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.textAlign = "left";
-  fitText(ctx, "தலைக்கட்டு வரி", 110, boxY + 74, 360, 800, 40);
+  fitText(ctx, d.title || "தலைக்கட்டு வரி", 110, boxY + 74, 360, 800, 40);   // the tab's name for a donation
   ctx.textAlign = "right"; ctx.font = `800 62px Poppins, sans-serif`;
   ctx.fillText(`Rs. ${formatMoney(d.amount)}`, W - 110, boxY + 82);
 

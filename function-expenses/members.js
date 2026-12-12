@@ -41,28 +41,96 @@ let activeGroup = "thalaikattu";
 const peopleOfGroup = (group) => allPeople.filter((p) => memberGroupOf(p) === group);
 
 // The தலைக்கட்டு list is split into family tables (people.family_group: 1, 2, 3 ...), each with its own S.No. from 1, like the
-// printed booklet. The add row sends a new member to the table picked in #new-m-table (newMemberFamily); it starts on the last one.
+// printed booklet. The next new member goes to newMemberFamily: the table whose end the add row is sitting at (see renderAddRows).
 let newMemberFamily = null;
 const familyNumbers = () => [...new Set(peopleOfGroup("thalaikattu").map((p) => p.family_group).filter((n) => n != null))].sort((a, b) => a - b);
 const lastFamily = () => familyNumbers().at(-1) ?? null;
 
-// Rebuilds the "Add to table" choices: every table with its size and first member, then a "new table" at the end. Only
-// தலைக்கட்டு has tables, so the row is hidden on Others.
-function renderTablePicker() {
-  const row = $("new-member-table-row");
-  row.hidden = activeGroup !== "thalaikattu";
-  if (row.hidden) return;
-  const families = familyNumbers();
-  const fresh = (families.at(-1) ?? 0) + 1;
-  if (newMemberFamily == null || (newMemberFamily !== fresh && !families.includes(newMemberFamily))) newMemberFamily = lastFamily() ?? fresh;
-  const options = families.map((n) => {
-    const members = peopleOfGroup("thalaikattu").filter((p) => p.family_group === n);
-    return `<option value="${n}">Table ${n} - ${members.length} member${members.length === 1 ? "" : "s"}, from ${escapeHtml(members[0].name.replace(/^திரு\.\s*/, "").slice(0, 28))}</option>`;
+// ---------- An empty row at the end of every family table ----------
+// ONE real add row (#new-member-row) does all the work, exactly as before (its checks, the save, the Postal Address popup). It sits at the
+// end of the table the next member joins. The end of every OTHER table, and the end of the list (a NEW table), shows a look-alike empty
+// row (a "ghost": a copy of the real row with nothing in it). Clicking a ghost saves anything typed in the real row, then the real row
+// takes that spot and the old spot becomes a ghost, so the page never shifts. The Donors list has no tables: its row stays at the bottom.
+const addRow = $("new-member-row");
+const addRowHome = addRow.parentElement;   // the tfoot: where the real row waits when no table is showing (Donors, nothing found)
+
+function ghostAddRow(family) {
+  const tr = addRow.cloneNode(true);
+  tr.querySelectorAll("label").forEach((l) => l.remove());
+  tr.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));   // the real row owns every id
+  tr.removeAttribute("id");
+  const nameCell = tr.children[2];
+  tr.querySelectorAll("input, select, button").forEach((el) => {
+    el.tabIndex = -1;
+    el.readOnly = true;
+    el.disabled = !nameCell.contains(el);   // the name box keeps its normal look (the greyed ones are the real row's idle state too)
   });
-  options.push(`<option value="${fresh}">New table ${fresh}</option>`);
-  $("new-m-table").innerHTML = options.join("");
-  $("new-m-table").value = String(newMemberFamily);
+  [...tr.children].forEach((td) => td.setAttribute("aria-hidden", "true"));
+  tr.classList.add("new-member-ghost");
+  tr.dataset.addFamily = family;
+  tr.tabIndex = 0;
+  tr.setAttribute("role", "button");
+  tr.setAttribute("aria-label", `Add a member to table ${family}`);
+  tr.children[0].textContent = computeNextMemberNo(allPeople, "thalaikattu", family);
+  tr.children[1].textContent = nextRollNumber();
+  return tr;
 }
+
+// Puts the real row and the ghosts in place. Called at the end of renderRows (the table body was just rebuilt) and when the real row moves.
+function renderAddRows() {
+  const body = $("members-body");
+  body.querySelectorAll(".new-member-ghost, .new-table-strip").forEach((el) => el.remove());
+  const lastRowOf = new Map();   // family -> the last of its rows that is showing (rows of a table are together)
+  if (activeGroup === "thalaikattu") body.querySelectorAll("tr[data-person]").forEach((tr) => tr.dataset.family && lastRowOf.set(Number(tr.dataset.family), tr));
+  const shown = [...lastRowOf.keys()];
+  if (!shown.length) {   // Donors have no tables, and with nothing showing there is no table end to sit at: the row stays at the bottom
+    addRowHome.append(addRow);
+    return;
+  }
+  const fresh = (lastFamily() ?? 0) + 1;
+  const endShowing = shown.at(-1) === lastFamily();   // the last table is on screen, so the end of the list is too: a new table can start there
+  if (!shown.includes(newMemberFamily) && !(endShowing && newMemberFamily === fresh)) newMemberFamily = shown.at(-1);   // a filter hid its table
+  const place = (family, after) => after.after(family === newMemberFamily ? addRow : ghostAddRow(family));
+  shown.forEach((family) => place(family, lastRowOf.get(family)));
+  if (endShowing) {
+    const strip = document.createElement("tr");
+    strip.className = "new-table-strip";
+    strip.innerHTML = `<td colspan="9">New table ${fresh}</td>`;
+    body.lastElementChild.after(strip);
+    place(fresh, strip);
+  }
+}
+
+// Which table the next member joins: the one a ghost was clicked at. What was typed in the real row is saved to ITS table first; if that
+// cannot be saved the error is showing and the row stays where it is.
+let movingAddRow = false;
+async function activateAddRow(family) {
+  if (document.body.classList.contains("master-locked")) {
+    setStatus("Press Edit (bottom left) to unlock, then add a member.", false);
+    return;
+  }
+  if (movingAddRow) return;
+  movingAddRow = true;
+  try {
+    if (!(await addNewMember())) return;
+    newMemberFamily = family;
+    renderAddRows();
+    prefillNewMemberRow();
+    $("new-m-name").focus();
+  } finally {
+    movingAddRow = false;
+  }
+}
+$("members-body").addEventListener("click", (e) => {
+  const ghost = e.target.closest(".new-member-ghost");
+  if (ghost) activateAddRow(Number(ghost.dataset.addFamily));
+});
+$("members-body").addEventListener("keydown", (e) => {   // a ghost is a button: Tab to it, Enter or Space opens it
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".new-member-ghost")) {
+    e.preventDefault();
+    activateAddRow(Number(e.target.dataset.addFamily));
+  }
+});
 
 // The two buttons: the label and how many members the list holds (all of them, whatever the column filters say).
 function renderGroupPills() {
@@ -138,14 +206,7 @@ function cell(p, field, value, extraAttrs, inputType = "text", before = "") {
   </td>`;
 }
 
-// The home icon at the front of the Home Address and Postal Address cells (an SVG so it is crisp and takes the CSS colour);
-// its popup lives in member-address.js. Grey outline = no address yet, orange and filled = address saved. `field` is the
-// people column the icon edits: "address" (Home Address) or "postal_address".
-const HOME_ICON_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg>';
-const addressButton = (p, field) => {
-  const label = field === "address" ? MEMBER_LABELS.place : MEMBER_LABELS.postal;
-  return `<button type="button" class="addr-btn ${isAddressComplete(p[field]) ? "address-complete" : ""}" data-addr="${field}" title="${label}" aria-label="${label} of ${escapeHtml(displayName(p))}">${HOME_ICON_SVG}</button>`;
-};
+// HOME_ICON_SVG and addressButton() (the home icon in the Home / Postal Address cells) live in member-address.js: the Accounts page's All tab draws them too.
 
 // Postal Address cell: the home icon plus the town and city of the saved postal address. The town is shown, never typed here (it is
 // not a .cell-input, so the lock and autosave code ignore it): the whole address is edited in the icon's popup.
@@ -205,6 +266,8 @@ function renderRows() {
   const firstFamily = visible[0]?.family_group ?? null;   // Others have no table: no bar
   $("members-caption").dataset.family = firstFamily ?? "";
   $("members-caption").textContent = firstFamily == null ? "" : bannerText(firstFamily);
+  const refocus = addRow.contains(document.activeElement) ? document.activeElement : null;   // typing the next name must not lose its cursor
+  addRowHome.append(addRow);   // out of the body before it is rebuilt: innerHTML would throw the real row away
   $("members-body").innerHTML = visible
     .map(
       (p, i) => `${strip(p, i)}<tr data-person="${p.id}" data-family="${p.family_group ?? ""}" class="${p.avoid ? "row-avoided" : ""}">
@@ -220,7 +283,9 @@ function renderRows() {
       </tr>`
     )
     .join("");
-  renderTablePicker();
+  renderAddRows();
+  prefillNewMemberRow();   // renderAddRows may have moved the target table (a filter hid it): the row's S.No. and Roll No. follow
+  refocus?.focus({ preventScroll: true });
   renderTableJump();
 }
 
@@ -334,25 +399,19 @@ function prefillNewMemberRow() {
 // field too, so nothing in this row is editable while the page is locked.
 function updateNewMemberLock() {
   const masterLocked = document.body.classList.contains("master-locked");
-  const hasName = activeGroup === "others" || $("new-m-name").value.trim().length > 0;
+  // Either name unlocks the rest of the row (a member needs the பெயர், the English Name, or both), so both name boxes are always typeable.
+  const hasName = activeGroup === "others" || $("new-m-name").value.trim().length > 0 || $("new-m-name-en").value.trim().length > 0;
   $("new-m-name").disabled = masterLocked;
-  $("new-m-name-en").disabled = masterLocked || !hasName;
+  $("new-m-name-en").disabled = masterLocked;
   $("new-m-place").disabled = masterLocked || !hasName;
   $("new-m-mobile").disabled = masterLocked || !hasName;
   $("new-m-dob").disabled = masterLocked || !hasName;
   $("new-m-postal-btn").disabled = masterLocked || !hasName;
-  $("new-m-table").disabled = masterLocked;
 }
 
 // What the add row sends about the list: nothing for தலைக்கட்டு (it is the column's default, and a Roll No. is handed out), and
 // for Others the list name plus an explicit empty Roll No. (insertPersonRaceSafe keeps a null roll_number as it is).
 const newMemberGroupFields = () => (activeGroup === "others" ? { member_group: "others", roll_number: null } : { family_group: newMemberFamily });
-
-// Picking another table changes the S.No. the new member will get.
-$("new-m-table").addEventListener("change", () => {
-  newMemberFamily = Number($("new-m-table").value);
-  prefillNewMemberRow();
-});
 
 // The two list buttons. Switching re-draws the table, so any open cell is saved first (requestRenderRows does that), and the
 // add row's S.No. / Roll No. follow the list.
@@ -474,20 +533,21 @@ function rejectNewMember(message) {
   blinkRow($("new-member-row"), "error");
 }
 
+// Returns true when the row is fine (saved, or nothing typed) and false when something typed could not be saved.
 async function addNewMember() {
   const name = $("new-m-name").value.trim();
   const nameEn = $("new-m-name-en").value.trim();
-  if (!name && !(activeGroup === "others" && nameEn)) {
-    // An empty row is not an error: a click anywhere lands here too. Other boxes filled but no name at all is one (Others only).
-    const typedSomething = activeGroup === "others" && ["new-m-place", "new-m-mobile", "new-m-dob"].some((id) => $(id).value.trim());
-    if (typedSomething) rejectNewMember("A member needs a name: type the பெயர் or the English Name.");
-    return;
+  if (!name && !nameEn) {
+    // An empty row is not an error: a click anywhere lands here too. Other boxes filled but no name at all is one.
+    const typedSomething = ["new-m-place", "new-m-mobile", "new-m-dob"].some((id) => $(id).value.trim());
+    if (typedSomething) { rejectNewMember("A member needs a name: type the பெயர் or the English Name."); return false; }
+    return true;
   }
 
   const dup = findNameOwner(allPeople, name, nameEn);   // shared.js: the Tamil name, or the English one when there is no Tamil name
   if (dup) {
     rejectNewMember(`"${name || nameEn}" already exists in ${GROUP_LABELS[memberGroupOf(dup)]} (${dup.family_group ? `table ${dup.family_group}, ` : ""}S.No. ${dup.member_no ?? "-"}) — find them there instead of re-adding.`);
-    return;
+    return false;
   }
 
   const mobile = $("new-m-mobile").value.trim().replace(/[^\d+]/g, "");
@@ -495,13 +555,13 @@ async function addNewMember() {
   if (mobileProblem) {
     rejectNewMember(mobileProblem);
     $("new-m-mobile").focus();
-    return;
+    return false;
   }
 
   const { data: person, error } = await insertPersonRaceSafe(client, { name: name || null, name_en: nameEn, place: $("new-m-place").value.trim(), mobile, dob: $("new-m-dob").value || null, postal_address: newMemberDraft.postal_address, ...newMemberGroupFields() });
   if (error) {
     rejectNewMember(personSaveError(error));
-    return;
+    return false;
   }
 
   allPeople.push(person);
@@ -521,10 +581,12 @@ async function addNewMember() {
     savedTr.scrollIntoView({ behavior: "smooth", block: "center" });
     blinkRow(savedTr, "ok");   // ...and so does the member's new row in the list
   }
+  return true;
 }
 
 $("new-m-postal-btn").innerHTML = HOME_ICON_SVG;
 $("new-m-name").addEventListener("input", updateNewMemberLock);
+$("new-m-name-en").addEventListener("input", updateNewMemberLock);
 $("new-m-mobile").addEventListener("input", () => filterMobileInput($("new-m-mobile")));
 
 // Row stays unsaved while typing — Enter (on any field in the row) commits it,
@@ -545,6 +607,7 @@ $("new-m-mobile").addEventListener("input", () => filterMobileInput($("new-m-mob
 // row doesn't auto-commit when the user is trying to click something else.
 document.addEventListener("click", (e) => {
   if ($("new-member-row").contains(e.target)) return;
+  if (e.target.closest(".new-member-ghost")) return;   // a ghost saves the typed row itself (activateAddRow) and then moves it
   if (addrPop.contains(e.target)) return;   // the Postal Address popup of the add row: clicking in it must not add the member
   if (isInteractiveTarget(e.target)) return;
   addNewMember();
@@ -630,10 +693,10 @@ async function commitCellNow(input) {
     }
   }
 
-  // A thalaikattu member always has a பெயர். An Others member may have none (people.name is then empty), but never both names empty.
-  const nameWouldVanish = (field === "name" && !value && (isThalaikattu(person) || !person.name_en)) || (field === "name_en" && !value && !person.name);
+  // Every member (தலைக்கட்டு or Others) needs the பெயர், the English Name, or both: only emptying the LAST name is refused.
+  const nameWouldVanish = (field === "name" && !value && !person.name_en) || (field === "name_en" && !value && !person.name);
   if (nameWouldVanish) {
-    setStatus(field === "name" ? "Name cannot be empty." : "A member needs a name: type the பெயர் first.", true);
+    setStatus("A member needs a name: keep the பெயர் or the English Name.", true);
     input.value = person[field] ?? "";
     return;
   }

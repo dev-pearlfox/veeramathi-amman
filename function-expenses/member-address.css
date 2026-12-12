@@ -35,7 +35,17 @@
 .addr-pop .addr-field .addr-hide { display: none; }   /* three classes: outranks the input/select rule above */
 .addr-pop-error { margin: 4px 0 0; font-size: 13px; color: #b91c1c; }
 .addr-pop-error:empty { display: none; }
-.addr-pop-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.addr-pop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+/* "Same as home address": bottom-left of the button row (the margin pushes Save / Cancel to the right). The page-wide input rule is
+   44px tall, so the tick box sets its own size. */
+.addr-same { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; margin-right: auto; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; }
+.addr-same[hidden] { display: none; }   /* style.css gives every label flex-direction: column, hence the explicit row above */
+@media (max-width: 400px) { .addr-same { flex: 1 0 100%; } }   /* on a narrow phone the tick box gets its own line so Save and Cancel stay side by side */
+.addr-same input { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+.addr-same:has(input:disabled), .addr-same input:disabled { opacity: 0.5; cursor: not-allowed; }
+/* While ticked the boxes only show the copied home address: a softer look says "held, untick to change". */
+.addr-pop.same-as-home .addr-field input, .addr-pop.same-as-home .addr-field select { background: var(--accent-soft); cursor: default; }
+.addr-pop.same-as-home .addr-paste { opacity: 0.4; cursor: default; }
 .addr-pop-actions button { min-height: 0; padding: 6px 16px; font-size: 14px; }
 
 /* Paste button in front of each box (member-address.js pasteIntoField). */

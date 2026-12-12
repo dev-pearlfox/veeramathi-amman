@@ -22,9 +22,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" />
-<link rel="stylesheet" href="style.css?v=20261123b" />
+<link rel="stylesheet" href="style.css?v=20261124b" />
 <link rel="stylesheet" href="date-picker.css?v=20261115a" />
-<link rel="stylesheet" href="member-address.css?v=20261119c" />
+<link rel="stylesheet" href="member-address.css?v=20261124b" />
 <link rel="stylesheet" href="../filter-clear.css?v=20261120b" />
 <link rel="stylesheet" href="../button-zoom.css?v=20261121a" />
 </head>
@@ -93,11 +93,9 @@
             <td><label for="new-m-dob" class="sr-only">New member's பிறந்த தேதி</label><input type="date" id="new-m-dob" min="1900-01-01" disabled /></td>
             <td></td>
           </tr>
-          <!-- Which family table the new member joins (தலைக்கட்டு only; members.js). Kept AFTER the add row: the add row stays the
-               first row of the empty table, so the column widths (HEART_LOGIC #7) are still read from it. -->
-          <tr id="new-member-table-row">
-            <td colspan="9"><label for="new-m-table">Add to</label> <select id="new-m-table"></select></td>
-          </tr>
+          <!-- The add row. On தலைக்கட்டு it is moved by members.js (renderAddRows) to the end of the table the next member joins, and the
+               other table ends get look-alike empty rows; here in the tfoot it waits when no table is showing (Donors, nothing found).
+               There is no "Add to" picker any more: the row's place IS the table. -->
         </tfoot>
       </table>
     </div>
@@ -121,13 +119,14 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" defer crossorigin="anonymous"></script>
 <script src="supabase-config.js?v=20261105t" defer></script>
 <script src="../member-order.js?v=20261122a" defer></script>
-<script src="shared.js?v=20261122b" defer></script>
-<script src="../filter-clear.js?v=20261120b" defer></script>
+<script src="shared.js?v=20261214a" defer></script>
+<script src="../filter-clear.js?v=20261213a" defer></script>
 <script src="date-picker.js?v=20261117a" defer></script>
 <script src="address-data.js?v=20261114g" defer></script>
-<script src="member-address.js?v=20261119f" defer></script>
-<script src="members.js?v=20261122c" defer></script>
+<script src="member-address.js?v=20261213a" defer></script>
+<script src="members.js?v=20261213a" defer></script>
 <script src="print-table.js?v=20261114a" defer></script>
-<script src="members-print.js?v=20261122a" defer></script>
+<script src="members-print.js?v=20261124a" defer></script>
+<script src="scroll-calm.js?v=20261124a" defer></script>
 </body>
 </html>

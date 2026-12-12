@@ -11,7 +11,7 @@
 // functions run, never at load time. Do not redeclare any global.
 
 let incomeView = null;         // key of the kind on screen (null = none; the members sheet or செலவு shows instead)
-let incomeRows = [];           // [{ id, date, name, nameEn, phone, amount, receipt, note, saved }] for incomeLoadedFor
+let incomeRows = [];           // [{ id, date, name, nameEn, phone, amount, receipt, roll, note, saved }] for incomeLoadedFor
 let incomeLoadedFor = null;    // "functionId|kind" the rows above belong to
 let incomeFetchingKey = null;  // "functionId|kind" whose rows are being fetched right now (body.income-loading: entrance.css shows a skeleton, tab-slide.js waits)
 const incomeSaveTimers = {};   // row id -> { timer, row, funcId, kind }: the debounced save still waiting
@@ -24,6 +24,7 @@ const FIELD_TYPES = {
   phone:  { type: "text",   db: "phone",       read: (v) => v.trim(),               fromDb: (v) => v,                  toDb: (v) => v, mode: "numeric" },
   amount: { type: "text",   db: "amount",      read: parseMoney,                   fromDb: (v) => Number(v),          toDb: (v) => v, mode: "numeric" },
   receipt:{ type: "text",   db: "receipt_no",   read: (v) => v.trim(),               fromDb: (v) => v || "",            toDb: (v) => v },   // இரசீது எண்; income_entries only
+  roll:   { type: "text",   db: "roll_no",      read: (v) => v.trim(),               fromDb: (v) => v || "",            toDb: (v) => v },   // the person's Roll No.: what links a line to the All tab (all-payments.js)
   note:   { type: "text",   db: "note",        read: (v) => v.trim(),               fromDb: (v) => v || "",            toDb: (v) => v },
 };
 const INCOME_FIELDS = Object.keys(FIELD_TYPES);
@@ -44,12 +45,13 @@ const lineTable = (k) => k.table || "income_entries";              // where a ki
 const incomeKey = () => `${selectedFunctionId}|${incomeView}`;
 const incomeKind = () => lineKinds().find((k) => k.key === incomeView);
 const incomeRowIsEmpty = (r) => INCOME_FIELDS.every((f) => !r[f]);
-const newIncomeRow = () => ({ id: crypto.randomUUID(), date: "", name: "", nameEn: "", phone: "", amount: 0, receipt: "", note: "", saved: false });
+const newIncomeRow = () => ({ id: crypto.randomUUID(), date: "", name: "", nameEn: "", phone: "", amount: 0, receipt: "", roll: "", note: "", saved: false });
 
 const lineButtonHtml = (k) =>
   `<button type="button" class="members-toggle income-btn ${incomeView === k.key ? "active" : ""}" data-income="${k.key}">${k.label}</button>`;
 
-const incomeButtonsHtml = () => [...INCOME_KINDS, ...fundKindsOf(selectedFunctionId)].map(lineButtonHtml).join("");   // the buttons after "வரவு:", then this function's fund collections
+// The buttons after "வரவு:" (minus the tabs switched off for this function, tab-manage.js), then this function's fund collections.
+const incomeButtonsHtml = () => [...visibleIncomeKinds(selectedFunctionId), ...fundKindsOf(selectedFunctionId)].map(lineButtonHtml).join("");
 const expenseButtonHtml = () => lineButtonHtml(EXPENSE_KIND);                // the செலவு button, on its own
 
 // Called by app.js after every title render, and by setIncomeView.
@@ -58,11 +60,18 @@ function syncIncomeView() {
     incomeView = null;   // a fund tab belongs to ONE function: another function was picked (or the fund was deleted), so leave it
     applySheetVisibility();
   }
+  if (incomeView && hiddenKindsOf(selectedFunctionId).includes(incomeView)) {
+    incomeView = null;   // a standard tab that is switched off for this function (tab-manage.js)
+    applySheetVisibility();
+  }
+  playTabsEntrance();    // tab-manage.js: the tabs pop in one after another when a function is shown or a tab was added
   document.getElementById("income-card").classList.toggle("hidden", !incomeView);
   document.getElementById("income-thead-wrap").classList.toggle("hidden", !incomeView);
   document.body.classList.toggle("view-income", !!incomeView);
+  document.body.classList.toggle("view-all", incomeView === ALL_VIEW);   // all-view.css
   document.querySelectorAll(".income-btn").forEach((b) => b.classList.toggle("active", b.dataset.income === incomeView));
   syncIncomeLoading();
+  if (incomeView === ALL_VIEW) { renderAllView(); refreshAllPayments(); return; }   // all-view.js draws the people already loaded; all-payments.js fetches what they paid in the other tabs
   if (incomeView && incomeLoadedFor !== incomeKey()) loadIncome();
 }
 
@@ -86,10 +95,12 @@ async function loadIncome() {
   incomeLoadedFor = key;
   incomeRows = [];
   incomeFetchingKey = key;
+  flushPaySaves();       // all-payments.js: an amount typed a moment ago on the All tab must be stored before these rows are read
   syncIncomeLoading();   // before the empty render: the empty table stays behind the skeleton instead of flashing, then growing a row
   renderIncome();
   setStatus("income-status", "", false);
   if (!funcId || !k) { incomeFetchingKey = null; syncIncomeLoading(); return; }
+  await whenSavesDone();   // shared.js: a line typed a moment ago (here or on the All tab) is stored before it is read back
   let query = client.from(lineTable(k)).select("*").eq("function_id", funcId);
   if (!k.table) query = query.eq("kind", k.key);   // income lines share one table, told apart by kind
   const { data, error } = await query.order("created_at").order("id");
@@ -121,14 +132,17 @@ function incomeCell(col, row, rowNo) {
   const value = col.field === "amount" ? (row.amount ? formatMoney(row.amount) : "") : row[col.field];   // an empty amount shows blank, not 0
   const extra = t.mode ? ` inputmode="${t.mode}"` : "";
   const placeholder = col.placeholder ? ` placeholder="${escapeHtml(col.placeholder)}"` : "";
-  return `<td class="ic-${col.field}"><input type="${t.type}" class="f-income" data-field="${col.field}" ${ariaLabelAttr(col.label, `row ${rowNo}`)} value="${escapeHtml(String(value))}"${extra}${placeholder} /></td>`;
+  const input = `<input type="${t.type}" class="f-income" data-field="${col.field}" ${ariaLabelAttr(col.label, `row ${rowNo}`)} value="${escapeHtml(String(value))}"${extra}${placeholder} />`;
+  // A table where a person pays (it has a receipt column) gets the receipt icon next to the money (receipt-icon.js).
+  const withIcon = col.field === "amount" && incomeKind()?.columns.some((c) => c.field === "receipt");
+  return `<td class="ic-${col.field}">${withIcon ? `<div class="cell-flex">${input}${receiptIconButton(row.amount > 0, `row ${rowNo}`)}</div>` : input}</td>`;
 }
 
 // Literal pixel widths, like the members sheet (style.css, "Ledger Sheet table widths"): the header table (pinned in the stack) and
 // the body table are two separate tables, so both get the SAME <col> widths and the same total and can never drift apart.
-// The name column takes whatever is left of the 1070px the members sheet is wide; a kind with many columns just scrolls sideways.
-const COL_PX = { date: 160, amount: 130, receipt: 120, phone: 150, nameEn: 220, note: 240 };
-const SNO_PX = 70, DEL_PX = 50, TABLE_PX = 1070, NAME_MIN_PX = 240;
+// The name column takes whatever is left of the 1280px the members sheet is wide; a kind with many columns just scrolls sideways.
+const COL_PX = { date: 160, amount: 130, receipt: 120, roll: 90, phone: 150, nameEn: 220, note: 240 };
+const SNO_PX = 70, DEL_PX = 50, TABLE_PX = 1280, NAME_MIN_PX = 240;
 // A kind with `colWidths` (income-categories.js) names the px width of every column itself (S.No and the delete column stay as
 // above), so its table can be narrower than the sheet. Without it the columns above apply and the name column takes the rest.
 function incomeColumnWidths(k) {
@@ -155,9 +169,9 @@ function renderIncome() {
       ${k.columns.map((c) => incomeCell(c, r, i + 1)).join("")}
       <td class="ic-del"><button type="button" class="income-del" title="நீக்கு" aria-label="Remove this row">&times;</button></td>
     </tr>`).join("");
-  // The label sits under the first column that is not the date; the total sits under the தொகை column.
+  // The label sits under the first column that is not the date or the receipt number; the total sits under the தொகை column.
   const amountAt = k.columns.findIndex((c) => c.field === "amount");
-  const labelAt = k.columns.findIndex((c) => c.field !== "date");
+  const labelAt = k.columns.findIndex((c) => !["date", "receipt"].includes(c.field));
   document.getElementById("income-foot").innerHTML = `<tr><td class="ic-sno"></td>${k.columns.map((c, i) =>
     i === labelAt ? `<td>${k.totalLabel}</td>` : i === amountAt ? `<td id="income-total">0</td>` : "<td></td>").join("")}<td></td></tr>`;
   document.getElementById("line-strip-label").textContent = k.totalLabel;   // "மொத்த உண்டியல்" ... in the bottom strip
@@ -203,14 +217,15 @@ document.getElementById("income-body").addEventListener("input", (e) => {
   incomeSaveTimers[row.id] = { timer, row, funcId, kind };
 });
 
-// Tab hidden or closed with a line still waiting on its debounce: save it now (see shared.js).
-registerLeaveSaver(() => {
+// Tab hidden or closed (or the All tab about to read the payments) with a line still waiting on its debounce: save it now (see shared.js).
+function flushIncomeSaves() {
   Object.values(incomeSaveTimers).forEach(({ timer, row, funcId, kind }) => {
     clearTimeout(timer);
     delete incomeSaveTimers[row.id];
     saveIncome(row, funcId, kind);
   });
-});
+}
+registerLeaveSaver(flushIncomeSaves);
 
 // Like the members sheet: once the user leaves a phone box, show the number in groups (shared.js formatMobile).
 document.getElementById("income-body").addEventListener("change", (e) => {
@@ -220,7 +235,7 @@ document.getElementById("income-body").addEventListener("change", (e) => {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 });
 
-// A donor who is also a member: when the பெயர் box is left and its text is exactly a member's name (Tamil, or English ignoring
+// A donor who is also a member: when the பெயர் or English Name box is left and its text is exactly a member's name (Tamil, or English ignoring
 // capitals), that member's mobile number is copied into the row's mobile box, replacing what was there. Only rows of a kind that
 // has a mobile column (the two donation tabs). A copy, not a link: changing the number on the Members page later does not touch
 // rows already filled. `people` is the member list app.js loaded.
@@ -235,7 +250,7 @@ function memberForName(text) {
 
 document.getElementById("income-body").addEventListener("change", (e) => {
   const input = e.target.closest(".f-income");
-  if (!input || input.dataset.field !== "name") return;
+  if (!input || !["name", "nameEn"].includes(input.dataset.field)) return;
   const phoneBox = input.closest("tr").querySelector('.f-income[data-field="phone"]');
   const member = phoneBox && memberForName(input.value);
   if (!member || !member.mobile) return;
@@ -271,7 +286,8 @@ document.getElementById("income-add").addEventListener("click", () => {
   incomeRows.push(newIncomeRow());
   renderIncome();
   const firstInputs = document.querySelectorAll("#income-body tr:last-child .f-income");
-  if (firstInputs.length) firstInputs[0].focus();
+  const toFocus = document.querySelector('#income-body tr:last-child .f-income[data-field="name"]') || firstInputs[0];   // the name, not a receipt number box that may come first
+  if (toFocus) toFocus.focus();
 });
 
 document.getElementById("sheet-title").addEventListener("click", (e) => {

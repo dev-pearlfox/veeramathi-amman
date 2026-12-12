@@ -1,5 +1,5 @@
 :root {
-  --sheet-w: 1073px;   /* the ledger sheet footprint: its table renders 1071px (1070 + a collapsed cell border) + the 2px card border. ONE number for the title, header, filter card, table card (and the செலவு / வரவு card in expenses.css) so they always flush with the table. */
+  --sheet-w: 1283px;   /* the ledger sheet footprint: its table renders 1281px (1280 + a collapsed cell border) + the 2px card border. ONE number for the title, header, filter card, table card (and the செலவு / வரவு card in expenses.css) so they always flush with the table. */
   --bg: #fff8f1;
   --surface: #ffffff;
   --surface-2: #fff2e4;
@@ -260,6 +260,11 @@ main {
   transform: none;
   margin: 0;
 }
+/* The two link buttons here (தலைக்கட்டு விவரம் / Dashboard) sit close together and the bar's text is right above them, so they take
+   half of the site-wide hover zoom (button-zoom.css: 1.18, so 1.09) and a smaller press (it uses 1.1, which would now be bigger
+   than the hover). The hover rule reads --button-zoom, so setting it on the group is enough; the longer selector wins the press. */
+.totals-banner .banner-left-group { --button-zoom: 1.09; }
+.totals-banner .banner-left-group .header-link-btn:active:not(:disabled) { scale: 1.04; }
 
 /* Buttons inherit their look from .header-link-btn; .logout-btn only needs
    the extras a real <button> (vs an <a>) needs to look/feel like the link
@@ -391,16 +396,16 @@ body.master-locked #new-member-row select {
 /* HEART LOGIC — do not change without asking (outer #sheet-title never
    transforms/resizes; .sheet-title-inner below is the part that scales).
    An earlier version put transform:scale() directly on #sheet-title
-   itself, sized to min(--sheet-w (1073px),100%)/0.7 so the scaled-down result would
+   itself, sized to min(--sheet-w (1283px),100%)/0.7 so the scaled-down result would
    still visually fill the available width — that part worked, but it
    also meant #sheet-title's own width no longer matched its siblings'
-   plain --sheet-w (1073px), so its margin:auto centering (below) computed a DIFFERENT
+   plain --sheet-w (1283px), so its margin:auto centering (below) computed a DIFFERENT
    offset than .sheet-filter-card/.sheet-thead-wrap/.sheet-table-card get,
    and the title's left edge drifted away from the spreadsheet's — visible
    specifically on desktop once scrolled, confirmed by direct measurement
    (margin-left computed to 0 instead of matching the siblings' ~74px,
    because a box wider than its container can't be auto-centered normally).
-   Keeping #sheet-title itself fixed at plain width:--sheet-w (1073px)/max-width:100%,
+   Keeping #sheet-title itself fixed at plain width:--sheet-w (1283px)/max-width:100%,
    identical to its siblings, guarantees its left edge is ALWAYS pixel-
    identical to theirs, in every state, on every screen width — no
    coincidence of matching numbers to maintain, structurally guaranteed
@@ -699,11 +704,11 @@ th { color: var(--muted); font-weight: 600; }
    width:auto within the same max-width:1320px/margin:auto/padding
    container (.sticky-top-inner / <main>) that guarantees alignment. */
 /* width explicitly matches the table's own fixed 1250px + 2px border
-   footprint (--sheet-w (1073px)), same as .sheet-table-card and .sheet-filter-card
+   footprint (--sheet-w (1283px)), same as .sheet-table-card and .sheet-filter-card
    below — without this, all three just filled their shared container
    (up to 1288px wide), leaving each one's border/shadow/rounded-corner box
    visibly wider than the actual table/pills content centered inside it, on
-   any screen wider than --sheet-w (1073px). Same fix members.html needed for
+   any screen wider than --sheet-w (1283px). Same fix members.html needed for
    .members-thead-wrap/.members-filter-card. */
 .sheet-thead-wrap {
   overflow: hidden;
@@ -747,7 +752,7 @@ body.is-compact .sheet-thead-wrap { margin-top: 0; }
 
 /* Keeps its .card.compact framing (unlike .sheet-thead-wrap/
    .sheet-table-card above) — width still explicitly matches the table's
-   own --sheet-w (1073px) footprint (see .sheet-thead-wrap's comment above for why),
+   own --sheet-w (1283px) footprint (see .sheet-thead-wrap's comment above for why),
    just with the card's usual background/border/shadow/padding restored.
    No transform here (unlike .members-filter-card) — transform:scale()
    shrinks an element's rendered width along with everything else, which
@@ -843,14 +848,16 @@ table.sheet td input {
 }
 
 table.sheet td:nth-child(2) input, table.sheet td:nth-child(3) input, table.sheet td:nth-child(4) input, table.sheet td:nth-child(5) input, table.sheet td:nth-child(7) input { text-align: left; }
-table.sheet input.f-name[readonly] { cursor: default; }
-table.sheet input.f-name[readonly]:focus { outline: none; box-shadow: none; }
+/* The Ledger Sheet (index.html) gained English Name as its 4th column, so Home Address and மொபைல் எண் are now the 5th and 6th. The two rules above are shared with the members and income tables and stay as they were; this one only adds the ledger's new 6th. */
+table.sheet:not(.members-table):not(.income-table) td:nth-child(6) input { text-align: left; }
+table.sheet input:is(.f-name, .f-name-en)[readonly] { cursor: default; }
+table.sheet input:is(.f-name, .f-name-en)[readonly]:focus { outline: none; box-shadow: none; }
 table.sheet td:nth-child(1) input { text-align: center; padding-left: 8px; padding-right: 8px; }
 /* ---------- Ledger Sheet table widths — HEART LOGIC, do not change without
    asking ----------
-   S.No. 70px / இரசீது எண் 80px / பெயர் 310px / ஊர் 170px / மொபைல் எண் 150px /
-   தலைக்கட்டு வரி 120px / குறிப்பு 170px
-   (= 1070px total.) Literal fixed pixel widths, identical on desktop/
+   S.No. 70px / இரசீது எண் 80px / பெயர் 450px / English Name 210px / Home Address 170px / மொபைல் எண் 150px /
+   தலைக்கட்டு வரி 120px / குறிப்பு 30px
+   (= 1280px total; English Name added 12 Dec with the owner's permission, the sheet grew from 1070px.) Literal fixed pixel widths, identical on desktop/
    tablet/mobile — same "no stretch" approach as members.html's table, and
    for the same reason percentages were dropped here: table-layout:fixed
    does NOT resolve a column's % against the table's own width when other
@@ -868,14 +875,15 @@ table.sheet td:nth-child(1) input { text-align: center; padding-left: 8px; paddi
    every screen size is what's wanted now anyway. On a screen narrower than
    the table's total width, it scrolls horizontally within its own card,
    same technique used by members.html. */
-table.sheet:not(.members-table) { width: 1070px; margin-left: auto; margin-right: auto; } /* centers it on the rare wide screen where the container (up to 1288px) is actually wider than the table itself */
+table.sheet:not(.members-table) { width: 1280px; margin-left: auto; margin-right: auto; } /* centers it on the rare wide screen where the container (up to 1288px) is actually wider than the table itself */
 table.sheet th:nth-child(1), table.sheet td:nth-child(1) { width: 70px; }
 table.sheet th:nth-child(2), table.sheet td:nth-child(2) { width: 80px; }
 table.sheet th:nth-child(3), table.sheet td:nth-child(3) { width: 450px; }
-table.sheet th:nth-child(4), table.sheet td:nth-child(4) { width: 170px; }
-table.sheet th:nth-child(5), table.sheet td:nth-child(5) { width: 150px; }
-table.sheet th:nth-child(6), table.sheet td:nth-child(6) { width: 120px; }
-table.sheet th:nth-child(7), table.sheet td:nth-child(7) { width: 30px; }   /* notes icon only (sheet-note.js); its 140px went to the name column. Still 1070px in total. */
+table.sheet th:nth-child(4), table.sheet td:nth-child(4) { width: 210px; }   /* English Name */
+table.sheet th:nth-child(5), table.sheet td:nth-child(5) { width: 170px; }
+table.sheet th:nth-child(6), table.sheet td:nth-child(6) { width: 150px; }
+table.sheet th:nth-child(7), table.sheet td:nth-child(7) { width: 120px; }
+table.sheet th:nth-child(8), table.sheet td:nth-child(8) { width: 30px; }   /* notes icon only (sheet-note.js). 1280px in total. */
 
 table.sheet td input:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--bg); }
 
@@ -1322,6 +1330,7 @@ table.members-table tfoot td select:disabled { background: transparent; color: v
 /* The தலைக்கட்டு list is several family tables (members.js): a thin orange strip row ("Table 2 - 17 members") above the first row
    of each one after the first. One cell across all nine columns, so the fixed column widths (HEART_LOGIC #7) are untouched. */
 #members-body tr.family-strip > td,
+#members-body tr.new-table-strip > td,
 .family-caption {
   height: 26px; padding: 0 14px; text-align: center; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em;
   color: var(--accent-text); background: var(--accent); border: 0;
@@ -1367,11 +1376,28 @@ table.members-table tfoot td select:disabled { background: transparent; color: v
 #members-body tr.table-blink > td,
 .family-caption.table-blink { animation: table-blink 0.9s ease 1; }
 
-/* The "Add to <table>" choice under the add row. A single cell spanning the nine columns, after the add row so that row
-   still gives the table its widths. */
-#new-member-table-row td { text-align: left; padding: 6px 12px; font-size: 0.85rem; color: var(--muted); background: var(--surface); }
-#new-member-table-row select { width: auto; max-width: 100%; min-height: 30px; padding: 2px 8px; font-size: 0.85rem; }
-body.master-locked #new-member-table-row select { opacity: 0.6; }
+/* The add row at the end of each family table (members.js renderAddRows). The real row (#new-member-row) and its look-alike empty rows
+   ("ghosts", .new-member-ghost) now sit INSIDE the table body, so the zebra stripes and the row hover (`table.sheet tbody tr ...`, #8)
+   would paint them: the ids below win, and give them the same green and the same greyed-out boxes as the add row had in the tfoot.
+   Only colours and pointer behaviour: no width, height or padding, so the fixed column widths (HEART_LOGIC #7) are untouched. */
+/* A tint laid over the opaque surface colour: a bare translucent green shows the grey page behind the table and looks muddy. */
+#members-body #new-member-row > td,
+#members-body tr.new-member-ghost > td { background: linear-gradient(rgba(21, 128, 61, 0.1), rgba(21, 128, 61, 0.1)), var(--surface); }
+#members-body #new-member-row td :is(input, select):disabled,
+#members-body tr.new-member-ghost td :is(input, select):disabled { background: transparent; color: var(--muted); opacity: 0.55; cursor: not-allowed; }
+#members-body tr.new-member-ghost { cursor: pointer; }
+#members-body tr.new-member-ghost td :is(input, select, button) { pointer-events: none; }   /* a click lands on the row, which opens it */
+#members-body tr.new-member-ghost:is(:hover, :focus-visible) > td { background: linear-gradient(rgba(21, 128, 61, 0.2), rgba(21, 128, 61, 0.2)), var(--surface); }
+#members-body tr.new-member-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+body.master-locked #members-body tr.new-member-ghost { opacity: 0.6; cursor: not-allowed; }
+/* The bar above the empty row that starts a NEW table: the orange strip look of the others, quieter because that table does not exist yet. */
+#members-body tr.new-table-strip > td { opacity: 0.6; }
+
+/* Scrolling the Members page: the table ignores the mouse until scrolling stops (scroll-calm.js), so no row-hover repaint per scroll step.
+   Mouse devices only: a touch screen has no hover to skip, and toggling pointer-events mid-touch-scroll is best avoided. */
+@media (hover: hover) {
+  body.page-members.is-scrolling #members-body { pointer-events: none; }
+}
 
 /* Custom-drawn (not the native tick) since accent-color can only recolor the
    browser's own checkmark glyph, not swap it for an X. */
@@ -1518,3 +1544,6 @@ header:has(.logout-btn) h1 { padding: 0 130px; }
 .title-actions .settings-pill { display: inline-flex; align-items: center; gap: 10px; padding: 6.5px 22px 6.5px 8px; }
 .settings-pill .btn-icon { width: 30px; height: 30px; flex: none; }
 .settings-pill .settings-next { white-space: nowrap; }
+
+/* Receipt number boxes accept digits only (digits-only.js); a typed letter flashes the box red once so it is clear why it vanished. */
+.digits-nudge { outline: 2px solid #d62828 !important; outline-offset: -2px; background-color: #fde8e8 !important; transition: none; }

@@ -1,0 +1,183 @@
+// What each person paid in the OTHER வரவு tabs, on the All tab (all-view.js draws the table; this file owns the money side).
+//
+// The person tabs (திருப்பணி நன்கொடை, நன்கொடை, பௌர்ணமி / முடி காணிக்கை and every fund tab: PERSON_COLUMNS in ../income-categories.js) store lines in
+// income_entries. A line belongs to a person when its Roll No. (income_entries.roll_no, typed in the tab or filled by the name list) is that
+// person's Roll No. (shared.js rollText: 1001, D3 ...). So the All tab gets ONE amount column per such tab, both ways:
+//   - a payment typed in a tab shows here (fetched each time the All tab opens, after any line still waiting on its debounce was saved);
+//   - an amount typed here is saved to that tab: it updates the person's line, or creates one (name, English name and mobile filled in)
+//     when there is none. With two or more lines the box shows their total and is read-only (change them in the tab).
+//   - clearing the box sets the line's amount to 0; it never deletes a line (a receipt number or note may live on it).
+//   - the receipt icon beside each amount (receipt-icon.js) opens the receipt box for that person's ONE line in that tab; the receipt number typed
+//     there is saved on the line (income_entries.receipt_no), so it also shows in the tab. With two or more lines the icon stays off.
+// Nothing here touches the தலைக்கட்டு வரி (that is the ledger sheet's tick box).
+
+const PAY_COL_PX = 140;   // an amount up to 99,99,999 fits; four of these keep the whole All table inside a 1920px screen
+const PAY_COL_PREFIX = "pay:";
+
+// { funcId, rows: [{ id, kind, roll_no, amount, receipt_no, received_on }] of that function, byKey: "kind|roll" -> rows }: the last fetch.
+let allPay = { funcId: null, rows: [], byKey: new Map() };
+const allPaySaveTimers = {};   // "personId|kind" -> { timer, personId, kind, funcId, box }: the debounced save still waiting
+
+// The tabs of the selected function that have a Roll No. column and are not switched off for it (tab-manage.js).
+const payKinds = () => [...visibleIncomeKinds(selectedFunctionId), ...fundKindsOf(selectedFunctionId)].filter((k) => k.columns.some((c) => c.field === "roll"));
+const allPayCols = () => payKinds().map((k) => [PAY_COL_PREFIX + k.key, k.label, PAY_COL_PX]);
+
+const payRollKey = (roll) => String(roll ?? "").trim().toLowerCase();
+const payMapKey = (kindKey, roll) => `${kindKey}|${payRollKey(roll)}`;
+const paymentsOf = (person, kindKey) => (allPay.funcId === selectedFunctionId ? allPay.byKey.get(payMapKey(kindKey, rollText(person))) ?? [] : []);
+const paymentTotal = (person, kindKey) => paymentsOf(person, kindKey).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+
+function setAllPayments(funcId, rows) {
+  const byKey = new Map();
+  rows.forEach((r) => {
+    const key = payMapKey(r.kind, r.roll_no);
+    byKey.set(key, [...(byKey.get(key) ?? []), r]);
+  });
+  allPay = { funcId, rows, byKey };
+}
+
+// One cell of the All table. A person with no Roll No. cannot be linked: an empty cell.
+function payCellHtml(person, colKey) {
+  const kindKey = colKey.slice(PAY_COL_PREFIX.length), roll = rollText(person);
+  if (!roll) return "<td></td>";
+  const lines = paymentsOf(person, kindKey), total = paymentTotal(person, kindKey);
+  const label = payKinds().find((k) => k.key === kindKey)?.label ?? "";
+  const many = lines.length > 1;
+  const readonly = many ? ` readonly title="${lines.length} payments: change them in the ${escapeHtml(label)} tab"` : "";
+  const waiting = allPay.funcId !== selectedFunctionId ? " disabled" : "";   // not fetched yet (or could not be): nothing typed here could be matched to a line
+  const icon = receiptIconButton(!waiting && lines.length === 1 && total > 0, `${displayName(person)} (${label})`, ` data-pay-kind="${escapeHtml(kindKey)}"`);
+  return `<td><div class="cell-flex pay-flex"><input type="text" class="pay-input${many ? " pay-many" : ""}" data-pay="${escapeHtml(kindKey)}" inputmode="numeric" ${ariaLabelAttr(label, displayName(person))} value="${total ? formatMoney(total) : ""}"${readonly}${waiting} />${icon}</div></td>`;
+}
+
+// ---------- Fetching ----------
+let allPayFetching = false;
+let allPayFailedFor = null;   // the function whose last fetch failed: renderAllView does not retry it in a loop (opening the tab again does)
+
+// renderAllView calls this: the cache belongs to another function (or none yet), so fetch it.
+function ensureAllPayments() {
+  if (allPay.funcId !== selectedFunctionId && allPayFailedFor !== selectedFunctionId) refreshAllPayments();
+}
+
+async function refreshAllPayments() {
+  const funcId = selectedFunctionId;
+  if (!funcId || allPayFetching) return;
+  allPayFetching = true;
+  allPayFailedFor = null;
+  try {
+    flushIncomeSaves(); flushPaySaves();   // a line typed a moment ago in a tab / box here: stored first, so this read sees it
+    await whenSavesDone();                 // shared.js
+    if (!payKinds().length) { setAllPayments(funcId, []); return; }
+    const { data, error } = await client.from("income_entries").select("id, kind, roll_no, amount, receipt_no, received_on").eq("function_id", funcId).neq("roll_no", "");
+    if (funcId !== selectedFunctionId) return;   // another function was picked meanwhile
+    if (error) { allPayFailedFor = funcId; const hint = /roll_no/.test(error.message) ? " Run migrate-roll-no.sql (step 1) in Supabase -> SQL Editor once, then reload." : "";
+      setStatus("sheet-status", "Could not load what people paid in the other tabs: " + error.message + "." + hint, true); return; }
+    setAllPayments(funcId, data);
+  } finally {
+    allPayFetching = false;
+    if (incomeView === ALL_VIEW && !document.activeElement?.classList?.contains("pay-input")) renderAllView();   // not while a box is being typed in
+  }
+}
+
+// ---------- Saving ----------
+// One save after another per box: a second save must see the line the first one created, never create a twin.
+const payQueues = {};
+function savePayment(personId, kindKey, funcId, text) {
+  const key = `${personId}|${kindKey}`;
+  payQueues[key] = (payQueues[key] ?? Promise.resolve())
+    .then(() => storePayment(personId, kindKey, funcId, text))
+    .catch((e) => setStatus("sheet-status", "Error saving: " + (e?.message ?? e), true));
+  return payQueues[key];
+}
+
+async function storePayment(personId, kindKey, funcId, text) {
+  const person = people.find((p) => p.id === personId);
+  if (!person || allPay.funcId !== funcId) return;
+  const amount = parseMoney(text), lines = paymentsOf(person, kindKey);
+  if (lines.length > 1) return;   // the box is read-only then; nothing to save
+  const stamp = new Date().toISOString();
+  let error = null;
+  if (lines.length === 1) {
+    if (Number(lines[0].amount) === amount) return;
+    ({ error } = await trackedSave(client.from("income_entries").update({ amount, updated_at: stamp }).eq("id", lines[0].id)));
+    if (!error) lines[0].amount = amount;
+  } else if (amount > 0) {
+    const line = { id: crypto.randomUUID(), function_id: funcId, kind: kindKey, roll_no: String(rollText(person)), name: person.name ?? "", name_en: person.name_en ?? "", phone: person.mobile ?? "", amount, updated_at: stamp };
+    ({ error } = await trackedSave(client.from("income_entries").upsert(line, { onConflict: "id" })));
+    if (!error) {
+      const key = payMapKey(kindKey, line.roll_no);
+      allPay.byKey.set(key, [{ id: line.id, kind: kindKey, roll_no: line.roll_no, amount, receipt_no: "", received_on: null }]);
+      allPay.rows.push(allPay.byKey.get(key)[0]);
+    }
+  } else return;   // nothing typed, nothing stored
+  setStatus("sheet-status", error ? "Error saving: " + error.message : "", !!error);
+  if (error) return;
+  incomeLoadedFor = null;   // income.js: that tab must read its lines again the next time it is opened
+  const tr = document.querySelector(`#income-body tr[data-person="${personId}"]`);
+  if (!tr) return;
+  tr.classList.add("row-saved");
+  setTimeout(() => tr.classList.remove("row-saved"), ROW_SAVE_BLINK_MS);
+}
+
+function schedulePaySave(box) {
+  const personId = box.closest("tr").dataset.person, kind = box.dataset.pay, key = `${personId}|${kind}`;
+  clearTimeout(allPaySaveTimers[key]?.timer);
+  const job = { personId, kind, funcId: selectedFunctionId, box };
+  job.timer = setTimeout(() => { delete allPaySaveTimers[key]; savePayment(personId, kind, job.funcId, box.value); }, SAVE_DEBOUNCE_MS);
+  allPaySaveTimers[key] = job;
+}
+
+function flushPaySaves() {
+  Object.entries(allPaySaveTimers).forEach(([key, job]) => {
+    clearTimeout(job.timer);
+    delete allPaySaveTimers[key];
+    savePayment(job.personId, job.kind, job.funcId, job.box.value);
+  });
+}
+registerLeaveSaver(flushPaySaves);
+
+// ---------- The boxes ----------
+const allPayBody = document.getElementById("income-body");
+allPayBody.addEventListener("input", (e) => {
+  const box = e.target.closest?.(".pay-input");
+  if (!box || incomeView !== ALL_VIEW || box.readOnly) return;
+  filterWholeNumber(box);   // whole rupees only
+  schedulePaySave(box);
+  setReceiptIcon(box.parentElement.querySelector(".receipt-btn"), parseMoney(box.value) > 0);   // the icon follows at once (the line is stored by the time it is clicked)
+});
+allPayBody.addEventListener("focusin", (e) => { if (e.target.classList?.contains("pay-input")) editMoneyBox(e.target); });    // plain digits while typing
+allPayBody.addEventListener("focusout", (e) => { if (e.target.classList?.contains("pay-input")) showMoneyBox(e.target); });   // grouped when left
+
+// ---------- The receipt icon ----------
+// receipt.js reads a row of an income tab: .f-income inputs and a data-id. This builds such a row (never put on the page) from the person and
+// their one line, so the receipt box works unchanged; it names its tab in data-pay-kind (receipt-icon.js incomeReceiptDetails reads that).
+function payReceiptRow(person, kindKey, line) {
+  const tr = document.createElement("tr");
+  tr.dataset.id = line.id;
+  tr.dataset.payKind = kindKey;
+  const fields = [["name", displayName(person)], ["nameEn", person.name_en], ["phone", person.mobile], ["amount", line.amount], ["receipt", line.receipt_no], ["date", line.received_on]];
+  tr.innerHTML = fields.map(([name, value]) => `<td><input class="f-income" data-field="${name}" value="${escapeHtml(String(value ?? ""))}" /></td>`).join("");
+  tr.querySelector('[data-field="receipt"]').addEventListener("input", (e) => savePayReceipt(line, e.target.value.trim()));   // receipt.js types the number here
+  return tr;
+}
+
+// One update after another per line, so the last number typed is the one that stays.
+function savePayReceipt(line, number) {
+  line.receipt_no = number;
+  const key = `receipt|${line.id}`;
+  payQueues[key] = (payQueues[key] ?? Promise.resolve()).then(async () => {
+    const { error } = await trackedSave(client.from("income_entries").update({ receipt_no: number, updated_at: new Date().toISOString() }).eq("id", line.id));
+    setStatus("sheet-status", error ? "Error saving the receipt number: " + error.message : "", !!error);
+    if (!error) incomeLoadedFor = null;   // the tab shows the number the next time it is opened
+  }).catch((e) => setStatus("sheet-status", "Error saving the receipt number: " + (e?.message ?? e), true));
+}
+
+allPayBody.addEventListener("click", async (e) => {
+  const button = e.target.closest?.(".receipt-btn[data-pay-kind]");
+  if (!button || button.disabled || incomeView !== ALL_VIEW) return;
+  const personId = button.closest("tr").dataset.person, kindKey = button.dataset.payKind, funcId = selectedFunctionId;
+  flushPaySaves();   // an amount typed a moment ago is stored first, so the receipt shows it
+  await (payQueues[`${personId}|${kindKey}`] ?? Promise.resolve());
+  const person = people.find((p) => p.id === personId), lines = person ? paymentsOf(person, kindKey) : [];
+  if (funcId !== selectedFunctionId || lines.length !== 1 || !(Number(lines[0].amount) > 0)) return;
+  openReceiptBox(payReceiptRow(person, kindKey, lines[0]));
+});

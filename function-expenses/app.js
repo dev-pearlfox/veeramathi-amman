@@ -310,16 +310,20 @@ async function loadFunctions() {
 
 // One pill per function, oldest year first ("தை திருவிழா (2026)", "தை திருவிழா (2027)"): a single tap picks the year and
 // the function together. (The database hands them back newest first, so they are sorted here.)
+// The function the Accounts page opens on. Change the year here when the society moves on.
+const DEFAULT_FUNCTION = { name: "தை திருவிழா", year: 2027 };
 const functionPillLabel = (f) => `${f.name} (${f.year})`;
 const pillOrder = () => [...functionsList].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
 
 function renderFunctionPills() {
   const funcs = pillOrder();
   if (!funcs.some((f) => f.id === selectedFunctionId)) {
-    // Nothing (valid) picked yet: this year's first function, or the newest year's if this year has none.
+    // Nothing (valid) picked yet: தை திருவிழா 2027 (DEFAULT_FUNCTION). If it is not in the database, fall back to this
+    // year's first function, or the newest year's if this year has none.
+    const preferred = funcs.find((f) => f.name === DEFAULT_FUNCTION.name && f.year === DEFAULT_FUNCTION.year);
     const thisYear = new Date().getFullYear();
     const year = funcs.some((f) => f.year === thisYear) ? thisYear : funcs.at(-1)?.year;
-    selectedFunctionId = funcs.find((f) => f.year === year)?.id ?? null;
+    selectedFunctionId = preferred?.id ?? funcs.find((f) => f.year === year)?.id ?? null;
   }
   $("function-pills").innerHTML = funcs
     .map((f) => `<button type="button" class="pill ${f.id === selectedFunctionId ? "active" : ""}" data-function="${f.id}">${escapeHtml(functionPillLabel(f))}</button>`)
@@ -345,6 +349,7 @@ function updateSheetTitle() {
       // group is a <div>/<strong>, not a direct-child <span>, on purpose: style.css and syncPillRowOverflow
       // treat the title's direct-child <span> as the title TEXT.
       `<div class="title-group"><strong class="title-group-label">வரவு:</strong>` +
+        allButtonHtml() +   // all-view.js: the All tab, before தலைக்கட்டு
         `<button type="button" id="toggle-members-btn" class="members-toggle ${sheetCollapsed ? "" : "active"}">தலைக்கட்டு - ${peopleForCurrentFunction().filter(isThalaikattu).length}</button>` +
         incomeButtonsHtml() +   // income.js: the extra வரவு buttons (INCOME_KINDS)
       `</div>` +
@@ -404,6 +409,7 @@ async function loadLedgerEntries() {
   }
   ledgerEntries = data;
   renderSheet();
+  if (incomeView === ALL_VIEW) renderAllView();   // all-view.js: the All tab shows this function's receipts and head tax too
 }
 
 // ---------- Sheet rendering ----------
@@ -461,6 +467,7 @@ function renderSheet() {
   const snoQ = $("filter-sno").value.trim().toLowerCase();
   const nameQ = $("filter-name").value.trim().toLowerCase();
   fillPlaceFilter(rows);
+  const nameEnQ = $("filter-name-en").value.trim().toLowerCase();
   const placeQ = $("filter-place").value;
   const receiptQ = $("filter-receipt").value.trim().toLowerCase();
   const mobileQ = $("filter-mobile").value.replace(/\s+/g, "");
@@ -469,6 +476,7 @@ function renderSheet() {
   const visible = rows.filter(({ p, seq, e }) => {
     if (snoQ && !String(seq).includes(snoQ)) return false;
     if (nameQ && !displayName(p).toLowerCase().includes(nameQ)) return false;
+    if (nameEnQ && !(p.name_en || "").toLowerCase().includes(nameEnQ)) return false;
     if (placeQ && (p.place || "").trim() !== placeQ) return false;
     if (mobileQ && !String(p.mobile ?? "").replace(/\s+/g, "").includes(mobileQ)) return false;
     if (receiptQ && !String(e.receipt_no || "").toLowerCase().includes(receiptQ)) return false;
@@ -482,12 +490,14 @@ function renderSheet() {
         <td>${seq}</td>
         <td><input type="text" class="f-receipt" ${ariaLabelAttr(SHEET_LABELS.receipt, who)} value="${escapeHtml(e.receipt_no || "")}" inputmode="numeric" /></td>
         <td><input type="text" class="f-name" ${ariaLabelAttr(SHEET_LABELS.name, who)} value="${escapeHtml(displayName(p))}" readonly /></td>
+        <td><input type="text" class="f-name-en" ${ariaLabelAttr(SHEET_LABELS.nameEn, who)} value="${escapeHtml(p.name_en ?? "")}" readonly /></td>
         <td><input type="text" class="f-place" ${ariaLabelAttr(SHEET_LABELS.place, who)} value="${escapeHtml(p.place ?? "")}" readonly /></td>
         <td><input type="text" class="f-mobile" ${ariaLabelAttr(SHEET_LABELS.mobile, who)} value="${escapeHtml(formatMobile(p.mobile))}" readonly /></td>
         <td>
           <div class="santha-cell">
             <input type="checkbox" class="f-santha-check" ${ariaLabelAttr(SHEET_LABELS.santha, who)} data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} />
             <span class="santha-amount ${e.santha_checked ? "" : "faded"}">${formatMoney(santhaAmount)}</span>
+            ${receiptIconButton(e.santha_checked, who)}
           </div>
         </td>
         <td class="note-cell"><input type="hidden" class="f-paid" value="${escapeHtml(e.paid || "")}" />${noteButton(e.paid || "", who)}</td>
@@ -499,7 +509,7 @@ function renderSheet() {
 }
 
 // Column names for the row controls' accessible labels (same words as the table header in index.html).
-const SHEET_LABELS = { receipt: "இரசீது எண்", name: "பெயர்", place: "Home Address", mobile: "மொபைல் எண்", santha: "தலைக்கட்டு வரி" };
+const SHEET_LABELS = { receipt: "இரசீது எண்", name: "பெயர்", nameEn: "English Name", place: "Home Address", mobile: "மொபைல் எண்", santha: "தலைக்கட்டு வரி" };
 
 function updateTotalsBanner(rows) {
   // Collected = what is ticked so far; / total = every head on this sheet paying the head tax; Need = the part still to collect
@@ -560,6 +570,7 @@ const debouncedRequestRenderSheet = debounce(requestRenderSheet, FILTER_DEBOUNCE
 [
   "filter-sno",
   "filter-name",
+  "filter-name-en",
   "filter-mobile",
   "filter-receipt",
 ].forEach((id) => $(id).addEventListener("input", debouncedRequestRenderSheet));
@@ -633,12 +644,18 @@ $("sheet-body").addEventListener("input", (e) => {
   scheduleSave(tr.dataset.person, tr, false);
 });
 
-$("sheet-body").addEventListener("change", (e) => {
-  if (!e.target.classList.contains("f-santha-check")) return;
-  const tr = e.target.closest("tr");
-  tr.querySelector(".santha-amount").classList.toggle("faded", !e.target.checked);
+// A தலைக்கட்டு வரி box was ticked or unticked in a row. Shared by this sheet and the All tab (all-view.js), whose rows have the same
+// .f-receipt / .f-santha-check / .santha-amount controls.
+function santhaTicked(checkbox) {
+  const tr = checkbox.closest("tr");
+  tr.querySelector(".santha-amount").classList.toggle("faded", !checkbox.checked);
   const receiptInput = tr.querySelector(".f-receipt");
-  if (e.target.checked && !receiptInput.value.trim()) receiptInput.value = takeReceiptNumber();   // receipt-settings.js: "" when not set up
+  if (checkbox.checked && !receiptInput.value.trim()) receiptInput.value = takeReceiptNumber();   // receipt-settings.js: "" when not set up
   scheduleSave(tr.dataset.person, tr, true);
-  if (e.target.checked) openReceiptBox(tr);   // receipt.js: offers WhatsApp / SMS / a printed receipt; sends nothing by itself
+  syncReceiptIcon(tr);   // receipt-icon.js: coloured and clickable while ticked, faded when not
+  if (checkbox.checked) openReceiptBox(tr);   // receipt.js: offers WhatsApp / SMS / a printed receipt; sends nothing by itself
+}
+
+$("sheet-body").addEventListener("change", (e) => {
+  if (e.target.classList.contains("f-santha-check")) santhaTicked(e.target);
 });

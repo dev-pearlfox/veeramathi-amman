@@ -1,0 +1,69 @@
+/* The All tab (all-view.js, all-controls.js). It draws into the same #income-head / #income-body boxes as the வரவு tabs, so the
+   frame, sticky header and sideways scroll are theirs (expenses.css); these rules are only what is different. */
+body.view-all .income-add-row { display: none; }   /* no "+ புதிய வரி": the All tab only lists people (they are added on the Members page) */
+body.view-all #income-foot { display: none; }
+
+/* The All tab is told apart from the other tabs by an orange glow all around its table. The table is two boxes, the pinned header and the
+   rows, so each one clips the glow where they meet (clip-path): no orange smear across the seam, and the glow wraps the whole table. */
+#income-thead-wrap, #income-tbody-wrap { transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+body.view-all #income-thead-wrap, body.view-all #income-tbody-wrap {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.35), 0 0 22px 3px rgba(234, 88, 12, 0.45);
+}
+body.view-all #income-thead-wrap { clip-path: inset(-40px -40px 0 -40px); }
+body.view-all #income-tbody-wrap { clip-path: inset(0 -40px -40px -40px); }
+
+/* The "Table N - X members" bars and the Donors banner: colspan rows, so the fixed column widths stay with the <col>s.
+   The selectors are long on purpose: the sheet's zebra and hover rules (style.css `table.sheet tbody tr:nth-child(odd) td`, `...:hover td`)
+   are more specific than a short selector and would paint these bars cream with white (invisible) text. */
+table.sheet.income-table tbody tr.all-strip > td,
+table.sheet.income-table tbody tr.all-banner > td {
+  height: 26px; padding: 0; text-align: center; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--accent-text); background: var(--accent); border: 0;
+}
+table.sheet.income-table tbody tr.all-banner > td { height: 34px; font-size: 0.95rem; font-weight: 800; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+
+/* A person marked Avoid is greyed out. Only the CONTENT of each cell fades, never the row: a translucent row cannot hide what scrolls under the pinned
+   columns (thin cell borders and button shadows showed through). Plain text sits in a <span> so `> *` reaches it. */
+.income-table tr.all-row.row-avoided > td > * { opacity: 0.45; }
+/* The member details are read-only here (edit them on the Members page): the same quiet look as a locked Members page cell. */
+.income-table tr.all-row td .cell-flex { min-width: 0; }
+
+
+/* The payment columns (all-payments.js): what the person paid in each of the other tabs. Right-aligned money, bold once there is some. */
+/* The selector is long on purpose: expenses.css `table.sheet.income-table td input { text-align: left }` would win over a bare class. */
+/* The two address columns are narrow on purpose: a longer address ends in an ellipsis (its full text is the box's tooltip). */
+.income-table td input[data-field="place"], .income-table td input.postal-town { text-overflow: ellipsis; }
+table.sheet.income-table td input.pay-input { text-align: right; padding-right: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pay-flex { gap: 6px; padding-right: 8px; }   /* amount, then the receipt icon (receipt-icon.css), like the tax cell */
+.pay-flex .receipt-btn { width: 26px; height: 26px; }
+.pay-input:disabled { opacity: 0.45; cursor: progress; }
+.pay-input.pay-many { cursor: not-allowed; }
+.pay-flex:has(.pay-many) { background: var(--accent-soft); }   /* the tint covers the whole cell, icon included */   /* two or more payments: shown as a total, changed in the tab */
+
+/* ---------- Wide frame ----------
+   The All table is wide, so on this tab only the two frames (pinned header, rows) break out of the 1320px page column and use the screen: the
+   table's own width, but never more than the window minus 24px each side. Centred with equal negative margins, so nothing else moves: the
+   title, the buttons and the other tabs keep their width (Heart Logic #6/#8). The ledger sheet and the செலவு table are not touched. */
+body.view-all { --all-w: min(var(--income-w, 100vw), calc(100vw - 48px)); }
+body.view-all #income-thead-wrap, body.view-all #income-card {
+  width: var(--all-w); max-width: none; margin-inline: calc((100% - var(--all-w)) / 2);
+}
+
+/* ---------- Pinned columns ----------
+   S.No, Roll No. and பெயர் stay on the left while the rest scrolls sideways, so a payment is never read without its person. Header, filter row, people
+   only (the colspan bars have one cell). The cells already have solid colours (zebra, hover), so what scrolls underneath
+   never shows through; the avoided rows fade as a whole row, which keeps the group opaque inside. --all-pin-1/2 are set from the column widths (all-view.js). */
+body.view-all #income-head tr > :nth-child(-n+3),
+body.view-all #income-body tr.all-row > :nth-child(-n+3) { position: sticky; }
+body.view-all #income-head tr > :nth-child(-n+3) { z-index: 4; }                          /* above the header's other cells (they are z-index 2) */
+body.view-all #income-body tr.all-row > :nth-child(-n+3) { z-index: 1; }
+body.view-all #income-head tr > :nth-child(1), body.view-all #income-body tr > :nth-child(1) { left: 0; }
+body.view-all #income-head tr > :nth-child(2), body.view-all #income-body tr > :nth-child(2) { left: var(--all-pin-1); }
+body.view-all #income-head tr > :nth-child(3), body.view-all #income-body tr > :nth-child(3) { left: var(--all-pin-2); }
+/* Borders do not travel with a sticky cell in a collapsed table, so the dividers are drawn inside it; the last pinned cell also casts a soft edge. */
+body.view-all #income-head tr > :nth-child(-n+3), body.view-all #income-body tr.all-row > :nth-child(-n+3) { box-shadow: inset -1px 0 0 var(--border); }
+body.view-all #income-head tr > :nth-child(3), body.view-all #income-body tr.all-row > :nth-child(3) { box-shadow: inset -1px 0 0 var(--border), 7px 0 9px -7px rgba(120, 53, 15, 0.35); }
+
+/* The bar labels ("Table 2 - 3 members", "Donors - 4") stay in the middle of what is on screen instead of scrolling away with the long bar. */
+.all-bar-label { position: sticky; left: 0; display: block; width: min(100%, calc(var(--all-w) - 2px)); }

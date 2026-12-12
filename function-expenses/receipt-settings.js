@@ -62,7 +62,7 @@ function buildSettingsBox() {
   settingsBox.addEventListener("mousedown", (e) => { if (e.target === settingsBox) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !settingsBox.classList.contains("hidden")) close(); });
   settingsBox.querySelector("#rs-folder").addEventListener("click", async () => {
-    try { await chooseReceiptFolder(); } catch (err) { if (err.name !== "AbortError") { status.textContent = `Could not choose that folder (${err.message}). Try a folder inside Downloads, like Receipt.`; status.classList.add("error"); } }
+    try { await chooseReceiptFolder(); } catch (err) { if (err.name !== "AbortError") { status.textContent = `Could not choose that folder (${err.message}). Try a folder inside Downloads, like Receipts.`; status.classList.add("error"); } }
     showFolder();
   });
   settingsBox.querySelector("#rs-off").addEventListener("click", () => { setNextReceiptNumber(0); close(); });
@@ -85,11 +85,11 @@ async function showFolder() {
   const button = settingsBox.querySelector("#rs-folder");
   button.hidden = !receiptFolderSupported();
   if (!receiptFolderSupported()) {
-    label.textContent = "Receipt pictures go to your normal Downloads folder. Saving into a Receipt folder works on a laptop with Chrome or Edge.";
+    label.textContent = "Receipt pictures go to your normal Downloads folder. Saving into a Receipts folder works on a laptop with Chrome or Edge.";
     return;
   }
   const folder = await getReceiptFolder();
-  label.textContent = folder ? `Receipt pictures are saved in the "${folder.name}" folder.` : "Pictures go to your normal Downloads. Make a folder named Receipt inside Downloads, then choose it.";
+  label.textContent = folder ? `Receipt pictures are saved in the "${folder.name}" folder.` : "Pictures go to your normal Downloads. Make a folder named Receipts inside Downloads, then choose it.";
   button.textContent = folder ? "Change folder" : "Choose folder";
 }
 

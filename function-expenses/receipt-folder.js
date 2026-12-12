@@ -1,4 +1,4 @@
-// Saves receipt pictures into one folder (Downloads > Receipt) instead of dropping them loose in Downloads.
+// Saves receipt pictures into one folder (Downloads > Receipts) instead of dropping them loose in Downloads.
 // A web page may not pick or create folders by itself, so the clerk chooses the folder ONCE (gear in the header, receipt-settings.js);
 // the browser then lets this page write into just that folder. The folder is remembered in this browser (IndexedDB) and Chrome
 // may ask "allow editing?" again on a new visit: one click. Only desktop Chrome / Edge can do this (showDirectoryPicker);
