@@ -34,11 +34,12 @@ function ariaLabelAttr(column, who) {
   return `aria-label="${escapeHtml(who === undefined || who === "" ? column : `${column} - ${who}`)}"`;
 }
 
-// Mobile numbers display as: first 5 digits, space, the rest (98765 43210). For reading only: the saved value and
-// the box while editing have no spaces.
+// Mobile numbers display as: first 5 digits, space, the rest (98765 43210); a number from another country as "+971 501234567".
+// For reading only: the saved value and the box while editing have no spaces. (country-codes.js decides what the code is.)
 function formatMobile(value) {
-  const raw = String(value ?? "").replace(/\s+/g, "");
-  return raw.length <= 5 ? raw : `${raw.slice(0, 5)} ${raw.slice(5)}`;
+  const { dial, national } = splitMobile(value);
+  if (!String(value ?? "").trim().startsWith("+")) return groupNational(dial, national);
+  return dial ? `${dial} ${groupNational(dial, national)}` : national;
 }
 
 // Mobile number fields only accept digits and "+" as the user types.
@@ -47,11 +48,21 @@ function filterMobileInput(el) {
   if (cleaned !== el.value) el.value = cleaned;
 }
 
-// A saved member mobile must be exactly 10 digits (blank is allowed: the number is optional).
+// A saved member mobile must be exactly 10 digits for India (blank is allowed: the number is optional); a number with another
+// country's code ("+971...") needs a code from the list and 4 or more digits, 15 at most with the code (the international limit).
 // Returns null when OK, otherwise the message to show the user.
 const MOBILE_DIGITS = 10;
+function internationalMobileError(raw) {
+  const { dial, national } = splitMobile(raw);
+  if (!dial) return "That country code is not on the list: pick the country with the code button in front of the number.";
+  if (!/^\d+$/.test(national)) return "Mobile number must be digits only.";
+  const most = 15 - (dial.length - 1);
+  if (national.length < 4 || national.length > most) return `A ${dialName(dial)} number (${dial}) needs 4 to ${most} digits (you entered ${national.length}).`;
+  return null;
+}
 function mobileError(value) {
   const raw = String(value ?? "").replace(/\s+/g, "");
+  if (raw.startsWith("+")) return internationalMobileError(raw);
   const digitsOnly = /^\d+$/.test(raw);
   if (raw === "" || (digitsOnly && raw.length === MOBILE_DIGITS)) return null;
   if (!digitsOnly) return `Mobile number must be ${MOBILE_DIGITS} digits, numbers only.`;

@@ -1,6 +1,8 @@
 // Receipt numbering. The pill after the செலவு tab (a round gear and "Next 107"; app.js puts it there) asks for the number to start from (kept in this browser only, like a
 // bookmark); after that, ticking a member's தலைக்கட்டு வரி box (app.js) fills the next number into their இரசீது எண்
 // when it is still empty. Un-ticking or re-ticking a row that already has a number never uses up another one.
+// The money lines of every other வரவு tab work the same way (income.js, all-payments.js): the number is taken when a line's amount first goes
+// from nothing to money and its இரசீது எண் is empty. A line that has a number never takes another, and a number cleared by hand stays cleared.
 // It also holds the "Receipt folder" row: where receipt pictures are saved (receipt-folder.js). Uses the .receipt-box / .receipt-card look from receipt.css.
 
 const RECEIPT_NEXT_KEY = "veeramathi.nextReceiptNo";
@@ -29,6 +31,12 @@ function takeReceiptNumber() {
   if (!n) return "";
   setNextReceiptNumber(n + 1);
   return String(n);
+}
+
+// A number that was taken but whose save failed goes back, so the receipts stay in an unbroken run. Only when nobody took the next one meanwhile.
+function giveBackReceiptNumber(text) {
+  const n = parseInt(text, 10);
+  if (n > 0 && nextReceiptNumber() === n + 1) setNextReceiptNumber(n);
 }
 
 let settingsBox = null;

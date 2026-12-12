@@ -189,7 +189,7 @@ function setStatus(message, isError) {
 }
 
 // Cell lock state is entirely dictated by the master lock (see setMasterLocked)
-// — no per-cell 🔒 button anymore, since one global toggle in the totals-banner
+// — no per-cell lock button anymore, since one global toggle in the totals-banner
 // is the single source of truth. Rendered rows just have to match whatever the
 // current master state is at render time; setCellsLocked syncs later toggles.
 // Column names for the cells' accessible labels (same words as the table header in members.html).
@@ -206,7 +206,23 @@ function cell(p, field, value, extraAttrs, inputType = "text", before = "") {
   </td>`;
 }
 
-// HOME_ICON_SVG and addressButton() (the home icon in the Home / Postal Address cells) live in member-address.js: the Accounts page's All tab draws them too.
+// The Mobile cell: the country-code button (country-picker.js) in front of the number. India's number is the plain 10 digits as always, so
+// the button reads +91 for it; another country's number is stored as "+<code><number>" and shown as its code and the rest.
+function mobileCell(p) {
+  const { dial, national } = splitMobile(p.mobile);
+  return cell(p, "mobile", groupNational(dial, national), 'inputmode="numeric"', "text", ccButtonHtml(dial, ariaLabelAttr("Country code", displayName(p))));
+}
+
+// Puts a stored number into its cell: the code on the button, the rest in the box. A blank number leaves the button as the clerk set it.
+function showMobile(input, stored) {
+  if (!stored) { input.value = ""; return; }
+  const { dial, national } = splitMobile(stored);
+  const button = input.closest("td").querySelector(".cc-btn");
+  if (button) setCcButton(button, dial);
+  input.value = groupNational(dial, national);
+}
+
+// HOME_ICON_SVG, POST_ICON_SVG and addressButton() (the home icon in the Home Address cells, the envelope in the Postal Address cells) live in member-address.js: the Accounts page's All tab draws them too.
 
 // Postal Address cell: the home icon plus the town and city of the saved postal address. The town is shown, never typed here (it is
 // not a .cell-input, so the lock and autosave code ignore it): the whole address is edited in the icon's popup.
@@ -277,7 +293,7 @@ function renderRows() {
         ${cell(p, "name_en", p.name_en ?? "")}
         ${cell(p, "place", p.place ?? "", "", "text", addressButton(p, "address"))}
         ${postalCell(p)}
-        ${cell(p, "mobile", formatMobile(p.mobile), 'inputmode="numeric"')}
+        ${mobileCell(p)}
         ${cell(p, "dob", p.dob ?? "", 'min="1900-01-01"', "date")}
         ${avoidCell(p)}
       </tr>`
@@ -405,6 +421,7 @@ function updateNewMemberLock() {
   $("new-m-name-en").disabled = masterLocked;
   $("new-m-place").disabled = masterLocked || !hasName;
   $("new-m-mobile").disabled = masterLocked || !hasName;
+  $("new-m-cc").disabled = masterLocked || !hasName;
   $("new-m-dob").disabled = masterLocked || !hasName;
   $("new-m-postal-btn").disabled = masterLocked || !hasName;
 }
@@ -476,6 +493,7 @@ async function cancelEditing() {
     return;   // still in edit mode so nothing is left half-reverted without the user knowing
   }
   ["new-m-name", "new-m-name-en", "new-m-place", "new-m-mobile", "new-m-dob"].forEach((id) => ($(id).value = ""));
+  setCcButton($("new-m-cc"), DEFAULT_DIAL);
   clearNewMemberPostal();
   setMasterLocked(true);
   setStatus(changes.length ? "Changes undone." : "Cancelled.", false);
@@ -483,7 +501,7 @@ async function cancelEditing() {
 
 $("master-cancel-btn").addEventListener("click", cancelEditing);
 
-// Master lock — one global 🔒 in the totals-banner is the sole edit
+// Master lock — one global lock icon in the totals-banner is the sole edit
 // gate for the whole page. Unlocking makes every existing cell directly
 // editable (no per-cell click needed), the new-member row usable, and
 // Avoid checkboxes active. Re-locking commits any in-flight edit and
@@ -510,8 +528,8 @@ function setMasterLocked(locked) {
   document.body.classList.toggle("master-locked", locked);
   const btn = $("master-lock-btn");
   // Action-preview: the icon shows what CLICKING will do next, not the
-  // current state — 🔒 while editing is enabled means "tap to lock",
-  // ✏️ while locked means "tap to enable editing".
+  // current state — the lock icon while editing is enabled means "tap to lock",
+  // the pencil icon while locked means "tap to enable editing".
   btn.innerHTML = locked ? `${EDIT_BADGE}<span>Edit</span>` : `${LOCK_BADGE}<span>Save &amp; Lock</span>`;
   btn.setAttribute("aria-label", locked ? "Unlock editing" : "Save and lock");
   btn.setAttribute("title", locked ? "Unlock editing" : "Save and lock");
@@ -550,8 +568,8 @@ async function addNewMember() {
     return false;
   }
 
-  const mobile = $("new-m-mobile").value.trim().replace(/[^\d+]/g, "");
-  const mobileProblem = mobileError(mobile);   // shared.js: exactly 10 digits, or blank
+  const mobile = fullMobile($("new-m-cc").dataset.cc, $("new-m-mobile").value);   // country-codes.js: the picked code + the digits (India stays 10 plain digits)
+  const mobileProblem = mobileError(mobile);   // shared.js: exactly 10 digits for India, a listed code + 4 to 15 digits otherwise, or blank
   if (mobileProblem) {
     rejectNewMember(mobileProblem);
     $("new-m-mobile").focus();
@@ -569,6 +587,7 @@ async function addNewMember() {
   newMemberFamily = person.family_group ?? newMemberFamily;   // the next new member goes to the same table, a new table included
 
   ["new-m-name", "new-m-name-en", "new-m-place", "new-m-mobile", "new-m-dob"].forEach((id) => ($(id).value = ""));
+  setCcButton($("new-m-cc"), DEFAULT_DIAL);
   clearNewMemberPostal();
   updateNewMemberLock();
   setStatus("Added.", false);
@@ -584,7 +603,7 @@ async function addNewMember() {
   return true;
 }
 
-$("new-m-postal-btn").innerHTML = HOME_ICON_SVG;
+$("new-m-postal-btn").innerHTML = POST_ICON_SVG;
 $("new-m-name").addEventListener("input", updateNewMemberLock);
 $("new-m-name-en").addEventListener("input", updateNewMemberLock);
 $("new-m-mobile").addEventListener("input", () => filterMobileInput($("new-m-mobile")));
@@ -609,6 +628,7 @@ document.addEventListener("click", (e) => {
   if ($("new-member-row").contains(e.target)) return;
   if (e.target.closest(".new-member-ghost")) return;   // a ghost saves the typed row itself (activateAddRow) and then moves it
   if (addrPop.contains(e.target)) return;   // the Postal Address popup of the add row: clicking in it must not add the member
+  if (e.target.closest(".cc-pop")) return;   // nor the country-code list (country-picker.js)
   if (isInteractiveTarget(e.target)) return;
   addNewMember();
 });
@@ -682,13 +702,12 @@ async function commitCellNow(input) {
   // formatMobile() strips whitespace before reformatting either way, so this
   // stays safe to display even for older rows saved with spaces baked in.
   if (field === "mobile") {
-    value = value.replace(/[^\d+]/g, "");
-    displayValue = formatMobile(value);
-    // A changed number must be exactly 10 digits. An untouched old number is left alone (no error on tab-through).
-    const problem = value !== (person.mobile ?? "") ? mobileError(value) : null;
+    value = fullMobile(input.closest("td").querySelector(".cc-btn")?.dataset.cc ?? DEFAULT_DIAL, input.value);   // the picked code + the digits (a typed "+code" wins)
+    // A changed number must be valid for its country. An untouched old number is left alone (no error on tab-through).
+    const problem = value !== fullMobile(DEFAULT_DIAL, person.mobile) ? mobileError(value) : null;
     if (problem) {
       setStatus(problem, true);
-      input.value = formatMobile(person.mobile);   // put the old number back
+      showMobile(input, person.mobile);   // put the old number (and its code) back
       return;
     }
   }
@@ -709,12 +728,12 @@ async function commitCellNow(input) {
     }
   }
 
-  input.value = displayValue;
+  if (field === "mobile") showMobile(input, value); else input.value = displayValue;
 
   // No change → no write. Every unlocked cell would otherwise "commit"
   // on every blur/click-away, even if the user never typed a thing.
   const dbValue = value === "" && (field === "dob" || field === "name") ? null : value;   // an emptied date (or an Others member's emptied பெயர்) is NULL, not an empty string
-  if ((person[field] ?? "") === value) return;   // ?? "": an empty (null) cell left empty is not a change
+  if ((field === "mobile" ? fullMobile(DEFAULT_DIAL, person.mobile) : (person[field] ?? "")) === value) return;   // ?? "": an empty (null) cell left empty is not a change (an old "+919876543210" equals its plain form)
 
   const { error } = await trackedSave(client.from("people").update({ [field]: dbValue }).eq("id", personId));
   if (error) {
@@ -724,6 +743,15 @@ async function commitCellNow(input) {
   person[field] = dbValue;
   setStatus("Saved.", false);
 }
+
+// A country code was picked (country-picker.js): on a member's row the number is saved with the new code at once, like any other cell; in the
+// add row it only waits (the member is saved with the row). Either way the cursor goes to the number box.
+document.addEventListener("cc-change", (e) => {
+  const input = e.target.closest("td")?.querySelector('input[data-field="mobile"], #new-m-mobile');
+  if (!input) return;
+  if (input.dataset.field === "mobile") commitCell(input);
+  input.focus();
+});
 
 $("members-body").addEventListener("input", (e) => {
   if (!e.target.classList.contains("cell-input") || e.target.dataset.field !== "mobile") return;

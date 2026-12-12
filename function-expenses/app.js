@@ -608,12 +608,17 @@ async function saveRow(personId, tr, funcId) {
     total,
     paid: v.paid,
   };
-  const { error } = await trackedSave(client.from("ledger_entries").upsert(payload, { onConflict: "function_id,person_id" }));
+  let error;
+  try {
+    ({ error } = await trackedSave(client.from("ledger_entries").upsert(payload, { onConflict: "function_id,person_id" })));
+  } catch (networkError) {
+    error = networkError;   // a dead network rejects instead of answering with an error: same message, same "not saved"
+  }
   if (error) {
     setStatus("sheet-status", "Error saving row: " + error.message, true);
-    return;
+    return false;
   }
-  if (funcId !== selectedFunctionId) return;   // saved, but another function is on screen now: nothing here to update
+  if (funcId !== selectedFunctionId) return true;   // saved, but another function is on screen now: nothing here to update
   setStatus("sheet-status", "", false);
   tr.classList.add("row-saved");
   setTimeout(() => tr.classList.remove("row-saved"), ROW_SAVE_BLINK_MS);
@@ -621,6 +626,7 @@ async function saveRow(personId, tr, funcId) {
   if (idx >= 0) ledgerEntries[idx] = { ...ledgerEntries[idx], ...payload };
   else ledgerEntries.push(payload);
   updateTotalsBanner(entryRows());
+  return true;   // saveRow answers whether the row reached the database (santhaTicked takes a tick back when it did not)
 }
 
 function scheduleSave(personId, tr, immediate) {
@@ -628,7 +634,7 @@ function scheduleSave(personId, tr, immediate) {
   clearTimeout(saveTimers[personId]?.timer);
   if (immediate) {
     delete saveTimers[personId];
-    saveRow(personId, tr, funcId);
+    return saveRow(personId, tr, funcId);
   } else {
     const timer = setTimeout(() => {
       delete saveTimers[personId];
@@ -650,10 +656,42 @@ function santhaTicked(checkbox) {
   const tr = checkbox.closest("tr");
   tr.querySelector(".santha-amount").classList.toggle("faded", !checkbox.checked);
   const receiptInput = tr.querySelector(".f-receipt");
-  if (checkbox.checked && !receiptInput.value.trim()) receiptInput.value = takeReceiptNumber();   // receipt-settings.js: "" when not set up
-  scheduleSave(tr.dataset.person, tr, true);
+  const receiptBefore = receiptInput.value.trim(), tbodyId = tr.closest("tbody")?.id;
+  if (checkbox.checked && !receiptBefore) receiptInput.value = takeReceiptNumber();   // receipt-settings.js: "" when not set up
+  const takenNumber = receiptBefore ? "" : receiptInput.value.trim();   // the number THIS tick used up (given back by Cancel)
+  const saved = scheduleSave(tr.dataset.person, tr, true);
   syncReceiptIcon(tr);   // receipt-icon.js: coloured and clickable while ticked, faded when not
-  if (checkbox.checked) openReceiptBox(tr);   // receipt.js: offers WhatsApp / SMS / a printed receipt; sends nothing by itself
+  if (checkbox.checked) {
+    openReceiptBox(tr, () => undoSanthaTick(tr, tbodyId, receiptBefore, takenNumber));   // receipt.js: offers WhatsApp / a printed receipt / Save and close; sends nothing by itself
+    saved.then((ok) => { if (!ok) revertFailedTick(tr, tbodyId, receiptBefore, takenNumber); });
+  }
+}
+
+// (see the end of santhaTicked) The save of a NEW tick failed: nothing was stored, so no receipt may be handed out for it. The tick goes back, the receipt box closes
+// and the number returns to the counter. Quiet on purpose (no second save): the "Error saving row" message stays on screen.
+function revertFailedTick(tr, tbodyId, receiptBefore, takenNumber) {
+  const row = tr.isConnected ? tr : document.querySelector(`#${tbodyId} tr[data-person="${tr.dataset.person}"]`);
+  const checkbox = row?.querySelector(".f-santha-check");
+  if (!checkbox?.checked) return;   // gone, already taken back by Cancel, or unticked by hand
+  if (!receiptBox.classList.contains("hidden") && receiptRow?.dataset.person === row.dataset.person) closeReceiptBox();   // receipt.js
+  row.querySelector(".f-receipt").value = receiptBefore;
+  checkbox.checked = false;
+  row.querySelector(".santha-amount").classList.add("faded");
+  syncReceiptIcon(row);
+  if (takenNumber) giveBackReceiptNumber(takenNumber);
+  if (incomeView === ALL_VIEW) updateAllTotal(); else updateTotalsBanner(entryRows());
+}
+
+// Cancel in the receipt box: the tick that opened it is taken back, with the receipt number it used (the number the row had before is restored, the one the counter
+// handed out goes back to the counter). The row is looked up again: the table may have been redrawn while the box was open.
+function undoSanthaTick(tr, tbodyId, receiptBefore, takenNumber) {
+  const row = tr.isConnected ? tr : document.querySelector(`#${tbodyId} tr[data-person="${tr.dataset.person}"]`);
+  const checkbox = row?.querySelector(".f-santha-check");
+  if (!checkbox?.checked) return;   // gone, or already unticked by hand
+  row.querySelector(".f-receipt").value = receiptBefore;
+  checkbox.checked = false;
+  checkbox.dispatchEvent(new Event("change", { bubbles: true }));   // the page reacts exactly as to an untick (saves, faded price, icon off, All-tab total)
+  if (takenNumber) giveBackReceiptNumber(takenNumber);
 }
 
 $("sheet-body").addEventListener("change", (e) => {

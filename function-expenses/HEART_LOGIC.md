@@ -97,6 +97,20 @@ sheet-note.js) and the freed 140px went to பெயர், now 450px, with the 
 widths changed: the sticky header/filter stack and the scroll shrink animations are untouched. The
 filter box for that column was dropped.
 
+### 7a. The Mobile column holds a country-code button (14 Dec, owner-requested)
+The owner asked for a dropdown of all country codes in edit mode on both lists (தலைக்கட்டு and Donors) and in the add row. The column STILL stays 170px.
+- The "+91" in front of every number in the member rows and the add row is a real button (`.cc-btn`, country-picker.js / .css), one fixed 46px wide, so it
+  never stretches the column and every number starts at the same place. The mobile input there has 6px / 4px side padding so all 10 digits show.
+  Do not give `.cc-btn` back the page's global `button` look (16px, shadow, lift): it clipped the last digit.
+- The fixed grey "+91" label stays in the FILTER row only (`thead td:nth-child(7)::before`).
+- Stored form (nothing in the database changed): India = the plain 10 digits as always; any other country = "+" + code + number ("+971501234567").
+  An old "+91..." value still reads as India. country-codes.js has the list (no code starts another, so a stored number splits one way) and
+  splitMobile / joinMobile / fullMobile. A number typed with its own "+code" wins over the button.
+- The button only opens while the page is unlocked (edit mode). Picking a code in a member row saves at once; in the add row it only waits for the row.
+  The add row's click-away save ignores clicks inside `.cc-pop` (9c).
+- Validation (shared.js `mobileError`): India exactly 10 digits; other codes 4 up to 15 digits with the code.
+- Also reads the new form: receipt.js `receiptPhone`, functions-dashboard/unpaid.js (tel link keeps the +), print-table.js (prints "+971 ..."; India as before).
+
 ## 8. `table.sheet tbody` odd/even row backgrounds are explicit
 `var(--surface)` / `var(--surface-2)` (style.css), not left transparent —
 the table sits directly on the page background now (no white card behind
@@ -210,6 +224,57 @@ the செலவு button, built by `settingsPillHtml()` and added in `updateSh
 match the other pills. It is NOT in the page header any more (an earlier version had a gear next to Logout; that was removed).
 The click listener is on `document`, because the title is redrawn often and a listener on the button itself would be lost.
 
+### 13a. The automatic receipt number covers every வரவு line (14 Dec, owner-requested)
+The "Next N" counter (receipt-settings.js) was only used by the தலைக்கட்டு வரி tick. Now every money line takes a number the same way:
+- When: a line's amount goes from nothing to money AND its இரசீது எண் is empty. income.js (the tabs: the number appears in the box at once) and
+  all-payments.js `storePayment` (the All tab boxes: the number is saved with the line).
+- Never more than one per line. Changing the amount, or clearing it and typing again, takes no new number. A number the clerk typed or cleared
+  stays as it is (the rule looks at the 0 -> money step only, never at every save).
+- Old lines that already have money and no number are NOT filled in. No starting number set up = nothing is filled, as before.
+- A number whose save failed is given back (`giveBackReceiptNumber`), so the run has no gaps. The counter is per browser (localStorage), so two
+  phones/computers keep separate counters: this is the same limit as before and is not solved here.
+
+### 13b. முடி காணிக்கை (the பௌர்ணமி / முடி காணிக்கை column of the All tab) is a TICK BOX (14 Dec, owner-requested)
+It is a fixed price, so it is ticked like the தலைக்கட்டு வரி: [tick] [price] [receipt icon] (`fixedCellHtml`, all-payments.js; the table of FIXED_PRICE_FIELD lists such tabs).
+- The price is `functions.mudi_kanikai_amount` (set on the Dashboard; 201 while empty). Ticking stores ONE line of that price (and takes the next receipt number, 13a) and opens
+  the receipt box. Unticking sets the line to 0: the line and its receipt number stay, so ticking again re-uses the number.
+- A person with two or more lines in that tab sees a ticked, LOCKED box with the total (change them in the பௌர்ணமி tab). An old single line of another amount (500) shows ticked with
+  its real amount and is left alone until someone unticks it.
+- The column's filter is the same all / paid / unpaid dropdown as தலைக்கட்டு வரி. The பௌர்ணமி tab itself is unchanged (typed amounts).
+- The tick cell reuses the `santha-cell` class: a selector on `.santha-cell` also matches it (add `:not(.pay-flex)` for the head-tax cell only).
+
+### 13c. Changing money that already exists asks first (14 Dec, owner-requested): `money-guard.js`
+It only LISTENS (capture phase on `document`); it changes no save logic. What it lets through is exactly what happened before.
+- A money box that already holds money (`.f-income[data-field="amount"]` of every income tab and செலவு, `.pay-input` of the All tab) asks when it is ENTERED. Yes: the box opens
+  with the whole amount selected (typing replaces it). No: the box is left alone. Leaving the box locks it again (`data-edit-ok` is removed), so every visit asks.
+- An already ticked payment (`.f-santha-check` on the sheet and the All tab, `.pay-check`) asks before it is UNTICKED (red popup, focus on No). The tick stays on until Yes; Yes then
+  fires a normal `change`, so the page's own untick code runs. Ticking an empty one asks nothing.
+- No question for: empty boxes, a new line's first amount, read-only boxes (two or more payments), the receipt number, names, dates. A brand-new line that already holds typed money asks on return.
+- Not covered on purpose: deleting a line (it already asks, income.js) and the Dashboard's price boxes (a separate page).
+
+### 13d. The receipt box: Save and close, Cancel (14 Dec, owner-requested; receipt.js, app.js `undoSanthaTick`, all-payments.js `undoPaymentTick`)
+- The SMS button is gone (and its text builder). "Not now" is now **Cancel**; a new **Save and close** files the picture (folder, else Downloads) and closes. It is off while the receipt number is empty, like Print and Save image (13a, "No receipt number, no sending").
+- Cancel **undoes the payment that opened the box**, only when the box was opened by the tick (`openReceiptBox(tr, undo)`): the head-tax tick (sheet and All tab) is unticked again with the receipt number it had before; the முடி காணிக்கை tick deletes the line it created, or sets an older line back to 0 with its old number. A number the counter handed out goes back to it (`giveBackReceiptNumber`).
+- Once WhatsApp, Print, Save image or Save and close has been pressed the receipt exists, so the button reads **Close** and keeps the payment. Opened from a receipt icon (an old payment) it also reads Close: never an undo of money that was already there.
+- Esc and a click outside the card only close; they never undo (no silent loss of a payment).
+- Cancel does not ask the 13c money question: it takes back the tick the clerk just made, and the box said so.
+- **WhatsApp opens the chat link on a phone too (14 Dec, owner-requested):** the button copies the picture and opens `https://wa.me/<number>` everywhere. The phone's share sheet is no longer used: WhatsApp's share list only shows SAVED contacts, so a member whose number is not saved on the clerk's phone could not be picked. The chat link works for any number that is on WhatsApp. On a phone the clerk touches and holds the message box and chooses Paste (if the phone refuses the copy, the picture is saved and attached with the + icon). Do not bring `navigator.share` back as the first step.
+
+### 13f. The receipt box safety net (14 Dec, owner-requested audit; receipt.js, receipt-duplicate.js, receipt.css, app.js `revertFailedTick`)
+- **A failed save takes a NEW tick back.** `saveRow` now answers true/false (a dead network counts as a failure, with the same "Error saving row" message). When the head-tax tick that opened the box
+  did not reach the database, `revertFailedTick` closes the box, unticks, restores the old receipt number and gives the counter number back. It is quiet on purpose (no second save), so the error stays on
+  screen. The All tab payments (`all-payments.js`) already did the same.
+- **A duplicate receipt number is warned about, never blocked** (`receipt-duplicate.js`, `#receipt-dup`). When the box opens, and 400 ms after the number is typed, the database is asked whether another
+  line of the same function (head tax: `ledger_entries`; every other payment: `income_entries`) carries it. The box's own line is left out (`data-person` / `data-id`). It only warns: an old book may
+  repeat a number. Two phones each keep their own "Next N" counter, so this is where a clash shows up.
+- **Focus.** The box is modal, so Tab / Shift+Tab go round its own controls (`keepFocusInReceiptBox`), and closing it hands the focus back to the control that opened it (`receiptOpener`).
+- **Phone layout.** `.receipt-actions` is `position: sticky; bottom: -14px` (cancelling the card's bottom padding) so Cancel is never below the screen; the small note sits ABOVE the buttons (a note after a
+  sticky bar was hidden behind it); the Downloads / folder sentence wraps and its button drops below it.
+
+### 13e. Enter finishes a cell (14 Dec, owner-requested; enter-commit.js)
+On the Accounts page, Enter in a data cell (any text / number / date box in a table body) leaves the box exactly like clicking outside it: the cursor leaves, what was typed is saved by the existing save-on-leave code, and a money box locks again (13c). It only calls `blur()`, it saves nothing itself.
+Left alone: the filter boxes (header), ticks and buttons, read-only cells, notes (Enter is a new line), an Enter the name list already used to pick a name (`defaultPrevented`), and an Enter that only confirms a Tamil word being typed (`isComposing`). The Members page does the same in members.js. Do not add a second Enter handler for these cells.
+
 ## 14. `#sheet-title` ignores taps on its empty strip while an income / expense view is open (expenses.css)
 Owner decision (permission given): `body.view-income #sheet-title { pointer-events: none; }`, with `:is(button, a, input, select)` inside it
 switched back on. The title box overhangs the first table row; without this it swallowed taps and swipes meant for row 1 (and kept the date
@@ -257,20 +322,27 @@ and it draws into the same `#income-head` / `#income-body`. The people and the h
   receipt.js itself is untouched). The receipt number typed in the box is saved on that line (`income_entries.receipt_no`, `savePayReceipt`), so it also shows in the tab.
   `receipt-icon.js` got three one-line hooks: `receiptIconButton(on, who, extraAttrs)`, `setReceiptIcon`, and `incomeReceiptDetails` names the tab from `data-pay-kind`; its click handler
   skips `[data-pay-kind]` buttons. **`renderAllView` sets `incomeLoadedFor = null`**: without it, tab -> All -> the same tab left the All table on screen under that tab's name.
+- **No receipt number, no sending (14 Dec, owner request; receipt.js `syncReceiptActions`):** in the receipt box WhatsApp, Print receipt, Save image and Save and close are disabled while the இரசீது எண் box is empty
+  (WhatsApp also still needs a usable mobile). The status line says why, the cursor starts in the number box, and typing a number turns the buttons on (clearing it turns them off).
+  `keepReceiptCopy` also saves nothing without a number (the folder-choose button goes through it). One box serves the sheet, the All tab, the income tabs and the payment icons, so the rule holds everywhere.
 - **Wide frame and pinned columns (14 Dec, owner request; all-view.css, `--all-pin-1/2` set in `renderAllView`):** on `body.view-all` ONLY, `#income-thead-wrap` and `#income-card` break out of the
   1320px page column: `width: min(--income-w, 100vw - 48px)` with `margin-inline: calc((100% - width) / 2)` (equal negative margins, so the page stays centred and nothing else moves).
-  `#sheet-title`, the buttons, the ledger sheet, the செலவு table and the other வரவு tabs keep the 1283px column (#6, #8): do NOT widen them from here. The table is 1741px with
-  four payment tabs (Home Address 150 and Postal Address 130 are kept compact on purpose, owner request 14 Dec; the full text is in the box's tooltip), so a 1920px screen shows it whole; narrower windows scroll sideways inside the frame. S.No, Roll No. and பெயர் are `position: sticky` (header, filter row, people
+  `#sheet-title`, the buttons, the ledger sheet, the செலவு table and the other வரவு tabs keep the 1283px column (#6, #8): do NOT widen them from here. The table is 1727px with
+  four payment tabs (S.No is 46px, Roll No. 60px (two-line header, 3px filter padding, filter x hidden), குறிப்பு 56px and the முடி காணிக்கை column 112px (`FIXED_COL_PX`, a tick-box column; the typed-amount columns stay `PAY_COL_PX` 140), all compact on purpose, owner request 14 Dec; Home Address 150 and Postal Address 130 are kept compact on purpose, owner request 14 Dec; the full text is in the box's tooltip), so a 1920px screen shows it whole; narrower windows scroll sideways inside the frame. S.No, Roll No. and பெயர் are `position: sticky` (header, filter row, people
   and add rows; not the colspan bars) with solid backgrounds; dividers are inset box-shadows (collapsed borders do not travel with a sticky cell). The "Table N" / Donors labels are
   `.all-bar-label` (sticky, centred in the visible part). **An avoided person fades the CONTENT of each cell (`td > *`), never the row** (a translucent row lets cell borders and
   button shadows show through the pinned cells); plain cell text is therefore inside a `<span>`.
+- **Phone widths of the All tab (14 Dec audit, owner-approved after "Warning: Heart Logic"; all-view.js `ALL_NAME_PHONE_PX`, `allOnPhone`, all-view.css):** at 600px wide or less the பெயர் column is 104px
+  instead of 220px (its box has 6px side padding and cuts a long name with an ellipsis). At 390px the three pinned columns had taken 326 of the 340px frame, so no payment column could be seen; now about
+  130px (100px at 360px) of the scrolling columns show next to them. Header and body still share the same px (both come from `allCols()`); crossing 600px (a rotated phone) calls `renderAllView()` again, which
+  also recomputes `--all-pin-1/2`. Desktop widths are unchanged. Not done: the scrolling columns still start with English Name, Home Address and Postal Address, so the payments are several swipes away on a phone.
 - `table.sheet.income-table tbody tr.all-strip > td` is long on purpose: the zebra/hover rules of #8 are more specific than a short selector.
 
 ## 16. The வரவு tab row: no closing or adding here (tab-manage.js, tab-manage.css; hooks in income.js)
 
 - **Owner decision (14 Dec): the Accounts page has NO x on a tab and NO "+ New tab" button.** They were added on 13 Dec (an x laid over each closable pill, a dashed
   "+ New tab" ending the வரவு group, closing = delete the tab's lines, adding = insert a `fund_collections` row) and removed again; nothing of that code is left
-  (`tab-wrap`, `tab-close`, `tab-add`, `closeTab`, `addTab`, and the popup files `confirm-dialog.*` are no longer loaded by `index.html`; the Dashboard still uses them).
+  (`tab-wrap`, `tab-close`, `tab-add`, `closeTab`, `addTab`, are gone. The popup files `confirm-dialog.*` ARE loaded again since 14 Dec, but only for the money question of `money-guard.js` (see 13c), nothing to do with tabs).
   A function's tabs are now chosen on the Dashboard (the new-function popup, Fund Collections); this page only shows the result. The "+ புதிய வரி" button that adds a LINE
   inside a tab is a different thing and stays.
 - Kept: `visibleIncomeKinds()` / `hiddenKindsOf()`. A standard tab listed in `functions.hidden_income_kinds` (written by the Dashboard's new-function popup) is not shown, and a
@@ -278,3 +350,6 @@ and it draws into the same `#income-head` / `#income-body`. The people and the h
 - Kept: the pop-in. Each tab fades up one after another when a function is first shown or picked (`playTabsEntrance`, `opacity` + `translate` only, `backwards` fill, so it never
   changes layout and never overrides hover or the open-tab colour). The title row is rebuilt on every save, so it does not replay on every redraw.
 - No sticky rule, scale constant, collapse or offset code was touched by this section, before or after.
+- **Tab order (14 Dec, owner request; income.js `ENDING_TABS`, `endTabsLast`):** the வரவு row ends with முந்தைய இருப்பு, then உண்டியல், right before செலவு. Only the BUTTON order changed: `INCOME_KINDS` keeps its
+  order because the Dashboard's totals and letters read it. Full order: All, தலைக்கட்டு, திருப்பணி நன்கொடை, நன்கொடை, பௌர்ணமி / முடி காணிக்கை, Fund collections, முந்தைய இருப்பு, உண்டியல், செலவு, the receipt
+  settings pill. To swap the last two, swap the two words in `ENDING_TABS`.

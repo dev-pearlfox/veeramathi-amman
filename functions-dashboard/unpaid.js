@@ -5,7 +5,7 @@
 function mobileLink(mobile) {
   const shown = String(mobile ?? "").trim();
   const digits = shown.replace(/\D/g, "");
-  return digits ? `<a href="tel:${digits}">${escapeHtml(shown)}</a>` : "";
+  return digits ? `<a href="tel:${shown.startsWith("+") ? "+" : ""}${digits}">${escapeHtml(shown)}</a>` : "";   // a foreign number keeps its +
 }
 
 function renderUnpaid(funcs) {

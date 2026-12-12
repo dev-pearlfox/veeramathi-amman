@@ -28,16 +28,25 @@ table.sheet.income-table tbody tr.all-banner > td { height: 34px; font-size: 0.9
 .income-table tr.all-row.row-avoided > td > * { opacity: 0.45; }
 /* The member details are read-only here (edit them on the Members page): the same quiet look as a locked Members page cell. */
 .income-table tr.all-row td .cell-flex { min-width: 0; }
+/* Roll No. is a compact column (60px, owner 14 Dec). Its value is a bare span, so it needs its own left room: 1001 must not touch the cell's edge. The filter box gets thin
+   padding (like S.No's) so the word "Filter" still fits, and the header may wrap onto two lines. */
+.income-table tr.all-row > td:nth-child(2) { padding-left: 8px; }
+.all-filter-row > td:nth-child(2) .filter-input { padding-left: 3px; padding-right: 3px; }
+.all-filter-row > td:nth-child(2) .filter-clear { display: none; }   /* no room for the round x over 4 digits: the highlighted border shows the filter is on, Backspace clears it */
 
 
 /* The payment columns (all-payments.js): what the person paid in each of the other tabs. Right-aligned money, bold once there is some. */
 /* The selector is long on purpose: expenses.css `table.sheet.income-table td input { text-align: left }` would win over a bare class. */
+/* S.No is the narrowest column (46px): its filter box gets thin padding so the word "Filter" is not cut off, and no round x. */
+.all-filter-row > td:first-child .filter-input { padding-left: 2px; padding-right: 2px; text-align: center; }
+.all-filter-row > td:first-child .filter-clear { display: none; }   /* no room for the round x over 3 digits: the highlighted border still shows the filter is on, Backspace clears it */
 /* The two address columns are narrow on purpose: a longer address ends in an ellipsis (its full text is the box's tooltip). */
 .income-table td input[data-field="place"], .income-table td input.postal-town { text-overflow: ellipsis; }
 table.sheet.income-table td input.pay-input { text-align: right; padding-right: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pay-flex { gap: 6px; padding-right: 8px; }   /* amount, then the receipt icon (receipt-icon.css), like the tax cell */
 .pay-flex .receipt-btn { width: 26px; height: 26px; }
 .pay-input:disabled { opacity: 0.45; cursor: progress; }
+.pay-check:disabled { cursor: not-allowed; }
 .pay-input.pay-many { cursor: not-allowed; }
 .pay-flex:has(.pay-many) { background: var(--accent-soft); }   /* the tint covers the whole cell, icon included */   /* two or more payments: shown as a total, changed in the tab */
 
@@ -67,3 +76,9 @@ body.view-all #income-head tr > :nth-child(3), body.view-all #income-body tr.all
 
 /* The bar labels ("Table 2 - 3 members", "Donors - 4") stay in the middle of what is on screen instead of scrolling away with the long bar. */
 .all-bar-label { position: sticky; left: 0; display: block; width: min(100%, calc(var(--all-w) - 2px)); }
+
+/* Phone: the shorter name column (all-view.js ALL_NAME_PHONE_PX) cuts long names with an ellipsis instead of a hard edge. */
+@media (max-width: 600px) {
+  body.view-all #income-body td input.cell-input { text-overflow: ellipsis; }
+  body.view-all #income-body tr.all-row > :nth-child(3) input.cell-input { padding-inline: 6px; }   /* the name box: 12px each side left too little room for even a short name in 104px */
+}

@@ -51,7 +51,12 @@ const lineButtonHtml = (k) =>
   `<button type="button" class="members-toggle income-btn ${incomeView === k.key ? "active" : ""}" data-income="${k.key}">${k.label}</button>`;
 
 // The buttons after "வரவு:" (minus the tabs switched off for this function, tab-manage.js), then this function's fund collections.
-const incomeButtonsHtml = () => [...visibleIncomeKinds(selectedFunctionId), ...fundKindsOf(selectedFunctionId)].map(lineButtonHtml).join("");
+// The tabs that close the வரவு row, in this order, right before செலவு (owner, 14 Dec): முந்தைய இருப்பு, then உண்டியல். Every other tab (and any fund tab) keeps its
+// own order before them. Only this row is reordered; INCOME_KINDS keeps its order, which the Dashboard's totals and letters read.
+const ENDING_TABS = ["carry-forward", "hundi"];
+const endingRank = (k) => ENDING_TABS.indexOf(k.key);
+const endTabsLast = (kinds) => [...kinds.filter((k) => endingRank(k) < 0), ...kinds.filter((k) => endingRank(k) >= 0).sort((x, y) => endingRank(x) - endingRank(y))];
+const incomeButtonsHtml = () => endTabsLast([...visibleIncomeKinds(selectedFunctionId), ...fundKindsOf(selectedFunctionId)]).map(lineButtonHtml).join("");
 const expenseButtonHtml = () => lineButtonHtml(EXPENSE_KIND);                // the செலவு button, on its own
 
 // Called by app.js after every title render, and by setIncomeView.
@@ -202,13 +207,24 @@ async function saveIncome(row, funcId, kindKey) {
   setTimeout(() => tr.classList.remove("row-saved"), ROW_SAVE_BLINK_MS);
 }
 
+// A line that has just got its first money takes the next receipt number (receipt-settings.js), like ticking a member's தலைக்கட்டு வரி box.
+// Only a tab that has a receipt column, only while the number box is empty, so a typed or cleared number is never overwritten.
+function autoReceiptNumber(row, tr) {
+  const box = tr.querySelector('.f-income[data-field="receipt"]');
+  if (!box || row.receipt) return;
+  row.receipt = takeReceiptNumber();   // "" when no starting number was set up
+  box.value = row.receipt;
+}
+
 document.getElementById("income-body").addEventListener("input", (e) => {
   const input = e.target.closest(".f-income");
   const row = input && incomeRows.find((r) => r.id === input.closest("tr").dataset.id);
   if (!row || !selectedFunctionId) return;
   if (input.dataset.field === "phone") filterMobileInput(input);   // shared.js: digits and "+" only
   if (input.dataset.field === "amount") filterWholeNumber(input);   // whole rupees only
+  const hadMoney = row.amount > 0;
   row[input.dataset.field] = FIELD_TYPES[input.dataset.field].read(input.value);
+  if (input.dataset.field === "amount" && !hadMoney && row.amount > 0) autoReceiptNumber(row, input.closest("tr"));
   renderIncomeTotal();
   const funcId = selectedFunctionId;   // captured now: the save still goes to this function if the user switches
   const kind = incomeView;
