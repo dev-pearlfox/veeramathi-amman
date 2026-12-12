@@ -12,6 +12,7 @@
 // An already-open tab is never locked mid-use: the rule is only checked when the page loads.
 const UNLOCK_STAMP_KEY = "veeramathi-dashboard-unlocked-at";
 const UNLOCK_WINDOW_MS = 5 * 60 * 1000;
+let forgettingOldSession = false;   // true while the page itself signs out a too-old session (see below), so that sign-out must not reload the page
 function typedPasswordRecently() {
   const age = Date.now() - Number(localStorage.getItem(UNLOCK_STAMP_KEY));
   return age >= 0 && age <= UNLOCK_WINDOW_MS;
@@ -30,6 +31,7 @@ $("gate-form").addEventListener("submit", async (e) => {
     return;
   }
   localStorage.setItem(UNLOCK_STAMP_KEY, String(Date.now()));
+  forgettingOldSession = false;
   await playGateSuccess(submitBtn);
   unlockApp({ slide: true });
 });
@@ -101,17 +103,20 @@ function endLanding() {
 // never sees it flash. The timeout is a failsafe so a slow or failed session check cannot leave a blank page.
 const revealGate = () => $("gate").classList.remove("gate-pending");
 const gateFailsafe = setTimeout(revealGate, 2000);
-client.auth.getSession().then(({ data }) => {
+client.auth.getSession().then(async ({ data }) => {
   clearTimeout(gateFailsafe);
   if (data.session && typedPasswordRecently()) {
     unlockApp();
     return;
   }
-  if (data.session) client.auth.signOut({ scope: "local" });   // too long ago: forget this browser's sign-in, the gate comes back on reload
+  if (data.session) {   // too long ago: forget this browser's sign-in. Done BEFORE the gate shows, and without the reload below, or the gate would slide in, the page reload, and it would slide in again
+    forgettingOldSession = true;
+    await client.auth.signOut({ scope: "local" });
+  }
   revealGate();
 }).catch(revealGate);
 client.auth.onAuthStateChange((event) => {
-  if (event !== "SIGNED_OUT") return;
+  if (event !== "SIGNED_OUT" || forgettingOldSession) return;
   localStorage.removeItem(UNLOCK_STAMP_KEY);
   location.reload();
 });
