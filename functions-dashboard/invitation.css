@@ -49,7 +49,7 @@
   .inv-sheet-wrap, .inv-sheet { display: contents; }
   .inv-page { display: none; zoom: var(--inv-zoom, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
   .inv-page.current { display: block; margin: 0 auto; }   /* auto margins: centred when smaller than the box, scrollable from the left edge when bigger */
-  .inv-measuring .inv-page { display: block; }   /* every page laid out for a moment, so the titles can be measured (invFitTitles) */
+  .inv-measuring .inv-page { display: block; }   /* every page laid out for a moment, so the titles can be measured (invFitText) */
 }
 
 /* ---------- a page ---------- */
@@ -80,7 +80,7 @@
 /* ---------- title boxes ---------- */
 .inv-title-wrap { height: 0.62in; padding-top: 0.04in; box-sizing: border-box; }
 .inv-title {
-  width: max-content; max-width: 100%; margin: 0 auto; padding: 0.04in 1.35em;   /* side padding in em: it shrinks with the text when invFitTitles() makes a long title fit one row */
+  width: max-content; max-width: 100%; margin: 0 auto; padding: 0.04in 1.35em;   /* side padding in em: it shrinks with the text when invFitText() makes a long title fit one row */
   box-sizing: border-box; border: 0.02in solid #000; background: #fff;
   box-shadow: 0.045in 0.045in 0 #000; text-align: center; font-size: 15pt; font-weight: 800; line-height: 1.3;
 }
