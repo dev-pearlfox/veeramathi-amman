@@ -13,6 +13,7 @@
 let incomeView = null;         // key of the kind on screen (null = none; the members sheet or செலவு shows instead)
 let incomeRows = [];           // [{ id, date, name, nameEn, phone, amount, receipt, note, saved }] for incomeLoadedFor
 let incomeLoadedFor = null;    // "functionId|kind" the rows above belong to
+let incomeFetchingKey = null;  // "functionId|kind" whose rows are being fetched right now (body.income-loading: entrance.css shows a skeleton, tab-slide.js waits)
 const incomeSaveTimers = {};   // row id -> { timer, row, funcId, kind }: the debounced save still waiting
 
 // What each column `field` (see income-categories.js) is: its input, its income_entries column, and how to read it.
@@ -61,7 +62,14 @@ function syncIncomeView() {
   document.getElementById("income-thead-wrap").classList.toggle("hidden", !incomeView);
   document.body.classList.toggle("view-income", !!incomeView);
   document.querySelectorAll(".income-btn").forEach((b) => b.classList.toggle("active", b.dataset.income === incomeView));
+  syncIncomeLoading();
   if (incomeView && incomeLoadedFor !== incomeKey()) loadIncome();
+}
+
+// body.income-loading is derived from state, never set and forgotten: it is on exactly while the table on screen is the one being fetched,
+// so switching away or to another table while a fetch is in flight can't leave it stuck.
+function syncIncomeLoading() {
+  document.body.classList.toggle("income-loading", !!incomeView && incomeFetchingKey === incomeKey());
 }
 
 // Only one of members / செலவு / an income table is on screen at a time.
@@ -77,13 +85,17 @@ async function loadIncome() {
   const k = incomeKind();
   incomeLoadedFor = key;
   incomeRows = [];
+  incomeFetchingKey = key;
+  syncIncomeLoading();   // before the empty render: the empty table stays behind the skeleton instead of flashing, then growing a row
   renderIncome();
   setStatus("income-status", "", false);
-  if (!funcId || !k) return;
+  if (!funcId || !k) { incomeFetchingKey = null; syncIncomeLoading(); return; }
   let query = client.from(lineTable(k)).select("*").eq("function_id", funcId);
   if (!k.table) query = query.eq("kind", k.key);   // income lines share one table, told apart by kind
   const { data, error } = await query.order("created_at").order("id");
   if (key !== incomeKey()) return;   // the user switched function or table while this was loading
+  if (incomeFetchingKey === key) incomeFetchingKey = null;
+  syncIncomeLoading();               // off before the real render below, so the slide (tab-slide.js) sees the finished table
   if (error) {
     incomeLoadedFor = null;          // try again the next time the view is synced
     setStatus("income-status", "Error loading: " + error.message, true);

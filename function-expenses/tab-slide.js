@@ -16,11 +16,25 @@
   // Restart-safe: removing the classes and forcing a reflow lets the same direction play twice in a row.
   function play(dir) {
     const cls = document.body.classList;
+    // A slide that plays now replaces any slide still waiting for its data (the user moved on): drop that wait and its dimming.
+    pendingDir = null;
+    clearTimeout(pendingTimer);
+    cls.remove("tab-pending");
     cls.remove("tab-slide-left", "tab-slide-right");
     void document.body.offsetWidth;
     cls.add(dir === "right" ? "tab-slide-right" : "tab-slide-left");
     clearTimeout(clearTimer);
     clearTimer = setTimeout(() => cls.remove("tab-slide-left", "tab-slide-right"), SLIDE_MS);
+  }
+
+  // A slide that has to wait for its data (a function switch, or a வரவு / செலவு table that is being fetched). While it waits the
+  // old members table is dimmed (body.tab-pending, entrance.css) so the tap visibly did something. Gives up after PENDING_MS
+  // (a failed fetch must not leave the table dimmed).
+  function waitThenSlide(dir) {
+    pendingDir = dir;
+    document.body.classList.add("tab-pending");
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(() => { pendingDir = null; document.body.classList.remove("tab-pending"); }, PENDING_MS);
   }
 
   // "right" = the destination is to the right of where we were, so the new table enters from the right.
@@ -40,7 +54,9 @@
     const to = clicked === from ? membersBtn : clicked;
     if (!to || to === from) return;
     const dir = directionBetween(buttons, from, to);
-    setTimeout(() => play(dir), 0);   // after the click handlers have shown the new table
+    // After the click handlers have shown the new table. If its rows are still being fetched (income.js sets body.income-loading),
+    // sliding now would slide in a skeleton and then pop the rows in: wait for the real table instead.
+    setTimeout(() => (document.body.classList.contains("income-loading") ? waitThenSlide(dir) : play(dir)), 0);
   }, true);
 
   // Function pills: the new function's rows arrive after a fetch, so wait for the table body to be redrawn, then slide once.
@@ -49,17 +65,16 @@
     const clicked = e.target.closest("button[data-function]");
     const from = buttons.find((b) => b.classList.contains("active"));
     if (!clicked || !from || clicked === from) return;
-    pendingDir = directionBetween(buttons, from, clicked);
-    clearTimeout(pendingTimer);
-    pendingTimer = setTimeout(() => { pendingDir = null; }, PENDING_MS);
+    waitThenSlide(directionBetween(buttons, from, clicked));
   }, true);
 
   // The members table (#sheet-body) or an income / செலவு table (#income-body) was redrawn: that is the moment to slide.
-  const redrawn = new MutationObserver(() => {
-    if (!pendingDir) return;
+  // Two redraws must NOT use up the wait: one of a table that is hidden (the members rows are redrawn behind an open வரவு tab), and
+  // the empty first render of a table that is still loading. Only the finished, visible table counts.
+  const redrawn = new MutationObserver((records) => {
+    if (!pendingDir || document.body.classList.contains("income-loading")) return;
+    if (!records.some((r) => r.target.offsetParent !== null)) return;
     const dir = pendingDir;
-    pendingDir = null;
-    clearTimeout(pendingTimer);
     play(dir);
   });
   ["sheet-body", "income-body"].forEach((id) => redrawn.observe(document.getElementById(id), { childList: true }));
