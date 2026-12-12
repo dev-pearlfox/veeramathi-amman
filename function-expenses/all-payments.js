@@ -107,15 +107,16 @@ async function refreshAllPayments() {
 // ---------- Saving ----------
 // One save after another per box: a second save must see the line the first one created, never create a twin.
 const payQueues = {};
-function savePayment(personId, kindKey, funcId, text) {
+function savePayment(personId, kindKey, funcId, text, takeNumber = true) {
   const key = `${personId}|${kindKey}`;
   payQueues[key] = (payQueues[key] ?? Promise.resolve())
-    .then(() => storePayment(personId, kindKey, funcId, text))
+    .then(() => storePayment(personId, kindKey, funcId, text, takeNumber))
     .catch((e) => setStatus("sheet-status", "Error saving: " + (e?.message ?? e), true));
   return payQueues[key];
 }
 
-async function storePayment(personId, kindKey, funcId, text) {
+// takeNumber false: typed money is stored WITHOUT a receipt number; the number follows when the box is finished (giveLineANumber).
+async function storePayment(personId, kindKey, funcId, text, takeNumber = true) {
   const person = people.find((p) => p.id === personId);
   if (!person || allPay.funcId !== funcId) return;
   const amount = parseMoney(text), lines = paymentsOf(person, kindKey);
@@ -124,11 +125,11 @@ async function storePayment(personId, kindKey, funcId, text) {
   let error = null, receiptNo = "";
   if (lines.length === 1) {
     if (Number(lines[0].amount) === amount) return;
-    receiptNo = Number(lines[0].amount) > 0 || lines[0].receipt_no ? "" : await takeReceiptNumber();   // the line's first money and no number yet: the next receipt number (receipt-settings.js)
+    receiptNo = !takeNumber || Number(lines[0].amount) > 0 || lines[0].receipt_no ? "" : await takeReceiptNumber();   // the line's first money and no number yet: the next receipt number (receipt-settings.js)
     ({ error } = await trackedSave(client.from("income_entries").update({ amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp }).eq("id", lines[0].id)));
     if (!error) { lines[0].amount = amount; if (receiptNo) lines[0].receipt_no = receiptNo; }
   } else if (amount > 0) {
-    receiptNo = await takeReceiptNumber();
+    receiptNo = takeNumber ? await takeReceiptNumber() : "";
     const line = { id: crypto.randomUUID(), function_id: funcId, kind: kindKey, roll_no: String(rollText(person)), name: person.name ?? "", name_en: person.name_en ?? "", phone: person.mobile ?? "", amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp };
     ({ error } = await trackedSave(client.from("income_entries").upsert(line, { onConflict: "id" })));
     if (!error) {
@@ -151,7 +152,7 @@ function schedulePaySave(box) {
   const personId = box.closest("tr").dataset.person, kind = box.dataset.pay, key = `${personId}|${kind}`;
   clearTimeout(allPaySaveTimers[key]?.timer);
   const job = { personId, kind, funcId: selectedFunctionId, box };
-  job.timer = setTimeout(() => { delete allPaySaveTimers[key]; savePayment(personId, kind, job.funcId, box.value); }, SAVE_DEBOUNCE_MS);
+  job.timer = setTimeout(() => { delete allPaySaveTimers[key]; savePayment(personId, kind, job.funcId, box.value, false); }, SAVE_DEBOUNCE_MS);
   allPaySaveTimers[key] = job;
 }
 
@@ -159,10 +160,47 @@ function flushPaySaves() {
   Object.entries(allPaySaveTimers).forEach(([key, job]) => {
     clearTimeout(job.timer);
     delete allPaySaveTimers[key];
-    savePayment(job.personId, job.kind, job.funcId, job.box.value);
+    savePayment(job.personId, job.kind, job.funcId, job.box.value, false);   // money only: a number is taken when the box is finished
   });
 }
 registerLeaveSaver(flushPaySaves);
+
+// ---------- The receipt number of typed money ----------
+// Owner, 14 Dec: the number is taken when the money is FINISHED (Enter or a click outside = the box's change event), never while it is being typed:
+// typing 3, pausing, then 00 must not hand out a number for 3. Only a box that started empty and without a number asks for one, as before: editing
+// the money of a line that was already paid (old lines may have no number) takes none.
+const payWantsNumber = new Map();   // "personId|kind" -> true while the current typing started from an empty, number-less line
+function noteTypingStart(box) {
+  const key = `${box.closest("tr").dataset.person}|${box.dataset.pay}`;
+  if (payWantsNumber.has(key)) return;
+  const person = people.find((p) => p.id === box.closest("tr").dataset.person), lines = person ? paymentsOf(person, box.dataset.pay) : [];
+  payWantsNumber.set(key, lines.length <= 1 && !(paymentTotal(person, box.dataset.pay) > 0) && !lines[0]?.receipt_no);
+}
+
+async function giveLineANumber(personId, kindKey, funcId) {
+  const person = people.find((p) => p.id === personId), lines = person && allPay.funcId === funcId ? paymentsOf(person, kindKey) : [];
+  if (lines.length !== 1 || !(Number(lines[0].amount) > 0) || lines[0].receipt_no) return;
+  const line = lines[0], number = await takeReceiptNumber();   // "" when this device is not numbering, or the counter could not be reached
+  if (!number) return;
+  if (line.receipt_no || !(Number(line.amount) > 0)) return giveBackReceiptNumber(number);   // typed by hand, or the money was cleared, meanwhile
+  const { error } = await trackedSave(client.from("income_entries").update({ receipt_no: number, updated_at: new Date().toISOString() }).eq("id", line.id));
+  if (error) { giveBackReceiptNumber(number); setStatus("sheet-status", "Error saving the receipt number: " + error.message, true); return; }
+  line.receipt_no = number;
+  incomeLoadedFor = null;   // income.js: that tab shows the number the next time it is opened
+}
+
+// The box was finished: store the money (if its pause has not run yet), then give the line its number, in the same queue as every save of that box,
+// so the receipt icon (openPaymentReceipt waits for this queue) opens the box with the number in it.
+function finishPayBox(box) {
+  const personId = box.closest("tr").dataset.person, kindKey = box.dataset.pay, key = `${personId}|${kindKey}`, funcId = selectedFunctionId;
+  const wants = payWantsNumber.get(key);
+  payWantsNumber.delete(key);
+  const waiting = allPaySaveTimers[key];
+  if (waiting) { clearTimeout(waiting.timer); delete allPaySaveTimers[key]; savePayment(personId, kindKey, waiting.funcId, box.value, false); }
+  if (!wants) return;
+  payQueues[key] = (payQueues[key] ?? Promise.resolve()).then(() => giveLineANumber(personId, kindKey, funcId))
+    .catch((e) => setStatus("sheet-status", "Error saving the receipt number: " + (e?.message ?? e), true));
+}
 
 // ---------- The boxes ----------
 const allPayBody = document.getElementById("income-body");
@@ -170,10 +208,19 @@ allPayBody.addEventListener("input", (e) => {
   const box = e.target.closest?.(".pay-input");
   if (!box || incomeView !== ALL_VIEW || box.readOnly) return;
   filterWholeNumber(box);   // whole rupees only
+  noteTypingStart(box);
   schedulePaySave(box);
   setReceiptIcon(box.parentElement.querySelector(".receipt-btn"), parseMoney(box.value) > 0);   // the icon follows at once (the line is stored by the time it is clicked)
 });
-allPayBody.addEventListener("focusin", (e) => { if (e.target.classList?.contains("pay-input")) editMoneyBox(e.target); });    // plain digits while typing
+allPayBody.addEventListener("focusin", (e) => {
+  if (!e.target.classList?.contains("pay-input")) return;
+  payWantsNumber.delete(`${e.target.closest("tr").dataset.person}|${e.target.dataset.pay}`);   // a new visit to the box: what an earlier, unfinished one noted is forgotten
+  editMoneyBox(e.target);
+});
+allPayBody.addEventListener("change", (e) => {
+  const box = e.target.closest?.(".pay-input");
+  if (box && incomeView === ALL_VIEW && !box.readOnly) finishPayBox(box);
+});    // plain digits while typing
 allPayBody.addEventListener("focusout", (e) => { if (e.target.classList?.contains("pay-input")) showMoneyBox(e.target); });   // grouped when left
 
 // ---------- The receipt icon ----------
