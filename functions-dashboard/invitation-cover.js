@@ -30,6 +30,7 @@ function invCoverPage(no, f) {   // page 1
   const fest = invFestival(f);
   return invPage(no, `
     <img class="inv-toran" src="invitation/toran.png" alt="" />
+    <p class="inv-cover-mark">${INV_TEXT.coverMark}</p>
     <div class="inv-cover-head">
       <img class="inv-dancer" src="invitation/dancer.png" alt="" />
       <div><h1 class="inv-cover-title">${INV_TEXT.coverTitle}</h1><p class="inv-cover-motto">${INV_TEXT.coverMotto}</p></div>

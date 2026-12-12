@@ -143,6 +143,7 @@
 /* ---------- printing: only the booklet, one sheet per paper ---------- */
 /* ---------- cover (page 1) ---------- */
 .inv-toran { display: block; width: 5.7in; margin: -0.12in auto 0; }
+.inv-cover-mark { margin: 0.02in 0 0; text-align: center; font-size: 12pt; font-weight: 800; line-height: 1; }
 .inv-cover-head { display: flex; align-items: center; justify-content: center; gap: 0.35in; margin-top: 0.12in; }
 .inv-dancer { width: 0.7in; height: auto; }
 .inv-flip { transform: scaleX(-1); }
