@@ -9,7 +9,7 @@ let invFunctionId = null;   // the picked function
 let invBuiltFor = null;     // the function whose booklet is in #inv-sheets right now
 let invPageNo = 1;          // the page the preview shows (it shows one page at a time)
 let invPageCount = 0;
-let invTitlesFitted = false;   // the titles of the booklet in #inv-sheets have been fitted to one row
+let invTextFitted = false;   // the titles and list names of the booklet in #inv-sheets have been fitted to one row
 
 // The invitation is for the festival the year AFTER the accounts year (2026 accounts -> the January 2027 festival), so the
 // card names each function by that festival year. The data itself (f.year) stays the accounts year.
@@ -35,7 +35,7 @@ function invEnsureBuilt() {
   invPageCount = pageCount;
   $("inv-bar-title").textContent = `Invitation: ${invFunctionLabel(f)} (${pageCount} pages)`;
   invBuiltFor = invFunctionId;
-  invTitlesFitted = false;
+  invTextFitted = false;
   showInvitationPage(1);
 }
 
@@ -50,11 +50,11 @@ function showInvitationPage(n) {
   $("inv-sheets").scrollTop = $("inv-sheets").scrollLeft = 0;
 }
 
-// Each title box belongs on one row. A title too long for it gets a smaller font, just enough to fit; shorter ones
-// keep the normal size. Needs the pages laid out (all are shown for a moment) and the Tamil font loaded, or the
-// widths would be those of the fallback font.
-async function invFitTitles() {
-  if (invTitlesFitted) return;
+// Each title box belongs on one row, and so does each name in a list. Text too long for its box gets a smaller font, just
+// enough to fit; shorter ones keep the normal size (without this a long name and town is cut off with "..."). Needs the
+// pages laid out (all are shown for a moment) and the Tamil font loaded, or the widths would be those of the fallback font.
+async function invFitText() {
+  if (invTextFitted) return;
   const box = $("inv-sheets");
   box.classList.add("inv-measuring");
   void box.offsetWidth;                // lay the pages out, which starts loading their fonts
@@ -68,8 +68,13 @@ async function invFitTitles() {
     title.style.whiteSpace = title.style.maxWidth = "";
     if (need > room) title.style.fontSize = `${((normal * room) / need) * 0.97}px`;
   });
+  box.querySelectorAll(".inv-t td.name").forEach((cell) => {   // a one-row name cell: its text is wider than the cell
+    cell.style.fontSize = "";
+    const normal = parseFloat(getComputedStyle(cell).fontSize);
+    if (cell.scrollWidth > cell.clientWidth) cell.style.fontSize = `${((normal * cell.clientWidth) / cell.scrollWidth) * 0.97}px`;
+  });
   box.classList.remove("inv-measuring");
-  invTitlesFitted = true;
+  invTextFitted = true;
 }
 
 // A page is 9 x 12 in (864 x 1152 px); it is shrunk so the whole page fits the window (never enlarged).
@@ -111,7 +116,7 @@ async function openInvitationPreview() {
   invZoomLevel = 1;
   setInvitationEditing(false);   // always opens as view-only
   $("inv-bar-close").focus();
-  await invFitTitles();
+  await invFitText();
 }
 
 // Edit mode. The pages are view-only until Edit is pressed; then the bottom banner offers Save (keep the changes) or Cancel
@@ -159,7 +164,7 @@ async function printInvitation(mode) {
   const festive = mode === "festive";
   const share = mode === "share" || festive;
   invEnsureBuilt();
-  await invFitTitles();
+  await invFitText();
   const originalTitle = document.title;
   document.title = `Invitation ${invFunctionLabel(invPickedFunction())}${share ? " WhatsApp" : ""}${festive ? " festive" : ""}`;   // the browser's default PDF file name
   const bodyClasses = ["inv-printing", ...(share ? ["inv-sharing"] : []), ...(festive ? ["inv-festive"] : [])];
