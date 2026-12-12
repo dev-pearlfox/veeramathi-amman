@@ -32,6 +32,8 @@ function setStatus(id, message, isError) {
 $("gate-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const password = $("gate-password").value;
+  const submitBtn = e.target.querySelector("button[type=submit]");
+  submitBtn.disabled = true;   // no double-submits while signing in
   setStatus("gate-status", "Signing in...", false);
   const { error } = await client.auth.signInWithPassword({
     email: ADMIN_EMAIL,
@@ -41,16 +43,68 @@ $("gate-form").addEventListener("submit", async (e) => {
     // Don't leak which of email/password was wrong — Supabase already
     // returns a generic "Invalid login credentials" for that reason.
     setStatus("gate-status", error.message || "Sign-in failed.", true);
+    submitBtn.disabled = false;
+    blinkGateError(submitBtn);
     return;
   }
-  unlockApp();
+  await playGateSuccess(submitBtn);
+  unlockApp({ slide: true });
 });
 
-function unlockApp() {
+// Wrong password: blink the Login button red (entrance.css). Removing then
+// re-adding the class (with a reflow between) restarts it on every failed try.
+const GATE_ERROR_MS = 1600;   // a little longer than the 3 x 0.5s pulse in entrance.css
+function blinkGateError(btn) {
+  btn.classList.remove("gate-error");
+  void btn.offsetWidth;
+  btn.classList.add("gate-error");
+  setTimeout(() => btn.classList.remove("gate-error"), GATE_ERROR_MS);
+}
+
+// Correct password: "Success" + the button blinks to green (entrance.css), and we
+// wait for that to be seen before the gate slides away. GATE_SUCCESS_MS = the
+// 0.9s blink plus a short hold on green.
+const GATE_SUCCESS_MS = 1250;
+function playGateSuccess(btn) {
+  btn.dataset.label = btn.textContent;   // restored once the gate has left (unlockApp)
+  btn.textContent = "Success";
+  btn.classList.add("gate-success");
+  setStatus("gate-status", "", false);   // drop "Signing in..."
+  return new Promise((resolve) => setTimeout(resolve, GATE_SUCCESS_MS));
+}
+
+// Landing animation (entrance.css). GATE_SLIDE_MS must match the duration of
+// `#gate.gate-leaving` there; ENTER_LINGER_MS is just longer than the slowest
+// staggered animation, so body.app-entering is removed only once all are done.
+const GATE_SLIDE_MS = 650;
+const ENTER_LINGER_MS = 1500;
+const ENTER_STAGGER_ROWS = 14;   // only the first screenful of rows animates
+let firstPaintDone = false;
+
+// slide:true (fresh login) = the gate slides up like a curtain while the app
+// animates in underneath; otherwise (auto-unlock) the gate is just hidden.
+function unlockApp({ slide = false } = {}) {
   // Clear the password field so it doesn't sit in memory / can't be
   // recovered from the DOM after the gate is hidden.
   $("gate-password").value = "";
-  $("gate").classList.add("hidden");
+  const gate = $("gate");
+  const submitBtn = $("gate-form").querySelector("button[type=submit]");
+  if (slide) {
+    gate.classList.add("gate-leaving");   // fixed overlay, slides up (entrance.css)
+    setTimeout(() => {
+      gate.classList.add("hidden");
+      gate.classList.remove("gate-leaving");
+      submitBtn.disabled = false;
+      submitBtn.classList.remove("gate-success");
+      if (submitBtn.dataset.label) submitBtn.textContent = submitBtn.dataset.label;
+    }, GATE_SLIDE_MS);
+  } else {
+    gate.classList.add("hidden");
+    submitBtn.disabled = false;
+  }
+  // Skeleton + staggered fade-in. Must be set BEFORE #app is unhidden so the
+  // animations start on its first paint.
+  if (!firstPaintDone) document.body.classList.add("app-loading", "app-entering");
   $("app").classList.remove("hidden");
   // #app is display:none behind the gate, so header h1's offsetHeight read
   // as 0 when syncHeaderTitleCollapse() ran on the page's "load" event —
@@ -72,9 +126,16 @@ function unlockApp() {
 // and came back). getSession() reads from localStorage synchronously
 // under the hood but the API is async — we fire-and-forget here so the
 // rest of the script can keep initializing without awaiting at top level.
+// The gate is born invisible (.gate-pending) and only fades in once we know
+// there's no session, so returning visitors never see it flash. The timeout
+// is a failsafe so a slow/failed session check can't leave a blank page.
+const revealGate = () => $("gate").classList.remove("gate-pending");
+const gateFailsafe = setTimeout(revealGate, 2000);
 client.auth.getSession().then(({ data: { session } }) => {
+  clearTimeout(gateFailsafe);
   if (session) unlockApp();
-});
+  else revealGate();
+}).catch(revealGate);
 
 // If the session is revoked/expires while the app is open (e.g. signOut
 // from another tab), bounce back to the gate instead of leaving a
@@ -83,6 +144,7 @@ client.auth.onAuthStateChange((event) => {
   if (event === "SIGNED_OUT") {
     $("app").classList.add("hidden");
     $("gate").classList.remove("hidden");
+    revealGate();   // an auto-unlocked visit never revealed it: don't bring it back invisible
     $("gate-password").value = "";
     setStatus("gate-status", "", false);
   }
@@ -203,9 +265,29 @@ if (sheetTitleEl) new MutationObserver(syncPillRowOverflow).observe(sheetTitleEl
 async function loadAll() {
   // people and functions do not depend on each other: one round trip instead of two. The pills (whose title shows
   // the member count) are drawn once both are in.
-  await Promise.all([loadPeople(), loadFunctions(), loadFunds()]);   // loadFunds: income.js
-  renderFunctionPills();
-  await loadLedgerEntries();
+  try {
+    await Promise.all([loadPeople(), loadFunctions(), loadFunds()]);   // loadFunds: income.js
+    renderFunctionPills();
+    await loadLedgerEntries();
+  } finally {
+    // Success or failure, drop the skeleton; let the entrance animations
+    // finish before removing their class.
+    document.body.classList.remove("app-loading");
+    if (!firstPaintDone) {
+      firstPaintDone = true;
+      setTimeout(() => document.body.classList.remove("app-entering"), ENTER_LINGER_MS);
+    }
+  }
+}
+
+// Tags the first screenful of rows with --i so entrance.css can stagger them.
+// Only runs during the landing animation: later renders (filtering, ticking,
+// saving) stay instant.
+function staggerFirstRows() {
+  if (!document.body.classList.contains("app-entering")) return;
+  const rows = $("sheet-body").rows;
+  const count = Math.min(rows.length, ENTER_STAGGER_ROWS);
+  for (let i = 0; i < count; i++) rows[i].style.setProperty("--i", i);
 }
 
 async function loadPeople() {
@@ -411,6 +493,7 @@ function renderSheet() {
       </tr>`; })
     .join("");
 
+  staggerFirstRows();
   updateTotalsBanner(rows);
 }
 
