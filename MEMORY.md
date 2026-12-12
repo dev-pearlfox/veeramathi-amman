@@ -93,6 +93,9 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   by the owner's choice. They add to the database expenses: total 3,37,000, closing balance 89,228 (2026).
 - ₹ format: `invRupee` in invitation-pages.js (the rupee sign, a dot, no space) is used on pages 3, 11 and 12 only. Expense rows keep numbers and the sign is added
   at print time (a sum must never read a printed string back).
+- Donor order (owner, 12 Dec: "match the proof"): amount, then receipt number (numeric). Thirupani stays amount then name (D2); fund collections
+  stay amount then name. The proof's order is the designer's hand grouping (600/601/610 together, 501/500/502/510 mixed), so only 49 of 132 rows land
+  where the proof has them; an exact copy would need a per-row order field in the database (not built, YAGNI).
 - The contacts list lives on page 12 now. It has about 0.01in spare before it touches the bottom corner ornaments: any new line on page 12 must be paid for
   by trimming space (see `.inv-sum td`, `.inv-requests p` in invitation.css).
 - Verified with a harness in `/tmp/inv/test` (lost on restart): the real scripts and CSS, the 2026 CSV data as the fake database, headless Chrome, print to PDF

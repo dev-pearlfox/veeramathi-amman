@@ -25,6 +25,7 @@ Source: `Invitation-softcopy/Veeramathiymman Kula thaiva valipadu_2026_Final.pdf
 - [ ] **P1** Commit when the owner says so (the 3 changed files in `functions-dashboard/`, plus `index.html` for the cache-busters). Not mine to mix in:
   `function-expenses/app.js`, `index.html`, `members.html`, `style.css`, `entrance.css`.
 - [ ] **P2 (device)** Real print and real phone of the new page 12 (corner ornaments vs the contact list is tight: 0.01in spare) and page 3.
+- [ ] **P2** Compare the whole app booklet with the 2026 proof, page by page (started 12 Dec): done = donor order (changed, see MEMORY 5a); next = pages 1, 2, 3, then head-tax lists, gifts, expenses.
 - [ ] **P3** The app builds 16 pages for 2026 (7 list pages, 3 blank fillers) against the designer's 12. Fine while the designer's PDF is what is printed
   (owner, 12 Dec). If the app's booklet is ever printed directly, the list rows need tightening.
 - [ ] **P3** The proof prints the rupee sign with a space ("₹. 64,722") on page 12's top table and without in the bottom tables. The app uses no space everywhere.

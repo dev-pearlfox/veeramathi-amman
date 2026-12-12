@@ -28,6 +28,8 @@ const invYearText = (f) => `${f.year}-ம் ஆண்டு`;
 const invRupee = (n) => `₹.${money(n)}`;
 const invAmount = (n) => (Number(n) > 0 ? invRupee(n) : "-");   // an amount cell: "-" when there is nothing, like the printed booklet
 const invByAmountDesc = (a, b) => b.amount - a.amount || (a.name || "").localeCompare(b.name || "");
+// Donors: the same amount keeps the receipt order, as in the 2026 final proof (numeric, so 99 comes before 100).
+const invByAmountThenReceipt = (a, b) => b.amount - a.amount || String(a.receipt).localeCompare(String(b.receipt), undefined, { numeric: true });
 
 // ---------- the data, as table rows ----------
 
@@ -50,15 +52,15 @@ function invPayerRows(f) {
 
 const invNameCell = (p) => `${escapeHtml(p.name || p.name_en || "")}${p.place ? ` <small>${escapeHtml(p.place)}</small>` : ""}`;
 
-function invIncomeRows(f, kind) {
+function invIncomeRows(f, kind, order = invByAmountDesc) {
   return incomeEntries
     .filter((r) => r.function_id === f.id && r.kind === kind)
     .map((r) => ({ name: r.name || "", receipt: r.receipt_no || "", amount: Number(r.amount) || 0 }))
-    .sort(invByAmountDesc);
+    .sort(order);
 }
 
 function invDonorRows(f) {
-  return invIncomeRows(f, "donation").map((r, i) => [i + 1, escapeHtml(r.receipt), escapeHtml(r.name), money(r.amount)]);
+  return invIncomeRows(f, "donation", invByAmountThenReceipt).map((r, i) => [i + 1, escapeHtml(r.receipt), escapeHtml(r.name), money(r.amount)]);
 }
 
 function invExpenseRows(f) {
