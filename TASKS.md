@@ -104,6 +104,9 @@ Everything below was only tested in headless Chrome with a fake database.
 - [ ] **P3** `syncPillsCardCollapse` exists twice (Heart Logic: ask first).
 - [ ] **P3** No Content Security Policy. `lang="ta"` is not set on every page.
 - [ ] **P3** HEART_LOGIC.md #12 still says "GitHub account to be decided". The repo is `dev-pearlfox/veeramathi-amman`.
+- [ ] **P3** The gate motion JS (`blinkGateError`, `playGateSuccess`, the `unlockApp` slide) is now written twice, in `function-expenses/app.js` and `functions-dashboard/app.js`,
+  and the gate CSS twice (`entrance.css` in each folder; the colours differ). Left alone on purpose so the working Accounts page was not touched. If a third
+  page needs it, move it to one shared file in the root.
 - [ ] **P3** Audit leftovers: M8 date-picker keyboard navigation and an optional styled confirm; M3 and M9 only with
   Heart Logic permission, and probably not needed at 82 members.
 - [ ] **P3** Members list has no pagination (cap is 1000 rows; 82 members today). Reuse the Dashboard `fetchAll` if the
@@ -111,6 +114,30 @@ Everything below was only tested in headless Chrome with a fake database.
 
 ## 4. Done (recent)
 
+
+- [x] Dashboard Admin -> Add New Function has a second fixed-price row, முடி காணிக்கை Amount (default 201, digits only), saved with the function as `mudi_kanikai_amount`.
+  **Run `functions-dashboard/supabase/migrate-mudi-kanikai.sql` in Supabase BEFORE this goes live** (until the column exists, Add Function fails with a clear error; nothing else breaks,
+  because the Dashboard's read list in data.js was deliberately NOT extended). Tested with the fake DB: row shows, digits only, the insert carries both amounts, reset gives back 1200 / 201.
+  Not done on purpose: nothing READS the new price yet (not in `COLUMNS`, data.js) and the letter's `ரூ.201/-` (invitation-text.js) is still fixed wording. Each is a small follow-up if wanted.
+- [x] Dashboard Admin -> "Functions & fixed prices" list has a முடி காணிக்கை Amount column (box + Save per function, digits only). It is read by its own query in admin.js
+  (`loadMudiAmounts`), NOT through data.js, so that before the SQL is run the column just shows disabled boxes with a hint and the rest of the Dashboard is untouched. Saving only updates
+  `functions.mudi_kanikai_amount` (no paid entries to recalculate, unlike the head tax). Fixed a layout trap on the way: `display:flex` on the price `<td>` pulled it out of the table, so the
+  second column dropped under the first. Tested with the fake DB (column present and column missing) and screenshots. NOT tested: real DB, phone.
+- [x] Admin page (Dashboard) motion like the Accounts page, in its green: gate arrives softly (no flash for a returning visitor), wrong password pulses the button
+  red, right password shows "Success" in green then the gate lifts like a curtain; header and tabs fade in, a shimmer skeleton stands in until the first data
+  lands, then the section's blocks rise in step by step; Overview / Explore / Admin slide in from the side of the tab pressed; the tile numbers count up from 0 to their
+  value (`countUpNumbers`, widgets.js) while the Chart.js bars grow from zero (they start 0.5s late on the landing so the fade-in does not hide the growth) and Explore's
+  percentage bars grow too; all off for reduced motion (the charts too: `prefersReducedMotion` in core.js).
+  Hover zoom on the Admin page toned down: the shared `button-zoom.css` (1.18x, made for Accounts, untouched) grew the 380px tabs by 70px and the form buttons by up to 200px.
+  Now the page sets its own level in `style.css`: 1.06x for normal buttons, 1.02x for wide ones (tabs, form buttons, print-choice cards, the Sign in button), pressed = half of that.
+  Measured with a real mouse over DevTools: growth is now +6 to +22px. Not changed: the Accounts and Members pages.
+  On the landing the blocks of the page arrive ONE BY ONE (about 0.25s apart, entrance.css), and each block's numbers and chart start when that block appears
+  (`landingDelayMs`, core.js reads the block's animation delay back). If you add or remove a block, check the delay list in entrance.css and `ENTER_LINGER_MS` in app.js.
+  Measured in real time: blocks fully in at 0.0, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.9s; the two chart cards' bars started at about 1.0s and 1.3s.
+  New `functions-dashboard/entrance.css`; `app.js` (gate, `endLanding`, `playTabSlide`); `index.html` hooks. Tested in headless Chrome with a fake DB and the real
+  Chart.js, in real time over the DevTools protocol (charts sized 545x280 after the landing, slides in both directions, none on the same tab; a tile counted 0 to 42,500 in
+  about 1.1s and ended on the exact text, a bar waited 0.45s then grew 0 to 191px; with reduced motion all of it was instant); NOT tested on a real phone, with a real sign-in, or by eye in a
+  real browser (only screenshots of single moments, not the motion itself).
 - [x] Accounts page: the தலைக்கட்டு sheet lists தலைக்கட்டு members only; Others (donors) are not on it (owner, 12 Dec; reverses the 22 Nov decision). One line in
   `entryRows()` (app.js), HEART_LOGIC 9b updated. Tested in headless Chrome with a fake DB (86 heads + 12 donors: 86 rows, no donor, banner 1,200 / 1,03,200); not
   tested on a real phone or print or the real DB. A donor's old ledger row stays in the DB and the Dashboard still counts it; the Accounts banner no longer does.

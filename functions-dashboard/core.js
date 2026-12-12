@@ -5,6 +5,17 @@ const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { 
 
 const $ = (id) => document.getElementById(id);
 
+// True when the person asked their OS for less motion: the count-up and the charts then skip their animation (entrance.css does the same for CSS).
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// How long (ms) the page block holding `el` waits before it rises in during the landing (entrance.css); 0 at any other time. Lets that
+// block's numbers and charts start when the block shows, instead of all of them starting at once.
+function landingDelayMs(el) {
+  if (!document.body.classList.contains("app-entering")) return 0;
+  const block = el && el.closest(".page > .section > *");
+  return block ? parseFloat(getComputedStyle(block).animationDelay) * 1000 || 0 : 0;
+}
+
 function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }

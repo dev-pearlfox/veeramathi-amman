@@ -40,6 +40,7 @@ Last updated after commit `202c4b8` plus the mobile column and auto-fill (this c
 | Donation tabs get a mobile column; exact member name copies the member's mobile (replacing a typed one), once, no link | Owner's choice among three options. A link would need a database change. Exact match only, so a shortened name will not match |
 | Income total labels: carry-forward, உண்டியல் and பௌர்ணமி say "மொத்தம்" | Owner's choice; other tabs pending |
 | Accounts sheet lists தலைக்கட்டு members only (12 Dec) | Donors (Others) live on the Members page's Donors tab; this reverses 22 Nov, when donors were listed after the heads. A donor's old ledger row stays in the DB and the Dashboard still counts it (HEART_LOGIC 9b) |
+| Admin page motion copies the Accounts page's (12 Dec) | The owner asked for the same feel. Own `functions-dashboard/entrance.css` (green glow, no Accounts-only selectors); the skeleton hides the sections with `display:none`, so `endLanding()` MUST run before a section is drawn or Chart.js sizes a chart inside a hidden box (tested). The sticky tabs only fade, never transform. The landing's block delays (entrance.css), `ENTER_LINGER_MS` (app.js) and the numbers/charts (core.js `landingDelayMs`) must change together. Button hover zoom here is the page's own (`body { --button-zoom }` in style.css, not :root, because the shared button-zoom.css also sets :root and loads later; wide controls get a smaller value) |
 
 ## 3. Lessons learned
 
@@ -113,6 +114,9 @@ Scripts used in `/tmp` (lost on restart; rebuild as needed): a fake-Supabase cop
 local port; a script that builds a fake-data copy of the whole project for the Dashboard; CDP scripts that open the
 page, click the real buttons, measure and screenshot. Chrome is at
 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`.
+**Testing motion:** headless Chrome's `--virtual-time-budget` does NOT run animation frames properly (a `requestAnimationFrame` count-up came out negative and a Chart.js bar
+stayed at 0), so a state check there is fine but animation is not. Drive Chrome in real time over the DevTools protocol instead (Node 24 has a built-in `WebSocket`: spawn Chrome with
+`--remote-debugging-port`, `Page.navigate`, poll `Runtime.evaluate`; `Emulation.setEmulatedMedia` switches on prefers-reduced-motion).
 
 ## 7. Things not to do
 

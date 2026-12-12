@@ -1,24 +1,58 @@
-// Section 3: Admin. Add a function, change a function's fixed சந்தா price, change the Dashboard / Accounts passwords, sign out.
+// Section 3: Admin. Add a function (with its two fixed prices: தலைக்கட்டு வரி and முடி காணிக்கை), change a function's fixed சந்தா price, change the Dashboard / Accounts passwords, sign out.
 
 // Rows whose சந்தா amount was just saved show a "Saved" label for 5 seconds. Kept here (not on the button) because
 // refreshAll() redraws the whole list after a save, which would wipe anything added to the old button.
 const SAVED_LABEL_MS = 5000;
-const recentlySaved = new Set();
+const recentlySaved = new Set();   // "cell class|function id"
 const savedLabelHtml = '<span class="saved-label" role="status">\u2713 Saved</span>';
+const SANTHA_CELL = "santha-amount-cell", MUDI_CELL = "mudi-amount-cell";   // the two price cells of a row
 
-function markSaved(functionId) {
-  recentlySaved.add(functionId);
-  const cell = document.querySelector(`#functions-list tr[data-function="${functionId}"] .santha-amount-cell`);
+function markSaved(functionId, cellClass = SANTHA_CELL) {
+  const key = cellClass + "|" + functionId, selector = `#functions-list tr[data-function="${functionId}"] .${cellClass}`;
+  recentlySaved.add(key);
+  const cell = document.querySelector(selector);
   if (cell && !cell.querySelector(".saved-label")) cell.insertAdjacentHTML("beforeend", savedLabelHtml);
   setTimeout(() => {
-    recentlySaved.delete(functionId);
-    document.querySelector(`#functions-list tr[data-function="${functionId}"] .saved-label`)?.remove();
+    recentlySaved.delete(key);
+    document.querySelector(selector + " .saved-label")?.remove();
   }, SAVED_LABEL_MS);
+}
+
+// The முடி காணிக்கை price of each function. It is read HERE, on its own, and not in data.js's column list: until
+// supabase/migrate-mudi-kanikai.sql is run in Supabase the column does not exist, and a missing column in the shared
+// list would break the whole Dashboard. Without the column the box is shown disabled, with a hint.
+let mudiAmounts = {};          // function id -> amount
+let mudiColumnMissing = false;
+let mudiLoading = false;
+async function loadMudiAmounts() {
+  mudiLoading = true;
+  const { data, error } = await client.from("functions").select("id,mudi_kanikai_amount");
+  mudiLoading = false;
+  mudiColumnMissing = !!error;
+  if (!error) data.forEach((row) => { mudiAmounts[row.id] = Number(row.mudi_kanikai_amount ?? 0); });
+  // Redraw with the answer, but never while someone is typing in the list: a redraw would wipe what they typed.
+  if (!document.activeElement?.matches?.("#functions-list input")) renderFunctionsList();
+}
+
+function mudiCellHtml(f) {
+  const known = f.id in mudiAmounts, off = mudiColumnMissing || !known;
+  const hint = mudiColumnMissing ? ' title="Run supabase/migrate-mudi-kanikai.sql in Supabase first"' : "";
+  return `<td class="${MUDI_CELL}">
+          <input type="text" inputmode="numeric" class="mudi-amount-input" value="${known ? mudiAmounts[f.id] : ""}" ${off ? "disabled" : ""}${hint} aria-label="முடி காணிக்கை amount for ${escapeHtml(functionLabel(f))}" />
+          <button type="button" class="secondary mudi-amount-save" ${off ? "disabled" : ""}${hint}>Save</button>
+          ${recentlySaved.has(MUDI_CELL + "|" + f.id) ? savedLabelHtml : ""}
+        </td>`;
 }
 
 function renderAdmin() {
   renderInvitationCard();   // invitation.js
   renderFundAdmin();        // funds.js
+  renderFunctionsList();
+}
+
+function renderFunctionsList() {
+  // A function that was just added is not in the loaded prices yet: fetch again (once; a failure sets mudiColumnMissing).
+  if (!mudiColumnMissing && !mudiLoading && functionsList.some((f) => !(f.id in mudiAmounts))) loadMudiAmounts();
   $("functions-list").innerHTML = functionsList
     .slice()
     .sort((a, b) => b.year - a.year || a.name.localeCompare(b.name))
@@ -26,11 +60,12 @@ function renderAdmin() {
       (f) => `<tr data-function="${f.id}">
         <td>${escapeHtml(f.name)}</td>
         <td>${f.year}</td>
-        <td class="santha-amount-cell">
+        <td class="${SANTHA_CELL}">
           <input type="text" inputmode="numeric" class="santha-amount-input" value="${Number(f.santha_amount ?? 0)}" aria-label="தலைக்கட்டு வரி amount for ${escapeHtml(functionLabel(f))}" />
           <button type="button" class="secondary santha-amount-save">Save</button>
-          ${recentlySaved.has(f.id) ? savedLabelHtml : ""}
+          ${recentlySaved.has(SANTHA_CELL + "|" + f.id) ? savedLabelHtml : ""}
         </td>
+        ${mudiCellHtml(f)}
       </tr>`
     )
     .join("");
@@ -51,6 +86,7 @@ $("function-form").addEventListener("submit", async (e) => {
   const name = $("function-name").value.trim();
   const year = parseInt($("function-year").value, 10);
   const santhaAmount = Number($("function-santha-amount").value) || 0;
+  const mudiAmount = Number($("function-mudi-amount").value) || 0;
   if (!name || !year) return;
   // The same function can only exist once per year (the database enforces it too: schema.sql).
   const sameName = (f) => f.name.trim().toLowerCase() === name.toLowerCase();
@@ -61,7 +97,7 @@ $("function-form").addEventListener("submit", async (e) => {
   submitBtn.disabled = true;
   setStatus("function-status", "Adding...", false);
   try {
-    const { error } = await client.from("functions").insert({ name, year, santha_amount: santhaAmount });
+    const { error } = await client.from("functions").insert({ name, year, santha_amount: santhaAmount, mudi_kanikai_amount: mudiAmount });
     if (error) {
       // 23505 = unique violation: someone else added it a moment ago and our list was stale.
       const message = error.code === "23505" ? `"${name}" already exists for ${year}.` : "Error: " + error.message;
@@ -80,29 +116,43 @@ $("function-form").addEventListener("submit", async (e) => {
 // Updates the fixed price, then cascades the new amount to every entry already checked "paid" for that function,
 // so stored totals stay consistent with what the Accounts page now shows.
 
-// Whole rupees only in both price boxes (the "add a function" form and each row's box).
-$("function-santha-amount").addEventListener("input", (e) => filterWholeNumber(e.target));
+// Whole rupees only in every price box (the two in the "add a function" form and each row's box).
+["function-santha-amount", "function-mudi-amount"].forEach((id) => $(id).addEventListener("input", (e) => filterWholeNumber(e.target)));
 $("functions-list").addEventListener("input", (e) => {
-  if (e.target.matches(".santha-amount-input")) filterWholeNumber(e.target);
+  if (e.target.matches(".santha-amount-input, .mudi-amount-input")) filterWholeNumber(e.target);
 });
 
 $("functions-list").addEventListener("click", async (e) => {
-  const btn = e.target.closest(".santha-amount-save");
+  const btn = e.target.closest(".santha-amount-save, .mudi-amount-save");
   if (!btn) return;
   const tr = btn.closest("tr");
   const functionId = tr.dataset.function;
-  const newAmount = Number(tr.querySelector(".santha-amount-input").value) || 0;
+  const isMudi = btn.classList.contains("mudi-amount-save");
+  const newAmount = Number(tr.querySelector(isMudi ? ".mudi-amount-input" : ".santha-amount-input").value) || 0;
 
   // Immediate reaction: the button greys out and says "Saving..." until the whole save (and list refresh) is done.
   btn.disabled = true;
   btn.textContent = "Saving...";
   try {
-    await saveSanthaAmount(functionId, newAmount);
+    await (isMudi ? saveMudiAmount : saveSanthaAmount)(functionId, newAmount);
   } finally {
     btn.disabled = false;
     btn.textContent = "Save";   // (the list is usually redrawn by then; this covers the error paths)
   }
 });
+
+// The முடி காணிக்கை price is just stored: nothing reads it yet, so unlike the head tax there are no paid entries to recalculate.
+async function saveMudiAmount(functionId, newAmount) {
+  const { error } = await client.from("functions").update({ mudi_kanikai_amount: newAmount }).eq("id", functionId);
+  if (error) {
+    setStatus("function-status", "Error updating முடி காணிக்கை amount: " + error.message, true);
+    return;
+  }
+  mudiAmounts[functionId] = newAmount;
+  setStatus("function-status", `முடி காணிக்கை amount updated to ${newAmount}.`, false);
+  renderFunctionsList();
+  markSaved(functionId, MUDI_CELL);
+}
 
 async function saveSanthaAmount(functionId, newAmount) {
   const { error: fnError } = await client.from("functions").update({ santha_amount: newAmount }).eq("id", functionId);
