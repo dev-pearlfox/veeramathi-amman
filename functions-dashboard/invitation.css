@@ -39,7 +39,7 @@
 .inv-editbar-text { font-size: 1rem; font-weight: 700; color: #ef4444; text-align: center; }
 .inv-editbar button { min-height: 40px; padding: 6px 22px; }
 .inv-editbar .inv-cancel { background: #dc2626; box-shadow: 0 6px 14px -6px rgba(220, 38, 38, 0.6); }
-#inv-overlay.editing .inv-page.current { outline: 3px solid rgba(16, 185, 129, 0.6); }   /* the page is live */
+#inv-overlay.editing .inv-page.current, #inv-overlay.editing .inv-sheet-wrap.current { outline: 3px solid rgba(16, 185, 129, 0.6); }   /* the page is live */
 .inv-nav { display: flex; align-items: center; gap: 8px; }
 #inv-page-pos { min-width: 7.5em; text-align: center; font-weight: 600; }
 .inv-scroll { flex: 1; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; /* one finger scrolls; two fingers are the pinch in invitation.js, not the browser's page zoom */ padding: 14px 12px; display: flex; align-items: flex-start; }   /* the page centres itself with auto margins (below); justify-content: center would clip its left side when zoomed */
@@ -50,6 +50,12 @@
   .inv-page { display: none; zoom: var(--inv-zoom, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
   .inv-page.current { display: block; margin: 0 auto; }   /* auto margins: centred when smaller than the box, scrollable from the left edge when bigger */
   .inv-measuring .inv-page { display: block; }   /* every page laid out for a moment, so the titles can be measured (invFitText) */
+  /* sheet view: the whole 18 x 12 in sheet, two pages side by side like a page of the printer's proof; a dashed line marks the fold */
+  .sheet-view .inv-sheet-wrap { display: none; }
+  .sheet-view .inv-sheet-wrap.current, .sheet-view .inv-measuring .inv-sheet-wrap { display: block; margin: 0 auto; zoom: var(--inv-zoom, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+  .sheet-view .inv-sheet { display: flex; width: 18in; height: 12in; }
+  .sheet-view .inv-page { display: block; zoom: 1; box-shadow: none; margin: 0; }
+  .sheet-view .inv-page + .inv-page { border-left: 1px dashed #bbb; }
 }
 
 /* ---------- a page ---------- */
@@ -62,6 +68,20 @@
 /* the frame: a thick outer line, a gap, a thin inner line (the printed booklet's border) */
 .inv-frame { position: absolute; left: 0.545in; right: 0.545in; top: 0.75in; bottom: 0.85in; box-sizing: border-box; border: 0.06in solid #000; }
 .inv-frame::before { content: ""; position: absolute; inset: 0.035in; border: 0.015in solid #000; pointer-events: none; }
+/* A page with an ornament in all four corners (the cover, the donors page, the summary): as in the printed booklet the thin line is not
+   next to the thick one. Four thin lines run from each ornament's curl to the next one's, along the four sides, about 0.17in inside the
+   thick line. The numbers are the curls' places in corner.png: 0.145in / 0.18in in from the frame, and the line starts 0.74in / 0.72in
+   along (just past the curl). */
+.inv-ornate-all::before { display: none; }
+.inv-ornate-all::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  --line: var(--inv-line, #000);
+  background:
+    linear-gradient(var(--line), var(--line)) left 0.74in top 0.18in / calc(100% - 1.48in) 0.015in no-repeat,
+    linear-gradient(var(--line), var(--line)) left 0.74in bottom 0.18in / calc(100% - 1.48in) 0.015in no-repeat,
+    linear-gradient(var(--line), var(--line)) left 0.145in top 0.72in / 0.015in calc(100% - 1.44in) no-repeat,
+    linear-gradient(var(--line), var(--line)) right 0.145in top 0.72in / 0.015in calc(100% - 1.44in) no-repeat;
+}
 .inv-body { position: absolute; inset: 0.17in 0.2in 0.2in; }
 
 /* ornate corners (cover, letter, donors, summary): the same flourish, mirrored into each corner */
@@ -71,6 +91,9 @@
 .inv-corner-bl { left: 0.04in; bottom: 0.01in; transform: scaleY(-1); }
 .inv-corner-br { right: 0.04in; bottom: 0.01in; transform: scale(-1, -1); }
 
+/* gold ornaments on the middle of the top and bottom edges: only the rich festive PDF shows them (invitation-festive.css) */
+.inv-mid { display: none; }
+
 /* the page number, sitting on the bottom edge of the frame */
 .inv-badge {
   position: absolute; left: 50%; bottom: -0.2in; transform: translateX(-50%); box-sizing: border-box; min-width: 0.62in; height: 0.32in;
@@ -79,6 +102,8 @@
 
 /* ---------- title boxes ---------- */
 .inv-title-wrap { height: 0.62in; padding-top: 0.04in; box-sizing: border-box; }
+/* A title that sits low in its band, 0.1in above its table (page 12): same band height, so nothing below it moves. The table adds its own 0.04in top margin, so the band's bottom padding is 0.06in. */
+.inv-title-low { display: flex; align-items: flex-end; padding: 0 0 0.06in; }
 .inv-title {
   width: max-content; max-width: 100%; margin: 0 auto; padding: 0.04in 1.35em;   /* side padding in em: it shrinks with the text when invFitText() makes a long title fit one row */
   box-sizing: border-box; border: 0.02in solid #000; background: #fff;
@@ -113,26 +138,40 @@
 .inv-plain td small, .inv-center small { font-size: 0.78em; font-weight: 600; }
 .inv-center { text-align: center; font-size: 11pt; font-weight: 700; }
 .inv-center p { margin: 0.03in 0; }
-.inv-rule { border: 0; border-top: 0.015in solid #000; margin: 0.08in 0; }
+/* The rule opens the request section (heading and points). Where that section starts is set by the totals table above it (the .inv-sum + .inv-sum margins), which ends 0.03in above the rule; the free space is kept above the totals table. */
+.inv-rule { border: 0; border-top: 0.015in solid #000; margin: 0 0 0.16in; }   /* the bottom margin is the gap between the rule and the request heading */
 .inv-total-line { display: flex; justify-content: space-between; margin: 0.1in 0 0.1in 0.25in; width: 82%; font-size: 11pt; font-weight: 800; }
 .inv-total-line span { margin-left: 2in; }
 .inv-appeal { text-align: center; font-size: 9.5pt; font-weight: 800; line-height: 1.3; }
 .inv-appeal p { margin: 0.01in 0; }
 .inv-signoff { margin: 0.08in 0 0.03in; text-align: center; font-size: 10pt; font-weight: 800; text-decoration: underline; }
-.inv-contacts { margin: 0 auto; border-collapse: collapse; font-size: 10pt; font-weight: 800; }
-.inv-contacts td { padding: 0.01in 0.1in; }
+/* Compact: as wide as its text, like the proof. style.css gives every table width 100% / min-width 480px and every td a bottom line, so both are reset here. */
+.inv-contacts { width: auto; min-width: 0; margin: 0 auto; border-collapse: collapse; font-size: 10pt; font-weight: 800; }
+.inv-contacts td { padding: 0.01in 0.12in; border-bottom: 0; }
 .inv-contacts td:nth-child(2) { border-right: 1px solid #000; }
 
 /* page 12: the summary */
-.inv-sum { width: 100%; margin-bottom: 0.1in; border-collapse: collapse; border: 1px solid #000; table-layout: fixed; }
-.inv-sum td { padding: 0.02in 0.1in; border: 1px solid #000; font-size: 10.5pt; font-weight: 800; line-height: 1.3; }
+/* Rounded corners: a collapsed table cannot be rounded, so the table is 'separate' with no gaps; the table owns the outer border and the cells draw only the lines between them (right and bottom, none on the last column and row). overflow:hidden rounds the corner cells' backgrounds too. */
+.inv-sum { width: 100%; margin-bottom: 0.08in; border-collapse: separate; border-spacing: 0; border: 2px solid #000; border-radius: 0.08in; overflow: hidden; table-layout: fixed; }
+.inv-sum td { padding: 0.02in 0.1in; border: solid #000; border-width: 0 1px 1px 0; font-size: 10.5pt; font-weight: 800; line-height: 1.3; }
+.inv-sum td:last-child { border-right-width: 0; }
+.inv-sum tr:last-child td { border-bottom-width: 0; }
 .inv-sum td.amt { text-align: right; font-size: 12pt; }
-.inv-sum tr.ctr td.name { text-align: center; }
-.inv-sub { margin: 0.06in 0 0.04in; text-align: center; font-size: 11pt; font-weight: 800; color: #444; }
+/* Every label in the three tables is regular weight; the amounts stay bold, and so does each total row's label (tr.ctr, below, which is more specific). 500 is the lightest weight loaded in index.html. */
+.inv-sum td.name { font-weight: 500; }
+/* The last (total) row of each of the three tables: its label is bold and sits at the right, next to its amount. (The class is still called ctr from when it was centred.) It is more specific than the regular-weight rule for the two lower tables, so it wins there. */
+.inv-sum tr.ctr td.name { text-align: right; font-weight: 800; }
+/* The closing table (income, expenses, balance) sits 0.03in above the rule below it. */
+.inv-sum-closing { margin-bottom: 0.03in; }
+/* The headings above the expenses table and the closing table are boxed titles like the income one: they also have the .inv-title class (border, shadow, 15pt, fit to one row), so this only sets their spacing. */
+.inv-sub { margin: 0.14in auto 0.1in; }   /* the top margin merges with the 0.08in bottom margin of the table above, so only the larger of the two counts */
+.inv-sub ~ .inv-sub { margin-top: 0.08in; }   /* the second title sits 0.08in under the table above it */
 .inv-request-title { width: max-content; margin: 0.06in auto 0.1in; padding: 0.03in 0.2in; border: 1px solid #555; background: #eee; font-size: 11pt; font-weight: 800; box-shadow: 0.03in 0.03in 0 #777; }
-.inv-requests p { margin: 0.03in 0; font-size: 10pt; font-weight: 600; line-height: 1.4; }
+.inv-requests p { margin: 0.09in 0; font-size: 10pt; font-weight: 600; line-height: 1.4; }
 .inv-requests p span { display: inline-block; width: 0.3in; font-weight: 800; }
-.inv-contacts-title { margin: 0.1in 0 0.04in; text-align: center; font-size: 12pt; font-weight: 800; text-decoration: underline; }
+/* The title and the table sit together at the bottom of the page, just above the frame's lower line (.inv-body is the positioned box). */
+.inv-contacts-block { position: absolute; left: 0; right: 0; bottom: 0.1in; }
+.inv-contacts-title { margin: 0 0 0.04in; text-align: center; font-size: 12pt; font-weight: 800; text-decoration: underline; }
 .inv-credit { position: absolute; right: 0.545in; bottom: 0.55in; margin: 0; font-size: 7pt; font-weight: 600; }   /* the printer's line, below the frame */
 
 /* page 11: the closing note */
@@ -142,26 +181,64 @@
 
 /* ---------- printing: only the booklet, one sheet per paper ---------- */
 /* ---------- cover (page 1) ---------- */
-.inv-toran { display: block; width: 5.7in; margin: -0.12in auto 0; }
-.inv-cover-mark { margin: 0.02in 0 0; text-align: center; font-size: 12pt; font-weight: 800; line-height: 1; }
-.inv-cover-head { display: flex; align-items: center; justify-content: center; gap: 0.35in; margin-top: 0.12in; }
-.inv-dancer { width: 0.7in; height: auto; }
-.inv-flip { transform: scaleX(-1); }
-.inv-cover-title { margin: 0; text-align: center; font-size: 22pt; font-weight: 800; line-height: 1.25; }
-.inv-cover-motto { margin: 0; text-align: center; font-size: 10.5pt; font-weight: 700; }
-.inv-cover-invite { margin-top: 0.1in; border-top: 0.015in solid #000; text-align: center; }
-.inv-cover-invite p { margin: 0; }
-.inv-cover-year { margin-top: 0.1in; font-size: 14pt; font-weight: 600; }
-.inv-cover-name { font-size: 15.5pt; font-weight: 800; line-height: 1.3; }
-.inv-cover-date { position: relative; height: 0.3in; margin-top: 0.06in; }
-.inv-cover-date::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 0.015in solid #000; }
-.inv-cover-date span { position: relative; display: inline-block; padding: 0 0.15in; border: 0.015in solid #000; border-radius: 0.06in; background: #fff; font-size: 10.5pt; font-weight: 800; line-height: 0.27in; }
-.inv-cover-art { display: flex; align-items: center; justify-content: space-between; margin-top: 0.25in; height: 5.2in; }
-.inv-cover-art > .inv-art-bw, .inv-cover-art > .inv-art-color { height: 5.1in; width: auto; }   /* Amma alone */
-.inv-deity { height: 1.7in; width: auto; filter: grayscale(1); mix-blend-mode: multiply; }   /* Ganesha and Murugan: colour files, grey in the booklet like Amma; multiply lets the near-white picture background melt into the page */
-.inv-peacock { width: 0.47in; height: 3in; }
-.inv-verse { width: max-content; max-width: 100%; margin: 0.2in auto 0; }
-.inv-verse p { margin: 0; font-size: 12.5pt; font-weight: 700; line-height: 1.5; }
+/* Every part of the cover sits at a fixed place measured from the printer's proof (Invitation-softcopy/..._2026_Final.pdf, page 1, right half),
+   so it lines up with the proof exactly. In the proof the cover's frame is not centred (0.45in from the fold, 1.0in from the outer edge).
+   Places are measured from the frame's inner corner, which is 0.5192in across and 0.8182in down the page. The pictures are sized so the
+   visible artwork has the proof's size (the picture files have their own white edges). The text sizes were set so each line is as wide as
+   the proof's (the proof uses another Tamil font). */
+.inv-page[data-page="1"] .inv-frame { left: 0.4498in; right: 1.0005in; top: 0.7488in; bottom: 0.7488in; border-width: 0.0694in; }
+body.inv-sharing .inv-page[data-page="1"] .inv-frame { left: 0.7252in; right: 0.7251in; }   /* a single page for the phone: centred */
+.inv-page[data-page="1"] .inv-body { inset: 0; }
+.inv-page[data-page="1"] { font-family: "Noto Serif Tamil", "Noto Sans Tamil", "Inter", serif; font-weight: 800; }   /* owner chose Noto Serif Tamil 800 for the cover (closest free look to the proof) */
+.inv-toran, .inv-cover-mark, .inv-dancer, .inv-cover-title, .inv-cover-motto, .inv-cover-year, .inv-cover-name, .inv-cover-date,
+.inv-peacock, .inv-deity, .inv-art-bw, .inv-art-color, .inv-verse { position: absolute; margin: 0; }
+.inv-cover-head, .inv-cover-invite, .inv-cover-art { display: block; }
+
+/* the four corner ornaments (0.669 x 0.672in as drawn in the proof) and the four thin lines from curl to curl; the two side lines
+   stop above and below the peacocks (the proof hides them behind the pictures: gap 3.69in to 6.674in from the frame's top) */
+.inv-page[data-page="1"] .inv-corner { width: 0.6851in; height: 0.732in; }
+.inv-page[data-page="1"] .inv-corner-tl { left: 0.0569in; top: -0.0065in; }
+.inv-page[data-page="1"] .inv-corner-tr { right: 0.0567in; top: -0.0065in; }
+.inv-page[data-page="1"] .inv-corner-bl { left: 0.0569in; bottom: -0.0067in; }
+.inv-page[data-page="1"] .inv-corner-br { right: 0.0567in; bottom: -0.0067in; }
+.inv-page[data-page="1"] .inv-ornate-all::after {
+  background:
+    linear-gradient(var(--line), var(--line)) left 0.6418in top 0.1716in / 6.1139in 0.0208in no-repeat,
+    linear-gradient(var(--line), var(--line)) left 0.6418in top 10.1712in / 6.1139in 0.0208in no-repeat,
+    linear-gradient(var(--line), var(--line)) left 0.1867in top 0.6476in / 0.0208in 3.0424in no-repeat,
+    linear-gradient(var(--line), var(--line)) left 0.1867in top 6.674in / 0.0208in 3.0253in no-repeat,
+    linear-gradient(var(--line), var(--line)) left 7.1999in top 0.6463in / 0.0208in 3.0437in no-repeat,
+    linear-gradient(var(--line), var(--line)) left 7.1999in top 6.674in / 0.0208in 3.0266in no-repeat;
+}
+
+.inv-toran { left: 0.8105in; top: 0.2193in; width: 5.8067in; height: 0.31in; }
+.inv-cover-mark { left: 0.4368in; top: 0.475in; width: 6.5in; text-align: center; font-size: 11.7pt; font-weight: 600; line-height: 0.3in;
+  text-decoration: underline; text-decoration-thickness: 0.0104in; text-underline-offset: 0.02in; transform: scaleX(0.81); text-decoration-skip-ink: none; }   /* the proof's mark: a narrower font and a thin line under it */
+.inv-dancer { width: 0.7167in; height: auto; top: 0.7563in; }
+.inv-cover-head .inv-dancer { left: 0.8905in; }
+.inv-cover-head .inv-flip { left: 5.6319in; transform: scaleX(-1); }
+.inv-cover-title, .inv-cover-motto, .inv-cover-year, .inv-cover-name { left: 0.4058in; width: 6.5in; text-align: center; white-space: nowrap; }   /* one row each, so a longer edit never wraps onto the next line */
+.inv-cover-title { top: 0.7778in; font-size: 15.3pt; font-weight: 800; line-height: 0.45in; }
+.inv-cover-motto { top: 1.1728in; font-size: 9.4pt; font-weight: 800; line-height: 0.25in; }
+.inv-cover-year { top: 1.5408in; font-size: 13.3pt; font-weight: 800; line-height: 0.3in; }
+.inv-cover-name { top: 1.8388in; font-size: 12.75pt; font-weight: 800; line-height: 0.34in; }
+
+/* the two rules of the invitation block, and the date in a box on the second one */
+.inv-cover-invite::before, .inv-cover-date::before { content: ""; position: absolute; left: 0.5252in; width: 6.2968in; border-top: 0.0208in solid; border-color: inherit; }
+.inv-cover-invite::before { top: 1.4387in; }
+.inv-cover-date { left: 0; top: 2.3215in; width: 0; height: 0; }
+.inv-cover-date::before { left: 0.5252in; top: -0.0104in; border-color: #000; }
+.inv-cover-date span { position: absolute; left: 2.2140in; top: -0.1302in; box-sizing: border-box; width: 2.6997in; height: 0.2454in; border: 0.0139in solid #000; border-radius: 0.06in; background: #fff; padding-top: 0.03in; text-align: center; font-size: 10.5pt; font-weight: 800; line-height: 0.2176in; white-space: nowrap; }
+
+.inv-cover-art > .inv-art-bw, .inv-cover-art > .inv-art-color { left: 1.7836in; top: 2.5187in; height: 5.128in; width: auto; }   /* Amma alone */
+.inv-deity { height: 1.56in; width: auto; top: 5.4183in; filter: grayscale(1); mix-blend-mode: multiply; }   /* Ganesha and Murugan: colour files, grey in the booklet like Amma; multiply lets the near-white picture background melt into the page */
+.inv-cover-art > .inv-deity:nth-of-type(2) { left: 0.5373in; }
+.inv-cover-art > .inv-deity:nth-of-type(5) { left: 5.5489in; top: 5.4107in; height: 1.608in; }
+.inv-peacock { top: 3.6898in; width: 0.4685in; height: 2.984in; }
+.inv-cover-art > .inv-peacock:first-child { left: 0.0566in; }
+.inv-cover-art > .inv-flip { right: 0.0531in; transform: scaleX(-1); }
+.inv-verse { left: 0.9808in; top: 7.8488in; width: max-content; }
+.inv-verse p { margin: 0; font-size: 11.1pt; font-weight: 800; line-height: 0.309in; }
 
 /* ---------- letter (page 2) ---------- */
 .inv-greet { margin: 0 0 0.04in 0.75in; font-size: 11pt; font-weight: 600; }

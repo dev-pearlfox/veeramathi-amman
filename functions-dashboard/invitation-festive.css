@@ -1,6 +1,6 @@
-/* "WhatsApp - Rich festive": a full-colour look for the WhatsApp PDF only (invitation.js adds body.inv-festive to the
+/* "WhatsApp sharing - Color" (and, with body.inv-trend at the end of this file, "Rich Festive"): a full-colour look for the WhatsApp PDF only (invitation.js adds body.inv-festive to the
    WhatsApp print). The booklet print and the "Normal" WhatsApp look never match these rules. The black ornaments
-   (toran, dancers, peacocks, corners) are swapped for ready-tinted copies (invitation/*-maroon.png, corner-gold.png:
+   (toran, dancers, peacocks, corners) are swapped for ready-tinted copies (invitation/*-maroon.png, corner-gold.png (a metallic gold gradient), plus the gold scroll ornaments gold-wing.svg and gold-center.svg on the middle of the top and bottom edges:
    the same artwork in maroon / gold with a transparent background). */
 @media print {
   body.inv-festive #inv-share .inv-page {
@@ -11,11 +11,23 @@
     /* frame: a thick maroon line with a gold line inside and a thin gold halo outside */
     .inv-frame { border-color: var(--fz-maroon); border-radius: 0.14in; box-shadow: 0 0 0 0.03in var(--fz-gold); }
     .inv-frame::before { border-color: var(--fz-gold); border-radius: 0.1in; border-width: 0.02in; }
-    .inv-corner { content: url(invitation/corner-gold.png); }
+    .inv-ornate-all { --inv-line: var(--fz-gold); }   /* the four lines between the ornaments (invitation.css) */
+    .inv-corner { content: url(invitation/corner-gold.png?v=20261215); }   /* a metallic gold gradient (dark - bright - dark) */
+    /* gold scroll ornaments in the middle of the top and bottom edges: they sit on the frame line, and a patch of page colour
+       (the page gradient at that height) breaks the maroon line behind them. On the cover the centre piece shows; on the other pages the
+       bottom one opens a gap for the page number instead. */
+    .inv-mid { display: flex; align-items: center; justify-content: center; gap: 0.04in; position: absolute; left: 50%; transform: translateX(-50%); height: 0.32in; padding: 0 0.14in; border-radius: 0.16in; pointer-events: none; }
+    .inv-mid-top { top: -0.19in; background: #fffbef; }
+    .inv-mid-bottom { bottom: -0.19in; background: #fcecc6; }
+    .inv-mid-wing { width: 1.3in; height: 0.26in; }
+    .inv-mid-left { transform: scaleX(-1); }
+    .inv-mid-center { width: 0.39in; height: 0.26in; }
+    &:not([data-page="1"]) .inv-mid-bottom { gap: 0.86in; }
+    &:not([data-page="1"]) .inv-mid-bottom .inv-mid-center { display: none; }
     .inv-badge { background: var(--fz-maroon); color: #ffe9a8; border-color: var(--fz-gold); }
 
     /* ornaments on the cover */
-    .inv-toran { content: url(invitation/toran-maroon.png); }
+    .inv-toran { content: url(invitation/toran-maroon.png?v=20261214); }
     .inv-dancer { content: url(invitation/dancer-maroon.png); }
     .inv-peacock { content: url(invitation/peacock-maroon.png); }
     .inv-art-color, .inv-deity { mix-blend-mode: multiply; }   /* their white backgrounds melt into the cream page */
@@ -28,7 +40,6 @@
     .inv-contact-row > div + div { border-left-color: var(--fz-gold); }
     .inv-program-title span { border-color: var(--fz-maroon); background: var(--fz-gold-light); color: var(--fz-deep); }
     .inv-rule { border-top-color: var(--fz-gold); }
-    .inv-sub { color: var(--fz-maroon); }
     .inv-signoff { color: var(--fz-maroon); }
     .inv-request-title { background: var(--fz-gold-light); border-color: var(--fz-maroon); box-shadow: 0.03in 0.03in 0 var(--fz-gold); color: var(--fz-deep); }
 
@@ -42,5 +53,22 @@
     .inv-t .inv-total td, .inv-sum tr:last-child td { background: var(--fz-gold-light); color: var(--fz-maroon); }
     .inv-gifts td.who, .inv-program b { color: var(--fz-maroon); }
     .inv-contacts td:nth-child(2) { border-right-color: var(--fz-gold); }
+  }
+
+  /* "Rich Festive" only (chooser label; code name inv-trend; the "Color" print keeps the old cover frame): the cover is a golden temple-pillar frame picture (invitation/cover-frame.jpg, from the owner's "Ornate Golden Indian Wedding Frame") is the whole
+     page background. The black frame, the corners and the middle ornaments are hidden, and the cover's own content (positioned for the
+     old frame) is shrunk and moved to sit inside the parchment of the picture. */
+  body.inv-trend #inv-share .inv-page[data-page="1"] {
+    --cs: 0.94; --cx: 0.2in; --cy: 0.8in;   /* the cover content's scale and its shift (in) from the old frame position */
+    background: #f3deaa;
+    .inv-frame { border-color: transparent; box-shadow: none; border-radius: 0; transform-origin: 0 0; transform: translate(var(--cx), var(--cy)) scale(var(--cs)); }
+    /* the picture lives INSIDE the scaled frame (so the photo's multiply blend sees it) and is drawn back at full page size: the frame's
+       border box sits at (0.7252in, 0.7488in) on the page, its padding box 0.0694in further in */
+    .inv-frame::before { content: ""; display: block; inset: auto; z-index: -1; border: 0; border-radius: 0;
+      left: calc(-1 * (0.7252in + var(--cx)) / var(--cs) - 0.0694in); top: calc(-1 * (0.7488in + var(--cy)) / var(--cs) - 0.0694in);
+      width: calc(9in / var(--cs)); height: calc(12in / var(--cs));
+      background: url(invitation/cover-frame.jpg?v=1) center / 100% 100% no-repeat; }
+    .inv-frame::after, .inv-corner, .inv-mid { display: none; }
+    .inv-peacock, .inv-toran { display: none; }   /* the owner removed the side peacocks and the garland: the frame picture has its own valance */
   }
 }

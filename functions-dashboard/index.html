@@ -21,11 +21,11 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400&family=Noto+Sans+Tamil:wght@500;600;700;800&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" />
 <link rel="stylesheet" href="style.css?v=20261213a" />
 <link rel="stylesheet" href="entrance.css?v=20261212c" />
-<link rel="stylesheet" href="invitation.css?v=20261212c" />
-<link rel="stylesheet" href="invitation-festive.css?v=20261118d" />
+<link rel="stylesheet" href="invitation.css?v=20261215j" />
+<link rel="stylesheet" href="invitation-festive.css?v=20261215g" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261116a" />
 <link rel="stylesheet" href="../filter-clear.css?v=20261120b" />
 <link rel="stylesheet" href="../button-zoom.css?v=20261121a" />
@@ -317,12 +317,14 @@
         <span id="inv-page-pos" aria-live="polite"></span>
         <button type="button" class="secondary" id="inv-next" aria-label="Next page">Next</button>
       </div>
+      <button type="button" class="secondary" id="inv-view-toggle" title="Switch between a whole 18 x 12 in sheet (like the proof PDF) and one 9 x 12 in page">Show sheets</button>
       <div class="inv-nav" role="group" aria-label="Zoom">
         <button type="button" class="secondary" id="inv-zoom-out" aria-label="Zoom out">&minus;</button>
         <button type="button" class="secondary" id="inv-zoom-fit" aria-label="Fit the page to the screen">Fit</button>
         <button type="button" class="secondary" id="inv-zoom-in" aria-label="Zoom in">+</button>
       </div>
       <button type="button" class="secondary" id="inv-bar-edit">Edit</button>
+      <button type="button" class="secondary" id="inv-bar-download" title="Download the pages as a Word file to edit on your computer">Download</button>
       <button type="button" id="inv-bar-print" aria-haspopup="dialog">Print</button>
       <button type="button" class="secondary" id="inv-bar-close">Close</button>
     </div>
@@ -340,8 +342,12 @@
           <span>Pages one by one (9 x 12 in), black text on white, with the Amman photo in colour. Choose "Save as PDF".</span>
         </button>
         <button type="button" class="inv-choice" id="inv-print-festive">
-          <strong>WhatsApp sharing - Rich festive</strong>
-          <span>Same pages in full colour: maroon and gold borders, coloured headings and tables. Choose "Save as PDF".</span>
+          <strong>WhatsApp sharing - Color</strong>
+          <span>Same pages in full colour: maroon and gold borders, gold corners, coloured headings and tables. Choose "Save as PDF".</span>
+        </button>
+        <button type="button" class="inv-choice" id="inv-print-trend">
+          <strong>WhatsApp sharing - Rich Festive</strong>
+          <span>The colour pages with the new golden temple-pillar frame on the cover. Choose "Save as PDF".</span>
         </button>
         <button type="button" class="secondary" id="inv-choose-cancel">Cancel</button>
       </div>
@@ -377,10 +383,11 @@
 <script src="admin.js?v=20261214d" defer></script>
 <script src="funds.js?v=20261122a" defer></script>
 <script src="print.js?v=20261114a" defer></script>
-<script src="invitation-text.js?v=20261212b" defer></script>
-<script src="invitation-pages.js?v=20261212e" defer></script>
-<script src="invitation-cover.js?v=20261212a" defer></script>
-<script src="invitation.js?v=20261212c" defer></script>
-<script src="app.js?v=20261212b" defer></script>
+<script src="invitation-text.js?v=20261214a" defer></script>
+<script src="invitation-pages.js?v=20261215g" defer></script>
+<script src="invitation-cover.js?v=20261214a" defer></script>
+<script src="invitation.js?v=20261215b" defer></script>
+<script src="invitation-word.js?v=20261214b" defer></script>
+<script src="app.js?v=20261214a" defer></script>
 </body>
 </html>
