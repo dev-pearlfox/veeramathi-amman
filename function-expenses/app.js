@@ -432,7 +432,8 @@ function currentSanthaAmount() {
 // people-Type restriction excludes some members.
 function entryRows() {
   const entryMap = Object.fromEntries(ledgerEntries.map((e) => [e.person_id, e]));
-  return peopleForCurrentFunction().map((p, idx) => ({
+  // Only தலைக்கட்டு members: the Others (donors) are listed on the Members page's Donors tab, never on this sheet (owner, 12 Dec).
+  return peopleForCurrentFunction().filter(isThalaikattu).map((p, idx) => ({
     p,
     seq: idx + 1,
     e: entryMap[p.id] || { receipt_no: "", santha: 0, santha_checked: false, total: 0, paid: "" },

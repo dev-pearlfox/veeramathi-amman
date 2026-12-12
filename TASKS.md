@@ -111,6 +111,10 @@ Everything below was only tested in headless Chrome with a fake database.
 
 ## 4. Done (recent)
 
+- [x] Accounts page: the தலைக்கட்டு sheet lists தலைக்கட்டு members only; Others (donors) are not on it (owner, 12 Dec; reverses the 22 Nov decision). One line in
+  `entryRows()` (app.js), HEART_LOGIC 9b updated. Tested in headless Chrome with a fake DB (86 heads + 12 donors: 86 rows, no donor, banner 1,200 / 1,03,200); not
+  tested on a real phone or print or the real DB. A donor's old ledger row stays in the DB and the Dashboard still counts it; the Accounts banner no longer does.
+
 - [x] Members page: Decisions from the owner. Members are not movable between தலைக்கட்டு and Others; ஊர் renamed Member Origin, then Home Address; Others were hidden on
   Accounts and the Dashboard at first (shown from 22 Nov, see above); Table 1 gets the same orange bar as the other tables (a caption, see HEART_LOGIC 9c).
 - [x] Others tab: no Roll No., birth date or Avoid column (narrower table); பெயர் may be empty for Others (`people.name` nullable, HEART_LOGIC 9b).

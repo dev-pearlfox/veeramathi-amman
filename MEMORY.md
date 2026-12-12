@@ -39,6 +39,7 @@ Last updated after commit `202c4b8` plus the mobile column and auto-fill (this c
 | Tamil text left on the device font | Noto Sans Tamil is 28 percent wider and broke the fixed-px layout |
 | Donation tabs get a mobile column; exact member name copies the member's mobile (replacing a typed one), once, no link | Owner's choice among three options. A link would need a database change. Exact match only, so a shortened name will not match |
 | Income total labels: carry-forward, உண்டியல் and பௌர்ணமி say "மொத்தம்" | Owner's choice; other tabs pending |
+| Accounts sheet lists தலைக்கட்டு members only (12 Dec) | Donors (Others) live on the Members page's Donors tab; this reverses 22 Nov, when donors were listed after the heads. A donor's old ledger row stays in the DB and the Dashboard still counts it (HEART_LOGIC 9b) |
 
 ## 3. Lessons learned
 

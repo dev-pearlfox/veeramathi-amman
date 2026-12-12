@@ -111,8 +111,10 @@ the number `people.donor_no` (unique; `backups/donor-numbers.sql`), shown with a
 no Tamil name, `people_donor_no_unique`) and members.js checks names first for a friendlier message (`findNameOwner`, `personSaveError`).
 **A mobile number MAY be shared** (owner's decision, 22 Nov: relatives use one phone; 7 numbers already repeat); there is no rule on it. S.No. is counted inside each list
 (`computeNextMemberNo(list, group, family)`). A row without `member_group` (a database that has not run `backups/add-member-groups.sql` yet) counts as தலைக்கட்டு. Roll Number stays
-off every function's Ledger Sheet. **Others are on the Accounts page and the Dashboard too** (owner's decision, 22 Nov): they are listed
-after the தலைக்கட்டு members so a payment can be recorded, but only a தலைக்கட்டு member OWES the head tax. A தலைக்கட்டு member
+off every function's Ledger Sheet. **Others (donors) are NOT on the Accounts page's தலைக்கட்டு sheet** (owner's decision, 12 Dec; it
+reverses the 22 Nov one that listed them after the தலைக்கட்டு members): `entryRows()` in app.js keeps only `isThalaikattu` people, so the sheet,
+its பெயர் filter, the தலைக்கட்டு - N count, the totals banner and Print show தலைக்கட்டு members only. A donor still has their own Donors tab on the
+Members page, and the Dashboard still counts whatever a donor has paid. Only a தலைக்கட்டு member OWES the head tax: a தலைக்கட்டு member
 should pay; an Others member pays only if they wish to. `owesSantha(p, paid)` in the root `function-rules.js` is the one rule
 (it uses `isThalaikattu` from `member-order.js`): the Dashboard's `santhaStatus` counts an Others member only once their head-tax box is
 ticked, so they never appear in the unpaid list or the pending total. The invitation lists whoever paid (head tax, donation or gift),
