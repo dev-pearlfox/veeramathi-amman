@@ -171,7 +171,8 @@ body.app-loading .sheet-tbody-wrap { min-height: 300px; }
   visibility: hidden;
   transition: opacity 0.4s ease, visibility 0s 0.4s;
 }
-body.app-loading .sheet-tbody-wrap::after {
+body.app-loading .sheet-tbody-wrap::after,
+body.income-loading #income-tbody-wrap::after {
   opacity: 1;
   visibility: visible;
   transition: opacity 0.4s ease, visibility 0s;
@@ -182,6 +183,25 @@ body.app-loading .sheet-tbody-wrap::after {
    transform` (style.css, Heart Logic) is untouched: this only uses animation. */
 body.app-loading .sheet-title-inner { visibility: hidden; }
 body.app-entering .sheet-title-inner > * { animation: enter-fade 0.45s ease-out backwards; }
+
+/* ---- A வரவு / செலவு table while its rows are fetched (income.js sets body.income-loading) ----
+   It reuses the skeleton layer above (#income-tbody-wrap is a .sheet-tbody-wrap) but fills just its own box, and everything else of the
+   card waits invisible (visibility keeps the layout, so nothing jumps): the real table then slides in once, finished (tab-slide.js).
+   The pinned column header is hidden too, otherwise it would show, vanish and slide in again. */
+#income-tbody-wrap::after { height: 100%; }
+body.income-loading #income-tbody-wrap { min-height: 120px; }
+/* No fade here (unlike the landing skeleton): when the rows arrive the table slides in from the edge, and a skeleton still fading
+   would ride in with it. */
+#income-tbody-wrap::after, body.income-loading #income-tbody-wrap::after { transition: none; }
+body.income-loading #income-thead-wrap,
+body.income-loading .income-add-row,
+body.income-loading #income-status { visibility: hidden; }
+
+/* ---- A function (year) switch while its rows are fetched (tab-slide.js sets body.tab-pending) ----
+   The old rows stay on screen until the new ones arrive; dimming them says "got it, loading". Only the rows (the header stays crisp),
+   and only the members table: an open வரவு table already shows its own skeleton. */
+#sheet-tbody-wrap { transition: opacity 0.2s ease; }
+body.tab-pending:not(.income-loading) #sheet-tbody-wrap { opacity: 0.45; }
 
 /* ---- Tab slide (tab-slide.js): the table comes in from the side of the button that was clicked ----
    Uses the individual `translate` property, not `transform`: it composes with any transform already on an
@@ -219,7 +239,7 @@ body.is-compact .sheet-filter-card #function-pills::after { flex-basis: 0; }
   body.app-entering *,
   body.tab-slide-left *, body.tab-slide-right *,
   .sheet-tbody-wrap::after { animation: none !important; }
-  #gate, #gate .card, .totals-track { transition: none; }
+  #gate, #gate .card, .totals-track, #sheet-tbody-wrap { transition: none; }
   #gate.gate-leaving { transform: none; opacity: 0; }
   /* No blinking: the error just shows as a steady red button until app.js clears it. */
   #gate button[type="submit"].gate-error { animation: none; background: #e11d1d; }
