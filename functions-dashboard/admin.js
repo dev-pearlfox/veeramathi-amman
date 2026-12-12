@@ -141,23 +141,63 @@ $("functions-list").addEventListener("input", (e) => {
   if (e.target.matches(".santha-amount-input, .mudi-amount-input")) filterWholeNumber(e.target);
 });
 
-$("functions-list").addEventListener("click", async (e) => {
-  const btn = e.target.closest(".santha-amount-save, .mudi-amount-save");
-  if (!btn) return;
-  const tr = btn.closest("tr");
-  const functionId = tr.dataset.function;
-  const isMudi = btn.classList.contains("mudi-amount-save");
-  const newAmount = Number(tr.querySelector(isMudi ? ".mudi-amount-input" : ".santha-amount-input").value) || 0;
+// Saving a price. A price that is CHANGING is asked about first (the popup shows old and new, and for the head tax says that every paid entry is recalculated, because
+// that change rewrites them). A price that is not changing saves without a question: pressing Save again is how a half-failed save is retried (see saveSanthaAmount).
+async function askToChangePrice(tr, isMudi, oldAmount, newAmount) {
+  const f = functionsList.find((x) => x.id === tr.dataset.function);
+  const label = isMudi ? "முடி காணிக்கை" : "தலைக்கட்டு வரி";
+  return askDialog({
+    title: "இந்த விலையை மாற்றவா? (Change this price?)",
+    message: isMudi
+      ? "முடி காணிக்கை-க்கு இனி இந்த விலை பயன்படுத்தப்படும். (The new price is used from now on.)"
+      : "ஏற்கனவே செலுத்திய எல்லா பதிவுகளும் புதிய தொகைக்கு மாறும். (Every entry already paid is recalculated to the new price.)",
+    rows: [["Function", f ? functionLabel(f) : ""], [label, `${money(oldAmount)} → ${money(newAmount)}`]].filter(([, value]) => value),
+    okText: "மாற்று (Change)",
+    cancelText: "வேண்டாம் (No)",
+    danger: true,   // focus starts on "No", so a held-down Enter can never confirm a price by accident
+  });
+}
 
-  // Immediate reaction: the button greys out and says "Saving..." until the whole save (and list refresh) is done.
-  btn.disabled = true;
-  btn.textContent = "Saving...";
+let priceSaving = false;   // one price save at a time (Enter held down, a double click)
+async function savePriceOfRow(tr, isMudi, { onlyIfChanged = false } = {}) {
+  if (priceSaving) return;
+  const functionId = tr.dataset.function;
+  const input = tr.querySelector(isMudi ? ".mudi-amount-input" : ".santha-amount-input");
+  const btn = tr.querySelector(isMudi ? ".mudi-amount-save" : ".santha-amount-save");
+  const newAmount = Number(input.value) || 0;
+  const f = functionsList.find((x) => x.id === functionId);
+  const oldAmount = isMudi ? Number(mudiAmounts[functionId] ?? 0) : Number(f?.santha_amount ?? 0);
+  if (onlyIfChanged && newAmount === oldAmount) return;   // Enter on a price that was not touched: nothing to finish (the Save button still re-saves it)
+  priceSaving = true;
   try {
-    await (isMudi ? saveMudiAmount : saveSanthaAmount)(functionId, newAmount);
+    if (newAmount !== oldAmount && !(await askToChangePrice(tr, isMudi, oldAmount, newAmount))) {
+      input.value = oldAmount;   // "No": the box goes back to the saved price
+      return;
+    }
+    // Immediate reaction: the button greys out and says "Saving..." until the whole save (and list refresh) is done.
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+    try {
+      await (isMudi ? saveMudiAmount : saveSanthaAmount)(functionId, newAmount);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Save";   // (the list is usually redrawn by then; this covers the error paths)
+    }
   } finally {
-    btn.disabled = false;
-    btn.textContent = "Save";   // (the list is usually redrawn by then; this covers the error paths)
+    priceSaving = false;
   }
+}
+
+$("functions-list").addEventListener("click", (e) => {
+  const btn = e.target.closest(".santha-amount-save, .mudi-amount-save");
+  if (btn) savePriceOfRow(btn.closest("tr"), btn.classList.contains("mudi-amount-save"));
+});
+
+// Enter in a price box finishes it: the same as pressing that row's Save.
+$("functions-list").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.repeat || e.isComposing || !e.target.matches(".santha-amount-input, .mudi-amount-input")) return;
+  e.preventDefault();
+  savePriceOfRow(e.target.closest("tr"), e.target.classList.contains("mudi-amount-input"), { onlyIfChanged: true });
 });
 
 // The முடி காணிக்கை price is just stored: nothing reads it yet, so unlike the head tax there are no paid entries to recalculate.
