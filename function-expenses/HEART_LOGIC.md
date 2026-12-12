@@ -244,6 +244,9 @@ The "Next N" counter (receipt-settings.js) was only used by the தலைக்�
 - **No signal = the number stays EMPTY** (owner decision): it is never made up, because a made-up number could clash with another device's. The clerk types it; the receipt buttons wait for a number (13a).
 - **Not installed yet = the old per-device counter** (`veeramathi.nextReceiptNo`): `counterNotInstalled` recognises a missing table / function (codes 42P01, 42883, PGRST202, PGRST205) as "SQL not run", which is
   different from a network error. Do not remove this fallback until the SQL has been run on the owner's database.
+- **WHEN a number is taken (owner, 14 Dec): once the money is typed AND finished** (Enter, or a click outside = the box's `change` event), never on the first digit. A head-tax tick takes it at the tick;
+  the All tab already works on `change`; the income lines (income.js) set `row.wantsNumber` while typing and `autoReceiptNumber` runs on `change`. Money typed and emptied again before finishing takes nothing;
+  changing the amount later takes nothing new.
 - The pill label comes from `loadSharedCounter()` (first title draw, opening the gear box, the page becoming visible again, after a give-back).
 
 ### 13b. முடி காணிக்கை (the பௌர்ணமி / முடி காணிக்கை column of the All tab) is a TICK BOX (14 Dec, owner-requested)

@@ -214,7 +214,7 @@ function queueIncomeSave(row, funcId, kind) {
   incomeSaveTimers[row.id] = { timer, row, funcId, kind };
 }
 
-// A line that has just got its first money takes the next receipt number (receipt-settings.js), like ticking a member's தலைக்கட்டு வரி box.
+// A line that has just got its first money takes the next receipt number (receipt-settings.js) once the money box is FINISHED (Enter or a click outside, owner 14 Dec), like ticking a member's தலைக்கட்டு வரி box.
 // Only a tab that has a receipt column, only while the number box is empty, so a typed or cleared number is never overwritten.
 // The shared counter answers a moment later (takeReceiptNumber waits for the database): meanwhile the clerk may have typed a number or cleared the money, and then the number goes back.
 async function autoReceiptNumber(row, funcId, kind) {
@@ -242,7 +242,7 @@ document.getElementById("income-body").addEventListener("input", (e) => {
   renderIncomeTotal();
   const funcId = selectedFunctionId;   // captured now: the save still goes to this function if the user switches
   const kind = incomeView;
-  if (input.dataset.field === "amount" && !hadMoney && row.amount > 0) autoReceiptNumber(row, funcId, kind);
+  if (input.dataset.field === "amount") row.wantsNumber = row.amount > 0 && (row.wantsNumber || !hadMoney);   // first money typed: the number is taken when the box is finished (below), not on the first digit
   queueIncomeSave(row, funcId, kind);
 });
 
@@ -255,6 +255,15 @@ function flushIncomeSaves() {
   });
 }
 registerLeaveSaver(flushIncomeSaves);
+
+// The money box is finished (Enter or a click outside fires "change"): a line whose first money was typed now takes its receipt number.
+document.getElementById("income-body").addEventListener("change", (e) => {
+  const input = e.target.closest(".f-income");
+  const row = input?.dataset.field === "amount" && incomeRows.find((r) => r.id === input.closest("tr").dataset.id);
+  if (!row?.wantsNumber || !selectedFunctionId) return;
+  row.wantsNumber = false;
+  autoReceiptNumber(row, selectedFunctionId, incomeView);
+});
 
 // Like the members sheet: once the user leaves a phone box, show the number in groups (shared.js formatMobile).
 document.getElementById("income-body").addEventListener("change", (e) => {
