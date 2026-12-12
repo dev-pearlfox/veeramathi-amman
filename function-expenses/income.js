@@ -217,18 +217,27 @@ function queueIncomeSave(row, funcId, kind) {
 // A line that has just got its first money takes the next receipt number (receipt-settings.js) once the money box is FINISHED (Enter or a click outside, owner 14 Dec), like ticking a member's தலைக்கட்டு வரி box.
 // Only a tab that has a receipt column, only while the number box is empty, so a typed or cleared number is never overwritten.
 // The shared counter answers a moment later (takeReceiptNumber waits for the database): meanwhile the clerk may have typed a number or cleared the money, and then the number goes back.
-async function autoReceiptNumber(row, funcId, kind) {
+async function giveRowANumber(row, funcId, kind) {
   const boxOf = () => document.querySelector(`#income-body tr[data-id="${row.id}"] .f-income[data-field="receipt"]`);
-  if (!boxOf() || row.receipt || row.numbering) return;
-  row.numbering = true;
+  if (!boxOf() || row.receipt) return;
   const number = await takeReceiptNumber();   // "" when this device is not numbering, or the counter could not be reached
-  row.numbering = false;
   if (!number) return;
   if (row.receipt || !(row.amount > 0)) return giveBackReceiptNumber(number);
   row.receipt = number;
   const box = boxOf();
   if (box) box.value = number;
   queueIncomeSave(row, funcId, kind);
+}
+
+// A number that is still on its way is remembered per line: the receipt icon (receipt-icon.js) waits for it, so the receipt box never opens empty
+// when the icon is clicked right after the money is typed (that click is also what finishes the money box).
+const numbersOnTheirWay = new Map();   // line id -> promise
+const incomeNumberSettled = (rowId) => numbersOnTheirWay.get(rowId) ?? Promise.resolve();
+function autoReceiptNumber(row, funcId, kind) {
+  if (numbersOnTheirWay.has(row.id)) return numbersOnTheirWay.get(row.id);   // one number per line, however often the box is finished
+  const job = giveRowANumber(row, funcId, kind).finally(() => numbersOnTheirWay.delete(row.id));
+  numbersOnTheirWay.set(row.id, job);
+  return job;
 }
 
 document.getElementById("income-body").addEventListener("input", (e) => {
