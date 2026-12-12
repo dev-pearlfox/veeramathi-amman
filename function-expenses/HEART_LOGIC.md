@@ -234,6 +234,18 @@ The "Next N" counter (receipt-settings.js) was only used by the தலைக்�
 - A number whose save failed is given back (`giveBackReceiptNumber`), so the run has no gaps. The counter is per browser (localStorage), so two
   phones/computers keep separate counters: this is the same limit as before and is not solved here.
 
+### 13g. ONE shared receipt counter (14 Dec, owner-requested; receipt-settings.js, functions-dashboard/supabase/migrate-receipt-counter.sql)
+- The "Next N" number lives in the database (`receipt_counter`, one row) and is handed out by `take_receipt_number()`, which adds one and returns the old value in ONE statement, so two devices can never get
+  the same number. `giveBackReceiptNumber` calls `give_back_receipt_number(n)`, which only moves the counter back when nobody took the next one. The gear box's Save calls `set_receipt_counter(n)` (it changes the number
+  for EVERY device); Turn off only stops THIS device (`veeramathi.receiptAutoOff` in localStorage).
+- **`takeReceiptNumber()` is async now** (it waits for the database). Callers: `santhaTicked` (app.js: a tick unticked while the number is on its way gives it back, and a second tick that finds the cell
+  already numbered gives its own back), `storePayment` (all-payments.js, already async), `autoReceiptNumber` (income.js: the number arrives a moment after the money is typed, then the line is saved again;
+  if the clerk typed a number or cleared the money meanwhile it goes back).
+- **No signal = the number stays EMPTY** (owner decision): it is never made up, because a made-up number could clash with another device's. The clerk types it; the receipt buttons wait for a number (13a).
+- **Not installed yet = the old per-device counter** (`veeramathi.nextReceiptNo`): `counterNotInstalled` recognises a missing table / function (codes 42P01, 42883, PGRST202, PGRST205) as "SQL not run", which is
+  different from a network error. Do not remove this fallback until the SQL has been run on the owner's database.
+- The pill label comes from `loadSharedCounter()` (first title draw, opening the gear box, the page becoming visible again, after a give-back).
+
 ### 13b. முடி காணிக்கை (the பௌர்ணமி / முடி காணிக்கை column of the All tab) is a TICK BOX (14 Dec, owner-requested)
 It is a fixed price, so it is ticked like the தலைக்கட்டு வரி: [tick] [price] [receipt icon] (`fixedCellHtml`, all-payments.js; the table of FIXED_PRICE_FIELD lists such tabs).
 - The price is `functions.mudi_kanikai_amount` (set on the Dashboard; 201 while empty). Ticking stores ONE line of that price (and takes the next receipt number, 13a) and opens

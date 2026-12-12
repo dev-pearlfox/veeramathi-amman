@@ -157,3 +157,15 @@ create policy "authenticated delete income_entries" on income_entries for delete
 
 drop policy if exists "authenticated select materials" on materials;
 create policy "authenticated select materials" on materials for select to authenticated using (true);
+
+-- ---------------------------------------------------------------- receipt_counter (the shared "Next receipt number")
+-- One row. The three functions and the first value are in migrate-receipt-counter.sql (run that file; it also seeds the counter
+-- from the highest receipt number already used).
+create table if not exists receipt_counter (
+  id      int primary key default 1,
+  next_no bigint not null default 1 check (next_no > 0),
+  constraint receipt_counter_one_row check (id = 1)
+);
+alter table receipt_counter enable row level security;
+drop policy if exists "authenticated all receipt_counter" on receipt_counter;
+create policy "authenticated all receipt_counter" on receipt_counter for all to authenticated using (true) with check (true);

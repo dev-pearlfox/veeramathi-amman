@@ -207,13 +207,28 @@ async function saveIncome(row, funcId, kindKey) {
   setTimeout(() => tr.classList.remove("row-saved"), ROW_SAVE_BLINK_MS);
 }
 
+// The debounced save of one line (the same timer whether the clerk typed or a receipt number arrived).
+function queueIncomeSave(row, funcId, kind) {
+  clearTimeout(incomeSaveTimers[row.id]?.timer);
+  const timer = setTimeout(() => { delete incomeSaveTimers[row.id]; saveIncome(row, funcId, kind); }, SAVE_DEBOUNCE_MS);
+  incomeSaveTimers[row.id] = { timer, row, funcId, kind };
+}
+
 // A line that has just got its first money takes the next receipt number (receipt-settings.js), like ticking a member's தலைக்கட்டு வரி box.
 // Only a tab that has a receipt column, only while the number box is empty, so a typed or cleared number is never overwritten.
-function autoReceiptNumber(row, tr) {
-  const box = tr.querySelector('.f-income[data-field="receipt"]');
-  if (!box || row.receipt) return;
-  row.receipt = takeReceiptNumber();   // "" when no starting number was set up
-  box.value = row.receipt;
+// The shared counter answers a moment later (takeReceiptNumber waits for the database): meanwhile the clerk may have typed a number or cleared the money, and then the number goes back.
+async function autoReceiptNumber(row, funcId, kind) {
+  const boxOf = () => document.querySelector(`#income-body tr[data-id="${row.id}"] .f-income[data-field="receipt"]`);
+  if (!boxOf() || row.receipt || row.numbering) return;
+  row.numbering = true;
+  const number = await takeReceiptNumber();   // "" when this device is not numbering, or the counter could not be reached
+  row.numbering = false;
+  if (!number) return;
+  if (row.receipt || !(row.amount > 0)) return giveBackReceiptNumber(number);
+  row.receipt = number;
+  const box = boxOf();
+  if (box) box.value = number;
+  queueIncomeSave(row, funcId, kind);
 }
 
 document.getElementById("income-body").addEventListener("input", (e) => {
@@ -224,13 +239,11 @@ document.getElementById("income-body").addEventListener("input", (e) => {
   if (input.dataset.field === "amount") filterWholeNumber(input);   // whole rupees only
   const hadMoney = row.amount > 0;
   row[input.dataset.field] = FIELD_TYPES[input.dataset.field].read(input.value);
-  if (input.dataset.field === "amount" && !hadMoney && row.amount > 0) autoReceiptNumber(row, input.closest("tr"));
   renderIncomeTotal();
   const funcId = selectedFunctionId;   // captured now: the save still goes to this function if the user switches
   const kind = incomeView;
-  clearTimeout(incomeSaveTimers[row.id]?.timer);
-  const timer = setTimeout(() => { delete incomeSaveTimers[row.id]; saveIncome(row, funcId, kind); }, SAVE_DEBOUNCE_MS);
-  incomeSaveTimers[row.id] = { timer, row, funcId, kind };
+  if (input.dataset.field === "amount" && !hadMoney && row.amount > 0) autoReceiptNumber(row, funcId, kind);
+  queueIncomeSave(row, funcId, kind);
 });
 
 // Tab hidden or closed (or the All tab about to read the payments) with a line still waiting on its debounce: save it now (see shared.js).

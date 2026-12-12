@@ -652,13 +652,18 @@ $("sheet-body").addEventListener("input", (e) => {
 
 // A தலைக்கட்டு வரி box was ticked or unticked in a row. Shared by this sheet and the All tab (all-view.js), whose rows have the same
 // .f-receipt / .f-santha-check / .santha-amount controls.
-function santhaTicked(checkbox) {
+async function santhaTicked(checkbox) {
   const tr = checkbox.closest("tr");
   tr.querySelector(".santha-amount").classList.toggle("faded", !checkbox.checked);
   const receiptInput = tr.querySelector(".f-receipt");
   const receiptBefore = receiptInput.value.trim(), tbodyId = tr.closest("tbody")?.id;
-  if (checkbox.checked && !receiptBefore) receiptInput.value = takeReceiptNumber();   // receipt-settings.js: "" when not set up
-  const takenNumber = receiptBefore ? "" : receiptInput.value.trim();   // the number THIS tick used up (given back by Cancel)
+  let takenNumber = "";   // the number THIS tick used up (given back by Cancel)
+  if (checkbox.checked && !receiptBefore) {
+    takenNumber = await takeReceiptNumber();   // receipt-settings.js: "" when not set up or the shared counter cannot be reached; otherwise a moment for the database
+    if (!checkbox.checked) { giveBackReceiptNumber(takenNumber); return; }   // unticked while the number was on its way: nothing was used
+    if (receiptInput.value.trim()) { giveBackReceiptNumber(takenNumber); takenNumber = ""; }   // ticked, unticked and ticked again: an earlier tick's number arrived first, this one keeps it
+    else receiptInput.value = takenNumber;
+  }
   const saved = scheduleSave(tr.dataset.person, tr, true);
   syncReceiptIcon(tr);   // receipt-icon.js: coloured and clickable while ticked, faded when not
   if (checkbox.checked) {

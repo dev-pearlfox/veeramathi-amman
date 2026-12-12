@@ -124,11 +124,11 @@ async function storePayment(personId, kindKey, funcId, text) {
   let error = null, receiptNo = "";
   if (lines.length === 1) {
     if (Number(lines[0].amount) === amount) return;
-    receiptNo = Number(lines[0].amount) > 0 || lines[0].receipt_no ? "" : takeReceiptNumber();   // the line's first money and no number yet: the next receipt number (receipt-settings.js)
+    receiptNo = Number(lines[0].amount) > 0 || lines[0].receipt_no ? "" : await takeReceiptNumber();   // the line's first money and no number yet: the next receipt number (receipt-settings.js)
     ({ error } = await trackedSave(client.from("income_entries").update({ amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp }).eq("id", lines[0].id)));
     if (!error) { lines[0].amount = amount; if (receiptNo) lines[0].receipt_no = receiptNo; }
   } else if (amount > 0) {
-    receiptNo = takeReceiptNumber();
+    receiptNo = await takeReceiptNumber();
     const line = { id: crypto.randomUUID(), function_id: funcId, kind: kindKey, roll_no: String(rollText(person)), name: person.name ?? "", name_en: person.name_en ?? "", phone: person.mobile ?? "", amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp };
     ({ error } = await trackedSave(client.from("income_entries").upsert(line, { onConflict: "id" })));
     if (!error) {
