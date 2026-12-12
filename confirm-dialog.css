@@ -1,0 +1,42 @@
+/* The popup of confirm-dialog.js, shared by the Dashboard (green) and the Accounts page (orange). Colours come from each page's own
+   :root variables (--accent, --surface, --text, --muted, --border, --surface-2, --expense), so it matches whichever page shows it. */
+
+.ask-dialog {
+  width: min(92vw, 440px);
+  padding: 0;
+  border: 1px solid var(--border, #ddd);
+  border-radius: var(--radius, 14px);
+  background: var(--surface, #fff);
+  color: var(--text, #111);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.35);
+  animation: ask-in 0.2s ease;
+}
+.ask-dialog::backdrop { background: rgba(15, 25, 20, 0.45); animation: ask-fade 0.2s ease; }
+@keyframes ask-in { from { opacity: 0; translate: 0 12px; scale: 0.97; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes ask-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.ask-form { padding: 18px 20px 14px; }
+.ask-title { margin: 0 0 4px; font-size: 1.1rem; }
+.ask-message { margin: 0 0 10px; color: var(--muted, #666); font-size: 0.85rem; line-height: 1.35; }
+
+/* The label / value list: compact, one line per entered value (label on the left, value on the right). */
+.ask-rows { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--surface-2, #f5f5f5); }
+.ask-rows dt { margin: 0; color: var(--muted, #666); font-size: 0.78rem; }
+.ask-rows dd { margin: 0; font-weight: 700; font-size: 0.92rem; text-align: right; overflow-wrap: anywhere; }
+
+.ask-extra { margin: 0 0 12px; }
+.ask-label { display: block; margin: 0 0 4px; color: var(--muted, #666); font-size: 0.85rem; }
+.ask-input { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--border, #ddd); border-radius: 10px; font: inherit; color: inherit; background: var(--surface, #fff); }
+.ask-input:focus-visible { outline: 2px solid var(--accent, #10b981); outline-offset: 1px; }
+.ask-error { min-height: 1.2em; margin: 6px 0 8px; color: var(--expense, #c00); font-size: 0.85rem; }
+
+.ask-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.ask-btn { min-height: 40px; padding: 8px 18px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.ask-cancel { border: 1px solid var(--border, #ddd); background: var(--surface, #fff); color: var(--text, #111); }
+.ask-ok { border: 1px solid transparent; background: var(--accent, #10b981); color: var(--accent-text, #fff); }
+.ask-danger .ask-ok { background: var(--expense, #c00); }
+.ask-btn:focus-visible { outline: 2px solid var(--accent, #10b981); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-dialog, .ask-dialog::backdrop { animation: none; }
+}

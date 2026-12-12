@@ -1,0 +1,32 @@
+/* The tab list in the Add Function popup (new-function-tabs.js). Colours are the Dashboard's own variables. The x and + are <button>s, so
+   they reset what style.css gives every button (44px min-height, 12px/16px padding, green shadow); otherwise each chip came out 52px tall. */
+.ntab-heading { margin: 0 0 6px; color: var(--muted); font-size: 0.78rem; }
+.ntab-row { display: flex; flex-direction: column; gap: 4px; }   /* one tab below the other */
+.ntab {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 4px 14px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.8rem; font-weight: 700;
+}
+.ntab-fixed { opacity: 0.7; font-weight: 600; }
+/* The - / + button at the right edge of a tab: a round outline button (it resets what style.css gives every button). - switches the tab off
+   (red on hover), + switches it on again (green). */
+.ntab-toggle {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; margin: 0; padding: 0;
+  min-height: 0; border: 1.5px solid var(--muted); border-radius: 50%; background: transparent; box-shadow: none;
+  color: var(--muted); font-size: 1.15rem; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.ntab-toggle:hover:not(:disabled) { border-color: var(--expense); background: rgba(225, 29, 72, 0.12); color: var(--expense); }
+.ntab-toggle:disabled { opacity: 0.4; cursor: not-allowed; }
+/* A tab that is switched off: the row dims and its name is struck through; its button is now a green +. */
+.ntab-off { background: transparent; border-style: dashed; }
+.ntab-off .ntab-label { opacity: 0.55; text-decoration: line-through; }
+.ntab-off .ntab-toggle { border-color: var(--accent); color: var(--accent); }
+.ntab-off .ntab-toggle:hover:not(:disabled) { border-color: var(--accent); background: rgba(16, 185, 129, 0.15); color: var(--accent); }
+.ntab-toggle:focus-visible, .ntab-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ntab-add { justify-content: center; min-height: 0; padding: 4px 14px; border: 1.5px dashed var(--accent); border-radius: 10px; background: transparent; box-shadow: none; color: var(--accent); cursor: pointer; }
+.ntab-add:hover { background: var(--surface-2); }
+.ntab-hint { margin: 6px 0 0; color: var(--muted); font-size: 0.78rem; }
+
+/* One after another: --tab-delay is set on each tab. `backwards` keeps a tab invisible while it waits and leaves its normal look afterwards. */
+@keyframes ntab-pop { from { opacity: 0; translate: -14px 0; } }   /* each row slides in from the left */
+.ntab-pop .ntab { animation: ntab-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--tab-delay, 0ms) backwards; }
+@media (prefers-reduced-motion: reduce) { .ntab-pop .ntab { animation: none; } }

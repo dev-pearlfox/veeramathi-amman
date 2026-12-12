@@ -108,6 +108,24 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   at the first comma and silently drops every town. Glue the extra fields back on. (This hid a clipped row on page 3 for a while.)
 - Not verified: real phone, real print, the real database (the harness uses the CSVs).
 
+## 5b. Add Function popup with the function's tabs (13-14 Dec 2026; Dashboard part pushed, Accounts part not yet committed)
+
+- Shared popup: `confirm-dialog.js/css` (`askDialog`, native `<dialog>`, `textContent` only; resolves null on Cancel / Esc / outside click).
+- A custom tab IS a Fund Collection (`income_entries.kind = fund:<id>`), so the Dashboard list stays in sync and its money stays out of the function's வரவு.
+- A standard tab is code shared by all functions, so switching one off for ONE function is stored in `functions.hidden_income_kinds` (text[]).
+  The Dashboard probes the column once (`hiddenKindsColumnExists`); the Accounts page reads `select("*")`, so it copes with the column missing.
+- Owner decision (14 Dec): the Accounts page has no x and no "+ New tab"; tabs are chosen only in the Dashboard's Add Function popup. The earlier
+  Accounts version (x deleting a tab and its lines, + creating a Fund Collection) was removed.
+- SQL lesson: give owner SQL in SHORT lines. One long `alter table ... not null default '{}';` line broke when pasted ("not n" / "ull", error 42601).
+- Verified (headless Chrome, fake DB): popup contents, cancel, one-by-one delays, - / + toggling, custom tabs, what Confirm saves, the greyed-out
+  case. NOT verified: real Supabase, real phone, reduced-motion on, a short phone screen.
+
+- Add Function popup also edits the tab list (`functions-dashboard/new-function-tabs.js`; rows one below the other, a - / + toggle at the right edge, the
+  off row dims with a struck-through name; the - is greyed out until the SQL is run): nothing is saved until Confirm; then the function is inserted
+  (with `hidden_income_kinds` for switched-off standard tabs) and the typed tabs are inserted as `fund_collections`. If the second insert fails the status
+  says the function was added but the tabs were not. `askDialog` got an `extra(block)` hook for this. Lesson: a `<button>` on the Dashboard inherits a
+  44px min-height and a green shadow from style.css `button`, so small buttons must reset both.
+
 ## 6. Test tooling (not in the repo)
 
 Scripts used in `/tmp` (lost on restart; rebuild as needed): a fake-Supabase copy of the Accounts page served on a
@@ -125,3 +143,4 @@ stayed at 0), so a state check there is fine but animation is not. Drive Chrome 
 - Do not suggest a paid WhatsApp messaging service again; the owner declined it.
 - Do not store or ask for passwords, and do not touch the owner's database.
 - Do not commit without being asked.
+- Do not run `migrate-hidden-tabs.sql` or any other SQL for the owner.
