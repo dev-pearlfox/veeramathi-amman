@@ -77,6 +77,8 @@ async function loadAll() {
   return problems;
 }
 
+// தலைக்கட்டு switched off for a function (new-function-tabs.js, stored by admin.js): its ledger money is not counted anywhere.
+const headTaxOff = (functionId) => (functionsList.find((f) => f.id === functionId)?.[HIDDEN_KINDS_COLUMN] ?? []).includes(HEAD_TAX_KEY);
 const functionLabel = (f) => `${f.name} (${f.year})`;
 const allFunctionIds = () => new Set(functionsList.map((f) => f.id));
 const functionIdsForYear = (year) => new Set(functionsList.filter((f) => f.year === year).map((f) => f.id));
@@ -97,7 +99,7 @@ const LEDGER_INCOME_FIELDS = ["santha", "total"];
 // several years it would be counted twice, so it is left out and reported in `income.carryNotCounted` instead.
 // `balance` = income.total - expense (மீதி). `expenses` are the typed செலவு lines.
 function summarize(funcIds) {
-  const entries = ledgerEntries.filter((e) => funcIds.has(e.function_id));
+  const entries = ledgerEntries.filter((e) => funcIds.has(e.function_id) && !headTaxOff(e.function_id));
   const expenses = expenseEntries.filter((r) => funcIds.has(r.function_id));
   const oneYear = new Set(functionsList.filter((f) => funcIds.has(f.id)).map((f) => f.year)).size <= 1;
   const income = { santha: 0, total: 0, extra: {}, carryNotCounted: 0 };
@@ -143,6 +145,7 @@ function functionRows(funcIds) {
 // Who is expected to pay comes from the shared rule (../function-rules.js). `pending` = unpaid people x the
 // function's fixed head-tax amount. Others (member-order.js) are never counted as unpaid, only as paid once they pay.
 function santhaStatus(f) {
+  if (headTaxOff(f.id)) return { eligible: 0, paid: 0, unpaid: [], pending: 0 };   // no head tax for this function
   const entries = ledgerEntries.filter((e) => e.function_id === f.id);
   const paidIds = new Set(entries.filter((e) => e.santha_checked).map((e) => e.person_id));
   const eligible = eligiblePeople(people, f, entries).filter((p) => owesSantha(p, paidIds.has(p.id)));   // Others count only once they paid

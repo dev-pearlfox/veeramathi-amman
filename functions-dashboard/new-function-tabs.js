@@ -2,7 +2,8 @@
 // after another. Each tab has a - at its right edge: pressing it switches the tab off (the row dims and the button turns into +), pressing +
 // switches it on again. "+ New tab" adds a tab of your own. Nothing is saved while the popup is open; admin.js reads the result after Confirm.
 //
-//  - All, தலைக்கட்டு and செலவு are fixed (no button): the head-tax sheet and the expenses drive the totals.
+//  - All and செலவு are fixed (no button). தலைக்கட்டு has the button too: switched off, the function has no head-tax tab and its head-tax money is not
+//    counted (key HEAD_TAX_KEY, income-categories.js; the Accounts page: function-expenses/tab-manage.js; the totals: data.js).
 //  - A standard வரவு tab (INCOME_KINDS, income-categories.js) switched off here is stored in functions.hidden_income_kinds (the column the
 //    Accounts page uses too, function-expenses/tab-manage.js; supabase/migrate-hidden-tabs.sql). Until that SQL is run the column does not
 //    exist, so these buttons are shown greyed out (hiddenKindsColumnExists) instead of promising something that cannot be saved.
@@ -13,7 +14,8 @@ const HIDDEN_KINDS_COLUMN = "hidden_income_kinds";   // same name as in function
 // The tabs come in one by one: the first waits for the popup to finish opening (0.2s), then each follows the one before.
 const TAB_FIRST_DELAY_MS = 250;
 const TAB_STEP_MS = 130;
-const FIXED_TABS_BEFORE = ["All", "தலைக்கட்டு"];
+const FIXED_TABS_BEFORE = ["All"];
+const HEAD_TAX_LABEL = "தலைக்கட்டு";
 const FIXED_TABS_AFTER = ["செலவு"];
 
 let hiddenColumnSupported = null;   // null = not asked yet
@@ -30,6 +32,7 @@ function createTabsPicker(canCloseStandard) {
   const offStandard = new Set();   // keys of the standard tabs switched off
   const customTabs = [];           // { title, off } in the order they were added
   let row = null;
+  let headNote = null;   // shown while தலைக்கட்டு is switched off
 
   const node = (tag, className, text) => {
     const n = document.createElement(tag);
@@ -75,12 +78,13 @@ function createTabsPicker(canCloseStandard) {
     add.addEventListener("click", addTab);
     row.replaceChildren(
       ...FIXED_TABS_BEFORE.map(fixedRow),
-      ...INCOME_KINDS.map((k) => tabRow(k.key, k.label, offStandard.has(k.key), canCloseStandard,
+      ...[{ key: HEAD_TAX_KEY, label: HEAD_TAX_LABEL }, ...INCOME_KINDS].map((k) => tabRow(k.key, k.label, offStandard.has(k.key), canCloseStandard,
         () => (offStandard.has(k.key) ? offStandard.delete(k.key) : offStandard.add(k.key)))),
       ...customTabs.map((t, i) => tabRow("custom-" + i, t.title, t.off, true, () => { t.off = !t.off; })),
       add,
       ...FIXED_TABS_AFTER.map(fixedRow),
     );
+    if (headNote) headNote.hidden = !offStandard.has(HEAD_TAX_KEY);
     row.classList.toggle("ntab-pop", animate);
     if (animate) [...row.children].forEach((tab, i) => tab.style.setProperty("--tab-delay", `${TAB_FIRST_DELAY_MS + i * TAB_STEP_MS}ms`));
   }
@@ -90,6 +94,8 @@ function createTabsPicker(canCloseStandard) {
       block.append(node("p", "ntab-heading", "Tabs of this function"));
       row = node("div", "ntab-row");
       block.append(row);
+      headNote = node("p", "ntab-hint", "தலைக்கட்டு is off: this function has no head-tax tab and its head-tax money is not counted in the totals.");
+      block.append(headNote);
       if (!canCloseStandard) block.append(node("p", "ntab-hint", "The - buttons on the standard tabs work after migrate-hidden-tabs.sql is run in Supabase."));
       render(true);
     },
