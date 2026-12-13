@@ -123,6 +123,15 @@ body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(5
 body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(6) { animation-delay: 0.95s; }
 body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(7) { animation-delay: 1.22s; }
 body.app-entering:not(.app-loading) .page > .section:not(.hidden) > :nth-child(n+8) { animation-delay: 1.5s; }
+/* Overview has no toolbar block any more (the print button is gone), so its blocks sit one place earlier than the rules above
+   expect. These give each one the delay it had before, so the landing looks exactly the same. */
+body.app-entering:not(.app-loading) .page > #section-overview > :nth-child(1) { animation-delay: 0.22s; }
+body.app-entering:not(.app-loading) .page > #section-overview > :nth-child(2) { animation-delay: 0.44s; }
+body.app-entering:not(.app-loading) .page > #section-overview > :nth-child(3) { animation-delay: 0.56s; }
+body.app-entering:not(.app-loading) .page > #section-overview > :nth-child(4) { animation-delay: 0.68s; }
+body.app-entering:not(.app-loading) .page > #section-overview > :nth-child(5) { animation-delay: 0.95s; }
+body.app-entering:not(.app-loading) .page > #section-overview > :nth-child(6) { animation-delay: 1.22s; }
+body.app-entering:not(.app-loading) .page > #section-overview > :nth-child(n+7) { animation-delay: 1.5s; }
 
 /* ---- Tab slide (app.js playTabSlide): the new section comes in from the side of the tab that was pressed ----
    Uses the individual `translate` property, not `transform`: it composes with any transform already on an element and never changes

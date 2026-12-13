@@ -9,9 +9,9 @@ function mobileLink(mobile) {
 }
 
 function renderUnpaid(funcs) {
-  const sorted = funcs.slice().sort((a, b) => b.year - a.year || a.name.localeCompare(b.name));
+  const sorted = funcs.filter((f) => !headTaxOff(f.id)).sort((a, b) => b.year - a.year || a.name.localeCompare(b.name));
   if (!sorted.length) {
-    $("ex-unpaid").innerHTML = `<p class="empty">No functions selected.</p>`;
+    $("ex-unpaid").innerHTML = `<p class="empty">${funcs.length ? "தலைக்கட்டு is switched off for the selected function." : "No functions selected."}</p>`;
     return;
   }
   const statuses = sorted.map((f) => ({ f, st: santhaStatus(f) }));

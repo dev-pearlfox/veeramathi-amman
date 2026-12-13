@@ -350,7 +350,7 @@ function updateSheetTitle() {
       // treat the title's direct-child <span> as the title TEXT.
       `<div class="title-group"><strong class="title-group-label">வரவு:</strong>` +
         allButtonHtml() +   // all-view.js: the All tab, before தலைக்கட்டு
-        `<button type="button" id="toggle-members-btn" class="members-toggle ${sheetCollapsed ? "" : "active"}">தலைக்கட்டு - ${peopleForCurrentFunction().filter(isThalaikattu).length}</button>` +
+        (headTaxOff(selectedFunctionId) ? "" : `<button type="button" id="toggle-members-btn" class="members-toggle ${sheetCollapsed ? "" : "active"}">தலைக்கட்டு - ${peopleForCurrentFunction().filter(isThalaikattu).length}</button>`) +   // tab-manage.js: தலைக்கட்டு can be switched off for a function
         incomeButtonsHtml() +   // income.js: the extra வரவு buttons (INCOME_KINDS)
       `</div>` +
       // செலவு (expense): one button; its table (income.js, EXPENSE_KIND) replaces the members sheet while it is open.

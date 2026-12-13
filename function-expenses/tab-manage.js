@@ -5,7 +5,8 @@
 //  - A STANDARD tab (INCOME_KINDS: உண்டியல், நன்கொடை ...) switched off for a function is listed in functions.hidden_income_kinds
 //    (supabase/migrate-hidden-tabs.sql, written by the Dashboard's new-function popup). It is simply not shown here (visibleIncomeKinds).
 //  - A CUSTOM tab (a fund collection, income-categories.js fundKind) is a row of fund_collections and is shown after the standard ones.
-//  - All, தலைக்கட்டு and செலவு are always there.
+//  - All and செலவு are always there. தலைக்கட்டு is there unless it was switched off in the same popup (HEAD_TAX_KEY in the same list,
+//    income-categories.js): then the tab is not drawn, the page opens on All (income.js syncIncomeView) and the All tab has no தலைக்கட்டு வரி column.
 //
 // Hooks in income.js: incomeButtonsHtml() skips hidden tabs, syncIncomeView() leaves a tab that is hidden and calls playTabsEntrance().
 // Loaded after income.js, before app.js.
@@ -16,6 +17,7 @@ const TABS_POP_TOTAL_MS = 1600;   // the class that starts the pop-in is removed
 
 const functionById = (functionId) => functionsList.find((f) => f.id === functionId);
 const hiddenKindsOf = (functionId) => functionById(functionId)?.[HIDDEN_KINDS_COLUMN] ?? [];
+const headTaxOff = (functionId) => hiddenKindsOf(functionId).includes(HEAD_TAX_KEY);
 const visibleIncomeKinds = (functionId) => INCOME_KINDS.filter((k) => !hiddenKindsOf(functionId).includes(k.key));
 
 // ---------- Tabs popping in one after another ----------

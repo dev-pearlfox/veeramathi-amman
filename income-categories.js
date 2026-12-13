@@ -21,6 +21,11 @@ const PERSON_COLUMNS = [
 ];
 const PERSON_COL_WIDTHS = { roll: 80, name: 220, nameEn: 200, phone: 140, amount: 140, date: 130, receipt: 100, note: 150 };   // 1160 + S.No 70 + delete 50 = the sheet's 1280px
 
+// The தலைக்கட்டு tab can be switched off for a function in the Dashboard's Add Function popup. It is stored in the same list as the standard வரவு tabs
+// (functions.hidden_income_kinds) under this key. While it is there the Accounts page has no தலைக்கட்டு tab and the Dashboard ignores that
+// function's ledger money (head tax and everything else typed on the member rows).
+const HEAD_TAX_KEY = "head-tax";
+
 const INCOME_KINDS = [
   { key: "carry-forward", label: "முந்தைய இருப்பு",   // money left over from last year's festival
     isCarryOver: true,

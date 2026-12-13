@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" />
-<link rel="stylesheet" href="style.css?v=20261213a" />
-<link rel="stylesheet" href="entrance.css?v=20261212c" />
+<link rel="stylesheet" href="style.css?v=20261214b" />
+<link rel="stylesheet" href="entrance.css?v=20261213a" />
 <link rel="stylesheet" href="invitation.css?v=20261215j" />
 <link rel="stylesheet" href="invitation-festive.css?v=20261215g" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261116a" />
@@ -76,7 +76,6 @@
 
     <!-- ===== Section 1: Overview (everything, all years and functions) ===== -->
     <section id="section-overview" class="section" role="tabpanel" aria-labelledby="tab-overview">
-      <div class="toolbar"><button type="button" class="secondary" id="ov-print">Print / save as PDF</button></div>
       <div class="hero-tiles">
         <div class="hero-tile income"><div class="label">வரவு &middot; Income</div><div class="value" id="ov-income">0</div></div>
         <div class="hero-tile expense"><div class="label">செலவு &middot; Expense</div><div class="value" id="ov-expense">0</div></div>
@@ -149,7 +148,6 @@
         </div>
         <div class="filter-foot">
           <p class="selection" id="ex-selection"></p>
-          <button type="button" class="secondary print-btn" id="ex-print">Print / save as PDF</button>
         </div>
       </div>
 
@@ -253,6 +251,7 @@
           </form>
         </div>
 
+        <div class="admin-stack">   <!-- right column: Invitation, then the prices table under it -->
         <div class="card" id="invitation-card">
           <h2>Invitation</h2>
           <div id="inv-pills" class="pills" role="group" aria-label="Function to print the invitation for"></div>
@@ -261,18 +260,17 @@
           </div>
           <p class="status" id="inv-hint" role="status" aria-live="polite"></p>
         </div>
-      </div>
 
-      <div class="two-col admin-grid" id="password-cards"></div>
-
-      <div class="card">
+        <div class="card">
         <h2>Functions &amp; fixed prices</h2>
         <p class="swipe-hint hidden">Swipe sideways to see all columns &rarr;</p>
         <div class="table-wrap">
-        <table>
+        <table class="fn-prices">
           <thead><tr><th>Function</th><th>Year</th><th>தலைக்கட்டு வரி Amount</th><th>முடி காணிக்கை Amount</th></tr></thead>
           <tbody id="functions-list"></tbody>
         </table>
+        </div>
+        </div>
         </div>
       </div>
 
@@ -297,6 +295,9 @@
         </table>
         </div>
       </div>
+
+      <!-- Password cards (admin.js fills them): last on the page, they are used rarely. -->
+      <div class="two-col admin-grid" id="password-cards"></div>
     </section>
 
   </div>
@@ -306,7 +307,6 @@
     <a class="banner-btn" href="../function-expenses/index.html">&larr; Accounts</a>
   </div>
 
-  <div id="print-summary" aria-hidden="true"></div>
 
   <!-- The invitation booklet: full-screen preview, also what gets printed (invitation.js, invitation-pages.js). -->
   <div id="inv-overlay" role="dialog" aria-modal="true" aria-label="Invitation preview">
@@ -364,7 +364,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" defer crossorigin="anonymous"></script>
 <script src="supabase-config.js?v=20261105s" defer></script>
 <script src="../expense-lines.js?v=20261114a" defer></script>
-<script src="../income-categories.js?v=20261214a" defer></script>
+<script src="../income-categories.js?v=20261214b" defer></script>
 <script src="../function-rules.js?v=20261122a" defer></script>
 <script src="../money-format.js?v=20261113b" defer></script>
 <script src="../member-order.js?v=20261122a" defer></script>
@@ -372,17 +372,16 @@
 <script src="../filter-clear.js?v=20261213a" defer></script>
 <script src="../confirm-dialog.js?v=20261213b" defer></script>
 <script src="core.js?v=20261212b" defer></script>
-<script src="data.js?v=20261212a" defer></script>
+<script src="data.js?v=20261214b" defer></script>
 <script src="charts.js?v=20261212b" defer></script>
 <script src="widgets.js?v=20261212b" defer></script>
 <script src="overview.js?v=20261122a" defer></script>
 <script src="compare.js?v=20261105s" defer></script>
 <script src="explore.js?v=20261122a" defer></script>
-<script src="unpaid.js?v=20261214a" defer></script>
-<script src="new-function-tabs.js?v=20261213c" defer></script>
+<script src="unpaid.js?v=20261214b" defer></script>
+<script src="new-function-tabs.js?v=20261214a" defer></script>
 <script src="admin.js?v=20261214d" defer></script>
 <script src="funds.js?v=20261122a" defer></script>
-<script src="print.js?v=20261114a" defer></script>
 <script src="invitation-text.js?v=20261214a" defer></script>
 <script src="invitation-pages.js?v=20261215g" defer></script>
 <script src="invitation-cover.js?v=20261214a" defer></script>

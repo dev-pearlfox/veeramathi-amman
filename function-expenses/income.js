@@ -69,6 +69,10 @@ function syncIncomeView() {
     incomeView = null;   // a standard tab that is switched off for this function (tab-manage.js)
     applySheetVisibility();
   }
+  if (!incomeView && headTaxOff(selectedFunctionId)) {   // no தலைக்கட்டு sheet for this function (tab-manage.js): All is the first tab
+    incomeView = ALL_VIEW;
+    applySheetVisibility();
+  }
   playTabsEntrance();    // tab-manage.js: the tabs pop in one after another when a function is shown or a tab was added
   document.getElementById("income-card").classList.toggle("hidden", !incomeView);
   document.getElementById("income-thead-wrap").classList.toggle("hidden", !incomeView);

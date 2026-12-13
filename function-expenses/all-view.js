@@ -32,7 +32,9 @@ const ALL_NOTE_COL = ["note", "குறிப்பு", 56];   // compact (own
 // wide and nothing else could be seen (14 Dec audit, owner-approved). The name box shows an ellipsis when it is cut; the full name is on the Members page.
 const ALL_NAME_PHONE_PX = 104;
 const allOnPhone = window.matchMedia("(max-width: 600px)");
-const allColsBeforePay = () => ALL_COLS_BEFORE_PAY.map((c) => (c[0] === "name" && allOnPhone.matches ? [c[0], c[1], ALL_NAME_PHONE_PX] : c));
+// A function with தலைக்கட்டு switched off (tab-manage.js) has no தலைக்கட்டு வரி column.
+const allColsBeforePay = () => ALL_COLS_BEFORE_PAY.filter((c) => c[0] !== "santha" || !headTaxOff(selectedFunctionId))
+  .map((c) => (c[0] === "name" && allOnPhone.matches ? [c[0], c[1], ALL_NAME_PHONE_PX] : c));
 const allCols = () => [...allColsBeforePay(), ...allPayCols(), ALL_NOTE_COL];
 allOnPhone.addEventListener("change", () => { if (incomeView === ALL_VIEW) renderAllView(); });   // a rotated phone or a resized window: widths and pinned offsets again
 
@@ -55,7 +57,7 @@ function fillReceiptFields(tr) {
 }
 
 function allRowHtml(p, e) {
-  const who = displayName(p), santhaAmount = currentSanthaAmount(), thal = isThalaikattu(p);
+  const who = displayName(p), santhaAmount = currentSanthaAmount(), thal = isThalaikattu(p), noHeadTax = headTaxOff(selectedFunctionId);
   return `<tr data-person="${p.id}" class="all-row${p.avoid ? " row-avoided" : ""}">
     <td><span>${p.member_no ?? ""}</span><input type="hidden" class="f-receipt" value="${escapeHtml(e.receipt_no || "")}" />
       <input type="hidden" class="f-name" /><input type="hidden" class="f-place" /><input type="hidden" class="f-mobile" /></td>
@@ -65,7 +67,7 @@ function allRowHtml(p, e) {
     ${allCell(p, "place", p.place ?? "", `title="${escapeHtml(p.place ?? "")}"`)}
     <td><input type="text" class="postal-town" tabindex="-1" readonly ${ariaLabelAttr("Postal Address", who)} value="${escapeHtml(addrPlaceText(p.postal_address))}" title="${escapeHtml(addrPlaceText(p.postal_address))}" /></td>
     ${allCell(p, "mobile", formatMobile(p.mobile))}
-    <td>${thal ? `<div class="santha-cell">
+    <td${noHeadTax ? " hidden" : ""}>${thal && !noHeadTax ? `<div class="santha-cell">
       <input type="checkbox" class="f-santha-check" ${ariaLabelAttr("தலைக்கட்டு வரி", who)} data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} />
       <span class="santha-amount ${e.santha_checked ? "" : "faded"}">${formatMoney(santhaAmount)}</span>
       ${receiptIconButton(e.santha_checked, who)}
@@ -112,12 +114,12 @@ const allSquash = (s) => allText(s).replace(/\s+/g, "");           // mobile num
 // A person stays when they pass every box that has something in it. Donors have no birth date, so a birth date filter drops them;
 // they never pay தலைக்கட்டு வரி, so they are never "unpaid" (like the Dashboard's unpaid list), only "paid" if one was ticked.
 function allRowMatches(p, e) {
-  const f = allFilters, thal = isThalaikattu(p);
+  const f = allFilters, thal = isThalaikattu(p), noSantha = headTaxOff(selectedFunctionId);   // the hidden column's old filter must not hide rows
   const has = (key, text, clean = allText) => !f[key] || clean(text).includes(clean(f[key]).trim());
   return has("sno", p.member_no) && has("roll", rollText(p)) && has("name", p.name) && has("nameEn", p.name_en) &&
     has("place", p.place) && has("postal", Object.values(p.postal_address ?? {}).join(" ")) && has("mobile", formatMobile(p.mobile), allSquash) &&
     allPayCols().every(([key]) => { const kind = key.slice(PAY_COL_PREFIX.length), total = paymentTotal(p, kind); return isFixedKind(kind) ? payTickMatches(f[key], total) : has(key, total || ""); }) &&
-    (f.santha !== "paid" || !!e.santha_checked) && (f.santha !== "unpaid" || (thal && !e.santha_checked));
+    (noSantha || f.santha !== "paid" || !!e.santha_checked) && (noSantha || f.santha !== "unpaid" || (thal && !e.santha_checked));
 }
 
 // A box changed: remember it and redraw the body (not the header, so the cursor stays). Typing is debounced; saves in flight are flushed first,
@@ -134,6 +136,11 @@ function onAllFilterChange(e) {
 // The bottom strip of the screen: the head tax collected so far, live. Whatever the filters hide still counts (like the sheet's totals):
 // a person on screen counts by their tick box (it changes at once), one that is hidden by what was saved.
 function updateAllTotal() {
+  if (headTaxOff(selectedFunctionId)) {   // no head tax here: the strip adds up what people paid in the other tabs instead
+    document.getElementById("line-strip-label").textContent = "மொத்தம்";
+    document.getElementById("line-strip-total").textContent = formatMoney(people.reduce((sum, p) => sum + allPayCols().reduce((s, [key]) => s + paymentTotal(p, key.slice(PAY_COL_PREFIX.length)), 0), 0));
+    return;
+  }
   const onScreen = new Map([...document.querySelectorAll("#income-body tr[data-person]")].map((tr) => [tr.dataset.person, tr.querySelector(".f-santha-check").checked]));
   const paidSaved = new Set(ledgerEntries.filter((e) => e.santha_checked).map((e) => e.person_id));
   const ticked = people.filter((p) => (onScreen.has(p.id) ? onScreen.get(p.id) : paidSaved.has(p.id))).length;
