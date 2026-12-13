@@ -7,6 +7,11 @@ const recentlySaved = new Set();   // "cell class|function id"
 const savedLabelHtml = '<span class="saved-label" role="status">\u2713 Saved</span>';
 const SANTHA_CELL = "santha-amount-cell", MUDI_CELL = "mudi-amount-cell";   // the two price cells of a row
 
+// The prices of a function are fixed while it is locked (data.js: completed after 15 January of its year, or marked by the admin, and not unlocked):
+// the box and Save are gone and the amount is only shown. A 2027 function during 2026 is not completed, so its prices can still be changed.
+const pricesLocked = isFunctionLockedNow;
+const lockedPriceHtml = (amount) => `<span class="price-locked" title="Fixed: this function is completed and locked (Completed functions card)">${amount === "" ? "-" : amount}</span>`;
+
 function markSaved(functionId, cellClass = SANTHA_CELL) {
   const key = cellClass + "|" + functionId, selector = `#functions-list tr[data-function="${functionId}"] .${cellClass}`;
   recentlySaved.add(key);
@@ -35,6 +40,7 @@ async function loadMudiAmounts() {
 }
 
 function mudiCellHtml(f) {
+  if (pricesLocked(f)) return `<td class="${MUDI_CELL}">${lockedPriceHtml(f.id in mudiAmounts ? mudiAmounts[f.id] : "", f)}</td>`;
   const known = f.id in mudiAmounts, off = mudiColumnMissing || !known;
   const hint = mudiColumnMissing ? ' title="Run supabase/migrate-mudi-kanikai.sql in Supabase first"' : "";
   return `<td class="${MUDI_CELL}">
@@ -47,6 +53,7 @@ function mudiCellHtml(f) {
 function renderAdmin() {
   renderInvitationCard();   // invitation.js
   renderFundAdmin();        // funds.js
+  renderCompleted();        // completed.js
   renderFunctionsList();
 }
 
@@ -60,10 +67,10 @@ function renderFunctionsList() {
       (f) => `<tr data-function="${f.id}">
         <td>${escapeHtml(f.name)}</td>
         <td>${f.year}</td>
-        <td class="${SANTHA_CELL}">
+        <td class="${SANTHA_CELL}">${pricesLocked(f) ? lockedPriceHtml(Number(f.santha_amount ?? 0), f) : `
           <input type="text" inputmode="numeric" class="santha-amount-input" value="${Number(f.santha_amount ?? 0)}" aria-label="தலைக்கட்டு வரி amount for ${escapeHtml(functionLabel(f))}" />
           <button type="button" class="secondary santha-amount-save">Save</button>
-          ${recentlySaved.has(SANTHA_CELL + "|" + f.id) ? savedLabelHtml : ""}
+          ${recentlySaved.has(SANTHA_CELL + "|" + f.id) ? savedLabelHtml : ""}`}
         </td>
         ${mudiCellHtml(f)}
       </tr>`

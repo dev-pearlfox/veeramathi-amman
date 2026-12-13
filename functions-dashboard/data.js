@@ -24,23 +24,53 @@ const COLUMNS = {
 // Supabase returns at most 1000 rows per request, so a plain select would SILENTLY drop rows once a table grows
 // past that (and the totals would just be wrong). This pages through until a short page comes back. `order` must
 // be a stable order, otherwise pages can overlap or skip rows.
-async function fetchAll(table, order) {
+async function fetchAll(table, order, columns = COLUMNS[table]) {
   const PAGE = 1000;
   const rows = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await order(client.from(table).select(COLUMNS[table])).range(from, from + PAGE - 1);
+    const { data, error } = await order(client.from(table).select(columns)).range(from, from + PAGE - 1);
     if (error) return { data: rows, error };
     rows.push(...data);
     if (data.length < PAGE) return { data: rows, error: null };
   }
 }
 
+// The functions table is read with the newest columns first and falls back to fewer when a column does not exist yet (the same
+// idea as the முடி காணிக்கை price in admin.js): hidden_income_kinds comes from migrate-hidden-tabs.sql, completed + locked from
+// migrate-function-lock.sql. A missing column must never stop the Dashboard from loading.
+const FUNCTION_COLUMN_SETS = [
+  COLUMNS.functions + ",hidden_income_kinds,completed,locked",
+  COLUMNS.functions + ",hidden_income_kinds",
+  COLUMNS.functions,
+];
+async function fetchFunctions() {
+  let result;
+  for (const columns of FUNCTION_COLUMN_SETS) {
+    result = await fetchAll("functions", (q) => q.order("year").order("id"), columns);
+    if (!result.error) break;
+  }
+  return result;
+}
+
+// COMPLETED + LOCKED (Admin tab, "Completed functions"). One rule, used by every screen here, by the Accounts page
+// (function-expenses/function-lock.js) and by the database (supabase/migrate-function-lock.sql, function_is_locked):
+//   - a function is completed by ITSELF once 15 January of its year has passed (the festival is over), and the admin can also
+//     mark one completed early (functions.completed = true);
+//   - a completed function starts LOCKED: nothing of it can be changed. Once the admin has touched the lock (functions.completed
+//     is true) functions.locked decides, so an unlock stays unlocked.
+// The date is the device clock here and Indian time in the database.
+const COMPLETE_MONTH = 0, COMPLETE_DAY = 15;   // 15 January (month 0)
+const functionDatePassed = (f, now = new Date()) => now > new Date(f.year, COMPLETE_MONTH, COMPLETE_DAY, 23, 59, 59);
+const isFunctionCompleted = (f, now = new Date()) => !!f.completed || functionDatePassed(f, now);
+const isFunctionLockedNow = (f, now = new Date()) => (f.completed ? !!f.locked : functionDatePassed(f, now));
+const isFunctionLocked = (functionId) => { const f = functionsList.find((x) => x.id === functionId); return !!f && isFunctionLockedNow(f); };
+
 // Replaces all in-memory data. Returns a list of human-readable problems (empty when all is well) for the banner.
 async function loadAll() {
   const byId = (q) => q.order("id");
   const [p, f, l, m, x, inc, fc] = await Promise.all([
     fetchAll("people", (q) => q.order("member_no", { ascending: true, nullsFirst: false }).order("name").order("id")),
-    fetchAll("functions", (q) => q.order("year").order("id")),
+    fetchFunctions(),
     fetchAll("ledger_entries", byId),
     fetchAll("materials", byId),
     fetchAll("expense_entries", byId),

@@ -136,6 +136,8 @@ function renderIncomeTotal() {
   document.getElementById("line-strip-total").textContent = formatMoney(total);   // the bottom strip, same number
 }
 
+const shownColumns = (k) => k.columns.filter((c) => !c.hidden);   // a `hidden` column (income-categories.js) is in the data and in every row, but not on screen
+
 function incomeCell(col, row, rowNo) {
   const t = FIELD_TYPES[col.field];
   const value = col.field === "amount" ? (row.amount ? formatMoney(row.amount) : "") : row[col.field];   // an empty amount shows blank, not 0
@@ -144,7 +146,7 @@ function incomeCell(col, row, rowNo) {
   const input = `<input type="${t.type}" class="f-income" data-field="${col.field}" ${ariaLabelAttr(col.label, `row ${rowNo}`)} value="${escapeHtml(String(value))}"${extra}${placeholder} />`;
   // A table where a person pays (it has a receipt column) gets the receipt icon next to the money (receipt-icon.js).
   const withIcon = col.field === "amount" && incomeKind()?.columns.some((c) => c.field === "receipt");
-  return `<td class="ic-${col.field}">${withIcon ? `<div class="cell-flex">${input}${receiptIconButton(row.amount > 0, `row ${rowNo}`)}</div>` : input}</td>`;
+  return `<td class="ic-${col.field}"${col.hidden ? ' hidden style="display:none"' : ""}>${withIcon ? `<div class="cell-flex">${input}${receiptIconButton(row.amount > 0, `row ${rowNo}`)}</div>` : input}</td>`;
 }
 
 // Literal pixel widths, like the members sheet (style.css, "Ledger Sheet table widths"): the header table (pinned in the stack) and
@@ -155,10 +157,11 @@ const SNO_PX = 70, DEL_PX = 50, TABLE_PX = 1280, NAME_MIN_PX = 240;
 // A kind with `colWidths` (income-categories.js) names the px width of every column itself (S.No and the delete column stay as
 // above), so its table can be narrower than the sheet. Without it the columns above apply and the name column takes the rest.
 function incomeColumnWidths(k) {
-  if (k.colWidths) return [SNO_PX, ...k.columns.map((c) => k.colWidths[c.field]), DEL_PX];
-  const others = SNO_PX + DEL_PX + k.columns.reduce((sum, c) => sum + (c.field === "name" ? 0 : COL_PX[c.field] || 0), 0);
+  const shown = shownColumns(k);
+  if (k.colWidths) return [SNO_PX, ...shown.map((c) => k.colWidths[c.field]), DEL_PX];
+  const others = SNO_PX + DEL_PX + shown.reduce((sum, c) => sum + (c.field === "name" ? 0 : COL_PX[c.field] || 0), 0);
   const name = Math.max(NAME_MIN_PX, TABLE_PX - others);
-  return [SNO_PX, ...k.columns.map((c) => (c.field === "name" ? name : COL_PX[c.field] || 0)), DEL_PX];
+  return [SNO_PX, ...shown.map((c) => (c.field === "name" ? name : COL_PX[c.field] || 0)), DEL_PX];
 }
 
 function renderIncome() {
@@ -172,16 +175,17 @@ function renderIncome() {
   document.querySelectorAll(".income-table").forEach((t) => { t.style.width = total; });
   document.body.style.setProperty("--income-w", `${widths.reduce((a, b) => a + b, 0) + 3}px`);   // the cards around the tables (expenses.css)
   document.getElementById("income-head").innerHTML =
-    `<tr><th class="ic-sno">S.No</th>${k.columns.map((c) => `<th class="ic-${c.field}">${c.label}</th>`).join("")}<th class="ic-del"></th></tr>`;
+    `<tr><th class="ic-sno">S.No</th>${shownColumns(k).map((c) => `<th class="ic-${c.field}">${c.label}</th>`).join("")}<th class="ic-del"></th></tr>`;
   document.getElementById("income-body").innerHTML = incomeRows.map((r, i) => `<tr data-id="${r.id}">
       <td class="ic-sno">${i + 1}</td>
       ${k.columns.map((c) => incomeCell(c, r, i + 1)).join("")}
       <td class="ic-del"><button type="button" class="income-del" title="நீக்கு" aria-label="Remove this row">&times;</button></td>
     </tr>`).join("");
   // The label sits under the first column that is not the date or the receipt number; the total sits under the தொகை column.
-  const amountAt = k.columns.findIndex((c) => c.field === "amount");
-  const labelAt = k.columns.findIndex((c) => !["date", "receipt"].includes(c.field));
-  document.getElementById("income-foot").innerHTML = `<tr><td class="ic-sno"></td>${k.columns.map((c, i) =>
+  const shown = shownColumns(k);
+  const amountAt = shown.findIndex((c) => c.field === "amount");
+  const labelAt = shown.findIndex((c) => !["date", "receipt"].includes(c.field));
+  document.getElementById("income-foot").innerHTML = `<tr><td class="ic-sno"></td>${shown.map((c, i) =>
     i === labelAt ? `<td>${k.totalLabel}</td>` : i === amountAt ? `<td id="income-total">0</td>` : "<td></td>").join("")}<td></td></tr>`;
   document.getElementById("line-strip-label").textContent = k.totalLabel;   // "மொத்த உண்டியல்" ... in the bottom strip
   renderIncomeTotal();

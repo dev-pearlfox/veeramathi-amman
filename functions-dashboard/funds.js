@@ -4,23 +4,24 @@
 // Rows are in the fund_collections table (supabase/schema.sql); the donations are in income_entries with kind "fund:<id>".
 
 const fundDeleteBlockedTitle = "Has donations in it: remove them on the Accounts page first";
+const fundLockedTitle = "This function is locked: unlock it under Completed functions first";
 
 function renderFundAdmin() {
   const select = $("fund-function");
   const keep = select.value;
-  const functions = functionsList.slice().sort((a, b) => b.year - a.year || a.name.localeCompare(b.name));
+  const functions = functionsList.filter((f) => !isFunctionLockedNow(f)).slice().sort((a, b) => b.year - a.year || a.name.localeCompare(b.name));
   select.innerHTML = functions.map((f) => `<option value="${f.id}">${escapeHtml(functionLabel(f))}</option>`).join("");
   if (functions.some((f) => f.id === keep)) select.value = keep;
 
   const rows = fundSummaries(allFunctionIds()).reverse();   // newest function first, like the list above
   $("fund-list").innerHTML = rows.length
-    ? rows.map(({ fund, f, total, count }) => `<tr data-fund="${fund.id}">
+    ? rows.map(({ fund, f, total, count }) => { const locked = isFunctionLockedNow(f), lockedAttr = locked ? ` disabled title="${fundLockedTitle}"` : ""; return `<tr data-fund="${fund.id}">
         <td>${escapeHtml(functionLabel(f))}</td>
-        <td class="fund-title-cell"><input type="text" class="fund-title-input" maxlength="80" value="${escapeHtml(fund.title)}" aria-label="Fund name for ${escapeHtml(functionLabel(f))}" />
-          <button type="button" class="secondary fund-rename">Rename</button></td>
+        <td class="fund-title-cell"><input type="text" class="fund-title-input" maxlength="80" value="${escapeHtml(fund.title)}"${lockedAttr} aria-label="Fund name for ${escapeHtml(functionLabel(f))}" />
+          <button type="button" class="secondary fund-rename"${lockedAttr}>Rename</button></td>
         <td>${money(total)} <small>(${count} ${count === 1 ? "donation" : "donations"})</small></td>
-        <td><button type="button" class="secondary fund-delete" ${count ? `disabled title="${fundDeleteBlockedTitle}"` : ""}>Delete</button></td>
-      </tr>`).join("")
+        <td><button type="button" class="secondary fund-delete" ${locked ? lockedAttr.trim() : count ? `disabled title="${fundDeleteBlockedTitle}"` : ""}>Delete</button></td>
+      </tr>`; }).join("")
     : `<tr><td colspan="4" class="empty">No fund collections yet.</td></tr>`;
 }
 
