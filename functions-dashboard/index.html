@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" />
-<link rel="stylesheet" href="style.css?v=20261214b" />
+<link rel="stylesheet" href="style.css?v=20261217c" />
 <link rel="stylesheet" href="entrance.css?v=20261213a" />
 <link rel="stylesheet" href="invitation.css?v=20261216p" />
 <link rel="stylesheet" href="invitation-festive.css?v=20261215g" />
@@ -229,6 +229,7 @@
     <!-- ===== Section 3: Admin ===== -->
     <section id="section-admin" class="section hidden" role="tabpanel" aria-labelledby="tab-admin">
       <div class="two-col admin-grid">
+        <div class="admin-stack">   <!-- left column: Add New Function, then Add fund collection (the same width) -->
         <div class="card">
           <h2>Add New Function</h2>
           <form id="function-form">
@@ -251,9 +252,32 @@
           </form>
         </div>
 
+          <!-- Fund collections (funds.js): a named donation drive inside one function, e.g. "Land Purchase" in 2027. -->
+          <div class="card" id="fund-card">
+            <h2>Add fund collection</h2>
+            <p class="note">A fund collection (for example Land Purchase) becomes a new tab inside the function you pick, on the Accounts page, with the same table as நன்கொடை. Its money is kept apart: it is not added to that function's வரவு or balance.</p>
+            <form id="fund-form">
+              <label>Function
+                <select id="fund-function" required></select>
+              </label>
+              <label>Fund name
+                <input type="text" id="fund-title" required maxlength="80" autocomplete="off" placeholder="e.g. Land Purchase" />
+              </label>
+              <button type="submit">Add Fund Collection</button>
+              <p class="status" id="fund-status" role="status" aria-live="polite"></p>
+            </form>
+            <div class="table-wrap">
+            <table class="fund-table">
+              <thead><tr><th>Function</th><th>Fund name</th><th>Collected</th><th></th></tr></thead>
+              <tbody id="fund-list"></tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+
         <div class="admin-stack">   <!-- right column: Invitation, then the prices table under it -->
         <div class="card" id="invitation-card">
-          <h2>Invitation</h2>
+          <h2>Invitation Design</h2>
           <div id="inv-pills" class="pills" role="group" aria-label="Function to print the invitation for"></div>
           <div class="inv-actions">
             <button type="button" id="inv-preview" disabled>Preview</button>
@@ -262,7 +286,8 @@
         </div>
 
         <div class="card">
-        <h2>Functions &amp; fixed prices</h2>
+        <h2>Modify the fixed money</h2>
+        <p class="note">A price can be changed until 15 January of the function's year. After that the function is completed and locked, and its price is fixed until you unlock it under Completed functions.</p>
         <p class="swipe-hint hidden">Swipe sideways to see all columns &rarr;</p>
         <div class="table-wrap">
         <table class="fn-prices">
@@ -271,28 +296,19 @@
         </table>
         </div>
         </div>
-        </div>
-      </div>
 
-      <!-- Fund collections (funds.js): a named donation drive inside one function, e.g. "Land Purchase" in 2027. -->
-      <div class="card" id="fund-card">
-        <h2>Fund Collections</h2>
-        <p class="note">A fund collection (for example Land Purchase) becomes a new tab inside the function you pick, on the Accounts page, with the same table as நன்கொடை. Its money is kept apart: it is not added to that function's வரவு or balance.</p>
-        <form id="fund-form">
-          <label>Function
-            <select id="fund-function" required></select>
-          </label>
-          <label>Fund name
-            <input type="text" id="fund-title" required maxlength="80" autocomplete="off" placeholder="e.g. Land Purchase" />
-          </label>
-          <button type="submit">Add Fund Collection</button>
-          <p class="status" id="fund-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="table-wrap">
-        <table>
-          <thead><tr><th>Function</th><th>Fund name</th><th>Collected</th><th></th></tr></thead>
-          <tbody id="fund-list"></tbody>
-        </table>
+        <!-- Completed functions (completed.js): the finished ones, each with a lock icon at the right end. -->
+        <div class="card" id="completed-card">
+          <h2>Completed functions</h2>
+          <p class="note">A function is completed by itself after 15 January of its year, or when you mark it here. A completed function is locked: nothing of it can be changed. Press its lock to unlock it.</p>
+          <p class="note hidden" id="completed-setup">Run supabase/migrate-function-lock.sql in Supabase first. Until then the lock icons and the Mark completed button are off.</p>
+          <form id="completed-form" class="completed-form">
+            <select id="completed-function" aria-label="Function to mark as completed"></select>
+            <button type="submit" id="completed-submit">Mark completed</button>
+          </form>
+          <ul id="completed-list" class="completed-list"></ul>
+          <p class="status" id="completed-status" role="status" aria-live="polite"></p>
+        </div>
         </div>
       </div>
 
@@ -364,7 +380,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" defer crossorigin="anonymous"></script>
 <script src="supabase-config.js?v=20261105s" defer></script>
 <script src="../expense-lines.js?v=20261114a" defer></script>
-<script src="../income-categories.js?v=20261214b" defer></script>
+<script src="../income-categories.js?v=20261217a" defer></script>
 <script src="../function-rules.js?v=20261122a" defer></script>
 <script src="../money-format.js?v=20261113b" defer></script>
 <script src="../member-order.js?v=20261122a" defer></script>
@@ -372,7 +388,7 @@
 <script src="../filter-clear.js?v=20261213a" defer></script>
 <script src="../confirm-dialog.js?v=20261213b" defer></script>
 <script src="core.js?v=20261212b" defer></script>
-<script src="data.js?v=20261214b" defer></script>
+<script src="data.js?v=20261217b" defer></script>
 <script src="charts.js?v=20261212b" defer></script>
 <script src="widgets.js?v=20261212b" defer></script>
 <script src="overview.js?v=20261122a" defer></script>
@@ -380,8 +396,9 @@
 <script src="explore.js?v=20261122a" defer></script>
 <script src="unpaid.js?v=20261214b" defer></script>
 <script src="new-function-tabs.js?v=20261214a" defer></script>
-<script src="admin.js?v=20261214d" defer></script>
-<script src="funds.js?v=20261122a" defer></script>
+<script src="admin.js?v=20261217b" defer></script>
+<script src="completed.js?v=20261217b" defer></script>
+<script src="funds.js?v=20261217b" defer></script>
 <script src="invitation-text.js?v=20261216g" defer></script>
 <script src="invitation-pages.js?v=20261216n" defer></script>
 <script src="invitation-cover.js?v=20261216a" defer></script>

@@ -19,7 +19,7 @@ function printCellText(cell) {
   return code && code !== "+91" && text ? `${code} ${text}` : text;
 }
 
-const printRow = (tr) => [...tr.children].filter((c) => !c.classList.contains("ic-del")).map(printCellText);
+const printRow = (tr) => [...tr.children].filter((c) => !c.classList.contains("ic-del") && !c.hidden).map(printCellText);   // a hidden cell (income.js: a hidden column) has no title, so no column
 const printRows = (selector) => [...document.querySelectorAll(selector)].map(printRow);
 
 // `numeric[i]` is true for a column of numbers: its title and every cell (even a "-") are right-aligned together.

@@ -57,6 +57,9 @@ function openNotePopup(button) {
   noteButtonEl = button;
   notePop.querySelector(".note-pop-title").textContent = tr.querySelector(".f-name").value;
   noteText.value = tr.querySelector(".f-paid").value;
+  const locked = functionLocked();   // function-lock.js: a locked function's note can be read, not changed
+  noteText.readOnly = locked;
+  notePop.classList.toggle("view-only", locked);
   notePop.classList.remove("hidden");
   placeNotePopup();
   noteText.focus();
@@ -72,6 +75,7 @@ function closeNotePopup() {
 }
 
 function saveNote() {
+  if (functionLocked()) { closeNotePopup(); return; }
   const tr = noteRow();
   const note = noteText.value.trim();
   if (tr && note !== noteSaved()) {
