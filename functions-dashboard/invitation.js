@@ -113,6 +113,7 @@ function invFitPage() {
   document.documentElement.style.setProperty("--inv-zoom", String(invFit * invZoomLevel));
   $("inv-zoom-out").disabled = $("inv-zoom-fit").disabled = invZoomLevel < 1.001;
   $("inv-zoom-in").disabled = invZoomLevel > invMaxLevel() - 0.001;
+  $("inv-overlay").classList.toggle("zoomed", invZoomLevel > 1.001);   // zoomed in: the mouse can drag the page around (below), shown as a hand
 }
 // Zoom to `level`, keeping the spot at (px, py) (in the box's own window; default its middle) where it is on the screen.
 function invSetZoom(level, px, py) {
@@ -259,8 +260,23 @@ let invWheelLockUntil = 0, invWheelLastAt = 0;
 // Is there more of the page to scroll to in this direction? (Normally not: the page is fitted to the window.)
 const invCanScrollFurther = (box, down) =>
   box.scrollHeight > box.clientHeight + 2 && (down ? box.scrollTop + box.clientHeight < box.scrollHeight - 2 : box.scrollTop > 2);
+// Trackpad pinch (two fingers apart = zoom in, together = zoom out): Chrome and Firefox send it as a wheel event with ctrlKey set
+// (so does Ctrl + mouse wheel); Safari sends gesture events instead (below). The spot under the fingers stays under them.
+// A mouse wheel notch reports about 100 (a pinch about 1 to 20): each event counts for at most 40, so one notch is one step of about 1.5 times.
+const invWheelZoom = (e) => {
+  const box = $("inv-sheets"), r = box.getBoundingClientRect(), dy = Math.max(-40, Math.min(40, e.deltaY * (e.deltaMode === 1 ? 16 : 1)));
+  invSetZoom(Math.min(Math.max(invZoomLevel * Math.exp(-dy * 0.01), 1), invMaxLevel()), e.clientX - r.left, e.clientY - r.top);
+};
+let invGestureStart = 1;
+$("inv-sheets").addEventListener("gesturestart", (e) => { e.preventDefault(); invGestureStart = invZoomLevel; });
+$("inv-sheets").addEventListener("gesturechange", (e) => {
+  e.preventDefault();
+  const r = $("inv-sheets").getBoundingClientRect();
+  invSetZoom(Math.min(Math.max(invGestureStart * e.scale, 1), invMaxLevel()), (e.clientX ?? r.width / 2 + r.left) - r.left, (e.clientY ?? r.height / 2 + r.top) - r.top);
+});
 $("inv-sheets").addEventListener("wheel", (e) => {
   e.preventDefault();   // stops the page behind the overlay moving
+  if (e.ctrlKey) { invWheelZoom(e); return; }   // a pinch never flips a page
   const now = performance.now();
   const burstOver = now - invWheelLastAt > 180;
   invWheelLastAt = now;
@@ -272,6 +288,26 @@ $("inv-sheets").addEventListener("wheel", (e) => {
   showInvitationPage(invPageNo + (dy > 0 ? 1 : -1));
   if (invPageNo !== before) invWheelLockUntil = now + 350;
 }, { passive: false });
+// Mouse drag: while zoomed in (and not editing) the page is held with the mouse and moved like a map: the pointer is a hand (open, closed
+// while dragging; invitation.css). Mouse only: a finger already scrolls the box itself. The drag stops if the button is let go anywhere.
+let invPan = null;
+$("inv-sheets").addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "mouse" || e.button !== 0 || invEditing || invZoomLevel < 1.001) return;
+  const box = $("inv-sheets");
+  invPan = { x: e.clientX, y: e.clientY, left: box.scrollLeft, top: box.scrollTop };
+  box.setPointerCapture(e.pointerId);
+  box.classList.add("panning");
+  e.preventDefault();   // no text selection while dragging
+});
+$("inv-sheets").addEventListener("pointermove", (e) => {
+  if (!invPan) return;
+  const box = $("inv-sheets");
+  box.scrollLeft = invPan.left - (e.clientX - invPan.x);
+  box.scrollTop = invPan.top - (e.clientY - invPan.y);
+});
+const invEndPan = () => { invPan = null; $("inv-sheets").classList.remove("panning"); };
+$("inv-sheets").addEventListener("pointerup", invEndPan);
+$("inv-sheets").addEventListener("pointercancel", invEndPan);
 // Touch: on a phone, swipe up = next page, swipe down = previous page (the touch twin of the wheel above). Only a clear, long,
 // mostly vertical swipe with one finger counts (so pinch-zoom, taps and horizontal drags are left alone), and not while text is
 // selected. Like the wheel, a page too big for the window scrolls first: a swipe that started with more to scroll that way does not flip.
