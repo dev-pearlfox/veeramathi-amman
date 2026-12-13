@@ -94,6 +94,10 @@
 /* gold ornaments on the middle of the top and bottom edges: only the rich festive PDF shows them (invitation-festive.css) */
 .inv-mid { display: none; }
 
+/* zoomed in (invitation.js adds .zoomed; not while editing): the mouse can drag the page, so the pointer is a hand, closed while dragging */
+#inv-overlay.zoomed:not(.editing) .inv-scroll { cursor: grab; user-select: none; }
+#inv-overlay.zoomed:not(.editing) .inv-scroll.panning { cursor: grabbing; }
+
 /* the page number, sitting on the bottom edge of the frame */
 .inv-badge {
   position: absolute; left: 50%; bottom: -0.2in; transform: translateX(-50%); box-sizing: border-box; min-width: 0.62in; height: 0.32in;
@@ -109,6 +113,8 @@
   box-sizing: border-box; border: 0.02in solid #000; background: #fff;
   box-shadow: 0.045in 0.045in 0 #000; text-align: center; font-size: 15pt; font-weight: 800; line-height: 1.3;
 }
+/* a narrower title box (page 10): it sits between the two top corner flowers instead of running under them */
+.inv-title-compact .inv-title { font-size: 14pt; line-height: 1.15; padding: 0.04in 1.35em; }
 .inv-blk + .inv-blk { margin-top: 0.2in; }
 
 /* ---------- the tables ---------- */
@@ -119,20 +125,39 @@
 .inv-tight th:last-child, .inv-tight td.amt { padding: 0 0.025in; }
 .inv-t.inv-tight td.amt { text-align: center; }   /* amounts (and the total) sit in the middle of the தொகை column */
 .inv-t th { height: 0.44in; font-size: 9pt; font-weight: 600; white-space: normal; text-align: center; color: #000; background: none; text-transform: none; letter-spacing: 0; }
-.inv-t td.n, .inv-t td.r { text-align: center; }
+.inv-t td.n, .inv-t td.r { text-align: center; font-weight: 500; }   /* the S.No. and the receipt number are not bold; the name column is */
+.inv-t td .inv-ttl { font-weight: 500; }   /* "திரு." before a name: plain, the initial and the name stay bold */
 .inv-t td.amt { text-align: right; font-weight: 800; }
 .inv-t td small { font-size: 0.68em; font-weight: 600; }
 .inv-t tr.inv-gap td { height: 0.149in; padding: 0; border-left: 0; border-right: 0; }   /* the blank line between two family tables (INV.tableGap) */
 .inv-total td { height: 0.3in; text-align: center; font-size: 11pt; }
 .inv-total td.amt { font-size: 10pt; }   /* so a total like 1,74,455 fits the narrow amount column */
 .inv-total td.amt { text-align: right; }
+/* A table in a rounded box (the expenses): the box has the outer line, so the table's own outer lines go. */
+.inv-round { border: 0.03in solid #000; border-radius: 0.08in; overflow: hidden; }   /* the box's line is bold; the lines inside stay thin */
+.inv-round .inv-t tr:first-child td { border-top: 0; }
+.inv-round .inv-t tr:last-child td { border-bottom: 0; }
+.inv-round .inv-t td:first-child { border-left: 0; }
+.inv-round .inv-t td:last-child { border-right: 0; }
+.inv-round .inv-total td:not(.amt) { text-align: right; font-weight: 800; padding-right: 0.12in; }   /* the expenses' மொத்த செலவுகள் label: bold, at the right next to the amount */
+/* The folded hands at the bottom corners of the expenses page: 0.24in in from the frame, 0.07in above it (the body is inset 0.2in from the frame). */
+.inv-namaste { position: absolute; left: 0.04in; bottom: -0.13in; height: 1.2in; width: auto; pointer-events: none; user-select: none; }
+.inv-namaste-r { left: auto; right: 0.04in; }
 
 /* page 3: names and amounts without gridlines */
 /* Page 10, gifts in kind: a boxed two-column table whose rows grow with their text (the others are fixed-height). */
-.inv-gifts { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; line-height: 1.2; }
+.inv-gifts { width: 100%; height: 100%; border-collapse: collapse;   /* fills the page down to the bottom flowers: the rows share the spare height (it only grows if the rows need more) */ table-layout: fixed; font-size: 8.5pt; line-height: 1.2; }
+/* the rounded box: it draws the outer line and clips the corners; the table's own outer lines are taken off (as in .inv-round) */
+.inv-gifts-box { margin-top: 0.04in; height: 8.6in; border: 1px solid #000; border-radius: 0.08in; overflow: hidden; box-sizing: border-box; }
+.inv-gifts-box .inv-gifts { margin: 0; }   /* the general table rule adds a top margin, which would leave a gap between the box's line and the column lines */
+.inv-gifts tr:first-child td { border-top: 0; }
+.inv-gifts tr:last-child td { border-bottom: 0; }
+.inv-gifts td:first-child { border-left: 0; }
+.inv-gifts td:last-child { border-right: 0; }
 .inv-gifts td { padding: 0.03in 0.06in; border: 1px solid #000; vertical-align: middle; overflow-wrap: anywhere; }
 .inv-gifts td.item { font-weight: 500; }
-.inv-gifts td.who { font-weight: 800; }
+.inv-gifts td.who { font-weight: 500; }   /* the plain words; the donor's initial and name are <b> (INV_TEXT.gifts, *name*) */
+.inv-gifts td.who b { font-weight: 800; }
 .inv-plain td { border: 0; padding: 0 0.1in; font-weight: 700; }
 .inv-plain td.name { text-align: left; }
 .inv-plain td small, .inv-center small { font-size: 0.78em; font-weight: 600; }
@@ -140,11 +165,12 @@
 .inv-center p { margin: 0.03in 0; }
 /* The rule opens the request section (heading and points). Where that section starts is set by the totals table above it (the .inv-sum + .inv-sum margins), which ends 0.03in above the rule; the free space is kept above the totals table. */
 .inv-rule { border: 0; border-top: 0.015in solid #000; margin: 0 0 0.16in; }   /* the bottom margin is the gap between the rule and the request heading */
-.inv-total-line { display: flex; justify-content: space-between; margin: 0.1in 0 0.1in 0.25in; width: 82%; font-size: 11pt; font-weight: 800; }
-.inv-total-line span { margin-left: 2in; }
-.inv-appeal { text-align: center; font-size: 9.5pt; font-weight: 800; line-height: 1.3; }
-.inv-appeal p { margin: 0.01in 0; }
-.inv-signoff { margin: 0.08in 0 0.03in; text-align: center; font-size: 10pt; font-weight: 800; text-decoration: underline; }
+.inv-total-line { display: flex; justify-content: space-between; margin: 0.1in 0 0.45in; padding: 0 0.1in; font-size: 11pt; font-weight: 800; }   /* as wide as the list above, same side padding as its cells, so the total sits right under the amounts */
+.inv-total-line span { margin: 0 0.2in 0 auto; }   /* the label is right-aligned, ending just before the value */
+.inv-total-line b { width: 0.75in; text-align: right; }   /* the amount column's width (0.95in less its two paddings) */
+.inv-appeal { text-align: center; font-size: 12pt; font-weight: 800; line-height: 1.38; }   /* big, as on the printed page (eight lines, 25px apart) */
+.inv-appeal p { margin: 0; }
+.inv-signoff { margin: 0.14in 0 0.03in; text-align: center; font-size: 15pt; font-weight: 800; text-decoration: underline; }
 /* Compact: as wide as its text, like the proof. style.css gives every table width 100% / min-width 480px and every td a bottom line, so both are reset here. */
 .inv-contacts { width: auto; min-width: 0; margin: 0 auto; border-collapse: collapse; font-size: 10pt; font-weight: 800; }
 .inv-contacts td { padding: 0.01in 0.12in; border-bottom: 0; }
@@ -175,7 +201,7 @@
 .inv-credit { position: absolute; right: 0.545in; bottom: 0.55in; margin: 0; font-size: 7pt; font-weight: 600; }   /* the printer's line, below the frame */
 
 /* page 11: the closing note */
-.inv-note { margin-top: 0.15in; text-align: center; font-size: 13pt; font-weight: 800; line-height: 1.55; padding: 0 0.3in; }
+.inv-note { margin-top: 0.6in; text-align: center; font-size: 16pt; font-weight: 800; line-height: 1.9; padding: 0 0.3in; }   /* the printed page's big closing note: its second line is 634px wide, and the lines are 40px apart */
 .inv-note p { margin: 0; }
 
 
@@ -241,7 +267,7 @@ body.inv-sharing .inv-page[data-page="1"] .inv-frame { left: 0.7252in; right: 0.
 .inv-verse p { margin: 0; font-size: 11.1pt; font-weight: 800; line-height: 0.309in; }
 
 /* ---------- letter (page 2) ---------- */
-.inv-greet { margin: 0 0 0.04in 0.75in; font-size: 11pt; font-weight: 600; }
+.inv-greet { margin: 0.08in 0 0.04in 0.75in;   /* 0.08in down, clear of the thin line above it */  font-size: 11pt; font-weight: 600; }
 .inv-letter p { margin: 0; text-align: center; font-size: 10pt; font-weight: 600; line-height: 1.38; }
 .inv-letter b { font-weight: 800; }
 .inv-signoff-block { margin-top: 0.1in; }
@@ -254,15 +280,15 @@ body.inv-sharing .inv-page[data-page="1"] .inv-frame { left: 0.7252in; right: 0.
 .inv-people small { font-size: 8pt; }
 .inv-headtax { margin: 0.1in 0 0.05in; border-top: 0.015in solid #000; border-bottom: 0.015in solid #000; padding: 0.05in 0; text-align: center; font-size: 22pt; font-weight: 800; line-height: 1.3; }
 .inv-headtax-text p { font-size: 10.5pt; line-height: 1.35; }
-.inv-program-title { margin-top: 0.12in; text-align: center; }
+.inv-program-title { margin-top: 0.1in; text-align: center; }
 .inv-program-title span { display: inline-block; padding: 0.03in 0.3in; border: 0.02in solid #000; border-radius: 0.07in; font-size: 12pt; font-weight: 800; }
-.inv-program-date { margin: 0.08in 0 0.06in; border-top: 0.015in solid #000; padding-top: 0.06in; text-align: center; font-size: 14pt; font-weight: 800; }
+.inv-program-date { margin: 0.05in 0 0.04in; border-top: 0.015in solid #000; padding-top: 0.05in; text-align: center; font-size: 14pt; font-weight: 800; }
 .inv-program { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.inv-program td { border: 1px solid #000; padding: 0.03in 0.08in; font-size: 10pt; font-weight: 600; line-height: 1.3; vertical-align: middle; }
+.inv-program td { border: 1px solid #000; padding: 0.02in 0.08in; font-size: 10pt; font-weight: 600; line-height: 1.3; vertical-align: middle; }
 .inv-program td.when { width: 2.1in; font-size: 9.5pt; }
 .inv-program b { font-weight: 800; font-size: 11pt; }
 .inv-program small { font-size: 8.5pt; font-weight: 700; }
-.inv-program-note { margin: 0; border: 1px solid #000; border-top: 0; padding: 0.04in 0; text-align: center; font-size: 10pt; font-weight: 600; }
+.inv-program-note { margin: 0; border: 1px solid #000; border-top: 0; padding: 0.03in 0; text-align: center; font-size: 10pt; font-weight: 600; }
 
 @media print {
   body.inv-printing #inv-overlay, #inv-overlay.open { display: block; position: static; background: none; }

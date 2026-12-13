@@ -68,5 +68,5 @@ function invLetterPage(no, f) {   // page 2
     <div class="inv-program-title"><span>${INV_TEXT.programTitle}</span></div>
     <p class="inv-program-date">${fest.date}</p>
     <table class="inv-program"><tbody>${program}</tbody></table>
-    <p class="inv-program-note">${INV_TEXT.programNote}</p>`, { ornate: "top" });   // like the printed letter: corners at the top only
+    <p class="inv-program-note">${INV_TEXT.programNote}</p>`, { ornate: true });   // the four corners, joined by thin lines
 }

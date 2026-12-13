@@ -19,7 +19,6 @@ const INV = {
   tableGap: 0.16,  // the blank line between two family tables inside one list (invTable: the inv-gap row)
   rowBorder: 0.011,// a row's 1px border
   minRows: 3,      // a table is not started on a page that has room for fewer rows than this
-  noteH: 1.7,      // the closing note under the expense list
   donorRowH: 0.18, // a donor / fund row. At 0.20 the 2026 data (132 donors) needed 4 donor pages and so 3 blank pages to fill the folded sheets; at 0.18 they fit the designer's 3 (45 rows a page) and the booklet is 12 pages
   pageW: 9, pageH: 12,
 };
@@ -35,6 +34,12 @@ const invAmount = (n) => (Number(n) > 0 ? invRupee(n) : "-");   // an amount cel
 const invByAmountDesc = (a, b) => b.amount - a.amount || (a.name || "").localeCompare(b.name || "");
 // Donors: the same amount keeps the receipt order, as in the 2026 final proof (numeric, so 99 comes before 100).
 const invByAmountThenReceipt = (a, b) => b.amount - a.amount || String(a.receipt).localeCompare(String(b.receipt), undefined, { numeric: true });
+
+// The donors in the proof's own order (INV_TEXT.donorOrder: receipt numbers); a donor that is not in the list comes after them, by amount.
+function invByProofOrder(order) {
+  const at = new Map(order.map((receipt, i) => [String(receipt), i]));
+  return (a, b) => (at.get(String(a.receipt)) ?? Infinity) - (at.get(String(b.receipt)) ?? Infinity) || invByAmountThenReceipt(a, b);   // Infinity - Infinity is NaN, so "both unlisted" falls through to the amount order
+}
 
 // ---------- the data, as table rows ----------
 
@@ -55,7 +60,9 @@ function invPayerRows(f) {
   return { rows, gaps };
 }
 
-const invNameCell = (p) => `${escapeHtml(p.name || p.name_en || "")}${p.place ? ` <small>${escapeHtml(p.place)}</small>` : ""}`;
+// A leading "திரு." / "திருமதி." is printed in the normal weight; only the initial and the name are bold (invitation.css .inv-ttl). Takes text that is already escaped.
+const invTitled = (html) => html.replace(/^(திருமதி\.|திரு\.)/, '<span class="inv-ttl">$1</span>');
+const invNameCell = (p) => `${invTitled(escapeHtml(p.name || p.name_en || ""))}${p.place ? ` <small>${escapeHtml(p.place)}</small>` : ""}`;
 
 function invIncomeRows(f, kind, order = invByAmountDesc) {
   return incomeEntries
@@ -65,7 +72,8 @@ function invIncomeRows(f, kind, order = invByAmountDesc) {
 }
 
 function invDonorRows(f) {
-  return invIncomeRows(f, "donation", invByAmountThenReceipt).map((r, i) => [i + 1, escapeHtml(r.receipt), escapeHtml(r.name), money(r.amount)]);
+  const order = INV_TEXT.donorOrder[f.year];
+  return invIncomeRows(f, "donation", order ? invByProofOrder(order) : invByAmountThenReceipt).map((r, i) => [i + 1, escapeHtml(r.receipt), invTitled(escapeHtml(r.name)), money(r.amount)]);
 }
 
 function invExpenseRows(f) {
@@ -87,10 +95,38 @@ function invGroupLen(sec, from) {
   return end - from;
 }
 
+// A list with sec.pageRows: exactly that many rows on each page (the first on the page the previous list ended on), no height check.
+function invFlowFixed(sec, pages) {
+  const page = () => pages[pages.length - 1];
+  let i = 0;
+  for (let k = 0; i < sec.rows.length; k++) {
+    if (k > 0) pages.push({ frags: [], used: 0 });
+    const end = Math.min(sec.rows.length, i + (sec.pageRows[k] ?? sec.rows.length));
+    page().frags.push({ sec, start: i, end, last: end >= sec.rows.length });
+    i = end;
+  }
+}
+
+// How much a forced page's rows must grow or shrink (a factor on the list's row height) so the page's tables fill the page body exactly.
+// Bounded: a nearly empty page does not get huge rows.
+function invFitRows(page) {
+  const forced = page.frags.filter((f) => f.sec.pageRows);
+  if (!forced.length) return;
+  let fixed = 0, rows = 0;
+  page.frags.forEach((f, n) => {
+    const gaps = [...(f.sec.gaps ?? [])].filter((g) => g > f.start && g < f.end).length;
+    fixed += (n ? INV.gap : 0) + INV.titleH + (f.sec.head ? INV.headH : 0) + gaps * INV.tableGap + (f.last && f.sec.total ? INV.totalH : 0);
+    rows += (f.end - f.start) * f.sec.rh;   // a row's CSS height already includes its border (collapsed borders)
+  });
+  const scale = Math.min(1.4, Math.max(0.5, (INV.bodyH - fixed) / rows));
+  forced.forEach((f) => (f.scale = scale));
+}
+
 function invFlow(sections) {
   const pages = [{ frags: [], used: 0 }];
   const page = () => pages[pages.length - 1];
   sections.filter((s) => s.rows.length).forEach((sec) => {
+    if (sec.pageRows) return invFlowFixed(sec, pages);
     const rowH = sec.rh + INV.rowBorder;
     const headH = INV.titleH + (sec.head ? INV.headH : 0);
     let i = 0;
@@ -113,6 +149,7 @@ function invFlow(sections) {
       if (!last) pages.push({ frags: [], used: 0 });
     }
   });
+  pages.forEach(invFitRows);
   return pages.filter((p) => p.frags.length);
 }
 
@@ -133,7 +170,7 @@ function invPage(no, inner, { ornate = false, credit = "", padding = false } = {
 
 const invTitle = (text, wrapClass = "") => `<div class="inv-title-wrap ${wrapClass}"><h2 class="inv-title">${text}</h2></div>`;
 
-function invTable(sec, from, to, withTotal, blanks = 0) {
+function invTable(sec, from, to, withTotal, scale = 1) {
   const cols = `<colgroup>${sec.cols.map((w) => `<col style="width:${w}in">`).join("")}</colgroup>`;
   const head = sec.head ? `<thead><tr>${sec.head.map((h) => `<th>${h}</th>`).join("")}</tr></thead>` : "";
   const row = (cells) => `<tr>${cells.map((c, i) => `<td class="${sec.cls[i]}">${c}</td>`).join("")}</tr>`;
@@ -142,12 +179,14 @@ function invTable(sec, from, to, withTotal, blanks = 0) {
   const gap = `<tr class="inv-gap"><td colspan="${sec.cols.length}"></td></tr>`;
   const body = sec.rows.slice(from, to).map((r, i) => (sec.gaps?.has(from + i) && i > 0 ? gap : "") + row(r)).join("");
   const total = withTotal && sec.total ? `<tr class="inv-total"><td colspan="${sec.cols.length - 1}">${sec.total.label}</td><td class="amt">${sec.total.amount}</td></tr>` : "";
-  const blank = row(sec.cls.map(() => "&nbsp;")).repeat(blanks);
-  return `<table class="inv-t${sec.head ? " inv-tight" : ""}" style="--rh:${sec.rh}in;--fs:${sec.fs}pt">${cols}${head}<tbody>${body}${total}${blank}</tbody></table>`;
+  return `<table class="inv-t${sec.head ? " inv-tight" : ""}" style="--rh:${+(sec.rh * scale).toFixed(4)}in;--fs:${+(sec.fs * Math.min(1.2, Math.max(1, scale))).toFixed(2)}pt">${cols}${head}<tbody>${body}${total}</tbody></table>`;
 }
 
-const invBlock = (frag, blanks = 0) =>
-  `<div class="inv-blk">${invTitle(frag.sec.title)}${invTable(frag.sec, frag.start, frag.end, frag.last, blanks)}</div>`;
+// A table with `rounded` sits in a box with four round corners (the box draws the outer line, the table only the lines inside).
+const invBlock = (frag) => {
+  const table = invTable(frag.sec, frag.start, frag.end, frag.last, frag.scale);
+  return `<div class="inv-blk">${invTitle(frag.sec.title)}${frag.sec.rounded ? `<div class="inv-round">${table}</div>` : table}</div>`;
+};
 
 // ---------- the tables of the lists ----------
 
@@ -163,20 +202,20 @@ function invPayerSection(f) {
   const { rows, gaps } = invPayerRows(f);
   const sum = rows.reduce((t, r) => t + parseMoney(r[3]), 0);
   return { title: `${invYearText(f)} ${invFestivalShort(f)} தலைக்கட்டு வரி செலுத்தியவர்கள்`, head: ["வ.<br>எண்", "இரசீது<br>எண்", "பெயர்", "தொகை"],
-    cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: 0.26, fs: 10.5, rows, gaps, total: { label: "மொத்தம்", amount: money(sum) } };
+    cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: 0.24, fs: 10.5, rows, gaps, pageRows: INV_TEXT.pageRows[f.year]?.payers, total: { label: "மொத்தம்", amount: money(sum) } };
 }
 
 function invDonorSection(f) {
   const rows = invDonorRows(f);
   const sum = rows.reduce((t, r) => t + parseMoney(r[3]), 0);
   return { title: `${invYearText(f)} ${invFestivalShort(f)} நன்கொடை வழங்கியவர்கள்`, head: ["வ.<br>எண்", "இரசீது<br>எண்", "பெயர்", "தொகை"],
-    cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: INV.donorRowH, fs: 9, rows, total: { label: "மொத்தம்", amount: money(sum) } };
+    cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: INV.donorRowH, fs: 9, rows, pageRows: INV_TEXT.pageRows[f.year]?.donors, total: { label: "மொத்தம்", amount: money(sum) } };
 }
 
 // One fund collection of the function (funds.js): its donors, in a table with the fund's own title. buildInvitation flows each fund on
 // its own, so every fund starts on a fresh page. Money in a fund is not in the function's வரவு, but it is printed here.
 function invFundSection(f, fund) {
-  const rows = invIncomeRows(f, fundKindKey(fund.id)).map((r, i) => [i + 1, escapeHtml(r.receipt), escapeHtml(r.name), money(r.amount)]);
+  const rows = invIncomeRows(f, fundKindKey(fund.id)).map((r, i) => [i + 1, escapeHtml(r.receipt), invTitled(escapeHtml(r.name)), money(r.amount)]);
   const sum = rows.reduce((t, r) => t + parseMoney(r[3]), 0);
   return { title: `${invYearText(f)} ${escapeHtml(f.name)} - ${escapeHtml(fund.title)} நன்கொடை வழங்கியவர்கள்`, head: ["வ.<br>எண்", "இரசீது<br>எண்", "பெயர்", "தொகை"],
     cols: invListCols(sum), cls: ["n", "r", "name", "amt"], rh: INV.donorRowH, fs: 9, rows, total: { label: "மொத்தம்", amount: money(sum) } };
@@ -186,7 +225,7 @@ function invExpenseSection(f) {
   const expenses = invExpenseRows(f);
   const sum = expenses.reduce((t, r) => t + r[1], 0);
   const rows = expenses.map(([name, amount]) => [name, invRupee(amount)]);
-  return { title: `${invYearText(f)} ${escapeHtml(f.name)} செலவினங்கள்`, head: null, cols: [6.3, 1.0], cls: ["name", "amt"], rh: 0.2, fs: 9.5, rows,   // the amount column fits "₹ 2,00,260" in the total row
+  return { title: `${invYearText(f)} ${escapeHtml(f.name)} செலவினங்கள்`, rounded: true, head: null, cols: [6.3, 1.0], cls: ["name", "amt"], rh: 0.2, fs: 9.5, rows,   // the amount column fits "₹ 2,00,260" in the total row
     total: { label: "மொத்த செலவுகள்", amount: invRupee(sum) } };
 }
 
@@ -211,11 +250,11 @@ function invDonorsPage(no, f) {   // page 3
 // Page 10: gifts in kind. Nothing in the database for it: the rows come from INV_TEXT.gifts for the year (typed in from the
 // printed booklet), and a year with none prints a blank table to type into (the pages can be edited in the preview).
 function invGiftsPage(no, f) {
-  const title = `${invYearText(f)} ${escapeHtml(f.name)}விற்கு அன்பளிப்பு வழங்கியவர்கள்`;
-  const cell = (text) => escapeHtml(text).replace(/\n/g, "<br>") || "&nbsp;";
+  const title = `${invYearText(f)} ${escapeHtml(f.name)}விற்கு<br>அன்பளிப்பு வழங்கியவர்கள்`;   // two lines: a compact box
+  const cell = (text) => escapeHtml(text).replace(/\*([^*]+)\*/g, "<b>$1</b>").replace(/\n/g, "<br>") || "&nbsp;";   // *name* = bold
   const gifts = INV_TEXT.gifts[f.year] ?? Array(22).fill(["", ""]);
   const rows = gifts.map(([item, who]) => `<tr><td class="item">${cell(item)}</td><td class="who">${cell(who)}</td></tr>`).join("");
-  return invPage(no, `${invTitle(title)}<table class="inv-gifts"><colgroup><col style="width:2.3in"><col></colgroup><tbody>${rows}</tbody></table>`);
+  return invPage(no, `${invTitle(title, "inv-title-compact")}<div class="inv-gifts-box"><table class="inv-gifts"><colgroup><col style="width:2.3in"><col></colgroup><tbody>${rows}</tbody></table></div>`, { ornate: true });   // compact title: it must stay clear of the four corner flowers
 }
 
 function invSummaryPage(no, f) {   // page 12
@@ -301,13 +340,10 @@ function buildInvitation(f) {
   if (!expensePages.length) expensePages = [{ frags: [{ sec: expenseSec, start: 0, end: 0, last: true }], used: INV.titleH + INV.totalH }];   // no lines yet: still an (empty) page
   expensePages.forEach((p, i, all) => {
     blocks.push((no) => {
-      const last = i === all.length - 1;
-      const frag = p.frags[0];
-      // The last expense page is filled up with empty ruled rows, then the closing note, like the printed page.
-      const room = INV.bodyH - p.used - (last ? INV.noteH : 0);
-      const blanks = Math.max(0, Math.floor(room / (frag.sec.rh + INV.rowBorder)));
-      const note = last ? `<div class="inv-note"><p>${INV_TEXT.annadhanamCall(f.year)}</p></div>` : "";
-      return invPage(no, `${invBlock(frag, blanks)}${note}`);
+      // The table stops at its total row; the closing note follows right under it on the last expense page.
+      const note = i === all.length - 1 ? `<div class="inv-note"><p>${INV_TEXT.annadhanamCall(f.year)}</p></div>` : "";
+      const hands = i === all.length - 1 ? `<img class="inv-namaste" src="invitation/namaste.png" alt=""><img class="inv-namaste inv-namaste-r" src="invitation/namaste.png" alt="">` : "";   // folded hands at both bottom corners, as in the proof
+      return invPage(no, `${invBlock(p.frags[0])}${note}${hands}`);
     });
   });
   blocks.push((no) => invSummaryPage(no, f));
