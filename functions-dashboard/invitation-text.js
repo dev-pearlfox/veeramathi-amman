@@ -100,7 +100,7 @@ const INV_TEXT = {
   },
 
   // The designer's credit under page 12, outside the frame: this text, then the PearlFox logo picture (invitation-pages.js).
-  designerCredit: "Designed By",
+  creditLabel: "Powered By",
 
   // Page 12: the requests to devotees (numbered 1, 2, 3, as in the Final proof).
   requestsTitle: "பக்தர்களுக்கு அன்பான வேண்டுகோள் :",
