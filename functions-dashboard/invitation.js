@@ -33,21 +33,23 @@ function invEnsureBuilt() {
   const f = invPickedFunction();
   const { sheets, pageCount } = buildInvitation(f);
   $("inv-sheets").innerHTML = sheets;
+  $("inv-sheets").querySelectorAll(".inv-page").forEach((page) => page.style.setProperty("--o", page.dataset.page));   // page view: follow each other by page number
   $("inv-bar-title").textContent = `Invitation: ${invFunctionLabel(f)} (${pageCount} pages)`;
   invBuiltFor = invFunctionId;
   invTextFitted = false;
   showInvitationPage(1);
 }
 
-// The preview shows one page (or one sheet) at a time. Everything stays in the page (just hidden), so edits survive moving
-// around and the print still gets the whole booklet. In page view the units are the pages in page number order; in sheet view
-// they are the sheets in the printer's order (12|1, 2|11, 10|3, ...), like the pages of the proof PDF.
+// The preview is one column of all the pages (or sheets) that scrolls smoothly, like a PDF in Chrome. Edits survive moving around and
+// the print still gets the whole booklet. In page view the units are the pages in page number order; in sheet view they are the
+// sheets in the printer's order (12|1, 2|11, 10|3, ...), like the pages of the proof PDF. "Current" is the unit nearest the middle
+// of the window: the counter, Prev / Next and the green edit outline follow it as you scroll.
 const invPagesOf = (unit) => (unit.matches(".inv-page") ? [unit] : [...unit.querySelectorAll(".inv-page")]);
 const invUnits = () => invSheetView
   ? [...document.querySelectorAll("#inv-sheets .inv-sheet-wrap")]
   : [...document.querySelectorAll("#inv-sheets .inv-page")].sort((a, b) => Number(a.dataset.page) - Number(b.dataset.page));
 
-function showInvitationPage(n) {
+function invMarkCurrent(n) {
   const units = invUnits();
   invPageNo = Math.min(Math.max(1, n), units.length);
   document.querySelectorAll("#inv-sheets .current").forEach((el) => el.classList.remove("current"));
@@ -58,8 +60,37 @@ function showInvitationPage(n) {
     : `Page ${invPageNo} of ${units.length}`;
   $("inv-prev").disabled = invPageNo === 1;
   $("inv-next").disabled = invPageNo === units.length;
-  $("inv-sheets").scrollTop = $("inv-sheets").scrollLeft = 0;
 }
+
+// Scroll to the top of page / sheet n (smoothly when asked, e.g. the Next button; at once otherwise).
+let invGliding = false, invGlideTimer = 0;   // while a smooth scroll runs, the counter already shows the target and ignores the passing pages
+function showInvitationPage(n, smooth = false) {
+  invMarkCurrent(n);
+  const box = $("inv-sheets"), unit = invUnits()[invPageNo - 1];
+  const top = unit.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 14;
+  if (smooth) {
+    invGliding = true;
+    clearTimeout(invGlideTimer);
+    invGlideTimer = setTimeout(() => { invGliding = false; }, 900);   // a safety net: "scrollend" below normally ends it first
+  }
+  box.scrollTo({ top, left: 0, behavior: smooth ? "smooth" : "instant" });
+}
+
+// The unit nearest the middle of the window is the current one.
+function invSyncCurrent() {
+  if (invGliding) return;
+  const box = $("inv-sheets"), r = box.getBoundingClientRect(), middle = r.top + r.height / 2;
+  const distance = (u) => { const b = u.getBoundingClientRect(); return b.top <= middle && b.bottom >= middle ? 0 : Math.min(Math.abs(b.top - middle), Math.abs(b.bottom - middle)); };
+  const units = invUnits(), nearest = units.reduce((best, u, i) => (distance(u) < distance(units[best]) ? i : best), 0);
+  if (nearest + 1 !== invPageNo) invMarkCurrent(nearest + 1);
+}
+let invSyncQueued = false;
+$("inv-sheets").addEventListener("scroll", () => {
+  if (invSyncQueued) return;
+  invSyncQueued = true;
+  requestAnimationFrame(() => { invSyncQueued = false; invSyncCurrent(); });
+}, { passive: true });
+$("inv-sheets").addEventListener("scrollend", () => { invGliding = false; invSyncCurrent(); });
 
 // Switch between sheets and pages, staying on the page that was showing.
 function setInvitationSheetView(on) {
@@ -68,8 +99,8 @@ function setInvitationSheetView(on) {
   invSheetView = on;
   $("inv-overlay").classList.toggle("sheet-view", on);
   $("inv-view-toggle").textContent = on ? "Show pages" : "Show sheets";
-  showInvitationPage(invUnits().findIndex((u) => invPagesOf(u).some((p) => p.dataset.page === pageNo)) + 1);
   invFitPage();
+  showInvitationPage(invUnits().findIndex((u) => invPagesOf(u).some((p) => p.dataset.page === pageNo)) + 1);
 }
 
 // Each title box belongs on one row, and so does each name in a list. Text too long for its box gets a smaller font, just
@@ -107,12 +138,13 @@ const INV_SHEET_VIEW_MIN_WIDTH = 900;   // px: a narrower window opens the previ
 let invZoomLevel = 1, invFit = 1;
 const invMaxLevel = () => Math.max(1, Math.min(INV_ZOOM_STEPS[INV_ZOOM_STEPS.length - 1], Math.max(invFit, 2) / invFit));
 function invFitPage() {
-  const box = $("inv-sheets");
+  const box = $("inv-sheets"), place = box.scrollHeight ? box.scrollTop / box.scrollHeight : 0;   // the pages change size: stay at the same place in the column
   invFit = Math.max(0.2, Math.min(1, (box.clientWidth - 24) / (INV.pageW * (invSheetView ? 2 : 1) * 96), (box.clientHeight - 28) / (INV.pageH * 96)));
   invZoomLevel = Math.min(Math.max(invZoomLevel, 1), invMaxLevel());
   document.documentElement.style.setProperty("--inv-zoom", String(invFit * invZoomLevel));
   $("inv-zoom-out").disabled = $("inv-zoom-fit").disabled = invZoomLevel < 1.001;
   $("inv-zoom-in").disabled = invZoomLevel > invMaxLevel() - 0.001;
+  box.scrollTop = place * box.scrollHeight;
   $("inv-overlay").classList.toggle("zoomed", invZoomLevel > 1.001);   // zoomed in: the mouse can drag the page around (below), shown as a hand
 }
 // Zoom to `level`, keeping the spot at (px, py) (in the box's own window; default its middle) where it is on the screen.
@@ -126,11 +158,30 @@ function invSetZoom(level, px, py) {
   box.scrollLeft = fx * box.scrollWidth - px;
   box.scrollTop = fy * box.scrollHeight - py;
 }
+// The buttons and the mouse wheel zoom smoothly: they set a target and the size glides there, a quarter of the remaining way each
+// frame (so it starts fast and settles gently), keeping the same spot under the pointer. A new target in mid-glide just moves the goal.
+// Fingers (a two-finger pinch) must follow the fingers exactly, so they call invSetZoom directly and cancel any glide.
+let invZoomGlide = null;   // { target, px, py } while gliding
+const invClampZoom = (level) => Math.min(Math.max(level, 1), invMaxLevel());
+function invZoomTo(level, px, py) {
+  const running = invZoomGlide !== null;
+  invZoomGlide = { target: invClampZoom(level), px, py };
+  if (running) return;
+  const step = () => {
+    const glide = invZoomGlide;
+    if (!glide) return;   // cancelled by a pinch
+    if (Math.abs(glide.target / invZoomLevel - 1) < 0.002) { invZoomGlide = null; invSetZoom(glide.target, glide.px, glide.py); return; }
+    invSetZoom(invZoomLevel * (glide.target / invZoomLevel) ** 0.25, glide.px, glide.py);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const invZoomGoal = () => invZoomGlide?.target ?? invZoomLevel;   // where a glide in progress is heading, so quick clicks add up
 function invZoomBy(direction) {
-  const next = direction > 0
-    ? INV_ZOOM_STEPS.find((s) => s > invZoomLevel + 0.001) ?? invMaxLevel()
-    : [...INV_ZOOM_STEPS].reverse().find((s) => s < invZoomLevel - 0.001) ?? 1;
-  invSetZoom(next);
+  const from = invZoomGoal();
+  invZoomTo(direction > 0
+    ? INV_ZOOM_STEPS.find((s) => s > from + 0.001) ?? invMaxLevel()
+    : [...INV_ZOOM_STEPS].reverse().find((s) => s < from - 0.001) ?? 1);
 }
 
 async function openInvitationPreview() {
@@ -138,8 +189,10 @@ async function openInvitationPreview() {
   $("inv-overlay").classList.add("open");
   document.body.classList.add("inv-open");
   invZoomLevel = 1;
+  invZoomGlide = null;
   if (!invViewChosen) setInvitationSheetView($("inv-overlay").clientWidth >= INV_SHEET_VIEW_MIN_WIDTH);   // a sheet is two pages wide: only on a wide window
   setInvitationEditing(false);   // always opens as view-only
+  showInvitationPage(invPageNo);
   $("inv-bar-close").focus();
   await invFitText();
 }
@@ -182,7 +235,7 @@ function closeInvitationPreview() {
 // Two ways to print, chosen in the Print chooser:
 //  - "booklet": the sheets for the printer (two pages per 18 x 12 in sheet, in the printer's order), as usual;
 //  - "share":   a PDF for WhatsApp: the pages one by one, in page order, 9 x 12 in each, with the Amman photo in colour;
-//  - "festive": the same WhatsApp PDF in full colour (maroon and gold, invitation-festive.css). The chooser calls it "Color";
+//  - "festive": the same WhatsApp PDF in full colour (maroon and gold, invitation-festive.css), with a colour woman instead of the line drawing on page 11. The chooser calls it "Color";
 //  - "trend":   the colour PDF with the golden temple-pillar frame on the cover (body.inv-trend, invitation-festive.css). The chooser calls it "Rich Festive".
 //    (The code names are older than the chooser names: the owner swapped the labels on 15 Dec.)
 //    The booklet's sheets are in printing order, so the pages are copied (edits included) in page order into #inv-share,
@@ -198,6 +251,9 @@ async function printInvitation(mode) {
   const bodyClasses = ["inv-printing", ...(share ? ["inv-sharing"] : []), ...(festive ? ["inv-festive"] : []), ...(trend ? ["inv-trend"] : [])];
   if (share) {
     $("inv-share").replaceChildren(...invPagesInOrder());   // no folding padding pages, so no empty pages and no gap in the numbers
+    if (festive) {   // only the two colour prints show the colour woman at the bottom corners; the booklet and the plain WhatsApp PDF keep the line drawing
+      for (const img of $("inv-share").querySelectorAll("img[data-photo]")) { img.src = img.dataset.photo; img.classList.add("inv-namaste-photo"); }
+    }
   }
   document.body.classList.add(...bodyClasses);
   await document.fonts.ready;
@@ -244,49 +300,33 @@ $("inv-choose").addEventListener("click", (e) => { if (e.target === $("inv-choos
 $("inv-bar-close").addEventListener("click", closeInvitationPreview);
 $("inv-zoom-out").addEventListener("click", () => invZoomBy(-1));
 $("inv-zoom-in").addEventListener("click", () => invZoomBy(1));
-$("inv-zoom-fit").addEventListener("click", () => { invZoomLevel = 1; invFitPage(); });
-$("inv-prev").addEventListener("click", () => showInvitationPage(invPageNo - 1));
-$("inv-next").addEventListener("click", () => showInvitationPage(invPageNo + 1));
+$("inv-zoom-fit").addEventListener("click", () => invZoomTo(1));
+$("inv-prev").addEventListener("click", () => showInvitationPage(invPageNo - 1, true));
+$("inv-next").addEventListener("click", () => showInvitationPage(invPageNo + 1, true));
 document.addEventListener("keydown", (e) => {
   if (!$("inv-overlay").classList.contains("open")) return;
   if (e.key === "Escape") { if (invChooseOpen()) closePrintChooser(); else if (!invEditing) closeInvitationPreview(); }   // while editing, only Save / Cancel leave
-  else if (!invChooseOpen() && !e.target.closest(".inv-page") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) showInvitationPage(invPageNo + (e.key === "ArrowRight" ? 1 : -1));   // not while typing in a page
+  else if (!invChooseOpen() && !e.target.closest(".inv-page") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) showInvitationPage(invPageNo + (e.key === "ArrowRight" ? 1 : -1), true);   // not while typing in a page
 });
-// Mouse wheel / trackpad scroll moves one page at a time. The page is fitted to the window, so there is normally nothing to
-// scroll inside it; if the window is so small that it does scroll, the wheel scrolls it first and flips the page only at
-// the edge. A trackpad fires a burst of events for one swipe, so after a flip further events are ignored until the burst
-// has died down (no wheel event for 180 ms) and at least 350 ms have passed.
-let invWheelLockUntil = 0, invWheelLastAt = 0;
-// Is there more of the page to scroll to in this direction? (Normally not: the page is fitted to the window.)
-const invCanScrollFurther = (box, down) =>
-  box.scrollHeight > box.clientHeight + 2 && (down ? box.scrollTop + box.clientHeight < box.scrollHeight - 2 : box.scrollTop > 2);
 // Trackpad pinch (two fingers apart = zoom in, together = zoom out): Chrome and Firefox send it as a wheel event with ctrlKey set
 // (so does Ctrl + mouse wheel); Safari sends gesture events instead (below). The spot under the fingers stays under them.
 // A mouse wheel notch reports about 100 (a pinch about 1 to 20): each event counts for at most 40, so one notch is one step of about 1.5 times.
 const invWheelZoom = (e) => {
   const box = $("inv-sheets"), r = box.getBoundingClientRect(), dy = Math.max(-40, Math.min(40, e.deltaY * (e.deltaMode === 1 ? 16 : 1)));
-  invSetZoom(Math.min(Math.max(invZoomLevel * Math.exp(-dy * 0.01), 1), invMaxLevel()), e.clientX - r.left, e.clientY - r.top);
+  invZoomTo(invZoomGoal() * Math.exp(-dy * 0.01), e.clientX - r.left, e.clientY - r.top);
 };
 let invGestureStart = 1;
-$("inv-sheets").addEventListener("gesturestart", (e) => { e.preventDefault(); invGestureStart = invZoomLevel; });
+$("inv-sheets").addEventListener("gesturestart", (e) => { e.preventDefault(); invZoomGlide = null; invGestureStart = invZoomLevel; });
 $("inv-sheets").addEventListener("gesturechange", (e) => {
   e.preventDefault();
   const r = $("inv-sheets").getBoundingClientRect();
   invSetZoom(Math.min(Math.max(invGestureStart * e.scale, 1), invMaxLevel()), (e.clientX ?? r.width / 2 + r.left) - r.left, (e.clientY ?? r.height / 2 + r.top) - r.top);
 });
+// A plain wheel or trackpad scroll is left to the browser (smooth, one page flows into the next); only a pinch (ctrlKey) is ours.
 $("inv-sheets").addEventListener("wheel", (e) => {
-  e.preventDefault();   // stops the page behind the overlay moving
-  if (e.ctrlKey) { invWheelZoom(e); return; }   // a pinch never flips a page
-  const now = performance.now();
-  const burstOver = now - invWheelLastAt > 180;
-  invWheelLastAt = now;
-  if (now < invWheelLockUntil && !burstOver) return;
-  const box = $("inv-sheets"), dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
-  if (Math.abs(dy) < 4) return;
-  if (invCanScrollFurther(box, dy > 0)) { box.scrollTop += dy; return; }
-  const before = invPageNo;
-  showInvitationPage(invPageNo + (dy > 0 ? 1 : -1));
-  if (invPageNo !== before) invWheelLockUntil = now + 350;
+  if (!e.ctrlKey) return;
+  e.preventDefault();   // stops the browser's own page zoom
+  invWheelZoom(e);
 }, { passive: false });
 // Mouse drag: while zoomed in (and not editing) the page is held with the mouse and moved like a map: the pointer is a hand (open, closed
 // while dragging; invitation.css). Mouse only: a finger already scrolls the box itself. The drag stops if the button is let go anywhere.
@@ -308,12 +348,8 @@ $("inv-sheets").addEventListener("pointermove", (e) => {
 const invEndPan = () => { invPan = null; $("inv-sheets").classList.remove("panning"); };
 $("inv-sheets").addEventListener("pointerup", invEndPan);
 $("inv-sheets").addEventListener("pointercancel", invEndPan);
-// Touch: on a phone, swipe up = next page, swipe down = previous page (the touch twin of the wheel above). Only a clear, long,
-// mostly vertical swipe with one finger counts (so pinch-zoom, taps and horizontal drags are left alone), and not while text is
-// selected. Like the wheel, a page too big for the window scrolls first: a swipe that started with more to scroll that way does not flip.
-let invTouch = null;
 // Pinch: two fingers zoom the page like any phone (touch-action in invitation.css hands those touches to this code instead of
-// the browser's own page zoom). The spot between the fingers stays under them. A pinch never counts as a page-flipping swipe.
+// the browser's own page zoom). The spot between the fingers stays under them.
 let invPinch = null;
 const invFingers = (e) => {
   const [a, b] = e.touches, r = $("inv-sheets").getBoundingClientRect();
@@ -322,24 +358,9 @@ const invFingers = (e) => {
 $("inv-sheets").addEventListener("touchmove", (e) => {
   if (e.touches.length !== 2) { invPinch = null; return; }
   const f = invFingers(e);
-  if (!invPinch) { invPinch = { gap: f.gap, level: invZoomLevel }; return; }
+  if (!invPinch) { invZoomGlide = null; invPinch = { gap: f.gap, level: invZoomLevel }; return; }
   e.preventDefault();
   invSetZoom(Math.min(Math.max(invPinch.level * (f.gap / invPinch.gap), 1), invMaxLevel()), f.x, f.y);
 }, { passive: false });
-$("inv-sheets").addEventListener("touchstart", (e) => {
-  const box = $("inv-sheets"), t = e.touches[0];
-  invPinch = null;
-  invTouch = e.touches.length === 1 && window.getSelection().isCollapsed
-    ? { x: t.clientX, y: t.clientY, canDown: invCanScrollFurther(box, true), canUp: invCanScrollFurther(box, false) }
-    : null;
-}, { passive: true });
-$("inv-sheets").addEventListener("touchend", (e) => {
-  const start = invTouch;
-  invTouch = null;
-  if (!start || e.touches.length) return;
-  const t = e.changedTouches[0], dx = t.clientX - start.x, dy = start.y - t.clientY;   // dy > 0: the finger moved up
-  if (Math.abs(dy) < 60 || Math.abs(dy) < 1.5 * Math.abs(dx)) return;
-  if (dy > 0 ? start.canDown : start.canUp) return;
-  showInvitationPage(invPageNo + (dy > 0 ? 1 : -1));
-}, { passive: true });
+$("inv-sheets").addEventListener("touchstart", () => { invPinch = null; }, { passive: true });
 window.addEventListener("resize", () => { if ($("inv-overlay").classList.contains("open")) invFitPage(); });

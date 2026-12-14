@@ -42,19 +42,22 @@
 #inv-overlay.editing .inv-page.current, #inv-overlay.editing .inv-sheet-wrap.current { outline: 3px solid rgba(16, 185, 129, 0.6); }   /* the page is live */
 .inv-nav { display: flex; align-items: center; gap: 8px; }
 #inv-page-pos { min-width: 7.5em; text-align: center; font-weight: 600; }
-.inv-scroll { flex: 1; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; /* one finger scrolls; two fingers are the pinch in invitation.js, not the browser's page zoom */ padding: 14px 12px; display: flex; align-items: flex-start; }   /* the page centres itself with auto margins (below); justify-content: center would clip its left side when zoomed */
+.inv-scroll { flex: 1; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; /* one finger scrolls; two fingers are the pinch in invitation.js, not the browser's page zoom */ padding: 14px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }   /* the page centres itself with auto margins (below); justify-content: center would clip its left side when zoomed */
 
-/* on screen only the current page shows; the sheet wrappers are layout-less (they matter only for printing) */
+/* On screen every page (or sheet) is in one column that scrolls smoothly, like the pages of a PDF in Chrome; invitation.js keeps the
+   page counter in step with what is on screen. The sheet wrappers are layout-less in page view (they matter only for printing). */
 @media screen {
   .inv-sheet-wrap, .inv-sheet { display: contents; }
-  .inv-page { display: none; zoom: var(--inv-zoom, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-  .inv-page.current { display: block; margin: 0 auto; }   /* auto margins: centred when smaller than the box, scrollable from the left edge when bigger */
-  .inv-measuring .inv-page { display: block; }   /* every page laid out for a moment, so the titles can be measured (invFitText) */
+  .inv-page { display: block; flex: none; margin: 0 auto; zoom: var(--inv-zoom, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }   /* auto margins: centred when smaller than the box, scrollable from the left edge when bigger */
+  /* page view: the pages are in the printer's sheet order in the markup, but follow each other by page number (--o is set by invitation.js) */
+  #inv-overlay:not(.sheet-view) .inv-page { order: var(--o, 0); }
+  /* A page off screen is not laid out or painted (its size is fixed, so nothing moves): zooming then only redraws what you can see, which keeps it smooth. */
+  .inv-page { content-visibility: auto; }
+  .inv-measuring .inv-page { content-visibility: visible; }   /* the measuring passes (titles that must fit, the Word download) need every page laid out */
   /* sheet view: the whole 18 x 12 in sheet, two pages side by side like a page of the printer's proof; a dashed line marks the fold */
-  .sheet-view .inv-sheet-wrap { display: none; }
-  .sheet-view .inv-sheet-wrap.current, .sheet-view .inv-measuring .inv-sheet-wrap { display: block; margin: 0 auto; zoom: var(--inv-zoom, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+  .sheet-view .inv-sheet-wrap { display: block; flex: none; margin: 0 auto; zoom: var(--inv-zoom, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
   .sheet-view .inv-sheet { display: flex; width: 18in; height: 12in; }
-  .sheet-view .inv-page { display: block; zoom: 1; box-shadow: none; margin: 0; }
+  .sheet-view .inv-page { zoom: 1; box-shadow: none; margin: 0; }
   .sheet-view .inv-page + .inv-page { border-left: 1px dashed #bbb; }
 }
 
@@ -118,43 +121,64 @@
 .inv-blk + .inv-blk { margin-top: 0.2in; }
 
 /* ---------- the tables ---------- */
+/* ONE standard for the lines of every table, in every print: a bold black outline with four round corners, thin lines inside. Only the colour of the
+   thin lines changes with the print (black; the colour prints set --inv-in-c in invitation-festive.css). Change a thickness or colour here, nowhere else. */
+:root { --inv-out: 0.03in; --inv-out-c: #000; --inv-in: 1px; --inv-in-c: #000; --inv-rad: 0.08in; --inv-first: 0.045in; }
+/* A collapsed table cannot be rounded, so these tables are 'separate' with no gaps: every cell draws the thin line at its right and bottom, and the cells on the
+   edges draw the outline instead. A blank gap row (inv-gap, the lists) ends one table and starts the next, so each family table is its own rounded box. */
+:is(.inv-t, .inv-gifts, .inv-sum, .inv-program):not(.inv-plain) {   /* (.inv-plain: the page 3 list has no lines at all) */
+  border-collapse: separate; border-spacing: 0;
+  :is(th, td) { box-sizing: border-box; border: 0 solid var(--inv-in-c); border-width: 0 var(--inv-in) var(--inv-in) 0; }
+  tr > :first-child { border-left: var(--inv-out) solid var(--inv-out-c); }
+  tr > :last-child { border-right: var(--inv-out) solid var(--inv-out-c); }
+  /* the top: the header row, or the first row when there is none, or the first row under a gap */
+  > thead > tr > *, &:not(:has(> thead)) > tbody > tr:first-child > *, tr.inv-gap + tr > * { border-top: var(--inv-out) solid var(--inv-out-c); }
+  > tbody > tr:last-child > *, tr:has(+ tr.inv-gap) > * { border-bottom: var(--inv-out) solid var(--inv-out-c); }
+  /* the four round corners */
+  > thead > tr > :first-child, &:not(:has(> thead)) > tbody > tr:first-child > :first-child, tr.inv-gap + tr > :first-child { border-top-left-radius: var(--inv-rad); }
+  > thead > tr > :last-child, &:not(:has(> thead)) > tbody > tr:first-child > :last-child, tr.inv-gap + tr > :last-child { border-top-right-radius: var(--inv-rad); }
+  > tbody > tr:last-child > :first-child, tr:has(+ tr.inv-gap) > :first-child { border-bottom-left-radius: var(--inv-rad); }
+  > tbody > tr:last-child > :last-child, tr:has(+ tr.inv-gap) > :last-child { border-bottom-right-radius: var(--inv-rad); }
+  /* a table with no header row: its first row is a little taller, with air above the text, so the text does not sit on the thick top outline */
+  &:not(:has(> thead)) > tbody > tr:first-child > *, tr.inv-gap + tr > * { padding-top: var(--inv-first); height: calc(var(--rh) + var(--inv-first)); }
+  /* the two exceptions (they come last so they win): the blank gap row has no lines; the programme table's last row has only a thin line under it, because
+     the note below it (.inv-program-note) is the real bottom of that table */
+  tr.inv-gap > * { border: 0; }
+  &.inv-program > tbody > tr:last-child > * { border-bottom: var(--inv-in) solid var(--inv-in-c); border-radius: 0; }
+}
 .inv-t { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--fs, 10pt); font-weight: 800; }
-.inv-t th, .inv-t td { height: var(--rh); padding: 0 0.07in; border: 1px solid #000; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.1; }
+.inv-t th, .inv-t td { height: var(--rh); padding: 0 0.07in; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.1; }
 /* lists with a header row: the number, receipt and amount columns are only as wide as their headers, so they get less side padding */
 .inv-tight th, .inv-tight td:not(.name) { padding: 0 0.04in; }
 .inv-tight th:last-child, .inv-tight td.amt { padding: 0 0.025in; }
 .inv-t.inv-tight td.amt { text-align: center; }   /* amounts (and the total) sit in the middle of the தொகை column */
-.inv-t th { height: 0.44in; font-size: 9pt; font-weight: 600; white-space: normal; text-align: center; color: #000; background: none; text-transform: none; letter-spacing: 0; }
+.inv-t th { height: 0.44in; font-size: 9pt; font-weight: 600; white-space: normal; overflow: visible; text-overflow: clip; text-align: center; color: #000; background: none; text-transform: none; letter-spacing: 0; }
 .inv-t td.n, .inv-t td.r { text-align: center; font-weight: 500; }   /* the S.No. and the receipt number are not bold; the name column is */
 .inv-t td .inv-ttl { font-weight: 500; }   /* "திரு." before a name: plain, the initial and the name stay bold */
 .inv-t td.amt { text-align: right; font-weight: 800; }
 .inv-t td small { font-size: 0.68em; font-weight: 600; }
-.inv-t tr.inv-gap td { height: 0.149in; padding: 0; border-left: 0; border-right: 0; }   /* the blank line between two family tables (INV.tableGap) */
+.inv-t tr.inv-gap td { height: calc(0.149in - var(--inv-first)); padding: 0; }   /* the blank line between two family tables (INV.tableGap): no lines (above), it ends one rounded table and starts the next; it is --inv-first shorter because the next table's first row is that much taller (the same total height as before, so no page grows) */
 .inv-total td { height: 0.3in; text-align: center; font-size: 11pt; }
+/* The expenses table (page 11) alone: every row but the first (it has --inv-first) and the total has a little air above its text. */
+.inv-expenses { --inv-air: 0.02in; --inv-above: 0.055in; }   /* --inv-air: how much taller the row is; --inv-above: the space above the text (so the text sits low in the row: more above, less below) */
+.inv-expenses tbody > tr:not(:first-child):not(.inv-total) > td { padding-top: var(--inv-above); height: calc(var(--rh) + var(--inv-air)); }
+.inv-total td:not(.amt) { text-align: right; font-weight: 800; padding-right: 0.12in; }   /* every total row (lists, expenses): the label மொத்தம் is bold and sits at the right, next to its amount */
 .inv-total td.amt { font-size: 10pt; }   /* so a total like 1,74,455 fits the narrow amount column */
 .inv-total td.amt { text-align: right; }
-/* A table in a rounded box (the expenses): the box has the outer line, so the table's own outer lines go. */
-.inv-round { border: 0.03in solid #000; border-radius: 0.08in; overflow: hidden; }   /* the box's line is bold; the lines inside stay thin */
-.inv-round .inv-t tr:first-child td { border-top: 0; }
-.inv-round .inv-t tr:last-child td { border-bottom: 0; }
-.inv-round .inv-t td:first-child { border-left: 0; }
-.inv-round .inv-t td:last-child { border-right: 0; }
-.inv-round .inv-total td:not(.amt) { text-align: right; font-weight: 800; padding-right: 0.12in; }   /* the expenses' மொத்த செலவுகள் label: bold, at the right next to the amount */
 /* The folded hands at the bottom corners of the expenses page: 0.24in in from the frame, 0.07in above it (the body is inset 0.2in from the frame). */
 .inv-namaste { position: absolute; left: 0.04in; bottom: -0.13in; height: 1.2in; width: auto; pointer-events: none; user-select: none; }
 .inv-namaste-r { left: auto; right: 0.04in; }
+/* The two colour prints (Color, Rich Festive) show a colour picture of a woman instead (invitation.js swaps the src): a bit bigger and further in. */
+.inv-namaste-photo { left: 0.3in; height: 1.5in; }
+.inv-namaste-photo.inv-namaste-r { left: auto; right: 0.3in; }
 
 /* page 3: names and amounts without gridlines */
 /* Page 10, gifts in kind: a boxed two-column table whose rows grow with their text (the others are fixed-height). */
 .inv-gifts { width: 100%; height: 100%; border-collapse: collapse;   /* fills the page down to the bottom flowers: the rows share the spare height (it only grows if the rows need more) */ table-layout: fixed; font-size: 8.5pt; line-height: 1.2; }
-/* the rounded box: it draws the outer line and clips the corners; the table's own outer lines are taken off (as in .inv-round) */
-.inv-gifts-box { margin-top: 0.04in; height: 8.6in; border: 1px solid #000; border-radius: 0.08in; overflow: hidden; box-sizing: border-box; }
-.inv-gifts-box .inv-gifts { margin: 0; }   /* the general table rule adds a top margin, which would leave a gap between the box's line and the column lines */
-.inv-gifts tr:first-child td { border-top: 0; }
-.inv-gifts tr:last-child td { border-bottom: 0; }
-.inv-gifts td:first-child { border-left: 0; }
-.inv-gifts td:last-child { border-right: 0; }
-.inv-gifts td { padding: 0.03in 0.06in; border: 1px solid #000; vertical-align: middle; overflow-wrap: anywhere; }
+/* the box only gives the table its height */
+.inv-gifts-box { margin-top: 0.04in; height: 8.6in; box-sizing: border-box; }
+.inv-gifts-box .inv-gifts { margin: 0; }   /* the general table rule adds a top margin, which would leave a gap above the table */
+.inv-gifts td { padding: 0.03in 0.06in; vertical-align: middle; overflow-wrap: anywhere; }
 .inv-gifts td.item { font-weight: 500; }
 .inv-gifts td.who { font-weight: 500; }   /* the plain words; the donor's initial and name are <b> (INV_TEXT.gifts, *name*) */
 .inv-gifts td.who b { font-weight: 800; }
@@ -178,10 +202,8 @@
 
 /* page 12: the summary */
 /* Rounded corners: a collapsed table cannot be rounded, so the table is 'separate' with no gaps; the table owns the outer border and the cells draw only the lines between them (right and bottom, none on the last column and row). overflow:hidden rounds the corner cells' backgrounds too. */
-.inv-sum { width: 100%; margin-bottom: 0.08in; border-collapse: separate; border-spacing: 0; border: 2px solid #000; border-radius: 0.08in; overflow: hidden; table-layout: fixed; }
-.inv-sum td { padding: 0.02in 0.1in; border: solid #000; border-width: 0 1px 1px 0; font-size: 10.5pt; font-weight: 800; line-height: 1.3; }
-.inv-sum td:last-child { border-right-width: 0; }
-.inv-sum tr:last-child td { border-bottom-width: 0; }
+.inv-sum { width: 100%; margin-bottom: 0.08in; table-layout: fixed; }
+.inv-sum td { padding: 0.02in 0.1in; font-size: 10.5pt; font-weight: 800; line-height: 1.3; }
 .inv-sum td.amt { text-align: right; font-size: 12pt; }
 /* Every label in the three tables is regular weight; the amounts stay bold, and so does each total row's label (tr.ctr, below, which is more specific). 500 is the lightest weight loaded in index.html. */
 .inv-sum td.name { font-weight: 500; }
@@ -198,10 +220,11 @@
 /* The title and the table sit together at the bottom of the page, just above the frame's lower line (.inv-body is the positioned box). */
 .inv-contacts-block { position: absolute; left: 0; right: 0; bottom: 0.1in; }
 .inv-contacts-title { margin: 0 0 0.04in; text-align: center; font-size: 12pt; font-weight: 800; text-decoration: underline; }
-.inv-credit { position: absolute; right: 0.545in; bottom: 0.55in; margin: 0; font-size: 7pt; font-weight: 600; }   /* the printer's line, below the frame */
+.inv-credit { position: absolute; right: 0.545in; bottom: 0.44in; margin: 0; display: flex; align-items: center; gap: 0.07in; font-size: 8pt; font-weight: 600; padding: 0.07in 0.22in; background: #000; color: #fff; border-radius: 999px; border: 0.015in solid #c8961e; box-shadow: 0 0.02in 0.05in rgba(0, 0, 0, 0.4); }   /* the designer's line, below the frame: the words, then the PearlFox name, in a black box (so the pale "Pearl" half stands out) */
+.inv-credit-mark { height: 0.24in; width: auto; }   /* the PearlFox name only, with its own dark outline (the fox is cropped away) */
 
 /* page 11: the closing note */
-.inv-note { margin-top: 0.6in; text-align: center; font-size: 16pt; font-weight: 800; line-height: 1.9; padding: 0 0.3in; }   /* the printed page's big closing note: its second line is 634px wide, and the lines are 40px apart */
+.inv-note { margin-top: 0.24in; text-align: center; font-size: 16pt; font-weight: 800; line-height: 1.9; padding: 0 0.3in; }   /* the printed page's big closing note (0.24in under the expenses table, whose rows have a little air; it was 0.6in, and with the air the note met the two women): its second line is 634px wide, and the lines are 40px apart */
 .inv-note p { margin: 0; }
 
 
@@ -283,12 +306,13 @@ body.inv-sharing .inv-page[data-page="1"] .inv-frame { left: 0.7252in; right: 0.
 .inv-program-title { margin-top: 0.1in; text-align: center; }
 .inv-program-title span { display: inline-block; padding: 0.03in 0.3in; border: 0.02in solid #000; border-radius: 0.07in; font-size: 12pt; font-weight: 800; }
 .inv-program-date { margin: 0.05in 0 0.04in; border-top: 0.015in solid #000; padding-top: 0.05in; text-align: center; font-size: 14pt; font-weight: 800; }
-.inv-program { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.inv-program td { border: 1px solid #000; padding: 0.02in 0.08in; font-size: 10pt; font-weight: 600; line-height: 1.3; vertical-align: middle; }
+.inv-program { width: 100%; table-layout: fixed; }
+.inv-program td { padding: 0.02in 0.08in; font-size: 10pt; font-weight: 600; line-height: 1.3; vertical-align: middle; }
 .inv-program td.when { width: 2.1in; font-size: 9.5pt; }
 .inv-program b { font-weight: 800; font-size: 11pt; }
 .inv-program small { font-size: 8.5pt; font-weight: 700; }
-.inv-program-note { margin: 0; border: 1px solid #000; border-top: 0; padding: 0.03in 0; text-align: center; font-size: 10pt; font-weight: 600; }
+/* the note is the programme table's last row: it has the bottom of the outline and the two bottom corners */
+.inv-program-note { margin: 0; box-sizing: border-box; border: var(--inv-out) solid var(--inv-out-c); border-top: 0; border-radius: 0 0 var(--inv-rad) var(--inv-rad); padding: 0.03in 0; text-align: center; font-size: 10pt; font-weight: 600; }
 
 @media print {
   body.inv-printing #inv-overlay, #inv-overlay.open { display: block; position: static; background: none; }

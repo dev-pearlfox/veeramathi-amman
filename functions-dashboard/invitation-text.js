@@ -99,8 +99,8 @@ const INV_TEXT = {
     2026: { iyer: 65000, cleaners: 26000, abhishekam: 45740 },   // Iyer salary + bonus, cleaners' salary + bonus, abhishekam items + upkeep + garlands + annadhanam
   },
 
-  // The printer's credit under page 12, outside the frame.
-  designerCredit: "டிசைன்வேல்டு ஆப்செட், தாதகாப்பட்டி, செல்: 99438 19431",
+  // The designer's credit under page 12, outside the frame: this text, then the PearlFox logo picture (invitation-pages.js).
+  designerCredit: "Designed By",
 
   // Page 12: the requests to devotees (numbered 1, 2, 3, as in the Final proof).
   requestsTitle: "பக்தர்களுக்கு அன்பான வேண்டுகோள் :",

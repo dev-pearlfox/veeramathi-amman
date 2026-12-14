@@ -5,6 +5,7 @@
 @media print {
   body.inv-festive #inv-share .inv-page {
     --fz-maroon: #7a1020; --fz-deep: #4a0a14; --fz-gold: #c8961e; --fz-gold-light: #f6dfa0; --fz-cream: #fff3d6; --fz-line: #d9b66a;
+    --inv-in-c: var(--fz-line);   /* the thin lines inside every table (the outline and its thickness stay the standard, invitation.css) */
     background: radial-gradient(circle at 50% 18%, #fffdf5 0%, #fff6df 55%, #fbe9bd 100%);
     color: #3a0c12;
 
@@ -25,6 +26,7 @@
     &:not([data-page="1"]) .inv-mid-bottom { gap: 0.86in; }
     &:not([data-page="1"]) .inv-mid-bottom .inv-mid-center { display: none; }
     .inv-badge { background: var(--fz-maroon); color: #ffe9a8; border-color: var(--fz-gold); }
+    .inv-credit { bottom: 0.34in; background: linear-gradient(90deg, #6a0d1b, #a3162b 50%, #6a0d1b); color: #ffecb8; border: 0.02in solid var(--fz-gold); box-shadow: 0 0.04in 0 rgba(122, 16, 32, 0.3); }   /* the Color frame has a gold rim 0.03in outside it: the designer's box (the same maroon, gold edge and cream text as the page titles) sits a little lower, so it does not touch the rim (Rich Festive sets its own place below) */
 
     /* ornaments on the cover */
     .inv-toran { content: url(invitation/toran-maroon.png?v=20261214); }
@@ -48,7 +50,6 @@
 
     /* tables: maroon header, gold lines, soft stripes, a gold total row */
     .inv-t th { background: var(--fz-maroon); color: #ffecb8; }
-    .inv-t th, .inv-t td, .inv-gifts td, .inv-program td, .inv-sum, .inv-sum td, .inv-program-note { border-color: var(--fz-line); }
     .inv-t:not(.inv-plain) tbody tr:nth-child(even) td { background: rgba(246, 223, 160, 0.35); }
     .inv-t .inv-total td, .inv-sum tr:last-child td { background: var(--fz-gold-light); color: var(--fz-maroon); }
     .inv-gifts td.who, .inv-program b { color: var(--fz-maroon); }
@@ -70,5 +71,16 @@
       background: url(invitation/cover-frame.jpg?v=1) center / 100% 100% no-repeat; }
     .inv-frame::after, .inv-corner, .inv-mid { display: none; }
     .inv-peacock, .inv-toran { display: none; }   /* the owner removed the side peacocks and the garland: the frame picture has its own valance */
+  }
+
+  /* "Rich Festive" only: every page after the cover has the golden parchment frame picture (invitation/parchment-frame.jpg, from the owner's
+     "Elegant Golden Parchment Frame") as its whole background, instead of the black frame. The page's content stays where it is: the picture's
+     gold border and corner scrolls lie outside / beside it. The black frame, its inner line, the corners and the middle ornaments are hidden. */
+  body.inv-trend #inv-share .inv-page:not([data-page="1"]) {
+    background: #fdf0c4 url(invitation/parchment-frame.jpg?v=1) center / 100% 100% no-repeat;
+    .inv-frame { border-color: transparent; box-shadow: none; border-radius: 0; }
+    .inv-frame::before, .inv-frame::after, .inv-corner, .inv-mid { display: none; }
+    .inv-badge { bottom: -0.8in; }   /* the page number sits ON the picture's bottom gold line (0.271in above the page bottom, the badge is 0.32in tall) */
+    .inv-credit { left: 50%; right: auto; transform: translateX(-50%); bottom: 0.54in; }   /* the designer's line (page 12) sat in the bottom right corner, where the picture has a gold scroll: centred between the two scrolls, above the page number, instead */
   }
 }
