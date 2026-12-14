@@ -54,6 +54,7 @@ function renderAdmin() {
   renderInvitationCard();   // invitation.js
   renderFundAdmin();        // funds.js
   renderCompleted();        // completed.js
+  showLogHistory();         // log-history.js
   renderFunctionsList();
 }
 

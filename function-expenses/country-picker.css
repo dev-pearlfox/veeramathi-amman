@@ -31,5 +31,11 @@ body:not(.master-locked) .cc-btn:not(:disabled):hover, .cc-btn[aria-expanded="tr
 .cc-list li.active b { color: inherit; }
 .cc-none { margin: 8px; color: var(--muted); font-size: 0.9rem; }
 
-/* The second mobile number under the first, Members page only (members.js mobileCell). Starts under the digits: 46px button + 2px gap. */
-.mobile2-line { margin: 1px 0 0 48px; font-size: 0.78rem; line-height: 1.2; color: var(--muted); white-space: nowrap; }
+/* The 2nd mobile number under the first, Members page only (members.js mobile2Line). It starts at the left edge of the cell so the box is wide
+   enough for 10 digits. "table.sheet td input" (style.css) sets 48px high / right-aligned, so these rules name the table too to win. Font stays
+   16px (a smaller one makes iPhones zoom in on tap). Locked page: only a person who HAS a second number shows it; edit mode shows it on every
+   row so one can be added. */
+.mobile2-line { display: flex; align-items: center; gap: 4px; margin: 0; padding-left: 4px; }
+.mobile2-tag { font-size: 0.72rem; color: var(--muted); flex: none; }
+table.sheet td .mobile2-line .mobile2-input { flex: 1; min-width: 0; min-height: 0; height: 32px; padding: 2px 6px; text-align: left; }
+body.master-locked .mobile2-line:has(.mobile2-input:placeholder-shown) { display: none; }

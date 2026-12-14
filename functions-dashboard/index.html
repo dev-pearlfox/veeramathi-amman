@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" />
 <link rel="stylesheet" href="style.css?v=20261217c" />
+<link rel="stylesheet" href="log-history.css?v=20261218a" />
 <link rel="stylesheet" href="entrance.css?v=20261213a" />
 <link rel="stylesheet" href="invitation.css?v=20261216p" />
 <link rel="stylesheet" href="invitation-festive.css?v=20261215g" />
@@ -312,6 +313,24 @@
         </div>
       </div>
 
+      <!-- Log History (log-history.js): what was added, changed or deleted in the last 10 days. The rows come from supabase/migrate-log-history.sql. -->
+      <div class="card" id="log-card">
+        <h2>Log History</h2>
+        <p class="note">Every add, change and delete on the Members, Accounts and Admin pages. Kept for 10 days, newest first.</p>
+        <p class="note hidden" id="log-setup">Run supabase/migrate-log-history.sql in Supabase first. Until then the log is empty.</p>
+        <div class="log-controls" id="log-controls">
+          <div class="pills" id="log-type" role="group" aria-label="Show: added, changed or deleted"></div>
+          <div class="pills" id="log-page" role="group" aria-label="Show one page"></div>
+          <div class="log-tools">
+            <input type="search" id="log-search" placeholder="Search the log" aria-label="Search the log" autocomplete="off" />
+            <button type="button" class="secondary" id="log-refresh">Refresh</button>
+          </div>
+        </div>
+        <ul id="log-list" class="log-list"></ul>
+        <button type="button" class="secondary hidden" id="log-more">Show more</button>
+        <p class="status" id="log-status" role="status" aria-live="polite"></p>
+      </div>
+
       <!-- Password cards (admin.js fills them): last on the page, they are used rarely. -->
       <div class="two-col admin-grid" id="password-cards"></div>
     </section>
@@ -396,8 +415,9 @@
 <script src="explore.js?v=20261122a" defer></script>
 <script src="unpaid.js?v=20261214b" defer></script>
 <script src="new-function-tabs.js?v=20261214a" defer></script>
-<script src="admin.js?v=20261217b" defer></script>
+<script src="admin.js?v=20261218a" defer></script>
 <script src="completed.js?v=20261217b" defer></script>
+<script src="log-history.js?v=20261218a" defer></script>
 <script src="funds.js?v=20261217b" defer></script>
 <script src="invitation-text.js?v=20261216g" defer></script>
 <script src="invitation-pages.js?v=20261216n" defer></script>

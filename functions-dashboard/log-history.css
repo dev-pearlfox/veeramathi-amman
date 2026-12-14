@@ -1,0 +1,39 @@
+/* Admin > Log History card (log-history.js). Full width, under the two Admin columns. */
+#log-card { margin-top: 16px; }
+.log-controls { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.log-controls .pills { gap: 6px; }
+.log-controls .pill { min-height: 36px; padding: 6px 12px; font-size: 0.88rem; }
+.log-count { margin-left: 4px; font-size: 0.78rem; opacity: 0.8; }
+.log-tools { display: flex; gap: 8px; }
+.log-tools input { flex: 1; min-width: 0; }
+
+.log-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.log-day { position: sticky; top: 0; z-index: 1; padding: 8px 2px 6px; background: var(--surface); font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); }
+.log-empty { padding: 14px 2px; color: var(--muted); font-size: 0.9rem; }
+.log-item { display: grid; grid-template-columns: 76px 1fr auto; gap: 10px; align-items: start; padding: 10px 2px; border-bottom: 1px solid var(--border); }
+.log-badge { justify-self: start; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid transparent; }
+.log-added .log-badge { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+.log-changed .log-badge { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+.log-deleted .log-badge { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
+.log-main { min-width: 0; overflow-wrap: anywhere; }
+.log-meta { color: var(--muted); font-size: 0.8rem; }
+.log-time { text-align: right; font-size: 0.82rem; white-space: nowrap; }
+.log-time span { display: block; color: var(--muted); font-size: 0.72rem; }
+.log-diff { list-style: none; margin: 4px 0 0; padding: 0; font-size: 0.88rem; }
+.log-diff li { padding: 1px 0; }
+.log-col { font-weight: 700; margin-right: 4px; }
+.log-diff del { color: #9f1239; background: #fff1f2; text-decoration: line-through; padding: 0 3px; border-radius: 3px; }
+.log-diff ins { color: #065f46; background: #ecfdf5; text-decoration: none; padding: 0 3px; border-radius: 3px; }
+.log-values { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.log-chip b { color: var(--text); font-weight: 700; }
+.log-deleted .log-main strong { text-decoration: line-through; }
+#log-more { margin-top: 12px; }
+
+@media (max-width: 560px) {
+  .log-controls .pills { gap: 4px; }
+  .log-controls .pill { padding: 6px 9px; font-size: 0.84rem; }
+  .log-item { grid-template-columns: 1fr auto; row-gap: 2px; }
+  .log-badge { grid-column: 1; }
+  .log-main { grid-column: 1 / -1; grid-row: 2; }
+  .log-time { grid-column: 2; grid-row: 1; }
+}
