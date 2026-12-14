@@ -193,7 +193,7 @@ function setStatus(message, isError) {
 // is the single source of truth. Rendered rows just have to match whatever the
 // current master state is at render time; setCellsLocked syncs later toggles.
 // Column names for the cells' accessible labels (same words as the table header in members.html).
-const MEMBER_LABELS = { name: "பெயர்", name_en: "English Name", place: "Home Address", postal: "Postal Address", mobile: "Mobile Number", dob: "பிறந்த தேதி", avoid: "Avoid" };
+const MEMBER_LABELS = { name: "பெயர்", name_en: "English Name", place: "Home Address", postal: "Postal Address", mobile: "Mobile Number", mobile2: "2nd Mobile Number", dob: "பிறந்த தேதி", avoid: "Avoid" };
 
 function cell(p, field, value, extraAttrs, inputType = "text", before = "", after = "") {
   const locked = document.body.classList.contains("master-locked");
@@ -210,9 +210,14 @@ function cell(p, field, value, extraAttrs, inputType = "text", before = "", afte
 // the button reads +91 for it; another country's number is stored as "+<code><number>" and shown as its code and the rest.
 function mobileCell(p) {
   const { dial, national } = splitMobile(p.mobile);
-  // A second number (people.mobile2, 12 people) is only shown, in small grey under the first; it is not editable here and the column keeps its 170px.
-  const second = p.mobile2 ? `<div class="mobile2-line">2nd: ${escapeHtml(formatMobile(p.mobile2))}</div>` : "";
-  return cell(p, "mobile", groupNational(dial, national), 'inputmode="numeric"', "text", ccButtonHtml(dial, ariaLabelAttr("Country code", displayName(p))), second);
+  return cell(p, "mobile", groupNational(dial, national), 'inputmode="numeric"', "text", ccButtonHtml(dial, ariaLabelAttr("Country code", displayName(p))), mobile2Line(p));
+}
+
+// The 2nd mobile number (people.mobile2): a small box under the first number, saved like every other cell. While the page is locked it only shows for a
+// person who has one (style: country-picker.css); in edit mode every row has it so one can be added. No country button: 10 digits, or "+code..." typed.
+function mobile2Line(p) {
+  const locked = document.body.classList.contains("master-locked");
+  return `<div class="mobile2-line"><span class="mobile2-tag" aria-hidden="true">2nd</span><input type="text" class="cell-input mobile2-input${locked ? "" : " unlocked"}" data-field="mobile2" inputmode="numeric" placeholder="2nd mobile" ${ariaLabelAttr(MEMBER_LABELS.mobile2, displayName(p))} value="${escapeHtml(formatMobile(p.mobile2))}" ${locked ? "readonly" : ""} /></div>`;
 }
 
 // Puts a stored number into its cell: the code on the button, the rest in the box. A blank number leaves the button as the clerk set it.
@@ -454,12 +459,12 @@ function clearNewMemberPostal() {
 // Cells autosave the moment they lose focus, so "cancel" cannot just drop what is on screen: it writes the old values
 // back. editSnapshot is taken when the page is unlocked; members ADDED during the session are not in it, so they
 // are kept (their own "Added" save is already final).
-const EDITABLE_FIELDS = ["name", "name_en", "place", "address", "postal_address", "mobile", "dob", "avoid"];
+const EDITABLE_FIELDS = ["name", "name_en", "place", "address", "postal_address", "mobile", "mobile2", "dob", "avoid"];
 let editSnapshot = null;
 const pendingCommits = new Set();   // saves in flight (see commitCell), so cancel can wait for them
 
 function takeEditSnapshot() {
-  editSnapshot = new Map(allPeople.map((p) => [p.id, Object.fromEntries(EDITABLE_FIELDS.map((f) => [f, p[f]]))]));
+  editSnapshot = new Map(allPeople.map((p) => [p.id, Object.fromEntries(EDITABLE_FIELDS.map((f) => [f, p[f] ?? null]))]));
 }
 
 const sameValue = (field, a, b) => (field === "avoid" ? !!a === !!b : (a ?? "") === (b ?? ""));
@@ -714,6 +719,16 @@ async function commitCellNow(input) {
     }
   }
 
+  if (field === "mobile2") {
+    value = value.replace(/\s+/g, "");
+    const problem = value !== (person.mobile2 ?? "") ? mobileError(value) : null;   // an untouched old number is left alone, like the first one
+    if (problem) {
+      setStatus(`2nd number: ${problem}`, true);
+      input.value = formatMobile(person.mobile2);   // put the old number back
+      return;
+    }
+  }
+
   // Every member (தலைக்கட்டு or Others) needs the பெயர், the English Name, or both: only emptying the LAST name is refused.
   const nameWouldVanish = (field === "name" && !value && !person.name_en) || (field === "name_en" && !value && !person.name);
   if (nameWouldVanish) {
@@ -730,11 +745,13 @@ async function commitCellNow(input) {
     }
   }
 
-  if (field === "mobile") showMobile(input, value); else input.value = displayValue;
+  if (field === "mobile") showMobile(input, value);
+  else if (field === "mobile2") input.value = formatMobile(value);
+  else input.value = displayValue;
 
   // No change → no write. Every unlocked cell would otherwise "commit"
   // on every blur/click-away, even if the user never typed a thing.
-  const dbValue = value === "" && (field === "dob" || field === "name") ? null : value;   // an emptied date (or an Others member's emptied பெயர்) is NULL, not an empty string
+  const dbValue = value === "" && (field === "dob" || field === "name" || field === "mobile2") ? null : value;   // an emptied date (or an Others member's emptied பெயர்) is NULL, not an empty string
   if ((field === "mobile" ? fullMobile(DEFAULT_DIAL, person.mobile) : (person[field] ?? "")) === value) return;   // ?? "": an empty (null) cell left empty is not a change (an old "+919876543210" equals its plain form)
 
   const { error } = await trackedSave(client.from("people").update({ [field]: dbValue }).eq("id", personId));
@@ -756,7 +773,7 @@ document.addEventListener("cc-change", (e) => {
 });
 
 $("members-body").addEventListener("input", (e) => {
-  if (!e.target.classList.contains("cell-input") || e.target.dataset.field !== "mobile") return;
+  if (!e.target.classList.contains("cell-input") || !["mobile", "mobile2"].includes(e.target.dataset.field)) return;
   filterMobileInput(e.target);
 });
 
@@ -764,7 +781,7 @@ $("members-body").addEventListener("input", (e) => {
 // commitCell() (on leaving the cell) puts the spacing back.
 $("members-body").addEventListener("focusin", (e) => {
   const input = e.target;
-  if (!input.classList?.contains("cell-input") || input.dataset.field !== "mobile" || input.readOnly) return;
+  if (!input.classList?.contains("cell-input") || !["mobile", "mobile2"].includes(input.dataset.field) || input.readOnly) return;
   input.value = input.value.replace(/\s+/g, "");
 });
 
