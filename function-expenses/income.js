@@ -328,7 +328,11 @@ document.getElementById("income-body").addEventListener("click", async (e) => {
   if (!e.target.closest(".income-del")) return;
   const row = incomeRows.find((r) => r.id === e.target.closest("tr").dataset.id);
   if (!row) return;
-  if (!incomeRowIsEmpty(row) && !confirm("இந்த வரியை நீக்கவா? (Remove this row?)")) return;
+  if (!incomeRowIsEmpty(row)) {
+    const rows = [["Name", row.name || row.nameEn], ["Amount", row.amount ? `₹ ${formatMoney(parseMoney(String(row.amount)))}` : ""]].filter(([, v]) => v);   // say WHICH line
+    const sure = await askDialog({ title: "Remove this row?", message: "இந்த வரியை நீக்கவா?", rows, okText: "Remove", danger: true });   // ../confirm-dialog.js
+    if (!sure || !incomeRows.includes(row)) return;   // cancelled, or the row went away while the box was open
+  }
   clearTimeout(incomeSaveTimers[row.id]?.timer);
   delete incomeSaveTimers[row.id];
   incomeRows = incomeRows.filter((r) => r !== row);
