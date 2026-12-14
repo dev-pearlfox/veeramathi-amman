@@ -94,7 +94,8 @@ function refreshReceiptImage() {
 // Copy the picture and open the member's chat; either way the clerk presses Send. The copy and the new tab only work in the moment right after the click,
 // so they come FIRST and nothing is awaited before them. (Filing the picture in the Receipt folder used to come first: its permission check or prompt used that
 // moment up, and WhatsApp then opened on the right number with no picture to send.) The folder save follows.
-async function sendReceiptOnWhatsApp() {
+async function sendReceiptOnWhatsApp(number) {
+  receiptHandedOut = true; syncCancelButton();   // only now (not on the WhatsApp button's first press): backing out of the which-number popup sends nothing
   const blobPromise = receiptBlobPromise;
   const touchDevice = window.matchMedia("(pointer: coarse)").matches;
   let copied = true;
@@ -105,7 +106,7 @@ async function sendReceiptOnWhatsApp() {
     copied = false;   // this browser will not let a page copy a picture: it is saved below so it can be attached with the clip icon
   }
   // (not the "noopener" option: it makes window.open always return null, which looks exactly like a blocked pop-up)
-  const tab = window.open(`https://wa.me/${receiptPhone(receiptData.mobile)}`, "_blank");
+  const tab = window.open(`https://wa.me/${receiptPhone(number)}`, "_blank");
   if (tab) tab.opener = null;
   if (!tab) setReceiptStatus("The browser blocked the WhatsApp tab. Allow pop-ups for this site, then press WhatsApp again.", true);
   else if (copied) setReceiptStatus(touchDevice
@@ -210,16 +211,21 @@ function buildReceiptBox() {
     receiptKept = false;   // the picture goes into the new folder now (if an earlier button already dropped it in Downloads, this is the one copy in the folder)
     await keepReceiptCopy();
   });
-  receiptEl("receipt-wa").addEventListener("click", sendReceiptOnWhatsApp);
+  // Two numbers: ask which one first (receipt-pick.js); its button is a click of its own, so the copy and the new tab still come right after a click.
+  receiptEl("receipt-wa").addEventListener("click", () => {
+    const numbers = receiptNumbers(receiptData);
+    if (numbers.length > 1) showReceiptPick(receiptBox, numbers, sendReceiptOnWhatsApp);
+    else sendReceiptOnWhatsApp(receiptData.mobile);
+  });
   receiptEl("receipt-print").addEventListener("click", printReceipt);
   receiptEl("receipt-save").addEventListener("click", saveReceiptImage);
   receiptEl("receipt-save-close").addEventListener("click", async () => {
     await keepReceiptCopy();   // the picture is filed first (the box forgets it when it closes); it needs a receipt number, the button is off without one
     closeReceiptBox();
   });
-  // WhatsApp, Print, Save image and Save and close: from the first press the receipt exists. Its own listener, so the button's own click (the copy of the picture and
+  // Print, Save image and Save and close: from the first press the receipt exists (WhatsApp sets it itself, after the which-number popup). Its own listener, so the button's own click (the copy of the picture and
   // the folder window need the click's first moment) is not delayed by anything.
-  ["receipt-wa", "receipt-print", "receipt-save", "receipt-save-close"].forEach((id) => receiptEl(id).addEventListener("click", () => { receiptHandedOut = true; syncCancelButton(); }));
+  ["receipt-print", "receipt-save", "receipt-save-close"].forEach((id) => receiptEl(id).addEventListener("click", () => { receiptHandedOut = true; syncCancelButton(); }));
 }
 
 // Cancel takes the payment back only while that is possible: this box was opened by the tick, and nothing was sent, printed or saved yet. Else it is just "Close".
@@ -260,6 +266,8 @@ function openReceiptBox(tr, undo = null) {
   receiptHandedOut = false;
   syncCancelButton();
   receiptData = receiptDetails(tr);
+  receiptData.mobile2 = receiptSecondMobile(tr, receiptData.mobile);   // receipt-pick.js: "" for nearly everybody
+  hideReceiptPick();
   const phone = receiptPhone(receiptData.mobile);
   receiptEl("receipt-title").textContent = receiptData.name;
   receiptEl("receipt-sub").textContent = `${receiptData.place ? `${receiptData.place} · ` : ""}${receiptData.mobile || "no mobile number"} · ${receiptData.title || "தலைக்கட்டு வரி"} ரூ.${formatMoney(receiptData.amount)}`;

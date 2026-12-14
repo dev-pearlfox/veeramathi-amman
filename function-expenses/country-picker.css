@@ -30,3 +30,6 @@ body:not(.master-locked) .cc-btn:not(:disabled):hover, .cc-btn[aria-expanded="tr
 .cc-list li.active { background: var(--accent-soft); color: var(--accent); }
 .cc-list li.active b { color: inherit; }
 .cc-none { margin: 8px; color: var(--muted); font-size: 0.9rem; }
+
+/* The second mobile number under the first, Members page only (members.js mobileCell). Starts under the digits: 46px button + 2px gap. */
+.mobile2-line { margin: 1px 0 0 48px; font-size: 0.78rem; line-height: 1.2; color: var(--muted); white-space: nowrap; }

@@ -16,6 +16,7 @@ create table if not exists people (
   address     jsonb,                       -- Home Address {door, street, area, town, city, country, state, district, pincode}, typed in the home-icon popup on the Members page
 postal_address jsonb,                    -- Postal Address, same shape, from the second home icon (existing databases: backups/add-postal-address.sql)
   mobile      text,                        -- 10 digits, shown with +91
+  mobile2     text,                        -- a second number (the address PDF prints two for some people); shown on the Members page, and the WhatsApp receipt asks which number to use; existing databases: backups/mobile2-and-magesh.sql
   dob         date,                        -- date of birth (optional)
   member_no   int,                         -- S.No., set by the pages (highest + 1)
   roll_number int,                         -- permanent Roll No., starts at 1001, set by the pages

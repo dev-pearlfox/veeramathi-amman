@@ -48,3 +48,18 @@
 .receipt-folder button { flex: none; min-height: 36px; padding: 6px 12px; }
 .receipt-folder button[hidden] { display: none; }
 .receipt-folder[hidden] { display: none; }
+
+/* The "which number?" popup of a person with two mobile numbers (receipt-pick.js). A layer over the receipt box, a small card in its middle. */
+.receipt-pick {
+  position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 12px;
+  background: rgba(41, 21, 8, 0.35);
+}
+.receipt-pick-card {
+  width: 340px; max-width: 100%; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 24px 50px -12px rgba(234, 88, 12, 0.4); color: var(--text);
+}
+.receipt-pick-card h4 { margin: 0; font-size: 1rem; }
+.receipt-pick-list { display: flex; flex-direction: column; gap: 8px; }
+.receipt-pick-num { background: #16a34a; box-shadow: 0 6px 14px -6px rgba(22, 163, 74, 0.6); min-height: 44px; }
+.receipt-pick-card .secondary { min-height: 40px; }

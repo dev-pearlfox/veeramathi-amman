@@ -195,14 +195,14 @@ function setStatus(message, isError) {
 // Column names for the cells' accessible labels (same words as the table header in members.html).
 const MEMBER_LABELS = { name: "பெயர்", name_en: "English Name", place: "Home Address", postal: "Postal Address", mobile: "Mobile Number", dob: "பிறந்த தேதி", avoid: "Avoid" };
 
-function cell(p, field, value, extraAttrs, inputType = "text", before = "") {
+function cell(p, field, value, extraAttrs, inputType = "text", before = "", after = "") {
   const locked = document.body.classList.contains("master-locked");
   const readonlyAttr = locked ? "readonly" : "";
   const unlockedClass = locked ? "" : " unlocked";
   return `<td>
     <div class="cell-flex">
       ${before}<input type="${inputType}" class="cell-input${unlockedClass}" data-field="${field}" ${ariaLabelAttr(MEMBER_LABELS[field], displayName(p))} value="${escapeHtml(value)}" ${readonlyAttr} ${extraAttrs || ""} />
-    </div>
+    </div>${after}
   </td>`;
 }
 
@@ -210,7 +210,9 @@ function cell(p, field, value, extraAttrs, inputType = "text", before = "") {
 // the button reads +91 for it; another country's number is stored as "+<code><number>" and shown as its code and the rest.
 function mobileCell(p) {
   const { dial, national } = splitMobile(p.mobile);
-  return cell(p, "mobile", groupNational(dial, national), 'inputmode="numeric"', "text", ccButtonHtml(dial, ariaLabelAttr("Country code", displayName(p))));
+  // A second number (people.mobile2, 12 people) is only shown, in small grey under the first; it is not editable here and the column keeps its 170px.
+  const second = p.mobile2 ? `<div class="mobile2-line">2nd: ${escapeHtml(formatMobile(p.mobile2))}</div>` : "";
+  return cell(p, "mobile", groupNational(dial, national), 'inputmode="numeric"', "text", ccButtonHtml(dial, ariaLabelAttr("Country code", displayName(p))), second);
 }
 
 // Puts a stored number into its cell: the code on the button, the rest in the box. A blank number leaves the button as the clerk set it.
@@ -263,7 +265,7 @@ function renderRows() {
     if (placeQ && !(p.place || "").toLowerCase().includes(placeQ)) return false;
     if (postalQ && !Object.values(p.postal_address ?? {}).join(" ").toLowerCase().includes(postalQ)) return false;   // any part: town, district, pincode...
     if (dobQ && !(p.dob || "").split("-").reverse().join("-").includes(dobQ)) return false;   // matches the dd-mm-yyyy shown
-    if (mobileQ && !formatMobile(p.mobile).replace(/\s+/g, "").toLowerCase().includes(mobileQ)) return false;
+    if (mobileQ && ![p.mobile, p.mobile2].some((n) => formatMobile(n).replace(/\s+/g, "").toLowerCase().includes(mobileQ))) return false;   // the second number counts too
     return true;
   });
 
