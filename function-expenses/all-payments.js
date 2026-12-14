@@ -68,7 +68,7 @@ function payCellHtml(person, colKey) {
 function fixedCellHtml(person, kindKey, label, lines, total) {
   const price = fixedPrice(kindKey), many = lines.length > 1, paid = total > 0, waiting = allPay.funcId !== selectedFunctionId;
   const who = `${displayName(person)} (${label})`;
-  const hint = many ? `${lines.length} payments: change them in the ${label} tab` : !price ? "Set the price on the Dashboard first (Admin)" : "";
+  const hint = many ? `${lines.length} payments: change them in the ${escapeHtml(label)} tab` : !price ? "Set the price on the Dashboard first (Admin)" : "";
   const off = waiting || many || !price;
   const icon = receiptIconButton(!waiting && lines.length === 1 && paid, who, ` data-pay-kind="${escapeHtml(kindKey)}"`);
   return `<td><div class="santha-cell pay-flex"><input type="checkbox" class="pay-check${many ? " pay-many" : ""}" data-pay="${escapeHtml(kindKey)}" ${ariaLabelAttr(label, displayName(person))}${paid ? " checked" : ""}${off ? " disabled" : ""}${hint ? ` title="${escapeHtml(hint)}"` : ""} />` +
@@ -107,11 +107,21 @@ async function refreshAllPayments() {
 // ---------- Saving ----------
 // One save after another per box: a second save must see the line the first one created, never create a twin.
 const payQueues = {};
+// A new line keeps ONE id until it is saved, so a retry (after a reply that never arrived) updates that line and can never make a twin.
+const payLineIds = {};
+const payLineId = (personId, kindKey) => (payLineIds[`${personId}|${kindKey}`] ??= crypto.randomUUID());
+const payFailKey = (personId, kindKey) => `pay|${personId}|${kindKey}`;   // save-failures.js
+// The retry re-reads what is in the box now (it may have been typed over since), else the text that failed.
+const payRetry = (personId, kindKey, funcId, text, takeNumber) => () => savePayment(personId, kindKey, funcId,
+  document.querySelector(`#income-body tr[data-person="${personId}"] [data-pay="${kindKey}"]`)?.value ?? text, takeNumber);
 function savePayment(personId, kindKey, funcId, text, takeNumber = true) {
   const key = `${personId}|${kindKey}`;
   payQueues[key] = (payQueues[key] ?? Promise.resolve())
     .then(() => storePayment(personId, kindKey, funcId, text, takeNumber))
-    .catch((e) => setStatus("sheet-status", "Error saving: " + (e?.message ?? e), true));
+    .catch((e) => {
+      setStatus("sheet-status", "Error saving: " + (e?.message ?? e), true);
+      markSaveFailed(payFailKey(personId, kindKey), payRetry(personId, kindKey, funcId, text, takeNumber), null, e);
+    });
   return payQueues[key];
 }
 
@@ -124,23 +134,25 @@ async function storePayment(personId, kindKey, funcId, text, takeNumber = true) 
   const stamp = new Date().toISOString();
   let error = null, receiptNo = "";
   if (lines.length === 1) {
-    if (Number(lines[0].amount) === amount) return;
+    if (Number(lines[0].amount) === amount) { markSaveOk(payFailKey(personId, kindKey)); return; }
     receiptNo = !takeNumber || Number(lines[0].amount) > 0 || lines[0].receipt_no ? "" : await takeReceiptNumber();   // the line's first money and no number yet: the next receipt number (receipt-settings.js)
     ({ error } = await trackedSave(client.from("income_entries").update({ amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp }).eq("id", lines[0].id)));
     if (!error) { lines[0].amount = amount; if (receiptNo) lines[0].receipt_no = receiptNo; }
   } else if (amount > 0) {
     receiptNo = takeNumber ? await takeReceiptNumber() : "";
-    const line = { id: crypto.randomUUID(), function_id: funcId, kind: kindKey, roll_no: String(rollText(person)), name: person.name ?? "", name_en: person.name_en ?? "", phone: person.mobile ?? "", amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp };
+    const line = { id: payLineId(personId, kindKey), function_id: funcId, kind: kindKey, roll_no: String(rollText(person)), name: person.name ?? "", name_en: person.name_en ?? "", phone: person.mobile ?? "", amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp };
     ({ error } = await trackedSave(client.from("income_entries").upsert(line, { onConflict: "id" })));
     if (!error) {
       const key = payMapKey(kindKey, line.roll_no);
       allPay.byKey.set(key, [{ id: line.id, kind: kindKey, roll_no: line.roll_no, amount, receipt_no: receiptNo, received_on: null }]);
       allPay.rows.push(allPay.byKey.get(key)[0]);
     }
-  } else return;   // nothing typed, nothing stored
+  } else { markSaveOk(payFailKey(personId, kindKey)); return; }   // nothing typed, nothing stored
   if (error && receiptNo) giveBackReceiptNumber(receiptNo);   // not saved, so that number was not used
   setStatus("sheet-status", error ? "Error saving: " + error.message : "", !!error);
-  if (error) return;
+  if (error) { markSaveFailed(payFailKey(personId, kindKey), payRetry(personId, kindKey, funcId, text, takeNumber), null, error); return; }
+  markSaveOk(payFailKey(personId, kindKey));
+  delete payLineIds[`${personId}|${kindKey}`];
   incomeLoadedFor = null;   // income.js: that tab must read its lines again the next time it is opened
   const tr = document.querySelector(`#income-body tr[data-person="${personId}"]`);
   if (!tr) return;

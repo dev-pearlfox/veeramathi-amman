@@ -614,10 +614,13 @@ async function saveRow(personId, tr, funcId) {
   } catch (networkError) {
     error = networkError;   // a dead network rejects instead of answering with an error: same message, same "not saved"
   }
+  const failKey = `ledger|${funcId}|${personId}`;   // save-failures.js
   if (error) {
     setStatus("sheet-status", "Error saving row: " + error.message, true);
+    markSaveFailed(failKey, () => saveRow(personId, tr, funcId), tr, error);
     return false;
   }
+  markSaveOk(failKey, tr);
   if (funcId !== selectedFunctionId) return true;   // saved, but another function is on screen now: nothing here to update
   setStatus("sheet-status", "", false);
   tr.classList.add("row-saved");

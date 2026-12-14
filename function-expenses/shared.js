@@ -253,7 +253,8 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", flushAllLeaveSavers);
 window.addEventListener("beforeunload", (e) => {
-  if (!flushAllLeaveSavers()) return;
+  const saving = flushAllLeaveSavers();
+  if (!saving && !(typeof saveFailureCount === "function" && saveFailureCount() > 0)) return;   // a save in flight, or one that failed and is not saved yet
   e.preventDefault();
   e.returnValue = "";   // the browser shows its generic "Leave site?" message
 });

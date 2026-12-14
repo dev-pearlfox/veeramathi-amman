@@ -48,7 +48,7 @@ const incomeRowIsEmpty = (r) => INCOME_FIELDS.every((f) => !r[f]);
 const newIncomeRow = () => ({ id: crypto.randomUUID(), date: "", name: "", nameEn: "", phone: "", amount: 0, receipt: "", roll: "", note: "", saved: false });
 
 const lineButtonHtml = (k) =>
-  `<button type="button" class="members-toggle income-btn ${incomeView === k.key ? "active" : ""}" data-income="${k.key}">${k.label}</button>`;
+  `<button type="button" class="members-toggle income-btn ${incomeView === k.key ? "active" : ""}" data-income="${k.key}">${escapeHtml(k.label)}</button>`;
 
 // The buttons after "வரவு:" (minus the tabs switched off for this function, tab-manage.js), then this function's fund collections.
 // The tabs that close the வரவு row, in this order, right before செலவு (owner, 14 Dec): முந்தைய இருப்பு, then உண்டியல். Every other tab (and any fund tab) keeps its
@@ -195,21 +195,28 @@ function renderIncome() {
 async function saveIncome(row, funcId, kindKey) {
   const k = lineKinds().find((x) => x.key === kindKey);
   const showing = incomeKey() === `${funcId}|${kindKey}`;
+  const failKey = `line|${row.id}`;   // save-failures.js
   let error = null;
-  if (incomeRowIsEmpty(row)) {
-    if (!row.saved) return;          // nothing typed, nothing stored: nothing to do
-    ({ error } = await trackedSave(client.from(lineTable(k)).delete().eq("id", row.id)));
-    if (!error) row.saved = false;   // the user cleared a stored row: it is gone, the empty row stays to type into
-  } else {
-    const payload = { id: row.id, function_id: funcId, updated_at: new Date().toISOString() };
-    if (!k.table) payload.kind = k.key;
-    k.columns.forEach((c) => { payload[FIELD_TYPES[c.field].db] = FIELD_TYPES[c.field].toDb(row[c.field]); });
-    ({ error } = await trackedSave(client.from(lineTable(k)).upsert(payload, { onConflict: "id" })));
-    if (!error) row.saved = true;
+  try {
+    if (incomeRowIsEmpty(row)) {
+      if (!row.saved) { markSaveOk(failKey); return; }   // nothing typed, nothing stored: nothing to do (and nothing left unsaved)
+      ({ error } = await trackedSave(client.from(lineTable(k)).delete().eq("id", row.id)));
+      if (!error) row.saved = false;   // the user cleared a stored row: it is gone, the empty row stays to type into
+    } else {
+      const payload = { id: row.id, function_id: funcId, updated_at: new Date().toISOString() };
+      if (!k.table) payload.kind = k.key;
+      k.columns.forEach((c) => { payload[FIELD_TYPES[c.field].db] = FIELD_TYPES[c.field].toDb(row[c.field]); });
+      ({ error } = await trackedSave(client.from(lineTable(k)).upsert(payload, { onConflict: "id" })));
+      if (!error) row.saved = true;
+    }
+  } catch (networkError) {
+    error = networkError;   // a dead network rejects instead of answering with an error: same message, same "not saved"
   }
   setStatus("income-status", error ? "Error saving: " + error.message : "", !!error);
-  if (error || !showing) return;
   const tr = document.querySelector(`#income-body tr[data-id="${row.id}"]`);
+  if (error) { markSaveFailed(failKey, () => saveIncome(row, funcId, kindKey), tr, error); return; }
+  markSaveOk(failKey, tr);
+  if (!showing) return;
   if (!tr) return;
   tr.classList.add("row-saved");
   setTimeout(() => tr.classList.remove("row-saved"), ROW_SAVE_BLINK_MS);

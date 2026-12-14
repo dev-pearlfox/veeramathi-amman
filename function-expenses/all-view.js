@@ -99,7 +99,7 @@ const ALL_SANTHA_CHOICES = [["", "அனைத்தும்"], ["paid", "ச�
 
 function allFilterCell([key, label]) {
   if (ALL_NO_FILTER.includes(key)) return "<td></td>";
-  const aria = `aria-label="Filter by ${label}"`;
+  const aria = `aria-label="Filter by ${escapeHtml(label)}"`;
   if (key === "santha" || (key.startsWith(PAY_COL_PREFIX) && isFixedKind(key.slice(PAY_COL_PREFIX.length)))) {   // the two tick columns: all / paid / unpaid
     const options = ALL_SANTHA_CHOICES.map(([value, text]) => `<option value="${value}"${allFilters[key] === value ? " selected" : ""}>${text}</option>`).join("");
     return `<td><select class="filter-input" data-filter="${key}" ${aria}>${options}</select></td>`;
@@ -165,7 +165,7 @@ function renderAllView() {
   const signature = columns.map((c) => c[0]).join(",");
   if (!head.querySelector(".all-filter-row") || head.dataset.cols !== signature) {   // built once per visit (redrawing it on every keystroke would drop the cursor), and again when the columns change
     head.dataset.cols = signature;
-    head.innerHTML = `<tr>${columns.map(([key, label]) => `<th class="ic-all-${key.replace(":", "-")}" title="${escapeHtml(label)}">${label}</th>`).join("")}</tr>` +
+    head.innerHTML = `<tr>${columns.map(([key, label]) => `<th class="ic-all-${key.replace(":", "-")}" title="${escapeHtml(label)}">${escapeHtml(label)}</th>`).join("")}</tr>` +
       `<tr class="filter-row all-filter-row">${columns.map(allFilterCell).join("")}</tr>`;
     window.attachFilterClear?.(head);   // filter-clear.js: the x and the highlighted border, like the other filter boxes
   }
