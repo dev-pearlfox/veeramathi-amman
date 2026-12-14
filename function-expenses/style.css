@@ -6,7 +6,7 @@
   --text: #2a1a10;
   --muted: #8a6f5c;
   --border: #f2ddc7;
-  --accent: #ea580c;
+  --accent: #bb3f0b;   /* was #ea580c: white on it was 3.6 and it on the peach pills 3.0; now 5.5 and 4.6 (18 Dec, owner approved) */
   --accent-2: #dc2626;
   --accent-soft: #ffe8d4;
   --accent-text: #ffffff;
@@ -51,7 +51,7 @@ header {
   padding: 30px 16px;
   text-align: center;
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(120deg, #fb923c, #ea580c 55%, #b91c1c);
+  background: linear-gradient(120deg, #ea580c, #c2410c 55%, #b91c1c);
   box-shadow: 0 6px 20px -8px rgba(234, 88, 12, 0.55);
   transition: padding 0.2s ease;
   /* Without this, the browser's scroll anchoring "compensates" for this
@@ -230,7 +230,7 @@ main {
   bottom: 0;
   z-index: 25;
   height: 46px;
-  background: linear-gradient(120deg, #fb923c, #ea580c 55%, #b91c1c);
+  background: linear-gradient(120deg, #ea580c, #c2410c 55%, #b91c1c);
   box-shadow: 0 -6px 20px -8px rgba(234, 88, 12, 0.55);
 }
 
@@ -572,7 +572,7 @@ th { color: var(--muted); font-weight: 600; }
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: linear-gradient(160deg, #fb923c, #ea580c 45%, #7c2d12);
+  background: linear-gradient(160deg, #ea580c, #c2410c 45%, #7c2d12);
 }
 
 #gate .card { container-type: inline-size; width: 100%; max-width: 460px; text-align: center; }
@@ -1471,6 +1471,12 @@ body.is-compact table.sheet thead tr.filter-row td {
   padding: 1px 6px;
 }
 body.is-compact .filter-input { min-height: 14px; padding: 1px 6px; font-size: 0.72rem; }
+/* Phones: iPhone zooms the whole page into any box whose text is under 16px, so a tap on a filter box jumped the table sideways. 16px stops the zoom (owner approved 18 Dec). Desktop keeps the small boxes. */
+@media (max-width: 600px) {
+  .filter-input, body.is-compact .filter-input { font-size: 16px; min-height: 26px; padding: 1px 4px; }
+  .filter-input::placeholder { font-size: 13px; }
+  table.sheet .filter-row td:first-child .filter-input::placeholder { font-size: 11px; }   /* the S.No. box is only 33px wide */   /* the narrow S.No. box showed "Filte"; a placeholder's size does not trigger the zoom, only the typed text's does */
+}
 
 /* index.html's own Ledger Sheet column-title row — same shrink treatment
    as table.members-table's above, just missed when the scroll-compact
