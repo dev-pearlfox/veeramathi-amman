@@ -288,7 +288,7 @@ function invSummaryPage(no, f) {   // page 12
     <div class="inv-contacts-block">
       <h3 class="inv-contacts-title">${INV_TEXT.contactsTitle}</h3>
       <table class="inv-contacts"><tbody>${contacts}</tbody></table>
-    </div>`, { ornate: true, credit: INV_TEXT.designerCredit });
+    </div>`, { ornate: true, credit: INV_TEXT.creditLabel });
 }
 
 // ---------- the whole booklet ----------
