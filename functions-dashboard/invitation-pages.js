@@ -164,7 +164,7 @@ const invMiddle = () => ["top", "bottom"].map((edge) => `<div class="inv-mid inv
 // One page: the frame, an optional ornate corner set (ornate: true = four corners, "top" = the top two), the content, and the page number (the cover has none).
 function invPage(no, inner, { ornate = false, credit = "", padding = false } = {}) {
   return `<section class="inv-page" data-page="${no}"${padding ? ' data-padding="1"' : ""} contenteditable="false" spellcheck="false">
-    <div class="inv-frame${ornate ? " inv-ornate" : ""}${ornate === true ? " inv-ornate-all" : ""}">${ornate ? invCorners(ornate) : ""}${invMiddle()}<div class="inv-body">${inner}</div>${no > 1 ? `<span class="inv-badge" contenteditable="false">${no}</span>` : ""}</div>${credit ? `<p class="inv-credit">${credit}</p>` : ""}
+    <div class="inv-frame${ornate ? " inv-ornate" : ""}${ornate === true ? " inv-ornate-all" : ""}">${ornate ? invCorners(ornate) : ""}${invMiddle()}<div class="inv-body">${inner}</div>${no > 1 ? `<span class="inv-badge" contenteditable="false">${no}</span>` : ""}</div>${credit ? `<p class="inv-credit">${credit}<img class="inv-credit-mark" src="invitation/pearlfox-logo.png" alt="PearlFox"></p>` : ""}
   </section>`;
 }
 
@@ -179,14 +179,10 @@ function invTable(sec, from, to, withTotal, scale = 1) {
   const gap = `<tr class="inv-gap"><td colspan="${sec.cols.length}"></td></tr>`;
   const body = sec.rows.slice(from, to).map((r, i) => (sec.gaps?.has(from + i) && i > 0 ? gap : "") + row(r)).join("");
   const total = withTotal && sec.total ? `<tr class="inv-total"><td colspan="${sec.cols.length - 1}">${sec.total.label}</td><td class="amt">${sec.total.amount}</td></tr>` : "";
-  return `<table class="inv-t${sec.head ? " inv-tight" : ""}" style="--rh:${+(sec.rh * scale).toFixed(4)}in;--fs:${+(sec.fs * Math.min(1.2, Math.max(1, scale))).toFixed(2)}pt">${cols}${head}<tbody>${body}${total}</tbody></table>`;
+  return `<table class="inv-t${sec.head ? " inv-tight" : ""}${sec.tableClass ? ` ${sec.tableClass}` : ""}" style="--rh:${+(sec.rh * scale).toFixed(4)}in;--fs:${+(sec.fs * Math.min(1.2, Math.max(1, scale))).toFixed(2)}pt">${cols}${head}<tbody>${body}${total}</tbody></table>`;
 }
 
-// A table with `rounded` sits in a box with four round corners (the box draws the outer line, the table only the lines inside).
-const invBlock = (frag) => {
-  const table = invTable(frag.sec, frag.start, frag.end, frag.last, frag.scale);
-  return `<div class="inv-blk">${invTitle(frag.sec.title)}${frag.sec.rounded ? `<div class="inv-round">${table}</div>` : table}</div>`;
-};
+const invBlock = (frag) => `<div class="inv-blk">${invTitle(frag.sec.title)}${invTable(frag.sec, frag.start, frag.end, frag.last, frag.scale)}</div>`;
 
 // ---------- the tables of the lists ----------
 
@@ -194,8 +190,8 @@ const invBlock = (frag) => {
 // only as wide as their header words; the amount column grows only if the total ("1,74,455") needs more, and the name
 // column gets all the rest.
 function invListCols(total) {
-  const amt = Math.max(0.63, +(0.07 * money(total).length + 0.05).toFixed(2));
-  return [0.42, 0.57, +(7.3 - 0.42 - 0.57 - amt).toFixed(2), amt];
+  const amt = Math.max(0.68, +(0.07 * money(total).length + 0.05).toFixed(2));   // 0.68 in at least: the whole word தொகை fits its header
+  return [0.46, 0.57, +(7.3 - 0.46 - 0.57 - amt).toFixed(2), amt];   // 0.46 in for வ. எண்: the whole header fits
 }
 
 function invPayerSection(f) {
@@ -225,7 +221,7 @@ function invExpenseSection(f) {
   const expenses = invExpenseRows(f);
   const sum = expenses.reduce((t, r) => t + r[1], 0);
   const rows = expenses.map(([name, amount]) => [name, invRupee(amount)]);
-  return { title: `${invYearText(f)} ${escapeHtml(f.name)} செலவினங்கள்`, rounded: true, head: null, cols: [6.3, 1.0], cls: ["name", "amt"], rh: 0.2, fs: 9.5, rows,   // the amount column fits "₹ 2,00,260" in the total row
+  return { title: `${invYearText(f)} ${escapeHtml(f.name)} செலவினங்கள்`, head: null, tableClass: "inv-expenses", cols: [6.3, 1.0], cls: ["name", "amt"], rh: 0.2, fs: 9.5, rows,   // the amount column fits "₹ 2,00,260" in the total row
     total: { label: "மொத்த செலவுகள்", amount: invRupee(sum) } };
 }
 
@@ -342,7 +338,7 @@ function buildInvitation(f) {
     blocks.push((no) => {
       // The table stops at its total row; the closing note follows right under it on the last expense page.
       const note = i === all.length - 1 ? `<div class="inv-note"><p>${INV_TEXT.annadhanamCall(f.year)}</p></div>` : "";
-      const hands = i === all.length - 1 ? `<img class="inv-namaste" src="invitation/namaste.png" alt=""><img class="inv-namaste inv-namaste-r" src="invitation/namaste.png" alt="">` : "";   // folded hands at both bottom corners, as in the proof
+      const hands = i === all.length - 1 ? `<img class="inv-namaste" src="invitation/namaste.png" data-photo="invitation/namaste-woman-left.png?v=3" alt=""><img class="inv-namaste inv-namaste-r" src="invitation/namaste.png" data-photo="invitation/namaste-woman-right.png?v=3" alt="">` : "";   // folded hands at both bottom corners: the proof's line drawing; the two colour prints swap it for a colour woman (data-photo, invitation.js; the left one is the mirrored copy so that both look into the page)
       return invPage(no, `${invBlock(p.frags[0])}${note}${hands}`);
     });
   });
