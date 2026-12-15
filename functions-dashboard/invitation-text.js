@@ -26,8 +26,8 @@ const INV_TEXT = {
   // The badge under the invitation line is "{festival name} {year}" (e.g. தை திருவிழா 2027).
   thumb: {
     mark: "உ",
-    titleLines: ["ஸ்ரீ வீரமாத்தி", "அம்மன் துணை"],
-    inviteLines: ["அழைப்பிதழ்"],   // just the one word; the festival badge sits above it
+    title: "ஸ்ரீ வீரமாத்தி அம்மன் துணை",   // on ONE line
+    invite: "அழைப்பிதழ்",   // just the one word; the festival badge sits above it
   },
   // The default file name of the Rich Festive PDF (the print dialog's "Save as"; WhatsApp shows it under the picture). {festival} = the function's name, {year} = the festival year.
   shareFileName: "ஸ்ரீ வீரமாத்தி அம்மன் அழைப்பிதழ் - {festival} {year}",

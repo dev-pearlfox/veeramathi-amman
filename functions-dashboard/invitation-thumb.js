@@ -7,8 +7,6 @@ const INV_THUMB_ORNAMENT = `<div class="inv-th-orn" aria-hidden="true">
   <img class="inv-th-wing inv-th-wing-left" src="invitation/gold-wing.svg" alt="" /><img class="inv-th-dot" src="invitation/gold-center.svg" alt="" /><img class="inv-th-wing" src="invitation/gold-wing.svg" alt="" />
 </div>`;
 
-const invThumbLines = (lines) => lines.map((line) => `<span>${escapeHtml(line)}</span>`).join("");
-
 // The sheet for one function (the booklet invites to the festival of the year AFTER the accounts year, invFestival()).
 function invThumbPage(f) {
   const t = INV_TEXT.thumb;
@@ -17,15 +15,13 @@ function invThumbPage(f) {
   sheet.innerHTML = `
     ${["t", "b", "l", "r"].map((side) => `<i class="inv-th-line inv-th-line-${side}"></i>`).join("")}
     ${["tl", "tr", "bl", "br"].map((c) => `<img class="inv-th-corner inv-th-corner-${c}" src="invitation/corner-gold.png" alt="" />`).join("")}
-    <div class="inv-th-col inv-th-left">
-      <div class="inv-th-mark">${escapeHtml(t.mark)}</div>
-      <h1 class="inv-th-title">${invThumbLines(t.titleLines)}</h1>
-      ${INV_THUMB_ORNAMENT}
-    </div>
     <div class="inv-th-stage"><img src="invitation/amma-hd.jpg" alt="" /></div>
-    <div class="inv-th-col inv-th-right">
+    <div class="inv-th-col">
+      <div class="inv-th-mark">${escapeHtml(t.mark)}</div>
+      <h1 class="inv-th-title">${escapeHtml(t.title)}</h1>
+      ${INV_THUMB_ORNAMENT}
       <div class="inv-th-badge">${escapeHtml(`${f.name} ${invFestival(f).year}`)}</div>
-      <h2 class="inv-th-invite">${invThumbLines(t.inviteLines)}</h2>
+      <h2 class="inv-th-invite">${escapeHtml(t.invite)}</h2>
     </div>`;
   return sheet;
 }
