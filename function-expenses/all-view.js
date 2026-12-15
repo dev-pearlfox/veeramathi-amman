@@ -23,7 +23,7 @@ const ALL_VIEW = "all";
 // Between தலைக்கட்டு வரி and குறிப்பு come the payment columns, one per person tab (all-payments.js allPayCols: they change with the
 // function's tabs and funds), so the columns are a function, not a constant.
 const ALL_COLS_BEFORE_PAY = [
-  ["sno", "S.No", 46], ["roll", "Roll No.", 60], ["name", "பெயர்", 220], ["nameEn", "English Name", 190],
+  ["sno", "S.No", 46], ["roll", "Roll No.", 60], ["absent", "Ab.", 44], ["name", "பெயர்", 220], ["nameEn", "English Name", 190],   // Ab. = absent for this function (absent.js), before the name
   ["place", "Home Address", 150], ["postal", "Postal Address", 130], ["mobile", "மொபைல் எண்", 140],
   ["santha", "தலைக்கட்டு வரி", 130],
 ];
@@ -33,7 +33,7 @@ const ALL_NOTE_COL = ["note", "குறிப்பு", 56];   // compact (own
 const ALL_NAME_PHONE_PX = 104;
 const allOnPhone = window.matchMedia("(max-width: 600px)");
 // A function with தலைக்கட்டு switched off (tab-manage.js) has no தலைக்கட்டு வரி column.
-const allColsBeforePay = () => ALL_COLS_BEFORE_PAY.filter((c) => c[0] !== "santha" || !headTaxOff(selectedFunctionId))
+const allColsBeforePay = () => ALL_COLS_BEFORE_PAY.filter((c) => !["santha", "absent"].includes(c[0]) || !headTaxOff(selectedFunctionId))
   .map((c) => (c[0] === "name" && allOnPhone.matches ? [c[0], c[1], ALL_NAME_PHONE_PX] : c));
 const allCols = () => [...allColsBeforePay(), ...allPayCols(), ALL_NOTE_COL];
 allOnPhone.addEventListener("change", () => { if (incomeView === ALL_VIEW) renderAllView(); });   // a rotated phone or a resized window: widths and pinned offsets again
@@ -58,17 +58,18 @@ function fillReceiptFields(tr) {
 
 function allRowHtml(p, e) {
   const who = displayName(p), santhaAmount = currentSanthaAmount(), thal = isThalaikattu(p), noHeadTax = headTaxOff(selectedFunctionId);
-  return `<tr data-person="${p.id}" class="all-row${p.avoid ? " row-avoided" : ""}">
+  return `<tr data-person="${p.id}" class="all-row${p.avoid ? " row-avoided" : ""}${absentRowClass(e)}">
     <td><span>${p.member_no ?? ""}</span><input type="hidden" class="f-receipt" value="${escapeHtml(e.receipt_no || "")}" />
       <input type="hidden" class="f-name" /><input type="hidden" class="f-place" /><input type="hidden" class="f-mobile" /></td>
     <td><span>${escapeHtml(String(rollText(p)))}</span></td>
+    ${noHeadTax ? "" : thal ? absentCellHtml(e, who) : '<td class="absent-cell"></td>'}   <!-- absent.js: only a தலைக்கட்டு person has the box; no column at all when the function has no head tax -->
     ${allCell(p, "name", p.name ?? "")}
     ${allCell(p, "name_en", p.name_en ?? "")}
     ${allCell(p, "place", p.place ?? "", `title="${escapeHtml(p.place ?? "")}"`)}
     <td><input type="text" class="postal-town" tabindex="-1" readonly ${ariaLabelAttr("Postal Address", who)} value="${escapeHtml(addrPlaceText(p.postal_address))}" title="${escapeHtml(addrPlaceText(p.postal_address))}" /></td>
     ${allCell(p, "mobile", formatMobile(p.mobile))}
     <td${noHeadTax ? " hidden" : ""}>${thal && !noHeadTax ? `<div class="santha-cell">
-      <input type="checkbox" class="f-santha-check" ${ariaLabelAttr("தலைக்கட்டு வரி", who)} data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} />
+      <input type="checkbox" class="f-santha-check" ${ariaLabelAttr("தலைக்கட்டு வரி", who)} data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} ${e.absent ? 'disabled data-absent-off="1"' : ""} />
       <span class="santha-amount ${e.santha_checked ? "" : "faded"}">${formatMoney(santhaAmount)}</span>
       ${receiptIconButton(e.santha_checked, who)}
     </div>` : `<input type="checkbox" class="f-santha-check" hidden disabled data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} />`}</td>
@@ -94,7 +95,7 @@ function thalaikattuRowsHtml(list, entryOf) {
 // ---------- Header filters ----------
 // What is typed / chosen per column. Kept here (not read back from the boxes) so it survives a visit to another tab, when the header is redrawn.
 const allFilters = {};
-const ALL_NO_FILTER = ["note"];   // an icon: nothing to type
+const ALL_NO_FILTER = ["note", "absent"];   // an icon: nothing to type
 const ALL_SANTHA_CHOICES = [["", "அனைத்தும்"], ["paid", "செலுத்தியவர்"], ["unpaid", "செலுத்தாதவர்"]];
 
 function allFilterCell([key, label]) {
@@ -119,7 +120,7 @@ function allRowMatches(p, e) {
   return has("sno", p.member_no) && has("roll", rollText(p)) && has("name", p.name) && has("nameEn", p.name_en) &&
     has("place", p.place) && has("postal", Object.values(p.postal_address ?? {}).join(" ")) && has("mobile", formatMobile(p.mobile), allSquash) &&
     allPayCols().every(([key]) => { const kind = key.slice(PAY_COL_PREFIX.length), total = paymentTotal(p, kind); return isFixedKind(kind) ? payTickMatches(f[key], total) : has(key, total || ""); }) &&
-    (noSantha || f.santha !== "paid" || !!e.santha_checked) && (noSantha || f.santha !== "unpaid" || (thal && !e.santha_checked));
+    (noSantha || f.santha !== "paid" || !!e.santha_checked) && (noSantha || f.santha !== "unpaid" || (thal && !e.santha_checked && !e.absent));   // an absent person is not expected to pay
 }
 
 // A box changed: remember it and redraw the body (not the header, so the cursor stays). Typing is debounced; saves in flight are flushed first,
@@ -161,6 +162,8 @@ function renderAllView() {
   document.body.style.setProperty("--income-w", `${total + 3}px`);   // the cards around the tables (expenses.css)
   document.body.style.setProperty("--all-pin-1", `${widths[0]}px`);   // where the pinned columns stick (all-view.css): S.No, Roll No., பெயர்
   document.body.style.setProperty("--all-pin-2", `${widths[0] + widths[1]}px`);
+  document.body.style.setProperty("--all-pin-3", `${widths[0] + widths[1] + widths[2]}px`);   // the name, when Ab. sits before it
+  document.body.classList.toggle("all-pin4", columns[2][0] === "absent");   // four pinned columns instead of three (all-view.css)
   const head = document.getElementById("income-head");
   const signature = columns.map((c) => c[0]).join(",");
   if (!head.querySelector(".all-filter-row") || head.dataset.cols !== signature) {   // built once per visit (redrawing it on every keystroke would drop the cursor), and again when the columns change

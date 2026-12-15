@@ -97,6 +97,15 @@ sheet-note.js) and the freed 140px went to பெயர், now 450px, with the 
 widths changed: the sticky header/filter stack and the scroll shrink animations are untouched. The
 filter box for that column was dropped.
 
+**The "Ab." (absent) column (19 Dec, owner-requested after "Warning: Heart Logic"; absent.js, absent.css, `.ledger-sheet` in style.css).** Both ledger
+tables of index.html (the sticky header table and the body table) got the class `ledger-sheet` and a new 3rd column, right BEFORE பெயர். Same total width,
+**1280px**: S.No 70, இரசீது எண் 80, **Ab. 44**, பெயர் **406** (was 450: the 44px came out of the name), English Name 210, Home Address 170, மொபைல் எண் 150,
+தலைக்கட்டு வரி 120, குறிப்பு 30. The widths are the `table.sheet.ledger-sheet ... nth-child(3..9)` rules; the shared `table.sheet nth-child` rules above them
+are unchanged, because the members and income tables use them. The longest real name measured 381px in the 406px column (nothing clipped). Header and filter
+row got one cell each (an empty filter cell: it is a tick box); print reads the columns on screen, so "Ab." prints by itself ("Yes" or blank, see
+print-table.js; the print footer has one more cell). Nothing reads the ledger's cells by position (only by class), so moving the column cost nothing else.
+If a name ever clips, take the width from Home Address, not from பெயர்.
+
 ### 7a. The Mobile column holds a country-code button (14 Dec, owner-requested)
 The owner asked for a dropdown of all country codes in edit mode on both lists (தலைக்கட்டு and Donors) and in the add row. The column STILL stays 170px.
 - The "+91" in front of every number in the member rows and the add row is a real button (`.cc-btn`, country-picker.js / .css), one fixed 46px wide, so it
@@ -346,6 +355,11 @@ and it draws into the same `#income-head` / `#income-body`. The people and the h
 - **No receipt number, no sending (14 Dec, owner request; receipt.js `syncReceiptActions`):** in the receipt box WhatsApp, Print receipt, Save image and Save and close are disabled while the இரசீது எண் box is empty
   (WhatsApp also still needs a usable mobile). The status line says why, the cursor starts in the number box, and typing a number turns the buttons on (clearing it turns them off).
   `keepReceiptCopy` also saves nothing without a number (the folder-choose button goes through it). One box serves the sheet, the All tab, the income tabs and the payment icons, so the rule holds everywhere.
+- **Four pinned columns when Ab. is shown (19 Dec; all-view.js `renderAllView`, all-view.css, `body.all-pin4`):** Ab. is the 3rd column of the All tab (before
+  பெயர்), so பெயர் is the 4th and must stay pinned. `renderAllView` sets `--all-pin-3` and toggles `all-pin4` on the body (true when the 3rd column is Ab.); the
+  `all-pin4` rules pin the 4th cell and move the soft edge from the 3rd to the 4th. A function with the head tax switched off has NO Ab. cell at all (not a
+  hidden one: a hidden cell would still count as `nth-child(3)`), so it goes back to three pinned columns. At 390px the pinned columns now take 254 of
+  342px (was 210), leaving about 88px for the scrolling columns; owner to decide whether to trim.
 - **Wide frame and pinned columns (14 Dec, owner request; all-view.css, `--all-pin-1/2` set in `renderAllView`):** on `body.view-all` ONLY, `#income-thead-wrap` and `#income-card` break out of the
   1320px page column: `width: min(--income-w, 100vw - 48px)` with `margin-inline: calc((100% - width) / 2)` (equal negative margins, so the page stays centred and nothing else moves).
   `#sheet-title`, the buttons, the ledger sheet, the செலவு table and the other வரவு tabs keep the 1283px column (#6, #8): do NOT widen them from here. The table is 1727px with

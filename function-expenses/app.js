@@ -350,7 +350,7 @@ function updateSheetTitle() {
       // treat the title's direct-child <span> as the title TEXT.
       `<div class="title-group"><strong class="title-group-label">வரவு:</strong>` +
         allButtonHtml() +   // all-view.js: the All tab, before தலைக்கட்டு
-        (headTaxOff(selectedFunctionId) ? "" : `<button type="button" id="toggle-members-btn" class="members-toggle ${sheetCollapsed ? "" : "active"}">தலைக்கட்டு - ${peopleForCurrentFunction().filter(isThalaikattu).length}</button>`) +   // tab-manage.js: தலைக்கட்டு can be switched off for a function
+        (headTaxOff(selectedFunctionId) ? "" : `<button type="button" id="toggle-members-btn" class="members-toggle ${sheetCollapsed ? "" : "active"}">தலைக்கட்டு - ${headCount()}</button>`) +   // tab-manage.js: தலைக்கட்டு can be switched off for a function
         incomeButtonsHtml() +   // income.js: the extra வரவு buttons (INCOME_KINDS)
       `</div>` +
       // செலவு (expense): one button; its table (income.js, EXPENSE_KIND) replaces the members sheet while it is open.
@@ -401,13 +401,14 @@ async function loadLedgerEntries() {
     $("sheet-body").innerHTML = "";
     return;
   }
-  const { data, error } = await client.from("ledger_entries").select("*").eq("function_id", funcId);
+  const [{ data, error }] = await Promise.all([client.from("ledger_entries").select("*").eq("function_id", funcId), absentColumnExists()]);   // absent.js: asked once
   if (funcId !== selectedFunctionId) return;   // the user clicked another pill while this was loading: that load wins
   if (error) {
     setStatus("sheet-status", "Error loading sheet: " + error.message, true);
     return;
   }
   ledgerEntries = data;
+  refreshHeadCount();   // absent.js: the title was drawn before this function's Ab. ticks were known
   renderSheet();
   if (incomeView === ALL_VIEW) renderAllView();   // all-view.js: the All tab shows this function's receipts and head tax too
 }
@@ -481,21 +482,22 @@ function renderSheet() {
     if (mobileQ && !String(p.mobile ?? "").replace(/\s+/g, "").includes(mobileQ)) return false;
     if (receiptQ && !String(e.receipt_no || "").toLowerCase().includes(receiptQ)) return false;
     if (santhaQ === "paid" && !e.santha_checked) return false;
-    if (santhaQ === "unpaid" && e.santha_checked) return false;
+    if (santhaQ === "unpaid" && (e.santha_checked || e.absent)) return false;   // an absent person is not expected to pay
     return true;
   });
 
   $("sheet-body").innerHTML = visible
-    .map(({ p, seq, e }) => { const who = displayName(p); return `<tr data-person="${p.id}">
+    .map(({ p, seq, e }) => { const who = displayName(p); return `<tr data-person="${p.id}"${absentRowClass(e) && ` class="${absentRowClass(e).trim()}"`}>
         <td>${seq}</td>
         <td><input type="text" class="f-receipt" ${ariaLabelAttr(SHEET_LABELS.receipt, who)} value="${escapeHtml(e.receipt_no || "")}" inputmode="numeric" /></td>
+        ${absentCellHtml(e, who)}
         <td><input type="text" class="f-name" ${ariaLabelAttr(SHEET_LABELS.name, who)} value="${escapeHtml(displayName(p))}" readonly /></td>
         <td><input type="text" class="f-name-en" ${ariaLabelAttr(SHEET_LABELS.nameEn, who)} value="${escapeHtml(p.name_en ?? "")}" readonly /></td>
         <td><input type="text" class="f-place" ${ariaLabelAttr(SHEET_LABELS.place, who)} value="${escapeHtml(p.place ?? "")}" readonly /></td>
         <td><input type="text" class="f-mobile" ${ariaLabelAttr(SHEET_LABELS.mobile, who)} value="${escapeHtml(formatMobile(p.mobile))}" readonly /></td>
         <td>
           <div class="santha-cell">
-            <input type="checkbox" class="f-santha-check" ${ariaLabelAttr(SHEET_LABELS.santha, who)} data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} />
+            <input type="checkbox" class="f-santha-check" ${ariaLabelAttr(SHEET_LABELS.santha, who)} data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} ${e.absent ? "disabled data-absent-off=\"1\"" : ""} />
             <span class="santha-amount ${e.santha_checked ? "" : "faded"}">${formatMoney(santhaAmount)}</span>
             ${receiptIconButton(e.santha_checked, who)}
           </div>
@@ -515,7 +517,7 @@ function updateTotalsBanner(rows) {
   // Collected = what is ticked so far; / total = every head on this sheet paying the head tax; Need = the part still to collect
   const collected = rows.reduce((sum, { e }) => sum + Number(e.total), 0);
   $("totals-total").textContent = formatMoney(collected);
-  const expected = rows.length * currentSanthaAmount();
+  const expected = absentCountable(rows) * currentSanthaAmount();   // absent.js: the absent do not give it
   $("totals-expected").textContent = formatMoney(expected);
   $("totals-need").textContent = formatMoney(Math.max(expected - collected, 0));   // still to collect
 }
@@ -590,6 +592,7 @@ function rowValues(tr) {
     santhaChecked: santhaCheck.checked,
     santha: santhaCheck.checked ? Number(santhaCheck.dataset.amount) : 0,
     paid: tr.querySelector(".f-paid").value.trim(),
+    absent: tr.querySelector(".f-absent-check")?.checked,   // undefined: a donor's row has no box (absent.js)
   };
 }
 
@@ -608,6 +611,7 @@ async function saveRow(personId, tr, funcId) {
     total,
     paid: v.paid,
   };
+  if (absentSupported && v.absent !== undefined) payload.absent = v.absent;   // never sent before migrate-absent.sql has run: the unknown column would fail the whole save
   let error;
   try {
     ({ error } = await trackedSave(client.from("ledger_entries").upsert(payload, { onConflict: "function_id,person_id" })));
@@ -658,6 +662,7 @@ $("sheet-body").addEventListener("input", (e) => {
 async function santhaTicked(checkbox) {
   const tr = checkbox.closest("tr");
   tr.querySelector(".santha-amount").classList.toggle("faded", !checkbox.checked);
+  syncAbsentRow(tr);   // absent.js: a paid head tax switches the Ab. box off
   const receiptInput = tr.querySelector(".f-receipt");
   const receiptBefore = receiptInput.value.trim(), tbodyId = tr.closest("tbody")?.id;
   let takenNumber = "";   // the number THIS tick used up (given back by Cancel)
@@ -685,6 +690,7 @@ function revertFailedTick(tr, tbodyId, receiptBefore, takenNumber) {
   row.querySelector(".f-receipt").value = receiptBefore;
   checkbox.checked = false;
   row.querySelector(".santha-amount").classList.add("faded");
+  syncAbsentRow(row);
   syncReceiptIcon(row);
   if (takenNumber) giveBackReceiptNumber(takenNumber);
   if (incomeView === ALL_VIEW) updateAllTotal(); else updateTotalsBanner(entryRows());

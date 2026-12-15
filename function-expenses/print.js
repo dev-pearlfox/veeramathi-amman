@@ -26,7 +26,7 @@ function printSource() {
     label: "குடும்பத் தலைவர்கள்",
     head: printRows("#sheet-thead-wrap thead tr:first-child")[0],
     body: printRows("#sheet-body tr"),
-    foot: [["", "", "Collected", "", "", totalOf("totals-total") + " / " + totalOf("totals-expected"), "Need = " + totalOf("totals-need")]],
+    foot: [["", "", "", "Collected", "", "", totalOf("totals-total") + " / " + totalOf("totals-expected"), "Need = " + totalOf("totals-need")]],   // one cell per column: the Ab. column sits before the name
   };
 }
 

@@ -17,3 +17,8 @@ function eligiblePeople(allPeople, fn, entriesForFunction) {
 // the Ledger Sheet (to record a payment) but never count as unpaid: they count only once they have paid (`paid` = their head-tax box
 // is ticked). isThalaikattu is in member-order.js.
 const owesSantha = (p, paid) => isThalaikattu(p) || paid;
+
+// "Ab." (absent): a person ticked absent for ONE function is away for that function only (ledger_entries.absent) and comes to the next ones.
+// They do not give the head tax for it, so every count and total of that function leaves them out. A person who has already paid cannot be
+// ticked absent (the Accounts page fades the box), so paid and absent never overlap. `entriesForFunction` must be the ledger rows of one function.
+const absentIdsOf = (entriesForFunction) => new Set(entriesForFunction.filter((e) => e.absent).map((e) => e.person_id));

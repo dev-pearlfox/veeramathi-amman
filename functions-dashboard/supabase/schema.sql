@@ -59,6 +59,7 @@ create table if not exists ledger_entries (
   receipt_no     text not null default '',         -- இரசீது எண் (receipt number)
   santha         numeric not null default 0,       -- "santha" = தலைக்கட்டு வரி (head tax)
   santha_checked boolean not null default false,   -- ticked = paid; counts as the function's santha_amount
+  absent         boolean not null default false,   -- Ab.: away for THIS function only, gives no head tax and is left out of its counts (migrate-absent.sql)
   donation       numeric not null default 0,       -- நன்கொடை
   total          numeric not null default 0,       -- santha + donation
   paid           text not null default '',         -- the remark text

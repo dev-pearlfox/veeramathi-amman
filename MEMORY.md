@@ -127,6 +127,42 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   says the function was added but the tabs were not. `askDialog` got an `extra(block)` hook for this. Lesson: a `<button>` on the Dashboard inherits a
   44px min-height and a green shadow from style.css `button`, so small buttons must reset both.
 
+## 5d. WhatsApp thumbnail sheet, Rich Festive PDF (20 Dec 2026, not yet committed)
+
+- WhatsApp shows page 1 of a PDF as the picture of the file, so the Rich Festive PDF now starts with a sheet made for that: 12 x 3.65 in (the booklet pages are 9 x 12 in
+  portrait; Chrome prints mixed sizes with a named `@page inv-thumb`). WhatsApp shows ONLY a wide strip (about 3.3 to 1, 660 x 200 px in the chat) from the TOP of page 1: our first try,
+  12 x 8, was cut after the first title line (owner's screenshot, 20 Dec). So the sheet is exactly that strip; nothing on it can be cropped. No place line (no room), the frame is four plain gold lines that start exactly at the corner flowers (no box): corner-gold.png (214 x 220 px) has a line end (6 px stub, 57 px from the top, on the right) and a curl (centre 45 px from the left, at the bottom); the top and left lines leave from those two points, so the numbers in invitation-thumb.css come from the picture. (A box frame with the flowers floating inside it looked "not connected"; flowers on the box lines looked "overlapped".) Measured: no text or badge within 0.06 in of a flower), a neat thin double gold line (fading at the ends) under the "உ" mark (CSS ::after), the right side is the badge on top and "அழைப்பிதழ்" under it, the pair centred in the strip. ALL the text on the sheet has ONE size, `--th-size` (23pt) at the top of invitation-thumb.css (owner request); the festival badge is the widest piece and sets the limit (24pt ran into the frame, 28pt also overflowed the left title) (owner removed "குல தெய்வ வழிபாடு"), and no wishes (owner removed "குலதெய்வ வழிபாடு !" and "குலத்திற்கே மேம்பாடு !!"; the text and the year both come from the function: accounts 2026 gives 2027, so "2028" in my first test PDF was only my fake data being accounts 2027). Second try (owner's WhatsApp screenshot): the whole strip showed, but the long title line "குல தெய்வ வழிபாடு" ran into the top-right corner flourish, so the invitation title is now 3 short lines (24pt) and the small divider on the right is gone. Layout check: a screen copy of the CSS (`@media print` swapped for `all`) and a script that measures every text box against its column, the frame and the corners. Built by `invThumbPage(f)` (invitation-thumb.js), added only for the "trend" (Rich Festive) print, in front of the booklet's pages.
+- Photo: the 1080 x 1457 original (`invitation/amma-hd.jpg`), not the 740 px cover one. It has a WHITE background, so it sits in a cream arched window with `mix-blend-mode: multiply`
+  (no cut-out edge). Do not put it on the maroon directly.
+- Words are from the owner's cover verse, in INV_TEXT.thumb; no date on it (the computed date is only a starting text, and this sheet is not editable in the preview).
+- Verified: the real print flow in headless Chrome gives 8 pages (12 x 3.65 in, then 7 of 9 x 12 in), the Color print is unchanged (7 pages), the photo is embedded at full size, page 2 is the
+  normal cover, and the sheet reads at 336 px wide. NOT verified: how WhatsApp itself crops or shows it, a real printer, other browsers' print dialogs.
+- Test lessons: Chrome's CLI `--print-to-pdf` is quick; CDP `Page.printToPDF` needs `transferMode: ReturnAsStream` (the base64 reply hung the runner). Re-using a PNG file name
+  showed me an OLD picture twice: save each render under a new name and cross-check with `pdftotext`.
+
+## 5c. "Ab." (absent) column (19 Dec 2026, not yet committed)
+
+- Meaning (owner): absent for THIS function only, back for the next ones, so no head tax for it. Stored per person per function: `ledger_entries.absent boolean
+  not null default false` (`migrate-absent.sql`, run by the owner on 19 Dec; undo file beside it). The global Avoid on the Members page is a different thing
+  (never appears, e.g. died) and is unchanged.
+- Rules: ticked = head-tax box off (and its receipt icon); paid = Ab. box off and faded; donors have no box; the function lock covers it. An absent person is
+  left out of the Accounts banner (expected / need), the தலைக்கட்டு - N count and the unpaid filters, and of the Dashboard's eligible / unpaid / pending / "N of M
+  paid" (`absentIdsOf` in function-rules.js, used by `santhaStatus`). An absent person who also paid still counts as paid (cannot happen from the UI). The
+  invitation never prints an absent person (`invPayerRows`). The S.No. numbering and the All tab collection strip are unchanged on purpose.
+- Position: just before பெயர் (the owner first got it before the head tax, then asked for before the Tamil name). Ledger Sheet widths: 70 / 80 / 44 / 406 / 210 /
+  170 / 150 / 120 / 30 = 1280. All tab: four pinned columns (`body.all-pin4`).
+- Ticked row look (owner, 19 Dec): the whole row is struck out in red and faded (`tr.row-absent`, absent.css). Only the CONTENT of each cell fades, never the row
+  (a translucent row would show what scrolls under the pinned All tab columns; same reason as `.row-avoided`). The Ab. cell stays bright. The strike and fade
+  run once on a click (`absent-pop`), a redrawn table shows the settled look. Print is not affected: it builds its own table from the cell values ("Yes").
+- Before the SQL: the boxes are faded and disabled, `saveRow` does not send the column, and the Dashboard `fetchLedger` retries without it. So a missing column never
+  breaks a save or the Dashboard. (The owner asked "why can't I tick it": that was the SQL not being run yet; the tooltip names the reason.)
+- Verified (headless Chrome, fake DB): tick / untick and what is sent, a failed save reverts the box with an error, no-column mode, the paid person's faded box,
+  the Cancel and Save and close receipt flows, locked function, both tabs, the unpaid filters, banner and count, print head / row / footer, the Dashboard numbers
+  with and without the column, the invitation filter, the pinned name when the All tab scrolls sideways, and the phone layout. NOT verified: the real Supabase, a
+  real phone, a real printer. One screenshot showed the receipt header on two lines; four other checks showed one line, same as before, so it was not chased.
+- Lesson: `nth-child` counts hidden cells too. A hidden Ab. cell in front of the name would have been `nth-child(3)` and broken the pinned name, so a function
+  without head tax has no Ab. cell at all.
+
 ## 6. Test tooling (not in the repo)
 
 Scripts used in `/tmp` (lost on restart; rebuild as needed): a fake-Supabase copy of the Accounts page served on a

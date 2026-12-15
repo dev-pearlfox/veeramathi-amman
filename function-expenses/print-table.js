@@ -10,7 +10,7 @@ const PRINT_NUMBER = /^-?[\d,]+(\.\d+)?$/;
 function printCellText(cell) {
   const santha = cell.querySelector(".f-santha-check");
   if (santha) return santha.checked ? cell.querySelector(".santha-amount").textContent.trim() : "-";
-  const avoid = cell.querySelector(".avoid-check");
+  const avoid = cell.querySelector(".avoid-check, .f-absent-check");   // Avoid (Members page) and Ab. (absent.js, Accounts page): a tick prints as "Yes"
   if (avoid) return avoid.checked ? "Yes" : "";
   const input = cell.querySelector("input");
   if (input?.type === "date") return input.value.split("-").reverse().join("-");   // 1980-05-12 prints as 12-05-1980

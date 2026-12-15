@@ -9,7 +9,37 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 
 ---
 
-## 00. Add Function confirmation popup with the function's tabs (13-14 Dec; the Dashboard part is pushed, the Accounts part is NOT committed yet)
+## 00. Add Function confirmation popup---
+
+## 0000. WhatsApp thumbnail sheet for the Rich Festive PDF (20 Dec, NOT committed yet)
+
+- [x] A new first sheet in the Rich Festive PDF only (`invitation-thumb.js/css`, hook in `printInvitation`, wording in `INV_TEXT.thumb`): 12 x 3.65 in banner (the strip WhatsApp shows: about 3.3 to 1, seen on the owner's phone 20 Dec; the first try, 12 x 8, was cropped by WhatsApp), the top of the Amman photo
+  in a cream arched window in the middle, maroon and gold. Left: the title. Right: the festival badge (name and year) on top and the one word "அழைப்பிதழ்" under it, the pair centred vertically. No wishes (the owner did not want them). The other pages stay 9 x 12 in portrait. The Color and plain WhatsApp PDFs are unchanged.
+- [x] Photo: the 1080 x 1457 original (`invitation/amma-hd.jpg`, from backups/logo-gate-original-1080x1457.png), embedded as is, about 212 pixels per inch on the sheet.
+- [x] PDF file name (Rich Festive only): `ஸ்ரீ வீரமாத்தி அம்மன் அழைப்பிதழ் - தை திருவிழா 2027` (accounts year 2026) (`INV_TEXT.shareFileName`; the year is the festival year, like the booklet).
+- [ ] **P1 (owner)** Send the new test PDF to yourself on WhatsApp once more and look at the picture (the first 12 x 8 try showed only a strip; this one is the strip).
+- [ ] **P2 (owner)** Pick the final file name and wording (options given in chat); each is one line in invitation-text.js.
+- [ ] Commit only when told. Files: invitation-thumb.js/css, invitation/amma-hd.jpg, invitation-text.js, invitation.js, index.html (cache-busters).
+
+## 000. "Ab." (absent) column (19 Dec, NOT committed yet)
+
+- [x] An Ab. box before பெயர் on the தலைக்கட்டு Ledger Sheet and on the All tab (`absent.js`, `absent.css`; `app.js`, `all-view.js`, `all-view.css`, `style.css`,
+  `index.html`, `print.js`, `print-table.js`). Per person AND per function, on `ledger_entries.absent`. Ticked = absent for THIS function only: the head-tax
+  box (and its receipt icon) is switched off, the person is left out of the Collected / Need banner, the தலைக்கட்டு - N count, and the unpaid filters.
+  Already paid = the Ab. box fades and cannot be ticked. Donors have no box. Locked functions lock it too. The Members page "Avoid" is unchanged.
+- [x] A ticked row is struck out in red and faded, with a short fade-in on the click (`tr.row-absent`, absent.css; Ab. box stays bright). Checked on both tabs
+  with the pinned columns scrolled. Not seen on a real phone.
+- [x] Dashboard: `santhaStatus` (data.js) skips an absent person who has not paid (eligible, unpaid, pending, "N of M paid"). `fetchLedger` retries without the
+  column, so the Dashboard cannot break. Invitation: an absent person never prints (`invitation-pages.js`).
+- [x] **P0 (owner)** `functions-dashboard/supabase/migrate-absent.sql` was run in Supabase (19 Dec, owner reported Success). Undo: `migrate-absent-undo.sql`.
+- [x] Heart Logic: the widths (Ab. 44, பெயர் 450 to 406, 1280px total) and the fourth pinned column on the All tab are in HEART_LOGIC.md.
+- [ ] **P1 (owner)** Decide the phone layout of the All tab: four pinned columns leave about 88px for the rest at 390px (was 132px). Options: keep, shave about
+  16px from Roll No. / Ab. on phones only, or do not pin Ab. on phones.
+- [ ] **P1 (device)** Try the Ab. box on a real phone, and print the Accounts sheet once to see the Ab. column on paper; neither was tested.
+- [ ] Not tested against the real Supabase (only a fake database in headless Chrome). First real tick: watch that it saves and survives a refresh.
+- [ ] Commit only when told. Stage only my files: others' work and the `Invitation-softcopy/` PDFs stay out.
+
+ with the function's tabs (13-14 Dec; the Dashboard part is pushed, the Accounts part is NOT committed yet)
 
 - [x] Dashboard: Add Function opens a popup with every entered value (name, year, both prices) AND the tabs the function will start with, one below the other
   (a - at each row's right edge switches the tab off and turns into +, which switches it on again; + New tab; `new-function-tabs.js/css`). Edit goes back, Confirm and add saves the function, its hidden tabs and its new Fund Collections.

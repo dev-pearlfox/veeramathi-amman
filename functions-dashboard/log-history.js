@@ -14,7 +14,7 @@ const LOG_COLUMNS = {
   name: "Name", name_en: "English name", place: "Place", address: "Home address", postal_address: "Postal address", mobile: "Mobile",
   mobile2: "2nd mobile", dob: "Date of birth", avoid: "Avoid", member_no: "S.No.", roll_number: "Roll No.", donor_no: "Donor no.",
   family_group: "Family table", member_group: "List", person_id: "Member", function_id: "Function", receipt_no: "Receipt no.",
-  santha: "Head tax", santha_checked: "Head tax paid", donation: "Donation", total: "Total", paid: "Remark", kind: "Tab", received_on: "Date",
+  santha: "Head tax", santha_checked: "Head tax paid", absent: "Absent", donation: "Donation", total: "Total", paid: "Remark", kind: "Tab", received_on: "Date",
   phone: "Phone", amount: "Amount", note: "Note", year: "Year", santha_amount: "Head tax price", mudi_kanikai_amount: "Mudi kanikai price",
   hidden_income_kinds: "Hidden tabs", completed: "Completed", locked: "Locked", title: "Fund name", item_name: "Item", quantity: "Quantity",
   unit: "Unit", cost: "Cost",

@@ -22,15 +22,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" />
-<link rel="stylesheet" href="style.css?v=20261218b" />
+<link rel="stylesheet" href="style.css?v=20261219b" />
 <link rel="stylesheet" href="date-picker.css?v=20261115a" />
 <link rel="stylesheet" href="receipt.css?v=20261218a" />
 <link rel="stylesheet" href="save-failures.css?v=20261218a" />
 <link rel="stylesheet" href="receipt-icon.css?v=20261213b" />
 <link rel="stylesheet" href="expenses.css?v=20261117d" />
 <link rel="stylesheet" href="name-suggest.css?v=20261212a" />
-<link rel="stylesheet" href="all-view.css?v=20261214o" />
+<link rel="stylesheet" href="all-view.css?v=20261219b" />
 <link rel="stylesheet" href="sheet-note.css?v=20261213a" />
+<link rel="stylesheet" href="absent.css?v=20261219c" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261116a" />
 <link rel="stylesheet" href="../filter-clear.css?v=20261120b" />
 <link rel="stylesheet" href="../button-zoom.css?v=20261121a" />
@@ -82,12 +83,13 @@
       <h2 id="sheet-title"><span class="sheet-title-inner">Ledger Sheet</span></h2>
 
       <div class="sheet-thead-wrap" id="sheet-thead-wrap">
-        <table class="sheet wide">
+        <table class="sheet wide ledger-sheet">
           <thead>
-            <tr><th>S.No</th><th>இரசீது எண்</th><th>பெயர்</th><th>English Name</th><th>Home Address</th><th>மொபைல் எண்</th><th>தலைக்கட்டு வரி</th><th class="note-th" title="குறிப்பு (notes)"><span class="sr-only">குறிப்பு</span></th></tr>
+            <tr><th>S.No</th><th>இரசீது எண்</th><th class="absent-th" title="Absent for this function">Ab.</th><th>பெயர்</th><th>English Name</th><th>Home Address</th><th>மொபைல் எண்</th><th>தலைக்கட்டு வரி</th><th class="note-th" title="குறிப்பு (notes)"><span class="sr-only">குறிப்பு</span></th></tr>
             <tr class="filter-row">
               <td><input type="text" id="filter-sno" class="filter-input" placeholder="Filter" aria-label="Filter by S.No" /></td>
               <td><input type="text" id="filter-receipt" class="filter-input" placeholder="Filter" aria-label="Filter by இரசீது எண் (receipt number)" /></td>
+              <td></td>   <!-- Ab.: a tick box, nothing to filter by -->
               <td><input type="text" id="filter-name" class="filter-input" placeholder="Filter" aria-label="Filter by Tamil name (பெயர்)" /></td>
               <td><input type="text" id="filter-name-en" class="filter-input" placeholder="Filter" aria-label="Filter by English Name" /></td>
               <td>
@@ -138,7 +140,7 @@
 
     <section class="card sheet-table-card">
       <div class="table-wrap sheet-tbody-wrap" id="sheet-tbody-wrap">
-      <table class="sheet wide">
+      <table class="sheet wide ledger-sheet">
         <tbody id="sheet-body"></tbody>
       </table>
       </div>
@@ -173,18 +175,19 @@
 <script src="../filter-clear.js?v=20261213a" defer></script>
 <script src="../expense-lines.js?v=20261114a" defer></script>
 <script src="../income-categories.js?v=20261217a" defer></script>
-<script src="../function-rules.js?v=20261122a" defer></script>
+<script src="../function-rules.js?v=20261219a" defer></script>
 <script src="digits-only.js?v=20261124a" defer></script>
 <script src="income.js?v=20261218d" defer></script>
 <script src="tab-manage.js?v=20261214b" defer></script>
 <script src="function-lock.js?v=20261217c" defer></script>
 <script src="name-suggest.js?v=20261214a" defer></script>
 <script src="address-data.js?v=20261114g" defer></script>
+<script src="absent.js?v=20261219c" defer></script>
 <script src="all-payments.js?v=20261218a" defer></script>
-<script src="all-view.js?v=20261218a" defer></script>
+<script src="all-view.js?v=20261219c" defer></script>
 <script src="all-controls.js?v=20261214a" defer></script>
-<script src="print-table.js?v=20261217a" defer></script>
-<script src="print.js?v=20261114g" defer></script>
+<script src="print-table.js?v=20261219a" defer></script>
+<script src="print.js?v=20261219b" defer></script>
 <script src="sheet-note.js?v=20261217a" defer></script>
 <script src="receipt-art.js?v=20261117a" defer></script>
 <script src="receipt-image.js?v=20261213a" defer></script>
@@ -198,6 +201,6 @@
 <script src="../confirm-dialog.js?v=20261213b" defer></script>
 <script src="money-guard.js?v=20261214a" defer></script>
 <script src="enter-commit.js?v=20261214a" defer></script>
-<script src="app.js?v=20261218a" defer></script>
+<script src="app.js?v=20261219c" defer></script>
 </body>
 </html>

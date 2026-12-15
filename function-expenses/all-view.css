@@ -60,7 +60,7 @@ body.view-all #income-thead-wrap, body.view-all #income-card {
 }
 
 /* ---------- Pinned columns ----------
-   S.No, Roll No. and பெயர் stay on the left while the rest scrolls sideways, so a payment is never read without its person. Header, filter row, people
+   S.No, Roll No. and பெயர் (plus Ab., when it is shown: see below) stay on the left while the rest scrolls sideways, so a payment is never read without its person. Header, filter row, people
    only (the colspan bars have one cell). The cells already have solid colours (zebra, hover), so what scrolls underneath
    never shows through; the avoided rows fade as a whole row, which keeps the group opaque inside. --all-pin-1/2 are set from the column widths (all-view.js). */
 body.view-all #income-head tr > :nth-child(-n+3),
@@ -74,11 +74,21 @@ body.view-all #income-head tr > :nth-child(3), body.view-all #income-body tr > :
 body.view-all #income-head tr > :nth-child(-n+3), body.view-all #income-body tr.all-row > :nth-child(-n+3) { box-shadow: inset -1px 0 0 var(--border); }
 body.view-all #income-head tr > :nth-child(3), body.view-all #income-body tr.all-row > :nth-child(3) { box-shadow: inset -1px 0 0 var(--border), 7px 0 9px -7px rgba(120, 53, 15, 0.35); }
 
+/* With the Ab. column (absent.js) in front of the name, the name is the 4th column and must stay pinned too: four pinned columns (body.all-pin4, set in all-view.js),
+   the soft edge moves from the 3rd cell (Ab.) to the 4th (the name). --all-pin-3 = where the name sticks. */
+body.view-all.all-pin4 #income-head tr > :nth-child(4), body.view-all.all-pin4 #income-body tr.all-row > :nth-child(4) { position: sticky; }
+body.view-all.all-pin4 #income-head tr > :nth-child(4) { z-index: 4; }
+body.view-all.all-pin4 #income-body tr.all-row > :nth-child(4) { z-index: 1; }
+body.view-all.all-pin4 #income-head tr > :nth-child(4), body.view-all.all-pin4 #income-body tr > :nth-child(4) { left: var(--all-pin-3); }
+body.view-all.all-pin4 #income-head tr > :nth-child(3), body.view-all.all-pin4 #income-body tr.all-row > :nth-child(3) { box-shadow: inset -1px 0 0 var(--border); }
+body.view-all.all-pin4 #income-head tr > :nth-child(4), body.view-all.all-pin4 #income-body tr.all-row > :nth-child(4) { box-shadow: inset -1px 0 0 var(--border), 7px 0 9px -7px rgba(120, 53, 15, 0.35); }
+
 /* The bar labels ("Table 2 - 3 members", "Donors - 4") stay in the middle of what is on screen instead of scrolling away with the long bar. */
 .all-bar-label { position: sticky; left: 0; display: block; width: min(100%, calc(var(--all-w) - 2px)); }
 
 /* Phone: the shorter name column (all-view.js ALL_NAME_PHONE_PX) cuts long names with an ellipsis instead of a hard edge. */
 @media (max-width: 600px) {
   body.view-all #income-body td input.cell-input { text-overflow: ellipsis; }
-  body.view-all #income-body tr.all-row > :nth-child(3) input.cell-input { padding-inline: 6px; }   /* the name box: 12px each side left too little room for even a short name in 104px */
+  body.view-all #income-body tr.all-row > :nth-child(3) input.cell-input,
+  body.view-all.all-pin4 #income-body tr.all-row > :nth-child(4) input.cell-input { padding-inline: 6px; }   /* the name box: 12px each side left too little room for even a short name in 104px */
 }

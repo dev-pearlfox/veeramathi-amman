@@ -48,7 +48,7 @@ function invByProofOrder(order) {
 function invPayerRows(f) {
   const byId = new Map(people.map((p) => [p.id, p]));
   const sorted = ledgerEntries
-    .filter((e) => e.function_id === f.id && e.santha_checked && byId.has(e.person_id))
+    .filter((e) => e.function_id === f.id && e.santha_checked && !e.absent && byId.has(e.person_id))   // an absent person (Ab. box, Accounts page) never prints, even if a tick got in
     .map((e) => ({ p: byId.get(e.person_id), receipt: e.receipt_no || "", amount: Number(e.santha) || Number(f.santha_amount) || 0 }))
     .sort((a, b) => compareMembers(a.p, b.p));
   const gaps = new Set();
