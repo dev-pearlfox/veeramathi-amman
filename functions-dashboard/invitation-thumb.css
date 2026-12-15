@@ -8,7 +8,7 @@
 @media print {
   .inv-thumb {
     /* the one font size of every text on this sheet; the festival badge is the widest piece and limits it (24pt runs into the frame) */
-    --th-size: 23pt; --th-gold: #d9a52a; --th-gold-light: #f6dfa0; --th-maroon: #7a1020; --th-deep: #3b0610;
+    --th-size: 29pt; --th-gold: #d9a52a; --th-gold-light: #f6dfa0; --th-maroon: #7a1020; --th-deep: #3b0610;
     page: inv-thumb; break-after: page; position: relative; width: 12in; height: 3.65in; overflow: hidden; box-sizing: border-box;
     background: radial-gradient(ellipse at 50% 48%, #8c1429 0%, #62101d 52%, var(--th-deep) 100%);
     font-family: "Noto Serif Tamil", "Noto Sans Tamil", "Inter", serif; font-weight: 800; color: var(--th-gold-light);
@@ -37,26 +37,22 @@
   .inv-th-corner-bl { left: var(--th-fx); bottom: var(--th-fy); transform: scaleY(-1); }
   .inv-th-corner-br { right: var(--th-fx); bottom: var(--th-fy); transform: scale(-1, -1); }
 
-  /* the cream arched window with the top of the Amman photo, in the middle */
+  /* the cream arched window with the top of the Amman photo, on the left */
   .inv-th-stage {
-    position: absolute; left: 4.5in; top: 0.24in; width: 3in; height: 3.17in; overflow: hidden; border-radius: 1.5in 1.5in 0.16in 0.16in;
+    position: absolute; left: 0.8in; top: 0.24in; width: 3in; height: 3.17in; overflow: hidden; border-radius: 1.5in 1.5in 0.16in 0.16in;
     background: radial-gradient(circle at 50% 38%, #fffef9 0%, #fff6df 62%, #f8e3b0 100%);
     box-shadow: 0 0 0 0.04in var(--th-gold), 0 0 0 0.065in var(--th-deep), 0 0 0 0.082in var(--th-gold-light), 0 0 0.3in 0.06in rgba(255, 196, 80, 0.55);
   }
   .inv-th-stage img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; mix-blend-mode: multiply; }
 
-  /* the left column has the title, the right one the invitation and the festival */
-  .inv-th-col { position: absolute; top: 0.3in; width: 3.8in; height: 3.05in; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.13in; text-align: center; }
-  /* the festival badge on top, the one word under it; the pair is centred in the strip */
-  .inv-th-right { gap: 0.1in; }
-  .inv-th-left { left: 0.4in; }
-  .inv-th-right { right: 0.4in; }
+  /* ONE column on the right with every word, one under the other: the mark, the title, the divider, the festival badge, the invitation */
+  .inv-th-col { position: absolute; top: 0.3in; left: 4.1in; right: 0.5in; height: 3.05in; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1in; text-align: center; }
   .inv-th-col h1, .inv-th-col h2, .inv-th-col p { margin: 0; font-weight: 800; }
-  .inv-th-col span { display: block; white-space: nowrap; }
+  .inv-th-col h1, .inv-th-col h2 { white-space: nowrap; }
   .inv-th-mark { font-size: var(--th-size); line-height: 1; color: var(--th-gold); }
-  /* a neat thin double gold line under the mark, like the frame lines; it fades out at both ends */
+  /* a neat thin double gold line close under the mark (the negative top margin pulls it up to the mark, the bottom margin keeps the title where it was); it fades out at both ends */
   .inv-th-mark::after {
-    content: ""; display: block; width: 1.7in; height: 0.05in; margin: 0.08in auto 0; box-sizing: border-box;
+    content: ""; display: block; width: 1.7in; height: 0.05in; margin: -0.07in auto 0.15in; box-sizing: border-box;
     border-top: 0.026in solid var(--th-gold); border-bottom: 0.012in solid var(--th-gold);
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
   }

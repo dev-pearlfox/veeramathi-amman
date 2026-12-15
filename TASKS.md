@@ -11,15 +11,15 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 
 ## 00. Add Function confirmation popup---
 
-## 0000. WhatsApp thumbnail sheet for the Rich Festive PDF (20 Dec, NOT committed yet)
+## 0000. WhatsApp thumbnail sheet for the Rich Festive PDF (20 Dec, pushed)
 
 - [x] A new first sheet in the Rich Festive PDF only (`invitation-thumb.js/css`, hook in `printInvitation`, wording in `INV_TEXT.thumb`): 12 x 3.65 in banner (the strip WhatsApp shows: about 3.3 to 1, seen on the owner's phone 20 Dec; the first try, 12 x 8, was cropped by WhatsApp), the top of the Amman photo
-  in a cream arched window in the middle, maroon and gold. Left: the title. Right: the festival badge (name and year) on top and the one word "அழைப்பிதழ்" under it, the pair centred vertically. No wishes (the owner did not want them). The other pages stay 9 x 12 in portrait. The Color and plain WhatsApp PDFs are unchanged.
+  in a cream arched window on the LEFT, maroon and gold. Right: one column, one row under the other: "உ" and a line, the title on one line, a divider, the festival badge (name and year), then "அழைப்பிதழ்"; one font size (29pt) for all of it. No wishes (the owner did not want them). The other pages stay 9 x 12 in portrait. The Color and plain WhatsApp PDFs are unchanged.
 - [x] Photo: the 1080 x 1457 original (`invitation/amma-hd.jpg`, from backups/logo-gate-original-1080x1457.png), embedded as is, about 212 pixels per inch on the sheet.
 - [x] PDF file name (Rich Festive only): `ஸ்ரீ வீரமாத்தி அம்மன் அழைப்பிதழ் - தை திருவிழா 2027` (accounts year 2026) (`INV_TEXT.shareFileName`; the year is the festival year, like the booklet).
-- [ ] **P1 (owner)** Send the new test PDF to yourself on WhatsApp once more and look at the picture (the first 12 x 8 try showed only a strip; this one is the strip).
+- [ ] **P1 (owner)** Save the real PDF from the Dashboard (Invitation, Print, Rich Festive), send it to yourself on WhatsApp and look at the picture (the first 12 x 8 try showed only a strip; this one is the strip).
 - [ ] **P2 (owner)** Pick the final file name and wording (options given in chat); each is one line in invitation-text.js.
-- [ ] Commit only when told. Files: invitation-thumb.js/css, invitation/amma-hd.jpg, invitation-text.js, invitation.js, index.html (cache-busters).
+- [x] Pushed 20 Dec (first layout, then the image-left layout). Files: invitation-thumb.js/css, invitation/amma-hd.jpg, invitation-text.js, invitation.js, index.html (cache-busters).
 
 ## 000. "Ab." (absent) column (19 Dec, NOT committed yet)
 
