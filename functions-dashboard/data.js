@@ -52,6 +52,13 @@ async function fetchFunctions() {
   return result;
 }
 
+// The ledger is read with the `absent` column (migrate-absent.sql, the Ab. box of the Accounts page) and falls back to without it while the SQL has not
+// been run, like the functions table above: a missing column must never stop the Dashboard from loading (nobody is absent then).
+async function fetchLedger(order) {
+  const result = await fetchAll("ledger_entries", order, COLUMNS.ledger_entries + ",absent");
+  return result.error ? fetchAll("ledger_entries", order) : result;
+}
+
 // COMPLETED + LOCKED (Admin tab, "Completed functions"). One rule, used by every screen here, by the Accounts page
 // (function-expenses/function-lock.js) and by the database (supabase/migrate-function-lock.sql, function_is_locked):
 //   - a function is completed by ITSELF once 15 January of its year has passed (the festival is over), and the admin can also
@@ -71,7 +78,7 @@ async function loadAll() {
   const [p, f, l, m, x, inc, fc] = await Promise.all([
     fetchAll("people", (q) => q.order("member_no", { ascending: true, nullsFirst: false }).order("name").order("id")),
     fetchFunctions(),
-    fetchAll("ledger_entries", byId),
+    fetchLedger(byId),
     fetchAll("materials", byId),
     fetchAll("expense_entries", byId),
     fetchAll("income_entries", byId),
@@ -178,7 +185,8 @@ function santhaStatus(f) {
   if (headTaxOff(f.id)) return { eligible: 0, paid: 0, unpaid: [], pending: 0 };   // no head tax for this function
   const entries = ledgerEntries.filter((e) => e.function_id === f.id);
   const paidIds = new Set(entries.filter((e) => e.santha_checked).map((e) => e.person_id));
-  const eligible = eligiblePeople(people, f, entries).filter((p) => owesSantha(p, paidIds.has(p.id)));   // Others count only once they paid
+  const absentIds = absentIdsOf(entries);   // ticked Ab. for this function: away, so not expected to pay (function-rules.js)
+  const eligible = eligiblePeople(people, f, entries).filter((p) => owesSantha(p, paidIds.has(p.id)) && (!absentIds.has(p.id) || paidIds.has(p.id)));   // Others count only once they paid
   const unpaid = eligible.filter((p) => !paidIds.has(p.id));
   return { eligible: eligible.length, paid: eligible.length - unpaid.length, unpaid, pending: unpaid.length * Number(f.santha_amount ?? 0) };
 }

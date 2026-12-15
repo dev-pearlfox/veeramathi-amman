@@ -1,0 +1,77 @@
+/* The WhatsApp thumbnail sheet (invitation-thumb.js): the first page of the "Rich Festive" PDF, a 12 x 3.65 in banner. WhatsApp shows only a wide strip (about 3.3 to 1) from the top
+   of page 1 as the picture of the file, so the sheet is exactly that strip and nothing is cut. Only that print shows it (it is built into #inv-share, which is hidden otherwise,
+   invitation.css). Everything is placed in inches, like the cover. Deep maroon with gold lines, the same colours as invitation-festive.css.
+   The Amman photo sits in a cream arched window: its white background melts into the cream with `multiply` (as the cover does), so no cut-out edge shows. The window shows the
+   top of the photo (the crown down to the bananas); the plate at the bottom is left out on purpose, so Amman is as big as the strip allows. */
+@page inv-thumb { size: 12in 3.65in; margin: 0; }
+
+@media print {
+  .inv-thumb {
+    /* the one font size of every text on this sheet; the festival badge is the widest piece and limits it (24pt runs into the frame) */
+    --th-size: 23pt; --th-gold: #d9a52a; --th-gold-light: #f6dfa0; --th-maroon: #7a1020; --th-deep: #3b0610;
+    page: inv-thumb; break-after: page; position: relative; width: 12in; height: 3.65in; overflow: hidden; box-sizing: border-box;
+    background: radial-gradient(ellipse at 50% 48%, #8c1429 0%, #62101d 52%, var(--th-deep) 100%);
+    font-family: "Noto Serif Tamil", "Noto Sans Tamil", "Inter", serif; font-weight: 800; color: var(--th-gold-light);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* The frame is four plain gold lines that run FROM the corner flowers: the flower picture (214 x 220 px) has a line end on the right (a 6 px stub, 57 px from its top) and a curl at the
+     bottom (centre 45 px from its left), and the top and left lines leave exactly from those two points. So every number below comes from the picture, scaled to --th-cw.
+     No box and no rounded corner: the flowers ARE the corners. The line is as thick as the stub. */
+  .inv-thumb {
+    --th-cw: 0.56in; --th-ch: calc(var(--th-cw) * 220 / 214); --th-line: calc(var(--th-cw) * 6 / 214);
+    --th-stub-y: calc(var(--th-cw) * 57 / 214); --th-curl-x: calc(var(--th-cw) * 45 / 214);
+    --th-inset: 0.2in;   /* where the line runs: this far from the edge of the sheet, to its middle */
+    --th-fx: calc(var(--th-inset) - var(--th-curl-x)); --th-fy: calc(var(--th-inset) - var(--th-stub-y));   /* the flower's distance from the left / right and top / bottom edge */
+    --th-join: calc(var(--th-fx) + var(--th-cw) - 0.012in); --th-join-v: calc(var(--th-fy) + var(--th-ch) - 0.012in);   /* where a line meets the flower (a hair inside it, so no gap) */
+  }
+  .inv-th-line { position: absolute; background: var(--th-gold); }
+  .inv-th-line-t, .inv-th-line-b { left: var(--th-join); right: var(--th-join); height: var(--th-line); }
+  .inv-th-line-t { top: calc(var(--th-inset) - var(--th-line) / 2); }
+  .inv-th-line-b { bottom: calc(var(--th-inset) - var(--th-line) / 2); }
+  .inv-th-line-l, .inv-th-line-r { top: var(--th-join-v); bottom: var(--th-join-v); width: var(--th-line); }
+  .inv-th-line-l { left: calc(var(--th-inset) - var(--th-line) / 2); }
+  .inv-th-line-r { right: calc(var(--th-inset) - var(--th-line) / 2); }
+  .inv-th-corner { position: absolute; width: var(--th-cw); height: var(--th-ch); }
+  .inv-th-corner-tl { left: var(--th-fx); top: var(--th-fy); }
+  .inv-th-corner-tr { right: var(--th-fx); top: var(--th-fy); transform: scaleX(-1); }
+  .inv-th-corner-bl { left: var(--th-fx); bottom: var(--th-fy); transform: scaleY(-1); }
+  .inv-th-corner-br { right: var(--th-fx); bottom: var(--th-fy); transform: scale(-1, -1); }
+
+  /* the cream arched window with the top of the Amman photo, in the middle */
+  .inv-th-stage {
+    position: absolute; left: 4.5in; top: 0.24in; width: 3in; height: 3.17in; overflow: hidden; border-radius: 1.5in 1.5in 0.16in 0.16in;
+    background: radial-gradient(circle at 50% 38%, #fffef9 0%, #fff6df 62%, #f8e3b0 100%);
+    box-shadow: 0 0 0 0.04in var(--th-gold), 0 0 0 0.065in var(--th-deep), 0 0 0 0.082in var(--th-gold-light), 0 0 0.3in 0.06in rgba(255, 196, 80, 0.55);
+  }
+  .inv-th-stage img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; mix-blend-mode: multiply; }
+
+  /* the left column has the title, the right one the invitation and the festival */
+  .inv-th-col { position: absolute; top: 0.3in; width: 3.8in; height: 3.05in; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.13in; text-align: center; }
+  /* the festival badge on top, the one word under it; the pair is centred in the strip */
+  .inv-th-right { gap: 0.1in; }
+  .inv-th-left { left: 0.4in; }
+  .inv-th-right { right: 0.4in; }
+  .inv-th-col h1, .inv-th-col h2, .inv-th-col p { margin: 0; font-weight: 800; }
+  .inv-th-col span { display: block; white-space: nowrap; }
+  .inv-th-mark { font-size: var(--th-size); line-height: 1; color: var(--th-gold); }
+  /* a neat thin double gold line under the mark, like the frame lines; it fades out at both ends */
+  .inv-th-mark::after {
+    content: ""; display: block; width: 1.7in; height: 0.05in; margin: 0.08in auto 0; box-sizing: border-box;
+    border-top: 0.026in solid var(--th-gold); border-bottom: 0.012in solid var(--th-gold);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  }
+  .inv-th-title { font-size: var(--th-size); line-height: 1.25; color: var(--th-gold-light); text-shadow: 0.01in 0.01in 0 var(--th-deep); }
+  .inv-th-invite { font-size: var(--th-size); line-height: 1.2; color: var(--th-gold-light); text-shadow: 0.01in 0.01in 0 var(--th-deep); }
+
+  /* the gold scroll divider: two wings and a diamond (the same pieces as the frames of the other pages) */
+  .inv-th-orn { display: flex; align-items: center; justify-content: center; gap: 0.03in; }
+  .inv-th-wing { width: 1.1in; height: 0.2in; }
+  .inv-th-wing-left { transform: scaleX(-1); }
+  .inv-th-dot { width: 0.3in; height: 0.2in; }
+
+  /* the festival badge: a cream plate with a gold edge */
+  .inv-th-badge {
+    padding: 0.05in 0.14in 0.03in; border: 0.025in solid var(--th-gold); border-radius: 0.12in; background: linear-gradient(180deg, #fff8e3, var(--th-gold-light));
+    color: #6a0d1b; font-size: var(--th-size); line-height: 1.25; white-space: nowrap; box-shadow: 0 0 0 0.016in var(--th-deep), 0 0 0 0.032in var(--th-gold-light);
+  }
+}

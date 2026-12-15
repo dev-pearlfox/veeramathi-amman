@@ -1,0 +1,41 @@
+/* The "Ab." (absent) box, absent.js. A small square with a RED tick that is drawn when it is clicked (the animation runs only on a click: the .pop class is
+   added by absent.js, so a table that is redrawn with ticked boxes shows them already drawn). Faded and not clickable (.off) once the head tax is paid. */
+.absent-cell { text-align: center; padding: 0; }
+.absent-box { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; vertical-align: middle; cursor: pointer; }
+table.sheet td .absent-box input {
+  -webkit-appearance: none; appearance: none; margin: 0; padding: 0; width: 22px; min-height: 0; height: 22px;
+  border: 2px solid #c9ad93; border-radius: 6px; background: #fff; cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+table.sheet td .absent-box input:checked { border-color: #c62828; background: #fdecea; }
+table.sheet td .absent-box input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.absent-box svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.absent-box path {
+  fill: none; stroke: #c62828; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;   /* pathLength="1": the whole tick is one unit, so it can be drawn from 1 to 0 */
+}
+.absent-box input:checked + svg path { stroke-dashoffset: 0; }
+.absent-box.pop input:checked + svg path { animation: absent-draw 0.42s ease-out; }
+.absent-box.pop input:checked { animation: absent-pop 0.32s ease-out; }
+@keyframes absent-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes absent-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+/* Switched off: the head tax is already paid (or the database has no absent column yet). */
+.absent-box.off { opacity: 0.3; cursor: not-allowed; }
+table.sheet td .absent-box.off input { cursor: not-allowed; }
+/* A ticked row (tr.row-absent, set by the row templates and syncAbsentRow) is struck out and faded. Only the CONTENT of each cell fades, never the row itself: a
+   translucent row cannot hide what scrolls under the pinned columns of the All tab (the same reason as .row-avoided in all-view.css). The Ab. cell stays bright,
+   so the box can be unticked. Text that sits straight in a cell (S.No) is faded through its colour, since opacity needs an element. */
+table.sheet tr.row-absent > td:not(.absent-cell) { text-decoration: line-through; text-decoration-color: #c62828; text-decoration-thickness: 1.5px; color: color-mix(in srgb, currentColor 40%, transparent); }
+table.sheet tr.row-absent > td:not(.absent-cell) > * { opacity: 0.4; }
+table.sheet tr.row-absent > td:not(.absent-cell) :is(input[type="text"], span, .santha-amount) { text-decoration: line-through; text-decoration-color: #c62828; text-decoration-thickness: 1.5px; }
+/* On a click the fade and the strike run once (absent-pop is put on the row by absent.js and taken off when this animation ends). */
+table.sheet tr.row-absent.absent-pop > td:not(.absent-cell) > * { animation: absent-row-out 0.45s ease-out; }
+@keyframes absent-row-out {
+  from { opacity: 1; text-decoration-color: transparent; }
+  to   { opacity: 0.4; text-decoration-color: #c62828; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .absent-box.pop input:checked + svg path, .absent-box.pop input:checked,
+  table.sheet tr.row-absent.absent-pop > td:not(.absent-cell) > * { animation: none; }
+}
+@media print { .absent-box { display: none !important; } }

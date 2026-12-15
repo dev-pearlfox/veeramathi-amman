@@ -884,6 +884,17 @@ table.sheet th:nth-child(5), table.sheet td:nth-child(5) { width: 170px; }
 table.sheet th:nth-child(6), table.sheet td:nth-child(6) { width: 150px; }
 table.sheet th:nth-child(7), table.sheet td:nth-child(7) { width: 120px; }
 table.sheet th:nth-child(8), table.sheet td:nth-child(8) { width: 30px; }   /* notes icon only (sheet-note.js). 1280px in total. */
+/* "Ab." (absent, absent.js) became the 3rd column of the Ledger Sheet, right before பெயர் (owner's permission, 19 Dec): S.No. 70 / இரசீது எண் 80 / Ab. 44 / பெயர் 406 /
+   English Name 210 / Home Address 170 / மொபைல் எண் 150 / தலைக்கட்டு வரி 120 / குறிப்பு 30 = still 1280px (the 44px came out of பெயர், 450 to 406).
+   Scoped to .ledger-sheet (both ledger tables in index.html): the nth-child rules above are shared with the members and income tables, which stay as they were. */
+table.sheet.ledger-sheet th:nth-child(3), table.sheet.ledger-sheet td:nth-child(3) { width: 44px; }
+table.sheet.ledger-sheet th:nth-child(4), table.sheet.ledger-sheet td:nth-child(4) { width: 406px; }
+table.sheet.ledger-sheet th:nth-child(5), table.sheet.ledger-sheet td:nth-child(5) { width: 210px; }   /* English Name */
+table.sheet.ledger-sheet th:nth-child(6), table.sheet.ledger-sheet td:nth-child(6) { width: 170px; }
+table.sheet.ledger-sheet th:nth-child(7), table.sheet.ledger-sheet td:nth-child(7) { width: 150px; }
+table.sheet.ledger-sheet th:nth-child(8), table.sheet.ledger-sheet td:nth-child(8) { width: 120px; }
+table.sheet.ledger-sheet th:nth-child(9), table.sheet.ledger-sheet td:nth-child(9) { width: 30px; }
+table.sheet.ledger-sheet th.absent-th { padding-left: 0; padding-right: 0; text-align: center; }
 
 table.sheet td input:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--bg); }
 

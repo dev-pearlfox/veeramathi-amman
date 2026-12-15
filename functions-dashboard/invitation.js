@@ -247,10 +247,12 @@ async function printInvitation(mode) {
   invEnsureBuilt();
   await invFitText();
   const originalTitle = document.title;
-  document.title = `Invitation ${invFunctionLabel(invPickedFunction())}${share ? " WhatsApp" : ""}${trend ? " rich festive" : festive ? " color" : ""}`;   // the browser's default PDF file name
+  document.title = trend ? invShareFileName(invPickedFunction())   // Rich Festive: a nice name for WhatsApp (INV_TEXT.shareFileName)
+    : `Invitation ${invFunctionLabel(invPickedFunction())}${share ? " WhatsApp" : ""}${festive ? " color" : ""}`;   // the browser's default PDF file name
   const bodyClasses = ["inv-printing", ...(share ? ["inv-sharing"] : []), ...(festive ? ["inv-festive"] : []), ...(trend ? ["inv-trend"] : [])];
   if (share) {
     $("inv-share").replaceChildren(...invPagesInOrder());   // no folding padding pages, so no empty pages and no gap in the numbers
+    if (trend) $("inv-share").prepend(invThumbPage(invPickedFunction()));   // the picture WhatsApp shows for the file: sheet 1, 12 x 8 in (invitation-thumb.js)
     if (festive) {   // only the two colour prints show the colour woman at the bottom corners; the booklet and the plain WhatsApp PDF keep the line drawing
       for (const img of $("inv-share").querySelectorAll("img[data-photo]")) { img.src = img.dataset.photo; img.classList.add("inv-namaste-photo"); }
     }
