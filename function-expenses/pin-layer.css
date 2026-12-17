@@ -1,0 +1,18 @@
+/* A pinned name cell must stay ABOVE the text boxes that slide under it, also while a finger is moving on a real phone (owner report 22 Dec, Samsung S23
+   Ultra, Chrome: during a swipe some rows painted their right-hand columns OVER the pinned name; only rows with long text in other columns; it cleared
+   when the finger stopped; fine in desktop Chrome's phone mode; Heart Logic permission given). Likely cause (NOT reproduced in headless Chrome, so not
+   proven): on Android a text box whose text overflows is a small scroller that gets its own paint layer, and while the compositor moves the page by
+   itself such a layer can be drawn above a position:sticky cell (a known Chromium problem with form controls and sticky or fixed elements).
+   Two plain rules, phones only (600px and below), the same on every table:
+   1. every pinned name cell (header and body) gets its own layer on top, so it no longer depends on the order the browser picks for the other layers;
+   2. the text boxes in the scrolling cells get an explicit place BELOW it (position: relative; z-index: 0), instead of "auto".
+   Nothing changes in size, position or colour. The selectors are exactly the pinned cells of all-view.css (Overview: the 3rd cell, or the 4th with the Ab.
+   column, body.all-pin4), income-pin.css (line tabs and செலவு: .ic-name) and ledger-pin.css (தலைக்கட்டு: the 4th). Keep this file LAST among the pin files. */
+@media (max-width: 600px) {
+  body.view-all:not(.all-pin4) :is(#income-head tr, #income-body tr.all-row) > :nth-child(3),
+  body.view-all.all-pin4 :is(#income-head tr, #income-body tr.all-row) > :nth-child(4),
+  body.view-income:not(.view-all) .income-table :is(th, td).ic-name,
+  table.sheet.ledger-sheet :is(th, td):nth-child(4) { transform: translateZ(0); }
+
+  :is(#sheet-body, #income-body) td input[type="text"] { position: relative; z-index: 0; }
+}

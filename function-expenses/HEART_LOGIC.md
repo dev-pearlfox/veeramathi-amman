@@ -460,3 +460,16 @@ Files: `tabs-menu.js/css`, `hbar.js/css`, `ledger-pin.css`, `income-pin.css`, `a
   on a phone the label shows cut off over the pinned name. Not seen with long real Tamil names (the test data had only "Member N").
 - **Verified only in headless Chrome (a simulation, not a real phone or finger),** with fake data (6 people, 1 function, no payments). The case of a
   function with the head tax off (no Ab. column) was not tested on a phone.
+- **Pinned name above sliding text boxes (`pin-layer.css`, `v=20261222h`, 22 Dec, Heart Logic permission given).** Owner report, Samsung S23 Ultra, Chrome:
+  while the finger is moving, on SOME rows (rows with long text in other columns) the right-hand columns painted OVER the pinned Tamil name; it cleared when the
+  finger stopped; desktop Chrome's phone mode was fine. NOT reproduced in headless Chrome (checked: pin on every row also with no Roll No., solid background
+  in every row state, header and body aligned to 0px at fractional scrolls, S23-like sizes and pixel ratios, finger held down mid-swipe), so the cause is
+  a likely one, not proven: on Android a text box with overflowing text is a small scroller with its own paint layer, and while the compositor moves the page
+  alone such a layer can be drawn above a `position: sticky` cell. Fix, phones only: every pinned name cell (header and body, all four tables) gets
+  `transform: translateZ(0)` (its own top layer) and the text boxes in `#sheet-body` / `#income-body` get `position: relative; z-index: 0`. Keep
+  `pin-layer.css` LAST among the pin files; its selectors must stay in step with the pinned cells of `all-view.css`, `income-pin.css`, `ledger-pin.css`.
+  The test that counts: photograph the pinned name cell with the other columns empty and again with long text, finger held mid-swipe; the two pictures must
+  be identical (0 different pixels; true on all six views). **Owner must confirm on the S23 (hard reload).** If it still overlaps: send a mid-swipe
+  screenshot; next step is variants behind a URL switch (A, B, C) to find which one is clean on the device.
+- **Known and left:** after every save the pinned name cell flashes a see-through green or red for about a second (`row-blink`, `style.css`); the sliding
+  columns show through it for that moment. Seen on desktop too.

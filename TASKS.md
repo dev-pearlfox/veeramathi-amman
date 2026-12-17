@@ -18,6 +18,8 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 - [x] Only the Tamil name pinned on a phone on every tab, 210px, one shared number (`NAME_PHONE_PX`); Overview, line tabs, செலவு, தலைக்கட்டு.
 - [x] No delete cross on a completed function, locked or not (`function-lock.js/css`).
 - [x] Swipe on a long name box scrolls the table, not the text (`touch-scroll.css/js`, 22 Dec, NOT committed yet).
+- [x] Pinned name above sliding text boxes (`pin-layer.css`, 22 Dec): headless tests clean on all six views.
+- [ ] **P1 (owner, device)** S23 Ultra, hard reload: swipe left on Overview, a line tab, செலவு and தலைக்கட்டு: does any row still paint over the Tamil name? If yes, send a mid-swipe screenshot.
 - [ ] **P2 (owner, device)** On a real iPhone: tap a name, a note and an amount: does the keyboard open, and does the caret land at the end? Same swipe on the Members page is not changed.
 - [ ] **P1 (owner, device)** Look at all of it on a real phone, with real long Tamil names: the pinned 210px name leaves about 130 to 150px for the rest.
 - [ ] **P2** The total label ("மொத்த நன்கொடை") on the line tabs spills over the pinned name when scrolled sideways: move it into the name column on a phone.
