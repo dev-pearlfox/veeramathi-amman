@@ -22,12 +22,11 @@ $("gate-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const submitBtn = e.target.querySelector("button[type=submit]");
   submitBtn.disabled = true;   // no double-submits while signing in
-  setStatus("gate-status", "Signing in...", false);
+  // (no text under the button any more: the dimmed button shows it is working, and a wrong password is shown inside the password box)
   const { error } = await client.auth.signInWithPassword({ email: DASHBOARD_EMAIL, password: $("gate-password").value });
   if (error) {
-    setStatus("gate-status", error.message || "Sign-in failed.", true);
     submitBtn.disabled = false;
-    blinkGateError(submitBtn);
+    blinkGateError(submitBtn, error.message || "Sign-in failed.");
     return;
   }
   localStorage.setItem(UNLOCK_STAMP_KEY, String(Date.now()));
@@ -39,10 +38,11 @@ $("gate-form").addEventListener("submit", async (e) => {
 // Gate motion (entrance.css; the same as the Accounts page). Wrong password: the button pulses red. Removing then re-adding the
 // class (with a reflow between) restarts it on every failed try.
 const GATE_ERROR_MS = 1600;     // a little longer than the 3 x 0.5s pulse in entrance.css
-function blinkGateError(btn) {
+function blinkGateError(btn, message) {
   btn.classList.remove("gate-error");
   void btn.offsetWidth;
   btn.classList.add("gate-error");
+  shakePasswordBox($("gate-password"), message);   // gate-motion.js: the password box shakes and says why for 1 second
   setTimeout(() => btn.classList.remove("gate-error"), GATE_ERROR_MS);
 }
 
@@ -53,6 +53,7 @@ function playGateSuccess(btn) {
   btn.dataset.label = btn.textContent;   // put back once the gate has left (unlockApp)
   btn.textContent = "Success";
   btn.classList.add("gate-success");
+  coverPasswordBox(btn, $("gate-password"));   // gate-motion.js: the button slides onto the password box
   setStatus("gate-status", "", false);   // drop "Signing in..."
   return new Promise((resolve) => setTimeout(resolve, GATE_SUCCESS_MS));
 }
@@ -79,6 +80,7 @@ function unlockApp({ slide = false } = {}) {
       gate.classList.remove("gate-leaving");
       submitBtn.disabled = false;
       submitBtn.classList.remove("gate-success");
+      resetPasswordCover(submitBtn);
       if (submitBtn.dataset.label) submitBtn.textContent = submitBtn.dataset.label;
     }, GATE_SLIDE_MS);
   } else {

@@ -281,6 +281,7 @@ $("password-cards").innerHTML = PASSWORD_CARDS.map((c) => `
       </label>
       <label>New ${c.name} password
         <input type="password" id="pw-${c.key}-new" required minlength="6" autocomplete="new-password" />
+        <small class="pw-hint">Use 6 to 10 characters. Only 10 are allowed.</small>
       </label>
       <label>Confirm new ${c.name} password
         <input type="password" id="pw-${c.key}-confirm" required minlength="6" autocomplete="new-password" />
@@ -296,6 +297,10 @@ PASSWORD_CARDS.forEach((c) => {
     e.preventDefault();
     const submitBtn = e.submitter || $(`pw-${c.key}-form`).querySelector('button[type="submit"]');
     const newPassword = $(`pw-${c.key}-new`).value;
+    if (newPassword.length < 6 || newPassword.length > 10) {   // the box stops at 10 already; this is for a pasted or scripted value
+      status("The new password must be 6 to 10 characters.", true);
+      return;
+    }
     if (newPassword !== $(`pw-${c.key}-confirm`).value) {
       status("The two new passwords do not match.", true);
       return;
