@@ -30,7 +30,8 @@ function playTabsEntrance() {
   if (!row) return;
   if (tabsShownFor === selectedFunctionId) return;
   tabsShownFor = selectedFunctionId;
-  row.querySelectorAll(":scope > .title-group > :not(.title-group-label), :scope > .members-toggle").forEach((tab, i) => {
+  // The tabs sit inside the tabs-menu.js wrapper (it dissolves on wide screens), so they are matched through it.
+  row.querySelectorAll(":scope > .title-group > :not(.title-group-label), :scope .tabs-menu > *, :scope > .members-toggle").forEach((tab, i) => {
     tab.style.setProperty("--tab-delay", `${i * TABS_POP_STEP_MS}ms`);
   });
   row.classList.add("tabs-pop");

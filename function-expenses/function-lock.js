@@ -22,9 +22,16 @@ const functionLocked = (functionId = selectedFunctionId, now = new Date()) => {
   return f.completed ? !!f.locked : now > new Date(f.year, LOCK_MONTH, LOCK_DAY, 23, 59, 59);
 };
 
+// Completed is not the same as locked: the admin can unlock a completed function to fix it. Completed = marked by the admin, or 15 January of its year has passed.
+const functionCompleted = (functionId = selectedFunctionId, now = new Date()) => {
+  const f = functionById(functionId);
+  return !!f && (!!f.completed || now > new Date(f.year, LOCK_MONTH, LOCK_DAY, 23, 59, 59));
+};
+
 function applyFunctionLock() {
   const locked = functionLocked();
   document.body.classList.toggle("fn-locked", locked);
+  document.body.classList.toggle("fn-completed", functionCompleted());   // function-lock.css hides the row delete cross on it, locked or not
   const controls = document.querySelectorAll(FN_LOCK_ZONES.split(", ").map((zone) => `${zone} :is(${FN_LOCK_CONTROLS})`).join(", ") + ", #income-add");
   controls.forEach((el) => {
     if (locked && !el.disabled && !el.matches(FN_LOCK_STAY_ON)) { el.disabled = true; el.dataset.fnLock = "1"; }

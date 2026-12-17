@@ -5,10 +5,12 @@
    invisible while it waits its turn, and leaves its normal look afterwards, so hover and the open-tab highlight are never overridden. */
 @keyframes tab-pop { from { opacity: 0; translate: 0 10px; } }
 .title-actions.tabs-pop .title-group > :not(.title-group-label),
+.title-actions.tabs-pop .tabs-menu > *,
 .title-actions.tabs-pop > .members-toggle {
   animation: tab-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) var(--tab-delay, 0ms) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .title-actions.tabs-pop .title-group > :not(.title-group-label),
+  .title-actions.tabs-pop .tabs-menu > *,
   .title-actions.tabs-pop > .members-toggle { animation: none; }
 }

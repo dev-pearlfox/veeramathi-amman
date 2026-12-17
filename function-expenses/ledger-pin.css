@@ -1,0 +1,23 @@
+/* The தலைக்கட்டு sheet on a phone: ONLY the Tamil name (பெயர், the 4th column) stays pinned while the rest scrolls sideways, like the Overview tab
+   (all-view.css, phone block). Owner request 22 Dec, Heart Logic permission given; phones only (600px and below), the wide layout is untouched.
+
+   The name is 406px wide on a big screen, more than a whole phone, so pinned as it is nothing could slide under it. On a phone it is --name-phone-px
+   wide (income.js NAME_PHONE_PX, 210px: ONE number for every table, set on <html> by that script; owner request 22 Dec: as wide as the English Name) and a
+   longer name is cut with an ellipsis (the box still holds, and shows on tapping, the full name). What it gives up comes off the table's total:
+   1280 - 406 = 874px for the other columns (HEART_LOGIC #7 lists them; every one keeps its px width), plus the name.
+
+   Same selectors as the width rules in style.css (they come first, this file comes later, so it wins). The header table and the body table are two tables
+   that scroll together (app.js), so both get the same rules. The cells already have solid backgrounds (zebra, hover, the filter row), so what slides
+   under the name never shows through. */
+@media (max-width: 600px) {
+  table.sheet.ledger-sheet { width: calc(874px + var(--name-phone-px)); }
+  table.sheet.ledger-sheet th:nth-child(4), table.sheet.ledger-sheet td:nth-child(4) { width: var(--name-phone-px); }
+
+  table.sheet.ledger-sheet :is(th, td):nth-child(4) {
+    position: sticky; left: 0;
+    box-shadow: inset -1px 0 0 var(--border), 7px 0 9px -7px rgba(120, 53, 15, 0.35);   /* the divider (borders do not travel with a sticky cell) and the soft edge */
+  }
+  table.sheet.ledger-sheet thead :is(th, td):nth-child(4) { z-index: 4; }   /* above the header's other cells (z-index 2) */
+  table.sheet.ledger-sheet tbody td:nth-child(4) { z-index: 1; }
+  table.sheet.ledger-sheet tbody td:nth-child(4) input { text-overflow: ellipsis; padding-inline: 6px; }
+}

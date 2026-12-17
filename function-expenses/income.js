@@ -79,6 +79,7 @@ function syncIncomeView() {
   document.body.classList.toggle("view-income", !!incomeView);
   document.body.classList.toggle("view-all", incomeView === ALL_VIEW);   // all-view.css
   document.querySelectorAll(".income-btn").forEach((b) => b.classList.toggle("active", b.dataset.income === incomeView));
+  syncTabsMenuLabel();   // tabs-menu.js: the phone's one dropdown button shows the open tab (the highlights are set just above and in applySheetVisibility)
   syncIncomeLoading();
   if (incomeView === ALL_VIEW) { renderAllView(); refreshAllPayments(); return; }   // all-view.js draws the people already loaded; all-payments.js fetches what they paid in the other tabs
   if (incomeView && incomeLoadedFor !== incomeKey()) loadIncome();
@@ -156,9 +157,11 @@ const COL_PX = { date: 160, amount: 130, receipt: 120, roll: 90, phone: 150, nam
 const SNO_PX = 70, DEL_PX = 50, TABLE_PX = 1280, NAME_MIN_PX = 240;
 // A kind with `colWidths` (income-categories.js) names the px width of every column itself (S.No and the delete column stay as
 // above), so its table can be narrower than the sheet. Without it the columns above apply and the name column takes the rest.
-// On a phone the name column is only NAME_PHONE_PX wide (the Overview's phone width too, all-view.js) so that S.No and the name can stay pinned
-// on the left (income-pin.css) with room left to scroll the rest. A rotated phone or a resized window draws the table again.
-const NAME_PHONE_PX = 104;
+// On a phone the name column is NAME_PHONE_PX wide on EVERY table (the Overview's width too, all-view.js; owner request 22 Dec: as wide as the English
+// Name), so that the name can stay pinned on the left (income-pin.css, all-view.css) with room left to scroll the rest. A rotated phone or a resized
+// window draws the table again. The தலைக்கட்டு sheet is plain CSS, so it reads the same number from the custom property below (ledger-pin.css).
+const NAME_PHONE_PX = 210;
+document.documentElement.style.setProperty("--name-phone-px", `${NAME_PHONE_PX}px`);
 const incomeOnPhone = window.matchMedia("(max-width: 600px)");
 function incomeColumnWidths(k) {
   const shown = shownColumns(k);

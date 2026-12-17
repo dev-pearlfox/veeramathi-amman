@@ -91,6 +91,16 @@ body.view-all.all-pin4 #income-head tr > :nth-child(4), body.view-all.all-pin4 #
   body.view-all #income-body td input.cell-input { text-overflow: ellipsis; }
   body.view-all #income-body tr.all-row > :nth-child(3) input.cell-input,
   body.view-all.all-pin4 #income-body tr.all-row > :nth-child(4) input.cell-input { padding-inline: 6px; }   /* the name box: 12px each side left too little room for even a short name in 104px */
+
+  /* Phone (owner request 22 Dec, Heart Logic permission given): ONLY the Tamil name stays pinned. S.No, Roll No. and Ab. scroll away with the rest, so the
+     scrolling part gets the width they took. The order does not change: at scroll 0 the name is still in 3rd / 4th place, and it sticks to the left edge
+     (left: 0) only once the columns before it have scrolled under it. Same selectors as above (later in the file wins), so the wide layout is untouched.
+     all-sums.js reads the same 600px query: keep the two in step. */
+  body.view-all #income-head tr > :nth-child(-n+3),
+  body.view-all #income-body tr.all-row > :nth-child(-n+3) { position: static; }
+  body.view-all:not(.all-pin4) #income-head tr > :nth-child(3),
+  body.view-all:not(.all-pin4) #income-body tr.all-row > :nth-child(3) { position: sticky; left: 0; }   /* no Ab. column: the name is the 3rd */
+  body.view-all.all-pin4 #income-head tr > :nth-child(4), body.view-all.all-pin4 #income-body tr > :nth-child(4) { left: 0; }
 }
 
 /* The footer of the All tab (all-sums.js): the sum of each money column, under that column, sliding with the table. The box is placed over the

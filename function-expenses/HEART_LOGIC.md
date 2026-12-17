@@ -124,6 +124,7 @@ The owner asked for a dropdown of all country codes in edit mode on both lists (
 - The button only opens while the page is unlocked (edit mode). Picking a code in a member row saves at once; in the add row it only waits for the row.
   The add row's click-away save ignores clicks inside `.cc-pop` (9c).
 - Validation (shared.js `mobileError`): India exactly 10 digits; other codes 4 up to 15 digits with the code.
+- **The 2nd number looks like the first (22 Dec, owner request, "show the second number with its country code, below the first, no '2nd'"; `members.js mobile2Line`, `ccButtonOf`, `country-picker.css`):** the line under the first number has its OWN `.cc-btn` (same 46px button, same look) and the number box, no "2nd" word. It is stored like the first: India = plain 10 digits, another country = "+code..." in `people.mobile2`. Picking a code on it saves `mobile2` (not `mobile`); `ccButtonOf(input)` finds the button that belongs to a box, so the two never mix. The line is still hidden on the locked page for a person with no second number. The Mobile column stays 170px.
 - Also reads the new form: receipt.js `receiptPhone`, functions-dashboard/unpaid.js (tel link keeps the +), print-table.js (prints "+971 ..."; India as before).
 
 ## 8. `table.sheet tbody` odd/even row backgrounds are explicit
@@ -361,7 +362,7 @@ and it draws into the same `#income-head` / `#income-body`. The people and the h
 - **No receipt number, no sending (14 Dec, owner request; receipt.js `syncReceiptActions`):** in the receipt box WhatsApp, Print receipt, Save image and Save and close are disabled while the இரசீது எண் box is empty
   (WhatsApp also still needs a usable mobile). The status line says why, the cursor starts in the number box, and typing a number turns the buttons on (clearing it turns them off).
   `keepReceiptCopy` also saves nothing without a number (the folder-choose button goes through it). One box serves the sheet, the All tab, the income tabs and the payment icons, so the rule holds everywhere.
-- **Four pinned columns when Ab. is shown (19 Dec; all-view.js `renderAllView`, all-view.css, `body.all-pin4`):** Ab. is the 3rd column of the All tab (before
+- **[Phone part replaced 22 Dec, see #17: only the name is pinned on a phone] Four pinned columns when Ab. is shown (19 Dec; all-view.js `renderAllView`, all-view.css, `body.all-pin4`):** Ab. is the 3rd column of the All tab (before
   பெயர்), so பெயர் is the 4th and must stay pinned. `renderAllView` sets `--all-pin-3` and toggles `all-pin4` on the body (true when the 3rd column is Ab.); the
   `all-pin4` rules pin the 4th cell and move the soft edge from the 3rd to the 4th. A function with the head tax switched off has NO Ab. cell at all (not a
   hidden one: a hidden cell would still count as `nth-child(3)`), so it goes back to three pinned columns. At 390px the pinned columns now take 254 of
@@ -373,7 +374,7 @@ and it draws into the same `#income-head` / `#income-body`. The people and the h
   and add rows; not the colspan bars) with solid backgrounds; dividers are inset box-shadows (collapsed borders do not travel with a sticky cell). The "Table N" / Donors labels are
   `.all-bar-label` (sticky, centred in the visible part). **An avoided person fades the CONTENT of each cell (`td > *`), never the row** (a translucent row lets cell borders and
   button shadows show through the pinned cells); plain cell text is therefore inside a `<span>`.
-- **Phone widths of the All tab (14 Dec audit, owner-approved after "Warning: Heart Logic"; all-view.js `ALL_NAME_PHONE_PX`, `allOnPhone`, all-view.css):** at 600px wide or less the பெயர் column is 104px
+- **[Width replaced 22 Dec, see #17: 210px, not 104px] Phone widths of the All tab (14 Dec audit, owner-approved after "Warning: Heart Logic"; all-view.js `ALL_NAME_PHONE_PX`, `allOnPhone`, all-view.css):** at 600px wide or less the பெயர் column is 104px
   instead of 220px (its box has 6px side padding and cuts a long name with an ellipsis). At 390px the three pinned columns had taken 326 of the 340px frame, so no payment column could be seen; now about
   130px (100px at 360px) of the scrolling columns show next to them. Header and body still share the same px (both come from `allCols()`); crossing 600px (a rotated phone) calls `renderAllView()` again, which
   also recomputes `--all-pin-1/2`. Desktop widths are unchanged. Not done: the scrolling columns still start with English Name, Home Address and Postal Address, so the payments are several swipes away on a phone.
@@ -418,4 +419,36 @@ and it draws into the same `#income-head` / `#income-body`. The people and the h
 
 - **Money rules: receipt number and date follow the money (21 Dec, owner request; `money-rules.js`, `income.js applyMoneyRules`, `all-payments.js storePayment`, `app.js santhaTicked`):** (1) when a person's money is REMOVED (amount cleared / 0 in a payment tab or an Overview box, the முடி காணிக்கை tick taken off, the தலைக்கட்டு வரி tick taken off) the receipt number of that line goes too, and the தேதி where the table has one; the number goes back to the counter when it is the latest (`giveBackReceiptNumber`, only if nobody took the next). The line itself stays (amount 0). (2) when money is ENTERED on a line with an empty தேதி (first money, or money again after it was removed) the date becomes today (`todayIso()`, the device's date); a date that is already there is never replaced. The head tax has no date. Cancel in the receipt box after a முடி காணிக்கை tick restores the line's date as it was before the tick.
 
-- **S.No and பெயர் stay pinned on the line tabs on a phone (21 Dec, owner request, "pin the name"; `income-pin.css`, `income.js incomeColumnWidths`, `line-filters.js`):** on a screen up to 600px, the line tabs (திருப்பணி, நன்கொடை, பௌர்ணமி, Land, முந்தைய இருப்பு, உண்டியல், செலவு) keep S.No (left 0) and பெயர் (left 70px) fixed while the rest scrolls sideways, in the header, the filter row and every row. For that the name column is 104px wide on a phone (`NAME_PHONE_PX`, the same width the Overview uses), so the table is about 1165px there instead of 1280px; on a laptop nothing changes. Rule 0b still holds: header and body tables read their `<col>` widths from the same `incomeColumnWidths()`. `body.view-income:not(.view-all) .income-table` also switches to `border-collapse: separate` on a phone: with collapsed borders the line next to a sticky cell belongs to the table, so the English name sliding underneath showed through that one pixel. The filter row's cells now carry the `ic-<field>` class like the header (`line-filters.js`) so the same rule pins them. The sticky stack, the shrink scale and `#income-thead-wrap` were not touched.
+- **[Replaced 22 Dec, see #17: only the பெயர் is pinned, 210px] S.No and பெயர் stay pinned on the line tabs on a phone (21 Dec, owner request, "pin the name"; `income-pin.css`, `income.js incomeColumnWidths`, `line-filters.js`):** on a screen up to 600px, the line tabs (திருப்பணி, நன்கொடை, பௌர்ணமி, Land, முந்தைய இருப்பு, உண்டியல், செலவு) keep S.No (left 0) and பெயர் (left 70px) fixed while the rest scrolls sideways, in the header, the filter row and every row. For that the name column is 104px wide on a phone (`NAME_PHONE_PX`, the same width the Overview uses), so the table is about 1165px there instead of 1280px; on a laptop nothing changes. Rule 0b still holds: header and body tables read their `<col>` widths from the same `incomeColumnWidths()`. `body.view-income:not(.view-all) .income-table` also switches to `border-collapse: separate` on a phone: with collapsed borders the line next to a sticky cell belongs to the table, so the English name sliding underneath showed through that one pixel. The filter row's cells now carry the `ic-<field>` class like the header (`line-filters.js`) so the same rule pins them. The sticky stack, the shrink scale and `#income-thead-wrap` were not touched.
+
+
+## 17. Phone layout (22 Dec, owner requests, "Warning: Heart Logic" given each time; phones only = max-width 600px, the laptop layout is unchanged)
+
+Files: `tabs-menu.js/css`, `hbar.js/css`, `ledger-pin.css`, `income-pin.css`, `all-view.css`, `all-view.js`, `all-sums.js`, `income.js`, `function-lock.js/css`. Test sizes 360, 390, 430, 1280.
+
+- **ONE phone width for the Tamil name, 210px, on every table (`NAME_PHONE_PX` in income.js):** as wide as the English Name column. It feeds the line tabs
+  and செலவு (`incomeColumnWidths`), the Overview (`ALL_NAME_PHONE_PX = NAME_PHONE_PX` in all-view.js) and the தலைக்கட்டு sheet (income.js sets the CSS
+  variable `--name-phone-px` on `<html>`, ledger-pin.css reads it). Change the one number and no tab can drift. At 390px that leaves about 130 to 150px
+  for the part that slides. The name box cuts a long name with an ellipsis (6px side padding).
+- **ONLY the name is pinned on a phone, on every tab:** Overview (S.No, Roll No. and Ab. scroll away; `all-view.css` pins nth-child(3) or (4), `body.all-pin4`),
+  the line tabs and செலவு (S.No is no longer pinned; `income-pin.css` pins `.ic-name`, header z-index 4, body z-index 1, `border-collapse: separate`),
+  and the தலைக்கட்டு sheet (`ledger-pin.css`: table width 874px + the name, 4th column sticky `left: 0`). The order at scroll 0 is unchanged. The header,
+  the filter row and the rows use the same selectors, so they stay aligned.
+- **Overview footer sums stay under their columns:** `all-sums.js` puts an empty lead span for the unpinned columns into the sums track;
+  `phoneSums = matchMedia("(max-width: 600px)")` must stay in step with the CSS query.
+- **A real sideways scrollbar in the red footer (`hbar.js/css`):** a child of `#totals-banner` (first child in index.html), on its top edge (`bottom: 100%`),
+  12px tall, cream track and orange thumb (44px minimum, an invisible 8px halo for fingers). Draggable; a tap on the track pages by 0.9 of the frame. It
+  drives whichever wide table is shown (`sheet-tbody-wrap` or `income-tbody-wrap`) and is hidden when nothing scrolls. While on, the page's bottom
+  padding grows by 14px (and `#save-failed` moves up the same amount) so the last row is not hidden.
+- **One dropdown instead of the வரவு pills on a phone (`tabs-menu.js/css`):** the trigger shows the current tab (starts as Overview). The menu is a floating
+  `position: absolute` panel, so the sticky stack never changes height (241px at 390px; 281 at 360; 245 at 430). The markup is the same on every screen:
+  above 600px the wrapper is `display: contents`, so the laptop shows the pills as before. The open state is not stored (the title block is redrawn on
+  saves). The செலவு pill and "Next 918" stay outside it. `updateSheetTitle` (app.js) wraps the tabs in `tabsMenuHtml`; `syncTabsMenuLabel` runs from income.js.
+- **A completed function shows no delete cross (any screen; `function-lock.js` `functionCompleted`, class `fn-completed`, `function-lock.css`):** completed
+  means the admin marked it, or 15 January of its year has passed, whether or not the admin has unlocked it. The cell stays and the cross is
+  `visibility: hidden`, so the column and every row keep their size. Consequence (owner chose it): on a completed function a row cannot be removed from
+  this page, even when unlocked. A running function keeps the cross. This is separate from `fn-locked` (which switches the boxes off).
+- **Known, not fixed:** on the line tabs the bottom total label (for example "மொத்த நன்கொடை") sits under the Roll No. column; when that column scrolls away
+  on a phone the label shows cut off over the pinned name. Not seen with long real Tamil names (the test data had only "Member N").
+- **Verified only in headless Chrome (a simulation, not a real phone or finger),** with fake data (6 people, 1 function, no payments). The case of a
+  function with the head tax off (no Ab. column) was not tested on a phone.

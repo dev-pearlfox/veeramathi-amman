@@ -11,6 +11,25 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 
 ## 00. Add Function confirmation popup---
 
+## 000000. Mobile view pass (22 Dec, NOT committed yet)
+
+- [x] Dropdown instead of the வரவு pills on a phone (`tabs-menu.js/css`).
+- [x] Draggable sideways scrollbar on top of the red footer (`hbar.js/css`).
+- [x] Only the Tamil name pinned on a phone on every tab, 210px, one shared number (`NAME_PHONE_PX`); Overview, line tabs, செலவு, தலைக்கட்டு.
+- [x] No delete cross on a completed function, locked or not (`function-lock.js/css`).
+- [ ] **P1 (owner, device)** Look at all of it on a real phone, with real long Tamil names: the pinned 210px name leaves about 130 to 150px for the rest.
+- [ ] **P2** The total label ("மொத்த நன்கொடை") on the line tabs spills over the pinned name when scrolled sideways: move it into the name column on a phone.
+- [ ] **P2 (owner)** Dropdown items are about 32px tall; make them about 44px? Open since the first dropdown round.
+- [ ] **P3 (owner)** Should the page open on Overview instead of தலைக்கட்டு on a phone? Not asked, only noticed.
+- [ ] **P3** Test a function with the head tax off (no Ab. column) on a phone.
+- [ ] **(owner)** Commit and push when happy. Not done: the owner has not asked.
+
+## 00000. List of people with no mobile number (20 Dec, NOT committed yet)
+
+- [x] `functions-dashboard/supabase/list-missing-phones.sql`: a READ-ONLY query (changes nothing) for thalaikattu members and donors with no `mobile`: type, Roll No. (1001... or D1...), Tamil and English name, home city (Home Address city, then town, Postal Address city, then `place`), and the second number if any. People marked Avoid are left out (one line to change). Not run: I never touch the database.
+- [x] A printable A4 sheet of the same list, built live from the members (20 Dec): `function-expenses/missing-phones.html/js/css`. Open `https://veeramathi.pearlfox.io/function-expenses/missing-phones.html` after signing in on the Members or Accounts page (it reuses that sign-in, it has no password box). Thalaikattu table, then Donors table: No., Roll No., name (Tamil, English under it), home city (same rule as the SQL), an empty box for the number (a second number is shown small if there is one). Buttons: order by Roll No. or by Home city, and Print / save as PDF. Read-only. Not linked from any page yet (members.html is being edited by someone else). Tested with a fake database in headless Chrome: 2 A4 pages for 29 people, both orders, and the not-signed-in message. NOT tested: the real data, a real printer, a phone.
+- [ ] **P1 (owner)** Open the page above (or run the SQL for a CSV), print it, and give it to the one who collects the numbers. If it says a column does not exist, tell me which (the schema notes some columns came from later migrations).
+
 ## 0000. WhatsApp thumbnail sheet for the Rich Festive PDF (20 Dec, pushed)
 
 - [x] A new first sheet in the Rich Festive PDF only (`invitation-thumb.js/css`, hook in `printInvitation`, wording in `INV_TEXT.thumb`): 12 x 3.65 in banner (the strip WhatsApp shows: about 3.3 to 1, seen on the owner's phone 20 Dec; the first try, 12 x 8, was cropped by WhatsApp), the top of the Amman photo
