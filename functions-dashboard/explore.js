@@ -61,7 +61,7 @@ function renderExplore() {
     "credit"
   );
   $("ex-carry-note").textContent = s.income.carryNotCounted > 0
-    ? `முந்தைய இருப்பு ${money(s.income.carryNotCounted)} is not counted here: it is last year's money. Pick one year to include it.`
+    ? `முந்தைய இருப்பு ${money(s.income.carryNotCounted)} of a later year is not counted here: it is last year's money, already counted. Pick that year alone to include it.`
     : "";
   $("ex-expense-list").innerHTML = barList(expenseItems(s.expenses), s.expense, "expense");
   const materialCost = exploreMaterials.reduce((sum, m) => sum + Number(m.cost || 0), 0);

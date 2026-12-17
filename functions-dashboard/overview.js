@@ -5,14 +5,14 @@ function renderOverview() {
   const all = summarize(allFunctionIds());
   setHeroTiles("ov", all);
   $("ov-santha").textContent = money(all.income.santha);
-  // The extra வரவு tiles come from INCOME_KINDS. Carry-over money is not in the all-years வரவு, so its tile says so.
+  // The extra வரவு tiles come from INCOME_KINDS. The carry-over of a later year is not in the all-years வரவு (it is last year's money), so its tile says so.
   $("ov-extra-tiles").innerHTML = INCOME_KINDS.map((k) => {
     const left = k.isCarryOver && all.income.carryNotCounted > 0;
     const value = (all.income.extra[k.key] || 0) + (left ? all.income.carryNotCounted : 0);
-    return `<div class="tile"><div class="label">${escapeHtml(k.label)}${left ? " <small>(not in வரவு)</small>" : ""}</div><div class="value">${money(value)}</div></div>`;
+    return `<div class="tile"><div class="label">${escapeHtml(k.label)}${left ? " <small>(a later year's part is not in வரவு)</small>" : ""}</div><div class="value">${money(value)}</div></div>`;
   }).join("");
   $("ov-carry-note").textContent = all.income.carryNotCounted > 0
-    ? "Each function's row includes its முந்தைய இருப்பு, but this all-years வரவு leaves it out so the same money is not counted twice."
+    ? "Each function's row includes its முந்தைய இருப்பு. This all-years வரவு counts the first year's, but leaves out the later years' so the same money is not counted twice."
     : "";
   $("ov-material").textContent = money(materials.reduce((s, m) => s + Number(m.cost || 0), 0));
   // Fund collections (funds.js) are not in வரவு: one tile each, apart, like the material cost.
@@ -45,8 +45,8 @@ function renderOverviewCharts(all) {
   // Running totals year by year; the gap between the two lines is the balance (மீதி).
   let incomeSoFar = 0;
   let expenseSoFar = 0;
-  const cumulative = perYear.map((s) => {
-    incomeSoFar += incomeWithoutCarry(s.income);   // a running total across years must not count carried-over money again
+  const cumulative = perYear.map((s, i) => {
+    incomeSoFar += i === 0 ? s.income.total : incomeWithoutCarry(s.income);   // the first year's opening balance counts (as in the hero tile); later carried-over money would be counted again
     expenseSoFar += s.expense;
     return { income: incomeSoFar, expense: expenseSoFar };
   });

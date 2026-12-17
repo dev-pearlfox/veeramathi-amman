@@ -2,3 +2,13 @@
 
 backups/
 people_rows.csv
+
+# Private: real names, phone numbers and addresses. Public repo, so never push these.
+Invitation and address final source/
+Invitation-softcopy/*_Final.pdf
+functions-dashboard/supabase/link-by-*.sql
+functions-dashboard/supabase/link-trusted-*.sql
+functions-dashboard/supabase/link-yuvaraj-*.sql
+functions-dashboard/supabase/fill-anandan-*.sql
+functions-dashboard/supabase/fill-member-phones-*.sql
+functions-dashboard/supabase/fill-roll*-address*.sql
