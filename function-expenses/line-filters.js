@@ -33,7 +33,7 @@ function lineFilterRow() {
     const label = LINE_FILTER_LABELS[field] ?? th.textContent.trim();
     const mode = ["sno", "amount", "phone", "receipt", "roll"].includes(field) ? ' inputmode="numeric"' : "";
     const shown = (lineFilters[key]?.[field] ?? "").replace(/"/g, "&quot;");
-    return `<td><input type="text" class="filter-input line-filter" data-lf="${field}" placeholder="Filter" aria-label="Filter by ${label.replace(/"/g, "&quot;")}"${mode} value="${shown}" /></td>`;
+    return `<td class="ic-${field}"><input type="text" class="filter-input line-filter" data-lf="${field}" placeholder="Filter" aria-label="Filter by ${label.replace(/"/g, "&quot;")}"${mode} value="${shown}" /></td>`;
   });
   return `<tr class="filter-row line-filter-row">${cells.join("")}</tr>`;
 }
