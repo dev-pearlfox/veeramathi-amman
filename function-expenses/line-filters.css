@@ -1,0 +1,9 @@
+/* The filter row of the line tabs (line-filters.js). The boxes themselves are the shared `.filter-input` / `tr.filter-row` look (style.css). */
+#income-body tr.line-hidden { display: none; }
+/* style.css stripes by nth-child, which still counts hidden rows: while a filter is on, the stripes follow the visible rows instead.
+   The selectors are long on purpose, they must beat `table.sheet tbody tr:nth-child(odd) td` and `...:hover td`. */
+body.line-filtering #income-body tr[data-lf-zebra="odd"] td { background: var(--surface); }
+body.line-filtering #income-body tr[data-lf-zebra="even"] td { background: var(--surface-2); }
+body.line-filtering #income-body tr[data-lf-zebra]:hover td { background: var(--accent-soft); }
+/* No line matches: a short message under the table, drawn by CSS so the table itself is left alone. */
+body.line-no-match #income-tbody-wrap::after { content: "No payments match this filter"; display: block; padding: 14px 12px; text-align: center; color: var(--muted); font-size: 0.9rem; }

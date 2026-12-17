@@ -5,12 +5,25 @@
 // still be typed). Add more Tamil names here as the society needs them.
 const FUNCTION_NAMES = ["தை திருவிழா"];
 
-// Who is expected to take part in `fn`: everyone, except people flagged `avoid`, UNLESS they already have an entry
+// A person belongs to a function if they were created on or before the function's day: 16 January of its year, to the end of that day,
+// Indian time (people.created_at, the "Created" column of the Members page). Someone added later is NOT in the older functions; a
+// person with no created_at (an old database) is in every function.
+const FUNCTION_DAY = "01-16";
+const functionEnds = (fn) => new Date(`${fn.year}-${FUNCTION_DAY}T23:59:59+05:30`);
+const startedBy = (p, fn) => !p.created_at || !fn || new Date(p.created_at) <= functionEnds(fn);
+
+// Who belongs to `fn` at all: everyone who had started by then, plus anyone who already has an entry in it (recorded money never
+// disappears from view). `entriesForFunction` must be the ledger rows of that one function.
+function joinedPeople(allPeople, fn, entriesForFunction) {
+  const hasEntry = new Set(entriesForFunction.map((e) => e.person_id));
+  return allPeople.filter((p) => hasEntry.has(p.id) || startedBy(p, fn));
+}
+
+// Who is expected to take part in `fn`: those who joined it, except people flagged `avoid`, UNLESS they already have an entry
 // for this function (so recorded money never disappears from view).
-// `entriesForFunction` must be the ledger rows of that one function.
 function eligiblePeople(allPeople, fn, entriesForFunction) {
   const hasEntry = new Set(entriesForFunction.map((e) => e.person_id));
-  return allPeople.filter((p) => !p.avoid || hasEntry.has(p.id));
+  return joinedPeople(allPeople, fn, entriesForFunction).filter((p) => !p.avoid || hasEntry.has(p.id));
 }
 
 // Who OWES the head tax (தலைக்கட்டு வரி). A தலைக்கட்டு member should pay. An Others member pays only if they wish to, so they are on

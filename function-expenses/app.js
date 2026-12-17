@@ -427,6 +427,12 @@ function peopleForCurrentFunction() {
   return eligiblePeople(people, f, ledgerEntries);
 }
 
+// Everyone who belongs to the open function, avoided people included (the All tab fades those itself): leaves out only the people
+// who were created after its day (created_at, ../function-rules.js). ledgerEntries are this function's rows.
+function peopleOfThisFunction() {
+  return joinedPeople(people, functionsList.find((f) => f.id === selectedFunctionId), ledgerEntries);
+}
+
 // தலைக்கட்டு வரி (stored as "santha") is a fixed price the admin sets per function (Dashboard) — house heads are
 // just ticked/unticked here, never allowed to type a custom amount.
 function currentSanthaAmount() {
@@ -664,6 +670,7 @@ async function santhaTicked(checkbox) {
   tr.querySelector(".santha-amount").classList.toggle("faded", !checkbox.checked);
   syncAbsentRow(tr);   // absent.js: a paid head tax switches the Ab. box off
   const receiptInput = tr.querySelector(".f-receipt");
+  if (!checkbox.checked && receiptInput.value.trim()) { giveBackReceiptNumber(receiptInput.value.trim()); receiptInput.value = ""; }   // money removed: its receipt number goes too (money-rules.js)
   const receiptBefore = receiptInput.value.trim(), tbodyId = tr.closest("tbody")?.id;
   let takenNumber = "";   // the number THIS tick used up (given back by Cancel)
   if (checkbox.checked && !receiptBefore) {

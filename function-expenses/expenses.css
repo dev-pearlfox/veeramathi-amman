@@ -60,3 +60,9 @@ body main { padding-bottom: 96px; }   /* clears the taller footer (72px at most)
    would not open its date picker). Touches now pass through the box; its own buttons still catch them. No size or position changes. */
 body.view-income #sheet-title { pointer-events: none; }
 body.view-income #sheet-title :is(button, a, input, select) { pointer-events: auto; }
+
+/* A small breathing gap between the tab pills (வரவு / செலவு row) and the table below them, on every tab. The page is always compact, and
+   style.css sets the frame's margin-top to 0 there, so the pills' shadows touched the table's border (1-2px). Only a positive margin on the frame is
+   added: the title's shrink maths (--sheet-title-margin-collapse, HEART_LOGIC items 0 / 4) is not touched. */
+body.is-compact .sticky-top-stack .sheet-thead-wrap { margin-top: 10px; }
+@media (max-width: 600px) { body.is-compact .sticky-top-stack .sheet-thead-wrap { margin-top: 8px; } }

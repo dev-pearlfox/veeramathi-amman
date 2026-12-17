@@ -21,12 +21,8 @@ const PERSON_COLUMNS = [
 ];
 const PERSON_COL_WIDTHS = { roll: 80, name: 220, nameEn: 200, phone: 140, amount: 140, date: 130, receipt: 100, note: 150 };   // 1160 + S.No 70 + delete 50 = the sheet's 1280px
 
-// The THREE tabs திருப்பணி நன்கொடை, நன்கொடை and பௌர்ணமி / முடி காணிக்கை do not SHOW the Roll No. column (owner, 17 Dec). `hidden: true` keeps the column in the data:
-// income.js still draws its (invisible) box in every row, so the name list can fill it and the line stays linked to its person on the All tab
-// (all-payments.js asks for a `roll` column), and it still gets saved. Only the header, the <col> and the footer skip it. The 80px it used goes to the name
-// column, so the table is still the sheet's 1280px. Fund tabs are NOT one of the three: fundKind() below keeps them on PERSON_COLUMNS.
-const HIDDEN_ROLL_COLUMNS = PERSON_COLUMNS.map((c) => (c.field === "roll" ? { ...c, hidden: true } : c));
-const HIDDEN_ROLL_COL_WIDTHS = { ...PERSON_COL_WIDTHS, name: PERSON_COL_WIDTHS.name + PERSON_COL_WIDTHS.roll };
+// திருப்பணி நன்கொடை, நன்கொடை and பௌர்ணமி / முடி காணிக்கை SHOW the Roll No. column again (owner, 21 Dec; it was hidden from 17 to 21 Dec).
+// The roll number is the link between a line and its person (the Overview tab), so the typist must see it. These tabs use PERSON_COLUMNS like the fund tabs.
 
 // The தலைக்கட்டு tab can be switched off for a function in the Dashboard's Add Function popup. It is stored in the same list as the standard வரவு tabs
 // (functions.hidden_income_kinds) under this key. While it is there the Accounts page has no தலைக்கட்டு tab and the Dashboard ignores that
@@ -54,17 +50,17 @@ const INCOME_KINDS = [
       { field: "note", label: "குறிப்பு" },
     ] },
   { key: "thirupani", label: "திருப்பணி நன்கொடை",   // temple repair / painting donations
-    colWidths: HIDDEN_ROLL_COL_WIDTHS,
+    colWidths: PERSON_COL_WIDTHS,
     totalLabel: "மொத்த திருப்பணி நன்கொடை",
-    columns: HIDDEN_ROLL_COLUMNS },
+    columns: PERSON_COLUMNS },
   { key: "donation", label: "நன்கொடை",   // festival gifts from people outside the house-head list
-    colWidths: HIDDEN_ROLL_COL_WIDTHS,
+    colWidths: PERSON_COL_WIDTHS,
     totalLabel: "மொத்த நன்கொடை",
-    columns: HIDDEN_ROLL_COLUMNS },
+    columns: PERSON_COLUMNS },
   { key: "pournami", label: "பௌர்ணமி / முடி காணிக்கை",   // full-moon puja, upkeep, hair offering
-    colWidths: HIDDEN_ROLL_COL_WIDTHS,   // the same table as நன்கொடை: who gave, their mobile, the receipt (older rows keep their wording in the பெயர் column)
+    colWidths: PERSON_COL_WIDTHS,   // the same table as நன்கொடை: who gave, their mobile, the receipt (older rows keep their wording in the பெயர் column)
     totalLabel: "மொத்தம்",
-    columns: HIDDEN_ROLL_COLUMNS },
+    columns: PERSON_COLUMNS },
 ];
 
 // ---------- Fund collections (made by the admin, stored in the fund_collections table: functions-dashboard/supabase/schema.sql) ----------

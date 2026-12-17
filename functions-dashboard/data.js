@@ -12,7 +12,7 @@ let fundCollections = []; // the fund drives the admin made inside a function (t
 // The columns the Dashboard actually reads, per table. Selecting only these keeps each load small (the people table's
 // `address` JSON, for one, is never shown here). If a screen ever needs another column, add it HERE or it will show blank.
 const COLUMNS = {
-  people: "id,name,name_en,member_no,member_group,family_group,mobile,avoid,place",
+  people: "id,name,name_en,member_no,member_group,family_group,mobile,avoid,place,created_at",
   functions: "id,name,year,santha_amount",
   ledger_entries: "id,function_id,person_id,receipt_no,santha,santha_checked,total,paid",
   materials: "id,function_id,item_name,quantity,unit,cost,created_at",

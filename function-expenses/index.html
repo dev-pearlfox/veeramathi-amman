@@ -22,14 +22,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" />
-<link rel="stylesheet" href="style.css?v=20261219b" />
+<link rel="stylesheet" href="style.css?v=20261221a" />
 <link rel="stylesheet" href="date-picker.css?v=20261115a" />
 <link rel="stylesheet" href="receipt.css?v=20261218a" />
 <link rel="stylesheet" href="save-failures.css?v=20261218a" />
 <link rel="stylesheet" href="receipt-icon.css?v=20261213b" />
-<link rel="stylesheet" href="expenses.css?v=20261117d" />
+<link rel="stylesheet" href="expenses.css?v=20261219a" />
 <link rel="stylesheet" href="name-suggest.css?v=20261212a" />
-<link rel="stylesheet" href="all-view.css?v=20261219b" />
+<link rel="stylesheet" href="roll-warning.css?v=20261220c" />
+<link rel="stylesheet" href="line-filters.css?v=20261221a" />
+<link rel="stylesheet" href="all-view.css?v=20261220g" />
 <link rel="stylesheet" href="sheet-note.css?v=20261213a" />
 <link rel="stylesheet" href="absent.css?v=20261219c" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261116a" />
@@ -39,6 +41,7 @@
 <link rel="stylesheet" href="tab-manage.css?v=20261214a" />
 <link rel="stylesheet" href="function-lock.css?v=20261217c" />
 <link rel="stylesheet" href="../confirm-dialog.css?v=20261213c" />
+<link rel="stylesheet" href="add-member-fab.css?v=20261220d" />
 </head>
 <body class="is-compact">
 
@@ -153,8 +156,15 @@
       <a href="members.html" class="header-link-btn"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><g transform="translate(4.2 4.2) scale(0.65)"><circle cx="16.5" cy="8" r="3.4" fill="#f59e0b"/><path d="M11 20c0-3.2 2.4-5.6 5.5-5.6S22 16.8 22 20z" fill="#f59e0b"/><circle cx="8.5" cy="8.5" r="4" fill="#2563eb"/><path d="M1 21c0-4 3.3-7 7.5-7s7.5 3 7.5 7z" fill="#2563eb"/></g></svg><span>தலைக்கட்டு விவரம்</span></a>
       <a href="../functions-dashboard/index.html" class="header-link-btn"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><g transform="translate(4.2 4.2) scale(0.65)"><rect x="2" y="12" width="5.5" height="9" rx="1.6" fill="#2563eb"/><rect x="9.2" y="3" width="5.5" height="18" rx="1.6" fill="#16a34a"/><rect x="16.5" y="8" width="5.5" height="13" rx="1.6" fill="#f59e0b"/></g></svg><span>Admin &rarr;</span></a>
     </div>
+    <button type="button" class="add-member-fab" id="add-member-fab" aria-label="Add a new member or donor" aria-haspopup="menu" aria-expanded="false" aria-controls="add-member-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <div class="add-member-menu" id="add-member-menu" role="menu" aria-label="Add a new member or donor">
+      <a role="menuitem" href="members.html?add=thalaikattu">தலைக்கட்டு</a>
+      <a role="menuitem" href="members.html?add=others">Donors</a>
+    </div>
+    <div class="all-grand" id="all-grand"><span class="totals-value totals-grand totals-shine">Grand Total = <span id="all-grand-total">0</span></span></div>
     <div class="totals-track" id="totals-track">
       <div class="totals-col totals-col-grand totals-col-members" data-col="6"><span class="totals-value totals-grand totals-shine">Collected = <span id="totals-total">0</span> / <span id="totals-expected">0</span>&emsp;Need = <span id="totals-need">0</span></span></div>
+      <div class="totals-col totals-col-sums" id="all-sums"><span class="all-sums-pin" id="all-sums-pin" aria-hidden="true"></span><div class="all-sums-scroll"><div class="all-sums-track" id="all-sums-track"></div></div></div>
       <div class="totals-col totals-col-grand totals-col-line" data-col="6"><span class="totals-value totals-grand totals-shine"><span id="line-strip-label">மொத்தம்</span> = <span id="line-strip-total">0</span></span></div>
     </div>
   </div>
@@ -167,24 +177,28 @@
 <script src="supabase-config.js?v=20261105t" defer></script>
 <script src="../member-order.js?v=20261122a" defer></script>
 <script src="country-codes.js?v=20261214a" defer></script>
-<script src="shared.js?v=20261218a" defer></script>
+<script src="shared.js?v=20261220b" defer></script>
 <script src="save-failures.js?v=20261218b" defer></script>
 <script src="date-picker.js?v=20261117a" defer></script>
 <script src="../money-format.js?v=20261113b" defer></script>
 <script src="../password-toggle.js?v=20261116a" defer></script>
 <script src="../filter-clear.js?v=20261213a" defer></script>
 <script src="../expense-lines.js?v=20261114a" defer></script>
-<script src="../income-categories.js?v=20261217a" defer></script>
-<script src="../function-rules.js?v=20261219a" defer></script>
+<script src="../income-categories.js?v=20261221a" defer></script>
+<script src="../function-rules.js?v=20261220c" defer></script>
 <script src="digits-only.js?v=20261124a" defer></script>
-<script src="income.js?v=20261218d" defer></script>
+<script src="money-rules.js?v=20261221a" defer></script>
+<script src="income.js?v=20261221a" defer></script>
 <script src="tab-manage.js?v=20261214b" defer></script>
 <script src="function-lock.js?v=20261217c" defer></script>
 <script src="name-suggest.js?v=20261214a" defer></script>
+<script src="roll-warning.js?v=20261220b" defer></script>
+<script src="line-filters.js?v=20261221b" defer></script>
 <script src="address-data.js?v=20261114g" defer></script>
 <script src="absent.js?v=20261219c" defer></script>
-<script src="all-payments.js?v=20261218a" defer></script>
-<script src="all-view.js?v=20261219c" defer></script>
+<script src="all-payments.js?v=20261221a" defer></script>
+<script src="all-view.js?v=20261220d" defer></script>
+<script src="all-sums.js?v=20261221a" defer></script>
 <script src="all-controls.js?v=20261214a" defer></script>
 <script src="print-table.js?v=20261219a" defer></script>
 <script src="print.js?v=20261219b" defer></script>
@@ -199,8 +213,9 @@
 <script src="receipt-settings.js?v=20261214b" defer></script>
 <script src="tab-slide.js?v=20261124c" defer></script>
 <script src="../confirm-dialog.js?v=20261213b" defer></script>
+<script src="add-member-fab.js?v=20261220b" defer></script>
 <script src="money-guard.js?v=20261214a" defer></script>
 <script src="enter-commit.js?v=20261214a" defer></script>
-<script src="app.js?v=20261219c" defer></script>
+<script src="app.js?v=20261221a" defer></script>
 </body>
 </html>

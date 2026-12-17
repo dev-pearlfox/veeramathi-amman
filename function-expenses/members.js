@@ -59,7 +59,7 @@ function ghostAddRow(family) {
   tr.querySelectorAll("label").forEach((l) => l.remove());
   tr.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));   // the real row owns every id
   tr.removeAttribute("id");
-  const nameCell = tr.children[2];
+  const nameCell = tr.children[3];
   tr.querySelectorAll("input, select, button").forEach((el) => {
     el.tabIndex = -1;
     el.readOnly = true;
@@ -73,6 +73,7 @@ function ghostAddRow(family) {
   tr.setAttribute("aria-label", `Add a member to table ${family}`);
   tr.children[0].textContent = computeNextMemberNo(allPeople, "thalaikattu", family);
   tr.children[1].textContent = nextRollNumber();
+  tr.children[2].textContent = "";   // the date is the database's job: a look-alike row shows none
   return tr;
 }
 
@@ -95,7 +96,7 @@ function renderAddRows() {
   if (endShowing) {
     const strip = document.createElement("tr");
     strip.className = "new-table-strip";
-    strip.innerHTML = `<td colspan="9">New table ${fresh}</td>`;
+    strip.innerHTML = `<td colspan="10">New table ${fresh}</td>`;
     body.lastElementChild.after(strip);
     place(fresh, strip);
   }
@@ -258,6 +259,7 @@ function renderRows() {
   const nameEnQ = $("filter-name-en").value.trim().toLowerCase();
   const placeQ = $("filter-place").value.trim().toLowerCase();
   const postalQ = $("filter-postal").value.trim().toLowerCase();
+  const createdQ = $("filter-created").value.trim().replace(/[/.]/g, "-");   // 20/12 and 20.12 both mean 20-12
   const dobQ = $("filter-dob").value.trim().replace(/[/.]/g, "-");   // 12/05 and 12.05 both mean 12-05
   const mobileQ = $("filter-mobile").value.trim().replace(/\s+/g, "").toLowerCase();
 
@@ -269,6 +271,7 @@ function renderRows() {
     if (nameEnQ && !(p.name_en || "").toLowerCase().includes(nameEnQ)) return false;
     if (placeQ && !(p.place || "").toLowerCase().includes(placeQ)) return false;
     if (postalQ && !Object.values(p.postal_address ?? {}).join(" ").toLowerCase().includes(postalQ)) return false;   // any part: town, district, pincode...
+    if (createdQ && !createdDateText(p).includes(createdQ)) return false;   // matches the dd-mm-yyyy shown
     if (dobQ && !(p.dob || "").split("-").reverse().join("-").includes(dobQ)) return false;   // matches the dd-mm-yyyy shown
     if (mobileQ && ![p.mobile, p.mobile2].some((n) => formatMobile(n).replace(/\s+/g, "").toLowerCase().includes(mobileQ))) return false;   // the second number counts too
     return true;
@@ -284,7 +287,7 @@ function renderRows() {
   const bannerText = (n) => `Table ${n} - ${showing[n]} member${showing[n] === 1 ? "" : "s"}`;
   const strip = (p, i) => {
     if (i === 0 || p.family_group === visible[i - 1].family_group || p.family_group == null) return "";
-    return `<tr class="family-strip" data-family="${p.family_group}"><td colspan="9">${bannerText(p.family_group)}</td></tr>`;
+    return `<tr class="family-strip" data-family="${p.family_group}"><td colspan="10">${bannerText(p.family_group)}</td></tr>`;
   };
   const firstFamily = visible[0]?.family_group ?? null;   // Others have no table: no bar
   $("members-caption").dataset.family = firstFamily ?? "";
@@ -296,6 +299,7 @@ function renderRows() {
       (p, i) => `${strip(p, i)}<tr data-person="${p.id}" data-family="${p.family_group ?? ""}" class="${p.avoid ? "row-avoided" : ""}">
         <td>${p.member_no ?? ""}</td>
         <td>${rollText(p)}</td>
+        ${createdCell(p)}
         ${cell(p, "name", p.name ?? "")}
         ${cell(p, "name_en", p.name_en ?? "")}
         ${cell(p, "place", p.place ?? "", "", "text", addressButton(p, "address"))}
@@ -439,13 +443,15 @@ const newMemberGroupFields = () => (activeGroup === "others" ? { member_group: "
 
 // The two list buttons. Switching re-draws the table, so any open cell is saved first (requestRenderRows does that), and the
 // add row's S.No. / Roll No. follow the list.
-$("group-pills").addEventListener("click", async (e) => {
-  const pill = e.target.closest(".pill");
-  if (!pill || pill.dataset.group === activeGroup) return;
-  activeGroup = pill.dataset.group;
+async function switchGroup(group) {
+  activeGroup = group;
   if (activeGroup === "others") $("filter-dob").value = "";   // hidden for Donors: a leftover filter would silently hide everyone
   await requestRenderRows();   // also rebuilds the table picker (renderRows)
   prefillNewMemberRow();
+}
+$("group-pills").addEventListener("click", (e) => {
+  const pill = e.target.closest(".pill");
+  if (pill && pill.dataset.group !== activeGroup) switchGroup(pill.dataset.group);
 });
 
 // Forget the Postal Address typed into the add row (after the member is added, or the edit is cancelled).
@@ -665,7 +671,7 @@ $("filter-sno").addEventListener("input", () => filterDigitsInput($("filter-sno"
 $("filter-roll").addEventListener("input", () => filterDigitsInput($("filter-roll")));
 $("filter-mobile").addEventListener("input", () => filterMobileInput($("filter-mobile")));
 
-["filter-sno", "filter-roll", "filter-name", "filter-name-en", "filter-place", "filter-postal", "filter-dob", "filter-mobile"].forEach((id) => {
+["filter-sno", "filter-roll", "filter-created", "filter-name", "filter-name-en", "filter-place", "filter-postal", "filter-dob", "filter-mobile"].forEach((id) => {
   $(id).addEventListener("input", debouncedRequestRenderRows);
 });
 
@@ -861,4 +867,4 @@ registerLeaveSaver(() => {
   if (focused?.classList?.contains("cell-input") && !focused.readOnly) commitCell(focused);
 });
 
-loadMembers();
+loadMembers().then(arriveToAddMember);   // add-member-arrive.js: coming from the Accounts page's + button

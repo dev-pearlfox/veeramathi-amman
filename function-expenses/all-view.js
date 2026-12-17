@@ -1,4 +1,4 @@
-// The "All" tab of the Accounts page (first button of the வரவு row, before தலைக்கட்டு). ONE table with every person: the தலைக்கட்டு
+// The "Overview" tab of the Accounts page (called "All" until 20 Dec; the code still says All: ALL_VIEW, view-all) (first button of the வரவு row, before தலைக்கட்டு). ONE table with every person: the தலைக்கட்டு
 // members first (in their family tables, "Table N - X members" bars), then a "Donors" banner and the donors. Each row has the member
 // details (the Members page's columns) AND this function's தலைக்கட்டு வரி and note, so the clerk sees and fills
 // everything about a person in one place (the receipt number has no column: the tick's receipt box shows and sets it). Donors get no தலைக்கட்டு வரி box (they do not pay it; the sheet lists தலைக்கட்டு only):
@@ -39,7 +39,7 @@ const allCols = () => [...allColsBeforePay(), ...allPayCols(), ALL_NOTE_COL];
 allOnPhone.addEventListener("change", () => { if (incomeView === ALL_VIEW) renderAllView(); });   // a rotated phone or a resized window: widths and pinned offsets again
 
 const allButtonHtml = () =>
-  `<button type="button" class="members-toggle income-btn ${incomeView === ALL_VIEW ? "active" : ""}" data-income="${ALL_VIEW}">All</button>`;
+  `<button type="button" class="members-toggle income-btn ${incomeView === ALL_VIEW ? "active" : ""}" data-income="${ALL_VIEW}">Overview</button>`;
 
 const allCell = (p, field, value, extra = "") =>
   `<td><input type="text" class="cell-input" data-field="${field}" ${ariaLabelAttr(allCols().find((c) => c[0] === field)?.[1] ?? field, displayName(p))} value="${escapeHtml(value)}" readonly ${extra} /></td>`;
@@ -134,19 +134,9 @@ function onAllFilterChange(e) {
 }
 ["input", "change"].forEach((type) => document.getElementById("income-head").addEventListener(type, onAllFilterChange));
 
-// The bottom strip of the screen: the head tax collected so far, live. Whatever the filters hide still counts (like the sheet's totals):
-// a person on screen counts by their tick box (it changes at once), one that is hidden by what was saved.
+// The footer of the screen on this tab: the sum of each money column (all-sums.js).
 function updateAllTotal() {
-  if (headTaxOff(selectedFunctionId)) {   // no head tax here: the strip adds up what people paid in the other tabs instead
-    document.getElementById("line-strip-label").textContent = "மொத்தம்";
-    document.getElementById("line-strip-total").textContent = formatMoney(people.reduce((sum, p) => sum + allPayCols().reduce((s, [key]) => s + paymentTotal(p, key.slice(PAY_COL_PREFIX.length)), 0), 0));
-    return;
-  }
-  const onScreen = new Map([...document.querySelectorAll("#income-body tr[data-person]")].map((tr) => [tr.dataset.person, tr.querySelector(".f-santha-check").checked]));
-  const paidSaved = new Set(ledgerEntries.filter((e) => e.santha_checked).map((e) => e.person_id));
-  const ticked = people.filter((p) => (onScreen.has(p.id) ? onScreen.get(p.id) : paidSaved.has(p.id))).length;
-  document.getElementById("line-strip-label").textContent = "தலைக்கட்டு வரி வசூல்";
-  document.getElementById("line-strip-total").textContent = formatMoney(ticked * currentSanthaAmount());
+  renderAllSums(allCols());
 }
 
 function renderAllView() {
@@ -175,8 +165,9 @@ function renderAllView() {
 
   const entryMap = Object.fromEntries(ledgerEntries.map((e) => [e.person_id, e]));
   const entryOf = (p) => entryMap[p.id] || { receipt_no: "", santha_checked: false, paid: "" };
+  const joined = peopleOfThisFunction();   // not the people who were added after this function
   const shown = (list) => list.filter((p) => allRowMatches(p, entryOf(p)));   // the header filters decide, for both parts alike
-  const thalaikattu = shown(people.filter(isThalaikattu)), donors = shown(people.filter((p) => !isThalaikattu(p)));
+  const thalaikattu = shown(joined.filter(isThalaikattu)), donors = shown(joined.filter((p) => !isThalaikattu(p)));
   document.getElementById("income-body").innerHTML =
     thalaikattuRowsHtml(thalaikattu, entryOf) +
     allBar("all-banner", `Donors - ${donors.length}`) + donors.map((p) => allRowHtml(p, entryOf(p))).join("");
