@@ -2,6 +2,9 @@
    fade 0.5s + rise 0.7s, delayed 0.1s). Then what is inside it appears one by one, in the same style: a fade and a rise on the same
    curves. gate-motion.js puts .gate-landing on #gate when the card is revealed and takes it off again once everything has landed
    (so a later red / green blink of the button is never disturbed). If the reveal never happens, nothing here applies and all is visible. */
+/* the picture sits in a <picture> wrapper (WebP with a JPEG fallback); the wrapper must not make a box of its own */
+#gate picture { display: contents; }
+
 @keyframes gate-item-fade { from { opacity: 0; } }
 @keyframes gate-item-rise { from { transform: translateY(34px); } }
 

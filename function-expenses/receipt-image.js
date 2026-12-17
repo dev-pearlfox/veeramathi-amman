@@ -7,14 +7,35 @@ const ROW_H = 66, ROW_EXTRA_LINE_H = 42;   // one detail row, and what a second 
 const RECEIPT_FONT = '"Noto Sans Tamil", Poppins, sans-serif';
 const RECEIPT_COLOURS = { cream: "#fff8f1", ink: "#2a1a10", muted: "#8a6f5c", line: "#f2ddc7", orange: "#ea580c", red: "#dc2626" };
 
+// receipt-art.js (the Amma photo as a data: URL, 165 KB) is NOT in index.html any more: as a normal script it made the whole app wait for it
+// at start. It loads here instead, once, in the quiet time after the page is ready (so the first receipt is still quick), or when the first
+// receipt is made, whichever comes first. The version number is the same one index.html used to carry: change it here if the photo changes.
+const RECEIPT_ART_SRC = "receipt-art.js?v=20261117a";
+let receiptArtScript = null;
+function loadReceiptArtScript() {
+  receiptArtScript ??= new Promise((resolve, reject) => {
+    const tag = document.createElement("script");
+    tag.src = RECEIPT_ART_SRC;
+    tag.onload = resolve;
+    tag.onerror = () => { receiptArtScript = null; tag.remove(); reject(new Error("Could not load the Amma picture.")); };
+    document.head.appendChild(tag);
+  });
+  return receiptArtScript;
+}
+window.addEventListener("load", () => {
+  const warmUp = () => loadReceiptArtScript().catch(() => {});   // a failure here is silent; making a receipt tries again and says so
+  if (window.requestIdleCallback) requestIdleCallback(warmUp, { timeout: 4000 });
+  else setTimeout(warmUp, 1500);
+});
+
 let receiptArtPromise = null;
 function loadReceiptArt() {
-  receiptArtPromise ??= new Promise((resolve, reject) => {
+  receiptArtPromise ??= loadReceiptArtScript().then(() => new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => { receiptArtPromise = null; reject(new Error("Could not load the Amma picture.")); };
+    img.onerror = () => reject(new Error("Could not load the Amma picture."));
     img.src = RECEIPT_ART_DATA_URL;   // receipt-art.js
-  });
+  })).catch((error) => { receiptArtPromise = null; throw error; });
   return receiptArtPromise;
 }
 
