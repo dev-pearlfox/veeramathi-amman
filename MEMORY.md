@@ -181,6 +181,8 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   functions. Why it was missed first: 2026 was completed but unlocked (no "Locked" badge), and my first rule keyed on locked.
 - Done 22 Dec (after the push): swipe on a long name box scrolls the table, not the text (`touch-scroll.css/js`, `v=20261222g`, not committed). Found by a real
   touch drag in headless Chrome (`Input.synthesizeScrollGesture`): the text slid 153px and the table 0 before; 0 and 153 after, on all four tables.
+- Done 22 Dec: S23 Ultra report (right columns paint over the pinned name mid-swipe, only rows with long text). Not reproduced in headless Chrome; added `pin-layer.css`
+  (`v=20261222h`): own layer for pinned name cells, text boxes below. Details and the test in HEART_LOGIC.md #17. Waiting for the owner to check on the S23.
 - Open: dropdown items are about 32px tall (tap target usually 44px), the owner has not answered; the line-tab total label spills over the pinned name
   when scrolled; long Tamil names and a function with the head tax off are not tested on a phone; the page still opens on தலைக்கட்டு, not Overview (not asked).
 - Cache-busters at 22 Dec: dropdown files, all-view.css/js and all-sums.js `20261222a`; ledger-pin, hbar `20261222b`; income.js, income-pin.css, ledger-pin.css
