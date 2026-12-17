@@ -17,6 +17,8 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 - [x] Draggable sideways scrollbar on top of the red footer (`hbar.js/css`).
 - [x] Only the Tamil name pinned on a phone on every tab, 210px, one shared number (`NAME_PHONE_PX`); Overview, line tabs, செலவு, தலைக்கட்டு.
 - [x] No delete cross on a completed function, locked or not (`function-lock.js/css`).
+- [x] Swipe on a long name box scrolls the table, not the text (`touch-scroll.css/js`, 22 Dec, NOT committed yet).
+- [ ] **P2 (owner, device)** On a real iPhone: tap a name, a note and an amount: does the keyboard open, and does the caret land at the end? Same swipe on the Members page is not changed.
 - [ ] **P1 (owner, device)** Look at all of it on a real phone, with real long Tamil names: the pinned 210px name leaves about 130 to 150px for the rest.
 - [ ] **P2** The total label ("மொத்த நன்கொடை") on the line tabs spills over the pinned name when scrolled sideways: move it into the name column on a phone.
 - [ ] **P2 (owner)** Dropdown items are about 32px tall; make them about 44px? Open since the first dropdown round.

@@ -1,0 +1,10 @@
+/* On a phone a swipe that starts on a text box of the tables (the names, the notes, the numbers) must scroll the TABLE, not slide the text inside the box to
+   show the rest of a long name (owner request 22 Dec: "swipe and reveal" off on mobile, every table). A box that is not being edited ignores touches, so the
+   swipe lands on its cell and the table scrolls like anywhere else; touch-scroll.js turns a TAP on the cell into a focus on the box. Once focused the box takes
+   touches again (placing the caret, selecting), so editing is as before. Phones only (600px and below); the laptop is untouched. Dates, ticks and buttons
+   are not text boxes and keep working as they are.
+   Only a box that is a DIRECT child of its cell (td > input): the amount box with the receipt icon beside it sits in a wrapper and is left alone, because
+   a phone hands a tap near a button to that button, so a tap at the edge of the amount would have been lost. */
+@media (max-width: 600px) {
+  :is(#sheet-body, #income-body) td > input[type="text"]:not(:focus) { pointer-events: none; }
+}

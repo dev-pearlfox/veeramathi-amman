@@ -424,7 +424,7 @@ and it draws into the same `#income-head` / `#income-body`. The people and the h
 
 ## 17. Phone layout (22 Dec, owner requests, "Warning: Heart Logic" given each time; phones only = max-width 600px, the laptop layout is unchanged)
 
-Files: `tabs-menu.js/css`, `hbar.js/css`, `ledger-pin.css`, `income-pin.css`, `all-view.css`, `all-view.js`, `all-sums.js`, `income.js`, `function-lock.js/css`. Test sizes 360, 390, 430, 1280.
+Files: `tabs-menu.js/css`, `hbar.js/css`, `ledger-pin.css`, `income-pin.css`, `all-view.css`, `all-view.js`, `all-sums.js`, `income.js`, `function-lock.js/css`, `touch-scroll.css/js`. Test sizes 360, 390, 430, 1280.
 
 - **ONE phone width for the Tamil name, 210px, on every table (`NAME_PHONE_PX` in income.js):** as wide as the English Name column. It feeds the line tabs
   and செலவு (`incomeColumnWidths`), the Overview (`ALL_NAME_PHONE_PX = NAME_PHONE_PX` in all-view.js) and the தலைக்கட்டு sheet (income.js sets the CSS
@@ -448,6 +448,14 @@ Files: `tabs-menu.js/css`, `hbar.js/css`, `ledger-pin.css`, `income-pin.css`, `a
   means the admin marked it, or 15 January of its year has passed, whether or not the admin has unlocked it. The cell stays and the cross is
   `visibility: hidden`, so the column and every row keep their size. Consequence (owner chose it): on a completed function a row cannot be removed from
   this page, even when unlocked. A running function keeps the cross. This is separate from `fn-locked` (which switches the boxes off).
+- **A swipe on a text box scrolls the table, not the text (phones, owner request 22 Dec; `touch-scroll.css/js`):** on a phone, dragging a finger on a long name
+  (cut with "...") used to slide the text inside the box and the table did not move. Now an unfocused text box that is a direct child of its cell
+  (`td > input[type=text]`, in `#sheet-body` and `#income-body`) has `pointer-events: none`, so the swipe lands on the cell and the table scrolls. A TAP on the
+  cell focuses the box (`touch-scroll.js`, a delegated click handler; caret at the end; skips disabled and read-only boxes, buttons, ticks, links). A focused box
+  takes touches again, so editing works as before (a swipe on the box being edited still slides its text). NOT covered on purpose: the amount box with the
+  receipt icon (it sits in `.cell-flex`; a phone hands a tap near a button to the button, so a tap at the edge of the amount was lost when tried), dates,
+  ticks, and the Members page. `overflow: hidden` on the box does NOT stop the sliding (tried). Do not move the focus to `pointerup`: iPhones may not open
+  the keyboard from it (not tested here).
 - **Known, not fixed:** on the line tabs the bottom total label (for example "மொத்த நன்கொடை") sits under the Roll No. column; when that column scrolls away
   on a phone the label shows cut off over the pinned name. Not seen with long real Tamil names (the test data had only "Member N").
 - **Verified only in headless Chrome (a simulation, not a real phone or finger),** with fake data (6 people, 1 function, no payments). The case of a
