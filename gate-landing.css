@@ -1,0 +1,21 @@
+/* Landing of the login gate (shared by Accounts and Dashboard). The white card appears first, with its own transition (entrance.css:
+   fade 0.5s + rise 0.7s, delayed 0.1s). Then what is inside it appears one by one, in the same style: a fade and a rise on the same
+   curves. gate-motion.js puts .gate-landing on #gate when the card is revealed and takes it off again once everything has landed
+   (so a later red / green blink of the button is never disturbed). If the reveal never happens, nothing here applies and all is visible. */
+@keyframes gate-item-fade { from { opacity: 0; } }
+@keyframes gate-item-rise { from { transform: translateY(34px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Lower specificity than the button's own blink rules in entrance.css on purpose: those still win if the user is very quick. */
+  #gate.gate-landing :is(.gate-name, .gate-logo, .gate-subtitle, label, button) {
+    animation:
+      gate-item-fade 0.5s ease both,
+      gate-item-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(0.5s + var(--gate-step, 0) * 0.16s);   /* after the card has mostly arrived */
+  }
+  #gate.gate-landing .gate-name     { --gate-step: 0; }
+  #gate.gate-landing .gate-logo     { --gate-step: 1; }
+  #gate.gate-landing .gate-subtitle { --gate-step: 2; }
+  #gate.gate-landing label          { --gate-step: 3; }
+  #gate.gate-landing button         { --gate-step: 4; }
+}

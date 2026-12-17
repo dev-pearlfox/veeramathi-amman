@@ -37,6 +37,9 @@
   transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
 }
 #gate button[type="submit"]:disabled { opacity: 0.7; cursor: progress; }
+/* Compact Login / Sign in button (owner, 22 Dec): as wide as the word "Success" (what it says once the password is right) plus
+   some padding, centred. The same width for both words, so nothing jumps when the label changes. */
+#gate button[type="submit"] { width: fit-content; min-width: calc(4.2em + 44px); padding-inline: 22px; margin-inline: auto; }
 
 /* The Sign in button is a wide one, so it takes the page's small level for wide controls (style.css: 1.02x, pressed half of that). The #gate id
    beats button-zoom.css's selectors; its reduced-motion !important rule still wins. */
