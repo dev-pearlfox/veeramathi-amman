@@ -14,7 +14,7 @@ const HIDDEN_KINDS_COLUMN = "hidden_income_kinds";   // same name as in function
 // The tabs come in one by one: the first waits for the popup to finish opening (0.2s), then each follows the one before.
 const TAB_FIRST_DELAY_MS = 250;
 const TAB_STEP_MS = 130;
-const FIXED_TABS_BEFORE = ["All"];
+const FIXED_TABS_BEFORE = ["Overview"];   // the Accounts page tab that was called "All" (function-expenses/all-view.js)
 const HEAD_TAX_LABEL = "தலைக்கட்டு";
 const FIXED_TABS_AFTER = ["செலவு"];
 

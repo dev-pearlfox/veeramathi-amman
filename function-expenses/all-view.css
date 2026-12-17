@@ -92,3 +92,26 @@ body.view-all.all-pin4 #income-head tr > :nth-child(4), body.view-all.all-pin4 #
   body.view-all #income-body tr.all-row > :nth-child(3) input.cell-input,
   body.view-all.all-pin4 #income-body tr.all-row > :nth-child(4) input.cell-input { padding-inline: 6px; }   /* the name box: 12px each side left too little room for even a short name in 104px */
 }
+
+/* The footer of the All tab (all-sums.js): the sum of each money column, under that column, sliding with the table. The box is placed over the
+   table's frame by JS (left / width); the label covers the pinned columns, the track (clipped by .all-sums-scroll) carries the others. */
+.totals-col-sums { display: none; }
+body.view-all .totals-col-sums { display: flex; position: absolute; top: 0; bottom: 0; align-items: center; }
+body.view-all .totals-banner-two .totals-col-sums { position: absolute; }
+body.view-all .totals-col-line { display: none; }
+.all-sums-pin { flex: none; }   /* the width of the pinned columns, so the sums start after them */
+.all-sums-word { color: #ffe8d4; }
+.all-sums-scroll { flex: 1; min-width: 0; overflow: hidden; }
+.all-sums-track { display: flex; will-change: transform; }
+.all-sum { flex: none; box-sizing: border-box; text-align: center; white-space: nowrap; }
+
+/* One more row in the footer, under the column sums: "Grand Total = " all of them added (all-sums.js). Same dark background as the sums row.
+   The footer is taller on this tab only, so the page and the failed-save banner clear it by the extra row. */
+.all-grand { display: none; }
+body.view-all .totals-banner.totals-banner-two { --row-grand: 26px; height: calc(var(--row-top) + var(--row-grand) + var(--row-bottom)); }
+body.view-all .all-grand {
+  display: flex; position: absolute; left: 0; right: 0; top: var(--row-top); height: var(--row-grand); align-items: center; justify-content: center;
+  background: linear-gradient(120deg, #c2410c, #9a3412 55%, #7f1d1d); border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+body.view-all main { padding-bottom: 122px; }
+body.view-all #save-failed { bottom: 102px; }

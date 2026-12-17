@@ -255,6 +255,17 @@ function autoReceiptNumber(row, funcId, kind) {
   return job;
 }
 
+// money-rules.js: the first money of a line puts today in an empty தேதி box; money removed takes the receipt number (back to the counter) and the date away.
+// A tab without a receipt or date column has no such box, so it skips that part.
+function applyMoneyRules(row, hadMoney, tr) {
+  if ((row.amount > 0) === hadMoney) return;
+  const put = (field, value) => { const box = tr.querySelector(`.f-income[data-field="${field}"]`); if (box) { box.value = value; row[field] = value; } };
+  if (row.amount > 0) { if (!row.date) put("date", todayIso()); return; }
+  if (row.receipt) giveBackReceiptNumber(row.receipt);
+  put("receipt", "");
+  put("date", "");
+}
+
 document.getElementById("income-body").addEventListener("input", (e) => {
   const input = e.target.closest(".f-income");
   const row = input && incomeRows.find((r) => r.id === input.closest("tr").dataset.id);
@@ -263,6 +274,7 @@ document.getElementById("income-body").addEventListener("input", (e) => {
   if (input.dataset.field === "amount") filterWholeNumber(input);   // whole rupees only
   const hadMoney = row.amount > 0;
   row[input.dataset.field] = FIELD_TYPES[input.dataset.field].read(input.value);
+  if (input.dataset.field === "amount") applyMoneyRules(row, hadMoney, input.closest("tr"));
   renderIncomeTotal();
   const funcId = selectedFunctionId;   // captured now: the save still goes to this function if the user switches
   const kind = incomeView;

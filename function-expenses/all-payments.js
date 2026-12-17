@@ -133,18 +133,23 @@ async function storePayment(personId, kindKey, funcId, text, takeNumber = true) 
   if (lines.length > 1) return;   // the box is read-only then; nothing to save
   const stamp = new Date().toISOString();
   let error = null, receiptNo = "";
+  let removedNumber = "";   // the number of money that was taken away (money-rules.js): goes back to the counter once that is saved
   if (lines.length === 1) {
-    if (Number(lines[0].amount) === amount) { markSaveOk(payFailKey(personId, kindKey)); return; }
-    receiptNo = !takeNumber || Number(lines[0].amount) > 0 || lines[0].receipt_no ? "" : await takeReceiptNumber();   // the line's first money and no number yet: the next receipt number (receipt-settings.js)
-    ({ error } = await trackedSave(client.from("income_entries").update({ amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp }).eq("id", lines[0].id)));
-    if (!error) { lines[0].amount = amount; if (receiptNo) lines[0].receipt_no = receiptNo; }
+    const line = lines[0], hadMoney = Number(line.amount) > 0;
+    if (Number(line.amount) === amount) { markSaveOk(payFailKey(personId, kindKey)); return; }
+    receiptNo = !takeNumber || hadMoney || line.receipt_no ? "" : await takeReceiptNumber();   // the line's first money and no number yet: the next receipt number (receipt-settings.js)
+    const removed = amount <= 0 && hadMoney;   // money removed: the line keeps its row, but its receipt number and date go (money-rules.js)
+    const changes = { amount, updated_at: stamp, ...(receiptNo && { receipt_no: receiptNo }),
+      ...(removed && { receipt_no: "", received_on: null }), ...(amount > 0 && !hadMoney && !line.received_on && { received_on: todayIso() }) };
+    ({ error } = await trackedSave(client.from("income_entries").update(changes).eq("id", line.id)));
+    if (!error) { removedNumber = removed ? line.receipt_no ?? "" : ""; Object.assign(line, { amount }, "receipt_no" in changes && { receipt_no: changes.receipt_no }, "received_on" in changes && { received_on: changes.received_on }); }
   } else if (amount > 0) {
     receiptNo = takeNumber ? await takeReceiptNumber() : "";
-    const line = { id: payLineId(personId, kindKey), function_id: funcId, kind: kindKey, roll_no: String(rollText(person)), name: person.name ?? "", name_en: person.name_en ?? "", phone: person.mobile ?? "", amount, ...(receiptNo && { receipt_no: receiptNo }), updated_at: stamp };
+    const line = { id: payLineId(personId, kindKey), function_id: funcId, kind: kindKey, roll_no: String(rollText(person)), name: person.name ?? "", name_en: person.name_en ?? "", phone: person.mobile ?? "", amount, ...(receiptNo && { receipt_no: receiptNo }), received_on: todayIso(), updated_at: stamp };
     ({ error } = await trackedSave(client.from("income_entries").upsert(line, { onConflict: "id" })));
     if (!error) {
       const key = payMapKey(kindKey, line.roll_no);
-      allPay.byKey.set(key, [{ id: line.id, kind: kindKey, roll_no: line.roll_no, amount, receipt_no: receiptNo, received_on: null }]);
+      allPay.byKey.set(key, [{ id: line.id, kind: kindKey, roll_no: line.roll_no, amount, receipt_no: receiptNo, received_on: line.received_on }]);
       allPay.rows.push(allPay.byKey.get(key)[0]);
     }
   } else { markSaveOk(payFailKey(personId, kindKey)); return; }   // nothing typed, nothing stored
@@ -152,7 +157,9 @@ async function storePayment(personId, kindKey, funcId, text, takeNumber = true) 
   setStatus("sheet-status", error ? "Error saving: " + error.message : "", !!error);
   if (error) { markSaveFailed(payFailKey(personId, kindKey), payRetry(personId, kindKey, funcId, text, takeNumber), null, error); return; }
   markSaveOk(payFailKey(personId, kindKey));
+  if (removedNumber) giveBackReceiptNumber(removedNumber);
   delete payLineIds[`${personId}|${kindKey}`];
+  if (incomeView === ALL_VIEW && funcId === selectedFunctionId) updateAllTotal();   // all-sums.js: the column's sum in the footer
   incomeLoadedFor = null;   // income.js: that tab must read its lines again the next time it is opened
   const tr = document.querySelector(`#income-body tr[data-person="${personId}"]`);
   if (!tr) return;
@@ -300,8 +307,8 @@ function undoPaymentTick(personId, kindKey, funcId, lineBefore) {
       ({ error } = await trackedSave(client.from("income_entries").delete().eq("id", line.id)));
       if (!error) setAllPayments(funcId, allPay.rows.filter((r) => r.id !== line.id));
     } else {
-      ({ error } = await trackedSave(client.from("income_entries").update({ amount: 0, receipt_no: keptNumber, updated_at: new Date().toISOString() }).eq("id", line.id)));
-      if (!error) { line.amount = 0; line.receipt_no = keptNumber; }
+      ({ error } = await trackedSave(client.from("income_entries").update({ amount: 0, receipt_no: keptNumber, received_on: lineBefore.received_on ?? null, updated_at: new Date().toISOString() }).eq("id", line.id)));
+      if (!error) { line.amount = 0; line.receipt_no = keptNumber; line.received_on = lineBefore.received_on ?? null; }
     }
     setStatus("sheet-status", error ? "Error taking the payment back: " + error.message : "", !!error);
     if (error) return;

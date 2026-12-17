@@ -1,0 +1,27 @@
+/* A payment line with no Roll No. (roll-warning.js): a small red button at the right end of the பெயர் box. The cell is the anchor, so the table's
+   fixed widths (HEART_LOGIC.md 0b) do not change; the box only gets room on its right so the button never covers the typed name. */
+#income-body tr.no-roll td.ic-name { position: relative; }
+#income-body tr.no-roll td.ic-name input { padding-right: 128px; }
+.roll-link-btn {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%); margin: 0; box-shadow: none;
+  min-height: 0; min-width: 0;   /* the global `button` rule (style.css) has min-height: 44px: this one is a small pill */
+  padding: 2px 8px; border-radius: 999px; font: inherit; font-size: 11px; font-weight: 600; line-height: 1.3; white-space: nowrap; cursor: pointer;
+  background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;
+}
+.roll-link-btn:hover, .roll-link-btn:focus-visible, .roll-link-btn:active { background: #fecaca; opacity: 1; transform: translateY(-50%); }   /* the global button hover lift would hop over the name */
+/* The search box that opens under it. The people list looks like the name suggestions (name-suggest.css). */
+.roll-link {
+  position: fixed; z-index: 1100; box-sizing: border-box; padding: 8px; display: flex; flex-direction: column; gap: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 28px rgba(120, 50, 10, 0.22);
+}
+.roll-link.hidden { display: none; }
+.roll-link-search { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 16px; }   /* 16px: no iPhone zoom */
+.roll-link-list { margin: 0; padding: 0; list-style: none; max-height: 280px; overflow-y: auto; }
+.roll-link-list li { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.roll-link-list li:hover, .roll-link-list li.active { background: var(--accent-soft); }
+.roll-link-list .ns-names { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--text); }
+.roll-link-list .ns-names b { font-weight: 700; }
+.roll-link-list .ns-names span { color: var(--muted); font-size: 0.9rem; }
+.roll-link-list small { color: var(--muted); font-size: 0.78rem; }
+.roll-link-list .roll-link-empty { cursor: default; color: var(--muted); font-size: 0.9rem; }
+.roll-link-list .roll-link-empty:hover { background: none; }
