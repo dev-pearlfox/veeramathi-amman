@@ -30,7 +30,7 @@ const ALL_COLS_BEFORE_PAY = [
 const ALL_NOTE_COL = ["note", "குறிப்பு", 56];   // compact (owner, 14 Dec): the word needs ~39px + 12px padding, the note button 28px (33px zoomed)
 // On a phone the three pinned columns (S.No, Roll No., பெயர்) must leave room for the payment columns: at 220px the name alone took 326 of the 340px frame at 390px
 // wide and nothing else could be seen (14 Dec audit, owner-approved). The name box shows an ellipsis when it is cut; the full name is on the Members page.
-const ALL_NAME_PHONE_PX = 104;
+const ALL_NAME_PHONE_PX = NAME_PHONE_PX;   // income.js: one phone width for the name column on every table
 const allOnPhone = window.matchMedia("(max-width: 600px)");
 // A function with தலைக்கட்டு switched off (tab-manage.js) has no தலைக்கட்டு வரி column.
 const allColsBeforePay = () => ALL_COLS_BEFORE_PAY.filter((c) => !["santha", "absent"].includes(c[0]) || !headTaxOff(selectedFunctionId))

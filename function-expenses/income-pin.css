@@ -1,0 +1,30 @@
+/* Phone only: on the payment and fund tabs (not the Overview, which pins its own columns in all-view.css) S.No and பெயர் stay on the left
+   while the rest scrolls sideways, so an amount is never read without its person. The header, the filter row and the rows all use the same
+   classes (ic-sno, ic-name), so the same two rules pin every one of them. The name is not the next column after S.No (the receipt number and
+   the roll number sit between), which is fine for sticky: they slide in underneath. income.js makes the name column NAME_PHONE_PX wide on a phone.
+   The cells already have solid colours (zebra, hover), so what scrolls underneath never shows through. */
+@media (max-width: 600px) {
+  body.view-income:not(.view-all) .income-table :is(th, td).ic-sno,
+  body.view-income:not(.view-all) .income-table :is(th, td).ic-name { position: sticky; }
+  body.view-income:not(.view-all) .income-table thead :is(th, td).ic-sno,
+  body.view-income:not(.view-all) .income-table thead :is(th, td).ic-name { z-index: 4; }
+  body.view-income:not(.view-all) .income-table tbody :is(td).ic-sno,
+  body.view-income:not(.view-all) .income-table tbody :is(td).ic-name { z-index: 1; }
+  body.view-income:not(.view-all) .income-table :is(th, td).ic-sno { left: 0; }
+  body.view-income:not(.view-all) .income-table :is(th, td).ic-name { left: 70px; }   /* the S.No column's width (income.js SNO_PX) */
+  /* A sticky cell in a collapsed-border table does not cover the line between two cells: that line belongs to the table and scrolls away, so for one
+     pixel what slides underneath (the English name) showed through next to the S.No. Separate borders put every line on its own cell, which a
+     sticky cell covers completely. Same look: one 1px line on the right and the bottom of each cell. The name also casts a soft edge. */
+  body.view-income:not(.view-all) .income-table { border-collapse: separate; border-spacing: 0; }
+  body.view-income:not(.view-all) .income-table :is(th, td) { border-width: 0 1px 1px 0; }
+  body.view-income:not(.view-all) .income-table :is(th, td).ic-name { box-shadow: 7px 0 9px -7px rgba(120, 53, 15, 0.35); }
+  body.view-income:not(.view-all) .income-table td.ic-name input { text-overflow: ellipsis; padding-inline: 6px; }
+  /* A line with no Roll No. (roll-warning.css) makes its name cell position:relative with an id selector: stronger than the rules above, so the
+     name of that row would scroll away and its red button would float over the S.No. Same pin for that row (sticky is an anchor for the
+     button too). On a phone the button is the short word "Link" (the long text stays for screen readers and the tooltip) and the box
+     keeps room for the name. */
+  body.view-income:not(.view-all) #income-body tr td.ic-name { position: sticky; }
+  body.view-income:not(.view-all) #income-body tr.no-roll td.ic-name input { padding-right: 46px; }
+  body.view-income:not(.view-all) #income-body .roll-link-btn { font-size: 0; right: 5px; }
+  body.view-income:not(.view-all) #income-body .roll-link-btn::after { content: "Link"; font-size: 11px; }
+}

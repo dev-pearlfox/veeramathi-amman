@@ -156,12 +156,22 @@ const COL_PX = { date: 160, amount: 130, receipt: 120, roll: 90, phone: 150, nam
 const SNO_PX = 70, DEL_PX = 50, TABLE_PX = 1280, NAME_MIN_PX = 240;
 // A kind with `colWidths` (income-categories.js) names the px width of every column itself (S.No and the delete column stay as
 // above), so its table can be narrower than the sheet. Without it the columns above apply and the name column takes the rest.
+// On a phone the name column is only NAME_PHONE_PX wide (the Overview's phone width too, all-view.js) so that S.No and the name can stay pinned
+// on the left (income-pin.css) with room left to scroll the rest. A rotated phone or a resized window draws the table again.
+const NAME_PHONE_PX = 104;
+const incomeOnPhone = window.matchMedia("(max-width: 600px)");
 function incomeColumnWidths(k) {
   const shown = shownColumns(k);
-  if (k.colWidths) return [SNO_PX, ...shown.map((c) => k.colWidths[c.field]), DEL_PX];
-  const others = SNO_PX + DEL_PX + shown.reduce((sum, c) => sum + (c.field === "name" ? 0 : COL_PX[c.field] || 0), 0);
-  const name = Math.max(NAME_MIN_PX, TABLE_PX - others);
-  return [SNO_PX, ...shown.map((c) => (c.field === "name" ? name : COL_PX[c.field] || 0)), DEL_PX];
+  let widths;
+  if (k.colWidths) widths = [SNO_PX, ...shown.map((c) => k.colWidths[c.field]), DEL_PX];
+  else {
+    const others = SNO_PX + DEL_PX + shown.reduce((sum, c) => sum + (c.field === "name" ? 0 : COL_PX[c.field] || 0), 0);
+    const name = Math.max(NAME_MIN_PX, TABLE_PX - others);
+    widths = [SNO_PX, ...shown.map((c) => (c.field === "name" ? name : COL_PX[c.field] || 0)), DEL_PX];
+  }
+  const nameAt = shown.findIndex((c) => c.field === "name");
+  if (nameAt >= 0 && incomeOnPhone.matches) widths[nameAt + 1] = NAME_PHONE_PX;
+  return widths;
 }
 
 function renderIncome() {
@@ -190,6 +200,8 @@ function renderIncome() {
   document.getElementById("line-strip-label").textContent = k.totalLabel;   // "மொத்த உண்டியல்" ... in the bottom strip
   renderIncomeTotal();
 }
+
+incomeOnPhone.addEventListener("change", () => { if (incomeKind()) renderIncome(); });
 
 // `row` is the row object itself (not looked up by id) so a save still finds it after the user switched table.
 async function saveIncome(row, funcId, kindKey) {
