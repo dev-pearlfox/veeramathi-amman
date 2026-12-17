@@ -1,0 +1,45 @@
+/* The "mobile number missing" list (missing-phones.html). On screen: a grey desk with a white A4 sheet. Print: A4 portrait, the sheet only. */
+:root { --mp-maroon: #8b1e1e; --mp-line: #b9b2a6; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e8e4dc; color: #1b1b1b; font-family: "Noto Sans Tamil", "Poppins", sans-serif; }
+
+.mp-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: #fff; border-bottom: 2px solid var(--mp-maroon); }
+.mp-bar-label { font: 600 13px "Poppins", sans-serif; color: #555; margin-left: 6px; }
+.mp-btn { font: 600 14px "Poppins", sans-serif; padding: 8px 14px; border: 1.5px solid var(--mp-maroon); border-radius: 8px; background: var(--mp-maroon); color: #fff; cursor: pointer; text-decoration: none; }
+.mp-btn:disabled { opacity: 0.45; cursor: default; }
+.mp-btn-light { background: #fff; color: var(--mp-maroon); }
+.mp-btn-light.active { background: var(--mp-maroon); color: #fff; }
+.mp-status { font: 500 13px "Poppins", sans-serif; color: #444; }
+.mp-status a { color: var(--mp-maroon); font-weight: 700; }
+
+.mp-sheet { width: 210mm; min-height: 297mm; margin: 14px auto; padding: 12mm; background: #fff; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.25); font-size: 10pt; }
+.mp-head { text-align: center; margin-bottom: 4mm; }
+.mp-head h1 { margin: 0; font-size: 16pt; font-weight: 800; color: var(--mp-maroon); }
+.mp-head p { margin: 1mm 0 0; font-size: 9pt; color: #444; }
+.mp-none { text-align: center; font-weight: 700; padding: 20mm 0; }
+
+.mp-section + .mp-section { break-before: page; }   /* the Donors start on a fresh page, not as one row at the bottom of the last one */
+.mp-section h2 { margin: 5mm 0 2mm; padding: 1.2mm 3mm; font-size: 11pt; font-weight: 800; color: #fff; background: var(--mp-maroon); border-radius: 1.5mm; break-after: avoid; }
+.mp-section h2 span { font-weight: 500; font-size: 9pt; opacity: 0.9; margin-left: 2mm; }
+
+.mp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.mp-table th { padding: 1.5mm 2mm; font-size: 8.5pt; font-weight: 700; text-align: left; background: #f1ebe0; border: 0.3mm solid var(--mp-line); }
+.mp-table td { height: 11mm;   /* every row the same height (room to write a number), with or without an English name */
+   padding: 0.8mm 2mm; border: 0.3mm solid var(--mp-line); vertical-align: middle; overflow-wrap: anywhere; }
+.mp-table th:nth-child(1) { width: 10mm; }
+.mp-table th:nth-child(2) { width: 17mm; }
+.mp-table th:nth-child(4) { width: 36mm; }
+.mp-table th:nth-child(5) { width: 40mm; }
+.mp-n, .mp-roll { text-align: center; font-weight: 600; }
+.mp-name b { display: block; font-weight: 700; line-height: 1.25; }
+.mp-name small, .mp-write small { display: block; font-size: 7.5pt; color: #666; line-height: 1.2; }
+.mp-table thead { display: table-header-group; }   /* the heading row repeats on every printed page */
+.mp-table tr { break-inside: avoid; }
+
+@page { size: A4 portrait; margin: 12mm; }
+@media print {
+  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .mp-bar, noscript { display: none; }
+  .mp-sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+}
+@media (max-width: 700px) { .mp-sheet { width: auto; margin: 8px; padding: 6mm; } }

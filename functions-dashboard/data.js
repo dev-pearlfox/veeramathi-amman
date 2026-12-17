@@ -132,20 +132,22 @@ const LEDGER_INCOME_FIELDS = ["santha", "total"];
 
 // Totals for a set of function ids. `income` has the ledger head tax (`santha`) plus `total` = everything that
 // counts as வரவு: the stored per-person ledger totals + the extra Accounts-page income (`income.extra`, by kind).
-// Carry-over money (முந்தைய இருப்பு, last year's leftover) counts only when the selection covers ONE year; across
-// several years it would be counted twice, so it is left out and reported in `income.carryNotCounted` instead.
+// Carry-over money (முந்தைய இருப்பு, last year's leftover): the FIRST year of the selection always counts its own (that money comes from before
+// the selection, so nothing is counted twice; owner, 22 Dec: "All years" must match the year that holds the data). The carry-over of a LATER year
+// in the same selection is last year's money, already counted in that year, so it is left out and reported in `income.carryNotCounted`.
 // `balance` = income.total - expense (மீதி). `expenses` are the typed செலவு lines.
 function summarize(funcIds) {
   const entries = ledgerEntries.filter((e) => funcIds.has(e.function_id) && !headTaxOff(e.function_id));
   const expenses = expenseEntries.filter((r) => funcIds.has(r.function_id));
-  const oneYear = new Set(functionsList.filter((f) => funcIds.has(f.id)).map((f) => f.year)).size <= 1;
+  const yearOf = new Map(functionsList.filter((f) => funcIds.has(f.id)).map((f) => [f.id, f.year]));
+  const firstYear = Math.min(...yearOf.values());   // Infinity for an empty selection: nothing to count anyway
   const income = { santha: 0, total: 0, extra: {}, carryNotCounted: 0 };
   entries.forEach((e) => LEDGER_INCOME_FIELDS.forEach((k) => { income[k] += Number(e[k] || 0); }));
   INCOME_KINDS.forEach((k) => { income.extra[k.key] = 0; });
   incomeEntries.filter((r) => funcIds.has(r.function_id)).forEach((r) => {
     if (isFundKind(r.kind)) return;   // a fund collection is not festival வரவு: it is shown apart (fundSummaries), never in the totals
     const amount = Number(r.amount || 0);
-    if (!oneYear && INCOME_KINDS.some((k) => k.key === r.kind && k.isCarryOver)) { income.carryNotCounted += amount; return; }
+    if (yearOf.get(r.function_id) > firstYear && INCOME_KINDS.some((k) => k.key === r.kind && k.isCarryOver)) { income.carryNotCounted += amount; return; }
     income.extra[r.kind] = (income.extra[r.kind] || 0) + amount;
     income.total += amount;
   });

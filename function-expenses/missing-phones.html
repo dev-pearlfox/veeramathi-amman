@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<title>Mobile number missing list - ஸ்ரீ வீரமாத்தி அம்மன் துணை</title>
+<link rel="icon" href="../favicon-48.png?v=20261116a" type="image/png" sizes="48x48" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;700;800&family=Poppins:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="missing-phones.css?v=20261220b" />
+</head>
+<body>
+
+<noscript>This page needs JavaScript. Please enable it and reload.</noscript>
+
+<!-- A standalone page: it needs no sign-in box of its own. It reuses the sign-in you already did on the Accounts or Members page
+     (the browser keeps it for the whole site). Nothing is saved from here, it only reads the members. -->
+<div class="mp-bar">
+  <a href="members.html" class="mp-btn mp-btn-light">Members</a>
+  <span class="mp-bar-label">Order:</span>
+  <button type="button" class="mp-btn mp-btn-light mp-sort active" data-sort="roll" aria-pressed="true">Roll No.</button>
+  <button type="button" class="mp-btn mp-btn-light mp-sort" data-sort="city" aria-pressed="false">Home city</button>
+  <button type="button" id="mp-print" class="mp-btn" disabled>Print / save as PDF (A4)</button>
+  <span id="mp-status" class="mp-status" role="status" aria-live="polite">Loading...</span>
+</div>
+
+<main id="mp-sheet" class="mp-sheet" hidden></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" defer crossorigin="anonymous"></script>
+<script src="supabase-config.js?v=20261105t" defer></script>
+<script src="missing-phones.js?v=20261220a" defer></script>
+</body>
+</html>
