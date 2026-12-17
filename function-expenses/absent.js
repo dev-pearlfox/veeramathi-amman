@@ -64,6 +64,7 @@ const headCount = () => peopleForCurrentFunction().filter((p) => isThalaikattu(p
 function refreshHeadCount() {   // only the number: the title is not drawn again (HEART_LOGIC: the title block)
   const button = document.getElementById("toggle-members-btn");
   if (button) button.textContent = `தலைக்கட்டு - ${headCount()}`;
+  syncTabsMenuLabel();   // tabs-menu.js: the phone's dropdown button may be showing this very name
 }
 
 // A box was ticked or unticked (the sheet and the All tab share this). The tick is drawn at once; if the save fails the box goes back.

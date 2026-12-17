@@ -349,9 +349,12 @@ function updateSheetTitle() {
       // group is a <div>/<strong>, not a direct-child <span>, on purpose: style.css and syncPillRowOverflow
       // treat the title's direct-child <span> as the title TEXT.
       `<div class="title-group"><strong class="title-group-label">வரவு:</strong>` +
-        allButtonHtml() +   // all-view.js: the All tab, before தலைக்கட்டு
-        (headTaxOff(selectedFunctionId) ? "" : `<button type="button" id="toggle-members-btn" class="members-toggle ${sheetCollapsed ? "" : "active"}">தலைக்கட்டு - ${headCount()}</button>`) +   // tab-manage.js: தலைக்கட்டு can be switched off for a function
-        incomeButtonsHtml() +   // income.js: the extra வரவு buttons (INCOME_KINDS)
+        // tabs-menu.js: on a phone these tabs are ONE dropdown button; wider than that they are the same pills as always.
+        tabsMenuHtml(
+          allButtonHtml() +   // all-view.js: the All tab, before தலைக்கட்டு
+          (headTaxOff(selectedFunctionId) ? "" : `<button type="button" id="toggle-members-btn" class="members-toggle ${sheetCollapsed ? "" : "active"}">தலைக்கட்டு - ${headCount()}</button>`) +   // tab-manage.js: தலைக்கட்டு can be switched off for a function
+          incomeButtonsHtml()   // income.js: the extra வரவு buttons (INCOME_KINDS)
+        ) +
       `</div>` +
       // செலவு (expense): one button; its table (income.js, EXPENSE_KIND) replaces the members sheet while it is open.
       expenseButtonHtml() +

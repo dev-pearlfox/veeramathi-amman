@@ -1,0 +1,28 @@
+/* The sideways scrollbar of the wide tables, on phones only (hbar.js). It is a child of the fixed footer and sits on the footer's top edge
+   (bottom: 100%), the same trick as the + button, which floats 14px higher: a 12px bar fits under it. It overlays the bottom of the table, so the
+   page gets that much more bottom padding and the failed-save banner moves up by the same amount. Nothing the sticky stack measures is touched. */
+.hbar { display: none; }
+
+@media (max-width: 600px) {
+  body.hbar-on .hbar {
+    display: block; position: absolute; left: 8px; right: 8px; bottom: 100%;
+    height: 12px; box-sizing: border-box;
+    border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+    box-shadow: 0 -2px 8px -3px rgba(42, 26, 16, 0.25);
+    touch-action: none;   /* dragging the thumb must not scroll the page */
+  }
+  .hbar-thumb {
+    position: relative; height: 100%; min-width: 44px;
+    border-radius: 999px; background: linear-gradient(120deg, var(--accent), var(--accent-2));
+    touch-action: none; cursor: grab; will-change: transform;
+  }
+  /* The bar is only 12px tall (owner's choice); this invisible halo gives a finger a bigger target around the thumb. */
+  .hbar-thumb::before { content: ""; position: absolute; inset: -8px 0; }
+  .hbar-drag .hbar-thumb { cursor: grabbing; filter: brightness(0.92); }
+
+  /* The bar covers the table's last 12px: one more footer-sized step of padding, same as the footer rules in expenses.css and all-view.css. */
+  body.hbar-on main { padding-bottom: 110px; }
+  body.hbar-on.view-all main { padding-bottom: 136px; }
+  body.hbar-on #save-failed { bottom: 90px; }
+  body.hbar-on.view-all #save-failed { bottom: 116px; }
+}

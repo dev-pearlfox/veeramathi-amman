@@ -10,8 +10,9 @@
   const SLIDE_MS = 600;           // a little longer than the CSS animation (0.5s), so the class is gone before the next one
   const PENDING_MS = 1500;        // how long a function switch may wait for its data before we give up on sliding
   // The title row also holds two buttons that are NOT tabs (Print / save as PDF, and the receipt-settings gear pill). They share the
-  // .members-toggle class for their looks, so they are left out here by name: clicking them must not slide the table.
-  const TAB = ".members-toggle:not(.print-btn):not(.settings-pill)";
+  // .members-toggle class for their looks, so they are left out here by name: clicking them must not slide the table. Same for the phone's
+  // dropdown button (tabs-menu.js): it only opens the menu; the tabs inside it are the real tabs.
+  const TAB = ".members-toggle:not(.print-btn):not(.settings-pill):not(.tabs-menu-btn)";
   let clearTimer = null;
   let pendingDir = null;
   let pendingTimer = null;

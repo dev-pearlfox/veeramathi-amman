@@ -171,6 +171,21 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
 - Lesson: `nth-child` counts hidden cells too. A hidden Ab. cell in front of the name would have been `nth-child(3)` and broken the pinned name, so a function
   without head tax has no Ab. cell at all.
 
+## 5e. Mobile view pass (22 Dec 2026, NOT committed)
+
+- Owner works "mainly for mobile view" now; every item below is phones only (600px and below) and the laptop layout is unchanged. Details and file names:
+  HEART_LOGIC.md #17.
+- Done: a dropdown replaces the வரவு pills; a draggable sideways scrollbar sits on top of the red footer; only the Tamil name stays pinned on every tab
+  (Overview, line tabs, செலவு, தலைக்கட்டு), 210px wide, one shared number (`NAME_PHONE_PX`); S.No no longer pinned on the line tabs (overrides 21 Dec).
+- Done, any screen: no delete cross on a completed function (also when the admin has unlocked it). The owner chose that over keeping the cross for unlocked
+  functions. Why it was missed first: 2026 was completed but unlocked (no "Locked" badge), and my first rule keyed on locked.
+- Open: dropdown items are about 32px tall (tap target usually 44px), the owner has not answered; the line-tab total label spills over the pinned name
+  when scrolled; long Tamil names and a function with the head tax off are not tested on a phone; the page still opens on தலைக்கட்டு, not Overview (not asked).
+- Cache-busters at 22 Dec: dropdown files, all-view.css/js and all-sums.js `20261222a`; ledger-pin, hbar `20261222b`; income.js, income-pin.css, ledger-pin.css
+  `20261222c`; function-lock.css/js `20261222e`.
+- Lesson: when the owner says "still there", ask for a whole-screen screenshot first. The title badge showed the page was not locked, which no amount of
+  re-testing my locked case would have found.
+
 ## 6. Test tooling (not in the repo)
 
 Scripts used in `/tmp` (lost on restart; rebuild as needed): a fake-Supabase copy of the Accounts page served on a

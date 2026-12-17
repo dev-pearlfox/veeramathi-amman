@@ -1,0 +1,40 @@
+/* The வரவு tabs as one dropdown on phones (tabs-menu.js). Nothing here moves or resizes anything the sticky stack or syncPillsCardCollapse
+   measures: the panel is position: absolute, so opening it never makes the pinned title taller (Heart Logic). */
+
+/* Wider than a phone: the wrapper and the panel dissolve, so the tab pills sit in .title-group exactly as they did before. */
+.tabs-menu-wrap, .tabs-menu { display: contents; }
+.tabs-menu-btn { display: none; }
+
+@media (max-width: 600px) {
+  .tabs-menu-wrap { display: block; position: relative; }
+  .tabs-menu-btn { display: inline-flex; align-items: center; gap: 12px; }
+  /* A small chevron drawn with borders, so it takes the text colour of the pill (white when the pill is highlighted). */
+  .tabs-menu-btn::after {
+    content: "";
+    width: 8px; height: 8px;
+    border: solid currentColor; border-width: 0 2.5px 2.5px 0;
+    rotate: 45deg; translate: 0 -2px;
+    transition: rotate 0.2s ease, translate 0.2s ease;
+  }
+  .tabs-open .tabs-menu-btn::after { rotate: -135deg; translate: 0 2px; }
+
+  .tabs-menu {
+    display: none;
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 40;
+    flex-direction: column; align-items: stretch; gap: 8px;
+    width: max-content; min-width: 100%;
+    padding: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: 0 16px 32px -10px rgba(42, 26, 16, 0.35);
+    /* The panel is drawn at the title's 0.7 scale: this cap is about 60% of the screen height after scaling. */
+    max-height: 85vh; overflow-y: auto;
+  }
+  .tabs-open .tabs-menu { display: flex; }
+  .tabs-menu .members-toggle { text-align: left; white-space: nowrap; }
+}
+
+/* The title is drawn before the filter card and the table header, which are transformed too and would paint over the panel. Paint order only:
+   position: relative moves nothing. */
+#sheet-title:has(.tabs-open) { position: relative; z-index: 40; }
+/* expenses.css makes the title ignore taps on its empty strip (HEART_LOGIC 14) and switches buttons back on; the panel's own padding must catch taps too. */
+body.view-income #sheet-title .tabs-menu { pointer-events: auto; }
