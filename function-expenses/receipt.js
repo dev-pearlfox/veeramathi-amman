@@ -4,8 +4,8 @@
 //     phone alike: click / long-press the message box, Paste, Send. The chat opens for ANY number on WhatsApp, saved in the phone's contacts or not
 //     (owner, 14 Dec). The phone's share sheet is NOT used: it only lists saved contacts, so an unsaved number could not be picked there.
 //     (A WhatsApp link can never attach a picture by itself; this is the closest a web page can get without a paid backend.)
-//   - Save image: saves the PNG (into the chosen Receipt folder when there is one, see receipt-folder.js; else a normal download).
-//     WhatsApp and Print save the picture too (same place: the folder, else Downloads), once per picture, so a clerk never has to remember.
+//   - (No "Save image" button any more, owner request 26 Dec.) The picture is saved by WhatsApp, Print and Save and close (the chosen Receipt folder when there is one,
+//     see receipt-folder.js; else a normal download), once per picture, so a clerk never has to remember.
 //   - Print receipt: the browser's print dialog, printing that same picture on an A5 page.
 //   - Save and close: saves the picture and closes the box; the payment and its receipt number stay.
 //   - Cancel: takes the payment back, when this box was opened by the tick that made it (openReceiptBox(tr, undo): app.js santhaTicked, all-payments.js).
@@ -176,7 +176,6 @@ function buildReceiptBox() {
       <div class="receipt-actions">
         <button type="button" id="receipt-wa" class="receipt-wa">WhatsApp</button>
         <button type="button" id="receipt-print">Print receipt</button>
-        <button type="button" id="receipt-save" class="secondary">Save image</button>
         <button type="button" id="receipt-save-close" class="secondary">Save and close</button>
         <button type="button" id="receipt-close" class="secondary">Cancel</button>
       </div>
@@ -218,14 +217,13 @@ function buildReceiptBox() {
     else sendReceiptOnWhatsApp(receiptData.mobile);
   });
   receiptEl("receipt-print").addEventListener("click", printReceipt);
-  receiptEl("receipt-save").addEventListener("click", saveReceiptImage);
   receiptEl("receipt-save-close").addEventListener("click", async () => {
     await keepReceiptCopy();   // the picture is filed first (the box forgets it when it closes); it needs a receipt number, the button is off without one
     closeReceiptBox();
   });
-  // Print, Save image and Save and close: from the first press the receipt exists (WhatsApp sets it itself, after the which-number popup). Its own listener, so the button's own click (the copy of the picture and
+  // Print and Save and close: from the first press the receipt exists (WhatsApp sets it itself, after the which-number popup). Its own listener, so the button's own click (the copy of the picture and
   // the folder window need the click's first moment) is not delayed by anything.
-  ["receipt-print", "receipt-save", "receipt-save-close"].forEach((id) => receiptEl(id).addEventListener("click", () => { receiptHandedOut = true; syncCancelButton(); }));
+  ["receipt-print", "receipt-save-close"].forEach((id) => receiptEl(id).addEventListener("click", () => { receiptHandedOut = true; syncCancelButton(); }));
 }
 
 // Cancel takes the payment back only while that is possible: this box was opened by the tick, and nothing was sent, printed or saved yet. Else it is just "Close".
@@ -246,15 +244,15 @@ async function showFolderPrompt() {
   if (receiptBox) receiptEl("receipt-folder-row").hidden = !needed;
 }
 
-// A receipt without a receipt number must not leave the page (owner decision, 14 Dec): WhatsApp, Print, Save image and Save and close stay off until the
+// A receipt without a receipt number must not leave the page (owner decision, 14 Dec): WhatsApp, Print and Save and close stay off until the
 // number box has something in it. (WhatsApp also needs a usable mobile number, as before.)
 function syncReceiptActions() {
   const hasNumber = !!receiptData.receipt;
   const phone = receiptPhone(receiptData.mobile);
   receiptEl("receipt-wa").disabled = !phone || !hasNumber;
-  receiptEl("receipt-print").disabled = receiptEl("receipt-save").disabled = receiptEl("receipt-save-close").disabled = !hasNumber;
+  receiptEl("receipt-print").disabled = receiptEl("receipt-save-close").disabled = !hasNumber;
   if (!hasNumber) setReceiptStatus("Type the இரசீது எண் first. Nothing can be sent, printed or saved without a receipt number.", true);
-  else setReceiptStatus(phone ? "" : "This person has no usable mobile number, so only Print and Save image are available.", !phone);
+  else setReceiptStatus(phone ? "" : "This person has no usable mobile number, so only Print and Save and close are available.", !phone);
 }
 
 // `undo` (optional): what Cancel does, given by the tick that opens the box. Without it (a receipt icon) the button just closes.

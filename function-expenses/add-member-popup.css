@@ -1,0 +1,82 @@
+/* The add-member popup (add-member-popup.js). A fixed overlay at z-index 900: BELOW the Postal Address popup (1000) and the country-code list (1200)
+   that open from inside it, above the page and its sticky stack. A centred card on a laptop or tablet; the whole screen on a phone (600px and below), with
+   the title on top and Save at the bottom so the keyboard never hides the boxes. 100dvh follows the phone's keyboard and address bar. */
+.am-overlay {
+  position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(42, 26, 16, 0.5); overflow-y: auto; overscroll-behavior: contain;   /* contain: a wheel or swipe over the backdrop does not scroll the page behind */
+}
+.am-card {
+  width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.4);
+  animation: am-in 0.18s ease;
+}
+@keyframes am-in { from { opacity: 0; translate: 0 12px; scale: 0.98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+/* Compact header (owner, 26 Dec): one slim line for the title and the close button. */
+.am-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px 2px 18px; }
+.am-head h2 { margin: 0; font-size: 1rem; line-height: 1.2; color: var(--accent); }
+.am-x { flex: none; width: 36px; height: 36px; min-height: 0; padding: 0; font-size: 1.6rem; line-height: 1; background: transparent; color: var(--muted); box-shadow: none; }
+.am-x:hover { color: var(--accent); background: var(--accent-soft); transform: none; }
+
+.am-numbers { margin: 0; padding: 0 18px 6px; color: var(--muted); font-size: 0.85rem; line-height: 1.3; }
+.am-numbers b { color: var(--text); }
+.am-hint { font-size: 0.75rem; }
+
+.am-body { display: grid; gap: 6px; padding: 2px 18px 4px; }
+.am-field { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 3px 12px; align-items: center; }
+.am-field label { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+.am-ctl { display: flex; align-items: center; gap: 6px; min-width: 0; }
+/* Compact (owner, 26 Dec): the page's global boxes and buttons are 44px tall; here they are 36px (40px on a phone, below). */
+.am-card input { min-height: 36px; padding: 6px 10px; border-radius: 10px; font-size: 15px; }
+.am-ctl .addr-btn { width: 36px; height: 36px; min-height: 0; margin: 0; box-shadow: none; }   /* no shadow: the page's global button shadow is not wanted on it */
+.am-ctl .addr-btn:hover { transform: none; }
+.am-ctl .cc-btn { width: 52px; height: 36px; font-size: 0.85rem; border-radius: 10px; }
+.am-ctl .postal-town { flex: 1; min-width: 0; text-overflow: ellipsis; }
+/* style.css makes .postal-town see-through (it is a plain label inside a table cell). In this form it has to look like the other boxes, so it can be found
+   when empty; a tap on it opens the Postal Address form like the envelope (add-member-popup.js). */
+.am-card input.postal-town { background: var(--bg); border: 1px solid var(--border); color: var(--text); cursor: pointer; }
+
+.am-error { margin: 6px 18px 0; color: var(--expense); font-size: 0.85rem; line-height: 1.3; }
+.am-error:empty { display: none; }   /* no empty line reserved: the popup stays short until there is something to say */
+.am-error.note { color: var(--credit); }
+.am-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 18px 12px; }
+.am-actions button { min-width: 90px; min-height: 36px; padding: 6px 16px; border-radius: 10px; font-size: 0.9rem; }
+.am-overlay.saving .am-save { opacity: 0.6; pointer-events: none; }
+
+/* The "Added ..." message that stays after the popup has closed, above the footer banner. */
+.am-toast {
+  position: fixed; left: 50%; bottom: 150px; z-index: 880; max-width: min(92vw, 520px); padding: 12px 18px; border-radius: 14px;
+  background: #2a1a10; color: #fff; font-size: 0.92rem; line-height: 1.35; text-align: center; box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.5);
+  translate: -50% 12px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, translate 0.2s ease, visibility 0s linear 0.2s;
+}
+.am-toast.show { translate: -50% 0; opacity: 1; visibility: visible; transition-delay: 0s; }
+
+@media (max-width: 600px) {
+  .am-overlay { padding: 0; align-items: stretch; }
+  .am-card { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  .am-head { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 1px solid var(--border); padding: 6px 8px 6px 14px; }
+  .am-body { flex: 1; padding-top: 8px; }
+  .am-field { grid-template-columns: 1fr; }
+  .am-card input, .am-note-wrap textarea { font-size: 16px; }
+  .am-card input { min-height: 40px; }   /* 16px: a smaller text makes an iPhone zoom into the box */
+  .am-ctl .addr-btn, .am-ctl .cc-btn { height: 40px; }
+  .am-ctl .addr-btn { width: 40px; }
+  .am-actions button { min-height: 40px; }
+  .am-actions { position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .am-actions button { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .am-card { animation: none; } .am-toast { transition: none; } }
+
+/* The Edit mode of the same form (edit-member-popup.js): the note box is only there when editing, the "numbers are final when saved" hint only when adding. */
+.am-overlay[data-mode="add"] .am-edit-only, .am-overlay[data-mode="edit"] .am-hint { display: none; }
+.am-field.am-edit-only { align-items: start; }
+.am-field.am-edit-only > label { padding-top: 8px; }
+.am-note-wrap { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.am-note-wrap textarea {   /* compact: two lines high (it grows by dragging the corner). 16px on a phone: a smaller text makes an iPhone zoom into the box */
+  display: block; width: 100%; box-sizing: border-box; min-height: 56px; margin: 0; padding: 6px 10px; resize: vertical;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font: inherit; font-size: 15px; line-height: 1.35; color: var(--text);
+}
+.am-note-wrap textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.am-note-wrap textarea:read-only { background: var(--surface-2); }
+.am-lock-hint { font-size: 0.78rem; color: var(--muted); }

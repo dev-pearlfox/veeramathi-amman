@@ -204,6 +204,13 @@ buttons that already use `transform` and never changes layout, so the sticky/col
 `transition` is `!important` on purpose (older per-button rules set their own shorthand, which would drop `scale`). The T1, T2 ...
 buttons are excluded (they have their own zoom in style.css).
 
+**Changed (owner request, direct; "Warning: Heart Logic" given): one standard size for every button.** The zoom is no longer a flat 1.18x. A percentage made a wide
+button grow far too much (the receipt's "which number" buttons, 300px wide, grew 54px), so older rules gave each area its own value (1.09 for the tab pills and the receipt
+buttons, 1.06 and 1.02 on the Dashboard, 30% on the Login button). Now `../button-zoom.js` gives EVERY button the same growth in pixels (about 8px on its longer side, at most
+1.18x for a tiny one): it sets `--button-zoom` on the button when the pointer or the keyboard arrives, and `button-zoom.css` does the scaling and a press of half that growth.
+A new button, popup or row gets the standard by being a `<button>`, with no code of its own. **Do not set `--button-zoom` or a hover `scale` on any button again**: it would only
+bring back the old per-area values. Still excluded: `.table-jump-btn`. Still off for reduced motion and print. The script must be loaded (after the Supabase config) on every page that loads `button-zoom.css`: Accounts, Members, Dashboard.
+
 ## 10. Cache-busting `?v=...` on style.css / shared.js / members.js / app.js / income.js / expenses.css
 (both `members.html` and `index.html`, and the dashboard's files in its `index.html`) — browsers repeatedly served a stale
 cached copy after a real deploy until a manual hard refresh, which on
@@ -289,9 +296,9 @@ It only LISTENS (capture phase on `document`); it changes no save logic. What it
 - Not covered on purpose: deleting a line (it already asks, income.js) and the Dashboard's price boxes (a separate page).
 
 ### 13d. The receipt box: Save and close, Cancel (14 Dec, owner-requested; receipt.js, app.js `undoSanthaTick`, all-payments.js `undoPaymentTick`)
-- The SMS button is gone (and its text builder). "Not now" is now **Cancel**; a new **Save and close** files the picture (folder, else Downloads) and closes. It is off while the receipt number is empty, like Print and Save image (13a, "No receipt number, no sending").
+- The SMS button is gone (and its text builder). "Not now" is now **Cancel**; **The separate Save image button was removed (owner request 26 Dec; the picture is still filed by WhatsApp, Print and Save and close).** a new **Save and close** files the picture (folder, else Downloads) and closes. It is off while the receipt number is empty, like Print (13a, "No receipt number, no sending").
 - Cancel **undoes the payment that opened the box**, only when the box was opened by the tick (`openReceiptBox(tr, undo)`): the head-tax tick (sheet and All tab) is unticked again with the receipt number it had before; the முடி காணிக்கை tick deletes the line it created, or sets an older line back to 0 with its old number. A number the counter handed out goes back to it (`giveBackReceiptNumber`).
-- Once WhatsApp, Print, Save image or Save and close has been pressed the receipt exists, so the button reads **Close** and keeps the payment. Opened from a receipt icon (an old payment) it also reads Close: never an undo of money that was already there.
+- Once WhatsApp, Print or Save and close has been pressed the receipt exists, so the button reads **Close** and keeps the payment. Opened from a receipt icon (an old payment) it also reads Close: never an undo of money that was already there.
 - Esc and a click outside the card only close; they never undo (no silent loss of a payment).
 - Cancel does not ask the 13c money question: it takes back the tick the clerk just made, and the box said so.
 - **WhatsApp opens the chat link on a phone too (14 Dec, owner-requested):** the button copies the picture and opens `https://wa.me/<number>` everywhere. The phone's share sheet is no longer used: WhatsApp's share list only shows SAVED contacts, so a member whose number is not saved on the clerk's phone could not be picked. The chat link works for any number that is on WhatsApp. On a phone the clerk touches and holds the message box and chooses Paste (if the phone refuses the copy, the picture is saved and attached with the + icon). Do not bring `navigator.share` back as the first step.
@@ -332,7 +339,7 @@ and it draws into the same `#income-head` / `#income-body`. The people and the h
   writes and the row saves as before. Do not remove it: `saveRow` and the receipt box need it. The receipt icon beside the head tax (receipt-icon.js)
   opens the same box.
 - People's details are read-only here, **addresses included (owner decision, 14 Dec): no home icons, no address popup**; Home Address and Postal Address are plain read-only text. The
-  note button still opens the note popup (sheet-note.js). The address is edited on the Members page; `member-address.js/.css` are no longer loaded by the Accounts page (`address-data.js`
+  the last column's pen (Edit) button opens the Edit popup (sheet-note.js, edit-member-popup.js; owner request 26 Dec, it was the note icon: the note is now one box in that popup). The address is edited on the Members page; `member-address.js/.css` are no longer loaded by the Accounts page (`address-data.js`
   stays: it gives `addrPlaceText` for the Postal Address text).
 - **No adding of people on the All tab (owner decision, 14 Dec, reverses the earlier add rows):** there is no add row at the end of தலைக்கட்டு or of Donors, no `all-members.js` (the
   file is now `all-controls.js`: only the tick and the receipt number). A person is added on the Members page (HEART_LOGIC 9c). Do not bring an add row back here.
@@ -359,7 +366,7 @@ and it draws into the same `#income-head` / `#income-body`. The people and the h
   receipt.js itself is untouched). The receipt number typed in the box is saved on that line (`income_entries.receipt_no`, `savePayReceipt`), so it also shows in the tab.
   `receipt-icon.js` got three one-line hooks: `receiptIconButton(on, who, extraAttrs)`, `setReceiptIcon`, and `incomeReceiptDetails` names the tab from `data-pay-kind`; its click handler
   skips `[data-pay-kind]` buttons. **`renderAllView` sets `incomeLoadedFor = null`**: without it, tab -> All -> the same tab left the All table on screen under that tab's name.
-- **No receipt number, no sending (14 Dec, owner request; receipt.js `syncReceiptActions`):** in the receipt box WhatsApp, Print receipt, Save image and Save and close are disabled while the இரசீது எண் box is empty
+- **No receipt number, no sending (14 Dec, owner request; receipt.js `syncReceiptActions`):** in the receipt box WhatsApp, Print receipt and Save and close are disabled while the இரசீது எண் box is empty
   (WhatsApp also still needs a usable mobile). The status line says why, the cursor starts in the number box, and typing a number turns the buttons on (clearing it turns them off).
   `keepReceiptCopy` also saves nothing without a number (the folder-choose button goes through it). One box serves the sheet, the All tab, the income tabs and the payment icons, so the rule holds everywhere.
 - **[Phone part replaced 22 Dec, see #17: only the name is pinned on a phone] Four pinned columns when Ab. is shown (19 Dec; all-view.js `renderAllView`, all-view.css, `body.all-pin4`):** Ab. is the 3rd column of the All tab (before
@@ -473,3 +480,28 @@ Files: `tabs-menu.js/css`, `hbar.js/css`, `ledger-pin.css`, `income-pin.css`, `a
   screenshot; next step is variants behind a URL switch (A, B, C) to find which one is clean on the device.
 - **Known and left:** after every save the pinned name cell flashes a see-through green or red for about a second (`row-blink`, `style.css`); the sliding
   columns show through it for that moment. Seen on desktop too.
+
+---
+
+## 18. Every amount of money shows the rupee sign, close to the number (owner request, direct; "Warning: Heart Logic" given)
+
+**The rule:** wherever money is shown, it is written as the rupee sign, then a thin space, then the amount: `₹` + `\u2009` + `formatMoney(amount)`, e.g. `₹ 1,09,203`.
+The gap is the thin space (U+2009) on purpose: as small as it can be and still not touch the number. A normal space is too wide, no space makes the sign stick to the digits.
+This is the standard for what exists and for everything added later (new cards, tables, totals, popups, receipts, the Explore tab's cards).
+
+- **Applies to:** the Overview and Explore cards, every table total and footer, money in popups and receipts, the Dashboard numbers. Not to money **input** boxes (the user types digits only,
+  `filterWholeNumber` in `money-format.js` stays as it is) and not to column headings.
+- **Already follows it:** the All tab's footer sums (`rupees()` in `all-sums.js`). The invitation pages keep their own printed form (`₹` + a non-breaking space), because they are printed pages.
+- **Not yet following it:** the Overview and Explore cards, the Dashboard cards, most table totals, and the money lines in some popups (e.g. `income.js` uses a normal space). These are changed one place at a time.
+- **One copy only (DRY):** the sign and the thin space are written once, in a shared helper next to `formatMoney` in `../money-format.js` (to be added when the first screen is changed).
+  Every screen calls it. Nobody types a `₹` by hand again.
+- **Sizes:** the sign takes the size and colour of its amount, so a big card number gets a big sign. It is never a separate, smaller badge, and it adds no padding of its own.
+
+## 19. The Edit popup (owner request 26 Dec; "Warning: Heart Logic" given, the last column is in section 15 and the 1280px sheet width)
+The last column (`.note-th` / `.note-cell` / `.note-btn`, still 30px, so the sheet width is unchanged) is now a small pen: **Edit**. It opens the add-member popup's form in
+"edit" mode (`amMode`, `amSetMode`; `edit-member-popup.js`): the person's பெயர், English Name, Home Address, Postal Address, two mobiles, பிறந்த தேதி and the row's note
+(குறிப்பு, still the hidden `.f-paid` = `ledger_entries.paid`). Nothing is written until Save. Only the changed boxes go to `people` (same checks as the Members page: a name
+needs a name, no repeated name, a valid number; an untouched old number is not re-checked). The note is saved with `scheduleSave(..., true)` and AWAITED before the sheet / Overview is
+drawn again (so the new row has the saved note). A locked function: the pen still opens, the note is read-only, the person's boxes can still be saved (they are the people list, not
+a function's money; no ledger write happens). `.note-btn` stays in `FN_LOCK_STAY_ON`. The old note popup (`.note-pop`) is gone.
+

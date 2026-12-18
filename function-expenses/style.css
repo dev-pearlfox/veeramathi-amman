@@ -260,11 +260,6 @@ main {
   transform: none;
   margin: 0;
 }
-/* The two link buttons here (தலைக்கட்டு விவரம் / Dashboard) sit close together and the bar's text is right above them, so they take
-   half of the site-wide hover zoom (button-zoom.css: 1.18, so 1.09) and a smaller press (it uses 1.1, which would now be bigger
-   than the hover). The hover rule reads --button-zoom, so setting it on the group is enough; the longer selector wins the press. */
-.totals-banner .banner-left-group { --button-zoom: 1.09; }
-.totals-banner .banner-left-group .header-link-btn:active:not(:disabled) { scale: 1.04; }
 
 /* Buttons inherit their look from .header-link-btn; .logout-btn only needs
    the extras a real <button> (vs an <a>) needs to look/feel like the link
@@ -1020,10 +1015,6 @@ body.is-compact .sheet-filter-card .pill-row.has-overflow {
    is drawn at 0.7 scale: these sizes are what stays readable after that. Scoped to .title-actions, so the Print button is untouched. */
 .title-actions .members-toggle { font-size: 1.1rem; padding: 9px 20px; min-height: 40px; }
 .title-actions .title-group-label { font-size: 1.2rem; }
-/* The tab pills (All, தலைக்கட்டு, ... செலவு, Next) are many and close together, so they take half of the site-wide hover zoom (button-zoom.css: 1.18, so 1.09; owner, 14 Dec)
-   and a smaller press (it uses 1.1, which would now be bigger than the hover). The hover rule reads --button-zoom, so setting it on the group is enough. */
-.title-actions { --button-zoom: 1.09; }
-.title-actions .members-toggle:active:not(:disabled) { scale: 1.04; }
 /* A little bigger (+15%, owner-approved Heart Logic change): the two function pills in the pinned card and the Print button, Accounts only
    (the Members page uses .members-filter-card, not these). Sizes only: no sticky, scale or collapse rule is touched; syncPillsCardCollapse
    measures the card's real height, so the taller pills are picked up by itself. */

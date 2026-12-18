@@ -5,8 +5,12 @@
    their own hover lift, and `scale` composes with those instead of replacing them. It never changes layout, so the pinned headers
    and the HEART_LOGIC sticky/collapse maths cannot move.
 
-   Not covered on purpose: the round T1, T2 ... table jump buttons (style.css), which have their own bigger, springier zoom. */
-:root { --button-zoom: 1.18; }
+   Not covered on purpose: the round T1, T2 ... table jump buttons (style.css), which have their own bigger, springier zoom.
+
+   THE STANDARD (owner, point 11): every button grows by the same few pixels, not by the same percentage. button-zoom.js works out the scale
+   for each button from its own size (about 8 px of growth) and puts it in --button-zoom on that button. No page or popup sets its own zoom
+   any more: a new button gets the standard by being a button. The value below is only the fallback before the pointer has touched a button. */
+:root { --button-zoom: 1.09; }
 
 button:not(.table-jump-btn), .header-link-btn, .banner-btn {
   /* The one place the transition is set for every button, !important because older per-button rules each set their own `transition`
@@ -20,8 +24,8 @@ button:not(.table-jump-btn), .header-link-btn, .banner-btn {
 @media (hover: hover) {
   :is(button:not(.table-jump-btn), .header-link-btn, .banner-btn):is(:hover, :focus-visible):not(:disabled) { scale: var(--button-zoom); }
 }
-/* The press: a little smaller than the hover zoom, on touch screens too. */
-:is(button:not(.table-jump-btn), .header-link-btn, .banner-btn):active:not(:disabled) { scale: 1.1; }
+/* The press: half of the hover growth, on touch screens too (so it is never bigger than the hover). */
+:is(button:not(.table-jump-btn), .header-link-btn, .banner-btn):active:not(:disabled) { scale: calc(1 + (var(--button-zoom) - 1) * 0.5); }
 
 @media (prefers-reduced-motion: reduce) {
   button:not(.table-jump-btn), .header-link-btn, .banner-btn { transition: none !important; }
