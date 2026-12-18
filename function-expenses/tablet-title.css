@@ -1,0 +1,10 @@
+/* TABLET ONLY (700px to 1024px; the tabs dropdown in tabs-menu.css covers up to 1024px too): the title row and the வரவு row become ONE row:
+   [title]  [வரவு: Overview | செலவு | Next]  [Print / save as PDF]  (owner request 30 Dec, "Warning: Heart Logic" given).
+   Phones, small tablets (699px and below: the three do not fit on one line below about 670px) and laptops (wider than 1024px) are not touched: they keep the two rows. Only order, flex-basis and margins change, nothing
+   that sticky-top-stack, syncSheetTitleCollapse or the 0.7 scale measures; 700px leaves a safety margin for real fonts. */
+@media (min-width: 700px) and (max-width: 1024px) {
+  .sheet-title-inner > span { flex: 0 1 auto; order: 1; }
+  .sheet-title-inner > .title-actions,
+  .sheet-title-inner > .print-btn ~ .title-actions { flex: 0 1 auto; order: 2; margin-left: 16px; }
+  .sheet-title-inner > .print-btn { order: 3; }
+}
