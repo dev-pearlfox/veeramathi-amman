@@ -139,7 +139,13 @@ th { color: var(--muted); font-weight: 600; }
 .amt-expense { color: var(--expense); font-weight: 600; }
 
 #gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(180deg, #eafbf3, var(--bg)); }
-#gate .card { container-type: inline-size; width: 100%; max-width: 360px; text-align: center; }
+#gate .card { container-type: inline-size; width: 100%; max-width: 460px; text-align: center; }
+/* The Admin gate card is the Accounts gate card in every size (owner request 28 Dec): same width, same padding, so the society name above the photo
+   comes out the same size (it scales with the card, see .gate-name), and the same shorter password box + button. Same numbers as function-expenses/style.css. */
+#gate .card { padding: 22px; }
+@media (max-width: 900px) { #gate .card { padding: 16px; } }
+@media (max-width: 480px) { #gate .card { padding: 18px; } }
+#gate-form { width: 100%; max-width: 300px; margin: 0 auto; }
 .gate-name { margin: 0 0 10px; font-family: 'Noto Sans Tamil', 'Poppins', sans-serif; font-size: 1.1rem; font-size: min(1.7rem, 5.6cqw); font-weight: 800; line-height: 1.3; white-space: nowrap; color: #047857; }   /* the society name above the gate photo: ONE row, its size follows the card width (cqw, see the .card rule below) */
 /* "Admin Page" under the gate photo: the same look as the Accounts gate's "Accounts Entry" (Poppins, light, 2rem, muted) */
 #gate .gate-subtitle { margin: -6px 0 8px; font-family: 'Poppins', 'Inter', sans-serif; font-size: 2rem; font-weight: 400; line-height: 1.3; color: var(--muted); }
