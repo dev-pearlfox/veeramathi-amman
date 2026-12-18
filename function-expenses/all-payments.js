@@ -72,7 +72,7 @@ function fixedCellHtml(person, kindKey, label, lines, total) {
   const off = waiting || many || !price;
   const icon = receiptIconButton(!waiting && lines.length === 1 && paid, who, ` data-pay-kind="${escapeHtml(kindKey)}"`);
   return `<td><div class="santha-cell pay-flex"><input type="checkbox" class="pay-check${many ? " pay-many" : ""}" data-pay="${escapeHtml(kindKey)}" ${ariaLabelAttr(label, displayName(person))}${paid ? " checked" : ""}${off ? " disabled" : ""}${hint ? ` title="${escapeHtml(hint)}"` : ""} />` +
-    `<span class="pay-fixed${paid ? "" : " faded"}">${formatMoney(paid ? total : price)}</span>${icon}</div></td>`;
+    `<span class="pay-fixed${paid ? "" : " faded"}">${formatRupees(paid ? total : price)}</span>${icon}</div></td>`;
 }
 
 // ---------- Fetching ----------

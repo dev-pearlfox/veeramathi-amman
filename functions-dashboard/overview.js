@@ -4,20 +4,10 @@
 function renderOverview() {
   const all = summarize(allFunctionIds());
   setHeroTiles("ov", all);
-  $("ov-santha").textContent = money(all.income.santha);
-  // The extra வரவு tiles come from INCOME_KINDS. The carry-over of a later year is not in the all-years வரவு (it is last year's money), so its tile says so.
-  $("ov-extra-tiles").innerHTML = INCOME_KINDS.map((k) => {
-    const left = k.isCarryOver && all.income.carryNotCounted > 0;
-    const value = (all.income.extra[k.key] || 0) + (left ? all.income.carryNotCounted : 0);
-    return `<div class="tile"><div class="label">${escapeHtml(k.label)}${left ? " <small>(a later year's part is not in வரவு)</small>" : ""}</div><div class="value">${money(value)}</div></div>`;
-  }).join("");
+  setDetailTiles("ov", all, allFunctionIds(), materials);   // widgets.js: the same cards Explore shows
   $("ov-carry-note").textContent = all.income.carryNotCounted > 0
     ? "Each function's row includes its முந்தைய இருப்பு. This all-years வரவு counts the first year's, but leaves out the later years' so the same money is not counted twice."
     : "";
-  $("ov-material").textContent = money(materials.reduce((s, m) => s + Number(m.cost || 0), 0));
-  // Fund collections (funds.js) are not in வரவு: one tile each, apart, like the material cost.
-  $("ov-fund-tiles").innerHTML = fundSummaries(allFunctionIds()).map(({ fund, f, total }) =>
-    `<div class="tile"><div class="label">${escapeHtml(fund.title)} <small>(${f.year}, separate)</small></div><div class="value">${money(total)}</div></div>`).join("");
 
   renderOverviewCharts(all);
   renderCompare();   // compare.js

@@ -11,7 +11,10 @@ let emPersonId = null;   // who the open Edit popup is for
 let emOpener = null;     // the pen that was pressed: the cursor goes back to it
 
 const emPerson = () => people.find((p) => p.id === emPersonId);
-const emRow = () => document.querySelector(`#sheet-body tr[data-person="${emPersonId}"], #income-body tr[data-person="${emPersonId}"]`);
+// A person's row in the table that is ON SCREEN: the sheet and the Overview can both be drawn at once (the Overview opens first after a login, 27 Dec), and the
+// Overview's table comes first in the page, so a plain "first row of that person" could be the hidden one.
+const emRowOf = (id) => document.querySelector(`${incomeView === ALL_VIEW ? "#income-body" : "#sheet-body"} tr[data-person="${id}"]`);
+const emRow = () => emRowOf(emPersonId);
 function emFocusBack() { if (emOpener?.isConnected) emOpener.focus(); }
 
 // A stored number back into its two boxes: the country code button and the digits (spaced for reading, like amShowMobile).
@@ -97,7 +100,7 @@ async function saveEditedMember() {
   }
   closeAddMemberPopup();
   if (incomeView === ALL_VIEW) renderAllView(); else renderSheet();   // the row is drawn again with the new values
-  const fresh = document.querySelector(`#sheet-body tr[data-person="${person.id}"], #income-body tr[data-person="${person.id}"]`);
+  const fresh = emRowOf(person.id);
   if (fresh) { blinkRow(fresh, "ok"); emOpener = fresh.querySelector(".note-btn"); emFocusBack(); }   // shared.js
   amToast(Object.keys(changes).length || noteChanged ? `Saved ${displayName(person)}.` : "Nothing was changed.");
 }

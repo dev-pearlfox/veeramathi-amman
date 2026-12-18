@@ -9,6 +9,22 @@ function setHeroTiles(prefix, s) {
   $(prefix + "-balance-tile").classList.toggle("negative", s.balance < 0);
 }
 
+// The small tiles under the hero tiles, for the section whose element ids start with `prefix` ("ov" or "ex"; owner request 27 Dec: Explore shows the same
+// cards as Overview). `s` is summarize() of the functions in `ids`; `mats` is the material rows of those functions. Total தலைக்கட்டு வரி, then one tile per INCOME_KINDS
+// entry, then the material cost and the fund collections (these two are kept apart from வரவு). The carry-over of a later year is not in the all-years வரவு
+// (it is last year's money), so its tile says so.
+function setDetailTiles(prefix, s, ids, mats) {
+  $(prefix + "-santha").textContent = money(s.income.santha);
+  $(prefix + "-extra-tiles").innerHTML = INCOME_KINDS.map((k) => {
+    const left = k.isCarryOver && s.income.carryNotCounted > 0;
+    const value = (s.income.extra[k.key] || 0) + (left ? s.income.carryNotCounted : 0);
+    return `<div class="tile"><div class="label">${escapeHtml(k.label)}${left ? " <small>(a later year's part is not in வரவு)</small>" : ""}</div><div class="value">${money(value)}</div></div>`;
+  }).join("");
+  $(prefix + "-material").textContent = money(mats.reduce((sum, m) => sum + Number(m.cost || 0), 0));
+  $(prefix + "-fund-tiles").innerHTML = fundSummaries(ids).map(({ fund, f, total }) =>
+    `<div class="tile"><div class="label">${escapeHtml(fund.title)} <small>(${f.year}, separate)</small></div><div class="value">${money(total)}</div></div>`).join("");
+}
+
 // Count-up (the landing and a tab slide): the tile numbers run from 0 to their value over COUNT_UP_MS, each starting when its block appears. The
 // final text is put back exactly as it was. Skipped for people who ask their OS for less motion.
 const COUNT_UP_MS = 1100;
@@ -18,13 +34,14 @@ function countUpNumbers(root) {
     const finalText = el.textContent;
     const target = parseMoney(finalText);   // money-format.js
     if (!target) return;                    // a 0 has nowhere to count to
-    let shown = formatMoney(0);
+    const show = finalText.includes("₹") ? formatRupees : formatMoney;   // a tile that is not money (a count) keeps its plain number
+    let shown = show(0);
     el.textContent = shown;
     const start = performance.now() + landingDelayMs(el);   // core.js: on the landing each block's numbers wait for its turn
     const step = (now) => {
       if (el.textContent !== shown) return;   // something else drew this tile meanwhile (a redraw, or a newer count): it wins
       const t = Math.min(Math.max((now - start) / COUNT_UP_MS, 0), 1);   // clamped: a frame's own time can be a hair before `start`
-      shown = t < 1 ? formatMoney(Math.round(target * (1 - Math.pow(1 - t, 4)))) : finalText;   // easeOutQuart, like Chart.js
+      shown = t < 1 ? show(Math.round(target * (1 - Math.pow(1 - t, 4)))) : finalText;   // easeOutQuart, like Chart.js
       el.textContent = shown;
       if (t < 1) requestAnimationFrame(step);
     };

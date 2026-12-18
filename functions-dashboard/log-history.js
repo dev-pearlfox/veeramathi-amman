@@ -40,7 +40,7 @@ function logValue(col, value) {
   if (Array.isArray(value)) return value.map((v) => logValue(col, v)).join(", ") || "empty";
   if (typeof value === "object") return Object.values(value).filter(Boolean).join(", ") || "empty";
   if (col === "kind") return logTabName(String(value));
-  if (LOG_MONEY_COLUMNS.has(col) && !Number.isNaN(Number(value))) return formatMoney(Number(value));
+  if (LOG_MONEY_COLUMNS.has(col) && !Number.isNaN(Number(value))) return formatRupees(Number(value));
   const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));   // dates are shown dd-mm-yyyy, like the pages
   return date ? `${date[3]}-${date[2]}-${date[1]}` : String(value);
 }

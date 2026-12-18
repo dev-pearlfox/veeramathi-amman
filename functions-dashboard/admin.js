@@ -105,11 +105,13 @@ $("function-form").addEventListener("submit", async (e) => {
   // Last look before it is saved: the popup repeats everything that was entered (confirm-dialog.js). Edit goes back to the form as it was.
   // The popup also lists the tabs the function will start with (new-function-tabs.js): the clerk can remove some and add new ones before saving.
   const tabs = createTabsPicker(await hiddenKindsColumnExists());
+  const copy = await expenseLinesToCopy(name, year);   // copy-expense-lines.js: last year's செலவு lines, copied by themselves
+  const copyRows = copy.names.length ? [["செலவு lines copied from", `${copy.from.year} (${copy.names.length} lines, no amounts)`]] : [];
   const confirmed = await askDialog({
     title: "Add this function?",
     message: "Check the details and tabs. Only the prices can be changed later.",
     extra: tabs.mount,
-    rows: [["Function name", name], ["Year", year], ["தலைக்கட்டு வரி Amount (fixed price)", money(santhaAmount)], ["முடி காணிக்கை Amount (fixed price)", money(mudiAmount)]],
+    rows: [["Function name", name], ["Year", year], ["தலைக்கட்டு வரி Amount (fixed price)", money(santhaAmount)], ["முடி காணிக்கை Amount (fixed price)", money(mudiAmount)], ...copyRows],
     okText: "Confirm and add", cancelText: "Edit",
   });
   if (!confirmed) return;
@@ -130,9 +132,13 @@ $("function-form").addEventListener("submit", async (e) => {
     const { error: tabsError } = titles.length
       ? await client.from("fund_collections").insert(titles.map((title) => ({ function_id: created.id, title })))
       : { error: null };
+    const { error: copyError } = await copyExpenseLines(created.id, copy.names);
     $("function-form").reset();
-    setStatus("function-status", tabsError
-      ? `Added, but the new tabs could not be created (${tabsError.message}). Add them under Fund Collections on this Admin tab.` : "Added.", !!tabsError);
+    const problems = [
+      tabsError && `the new tabs could not be created (${tabsError.message}). Add them under Fund Collections on this Admin tab`,
+      (copyError || copy.error) && `last year's செலவு lines could not be copied (${(copyError || copy.error).message}). Type them on the Accounts page`,
+    ].filter(Boolean);
+    setStatus("function-status", problems.length ? `Added, but ${problems.join("; and ")}.` : copy.names.length ? `Added. ${copy.names.length} செலவு lines copied from ${copy.from.year}.` : "Added.", problems.length > 0);
     await refreshAll();   // app.js
   } finally {
     submitBtn.disabled = false;

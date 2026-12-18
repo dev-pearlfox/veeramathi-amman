@@ -1,0 +1,12 @@
+/* The English Name filter box has a mild colour of its own (owner request 27 Dec), so it is not mistaken for the Tamil name box next to it: a very pale
+   blue instead of the cream the other filter boxes have. It stays that colour when something is typed in it (filter-clear.css would turn it white).
+   One rule for every place the box exists: the தலைக்கட்டு sheet and the Members page (#filter-name-en), the Overview (data-filter) and the donation
+   tabs (data-lf). The box's border, focus ring and x button are untouched. */
+:root { --filter-name-en-bg: #eef5fb; }
+
+#filter-name-en,
+.filter-input[data-filter="nameEn"],
+.filter-input[data-lf="nameEn"],
+#filter-name-en.has-value,
+.filter-input[data-filter="nameEn"].has-value,
+.filter-input[data-lf="nameEn"].has-value { background-color: var(--filter-name-en-bg); }

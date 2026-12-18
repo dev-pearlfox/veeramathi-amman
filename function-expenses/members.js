@@ -625,14 +625,17 @@ $("new-m-name").addEventListener("input", updateNewMemberLock);
 $("new-m-name-en").addEventListener("input", updateNewMemberLock);
 $("new-m-mobile").addEventListener("input", () => filterMobileInput($("new-m-mobile")));
 
-// Row stays unsaved while typing — Enter (on any field in the row) commits it,
-// and so does clicking/tabbing away to somewhere outside the row entirely.
-["new-m-name", "new-m-name-en", "new-m-place", "new-m-mobile", "new-m-dob"].forEach((id) => {
+// Row stays unsaved while typing. Enter (owner request, 27 Dec) moves to the NEXT box of the row (a box that is switched off is skipped), so a name can be
+// followed by its English name, address, mobile and birth date without the cursor leaving; Enter in the LAST box saves, and so does clicking/tabbing away
+// to somewhere outside the row entirely. An Enter that only confirms a Tamil letter (isComposing) or picked a name from a list (defaultPrevented) is not ours.
+const NEW_MEMBER_BOXES = ["new-m-name", "new-m-name-en", "new-m-place", "new-m-mobile", "new-m-dob"];
+NEW_MEMBER_BOXES.forEach((id, i) => {
   $(id).addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      addNewMember();
-    }
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
+    e.preventDefault();
+    const next = NEW_MEMBER_BOXES.slice(i + 1).map($).find((box) => !box.disabled);
+    if (next) next.focus();
+    else addNewMember();
   });
 });
 

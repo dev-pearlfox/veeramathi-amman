@@ -4,7 +4,7 @@
 // Rows are read from what is on screen (printRows), so a filter typed into a table also filters the printout.
 // Needs escapeHtml from shared.js, so load it after shared.js.
 
-const PRINT_NUMBER = /^-?[\d,]+(\.\d+)?$/;
+const PRINT_NUMBER = /^-?(₹\s*)?[\d,]+(\.\d+)?$/;   // an amount may carry the rupee sign (money-format.js formatRupees): the column still lines up on the right
 
 // What one cell shows: an input's value, the சந்தா amount only if it is ticked, "Yes" for a ticked Avoid, else the text.
 function printCellText(cell) {
