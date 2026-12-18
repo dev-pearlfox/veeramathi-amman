@@ -1,19 +1,19 @@
 /* The receipt box with more than one receipt (receipt-carousel.js): the receipt in the middle, the one before and the one after peeking in faded at the two
-   sides (a tenth of each), and round arrows with "2 / 3" under the picture. */
+   sides (a fifth of each, owner request 30 Dec; was a tenth), and round arrows with "2 / 3" under the picture. */
 .receipt-preview.multi { --rc-peek-opacity: 0.5; position: relative; overflow: hidden; align-items: center; touch-action: pan-y; }   /* pan-y: a swipe sideways is the carousel's, a swipe up or down still scrolls the box */
-/* The middle receipt is a little narrower, so there is room at both sides for a tenth of the next one: width = (box - 8px each side - 12px gaps) / 1.2.
+/* The middle receipt is a little narrower, so there is room at both sides for a fifth of the next one: width = (box - 8px each side - 12px gaps) / 1.4.
    Height and width stay "auto" with a maximum of each, so the picture keeps its shape and the box hugs it (a fixed height, as receipt.css has for a single
    receipt, would leave white bars above and below it once the width is cut). The selectors beat receipt.css's `.receipt-preview img`. */
 .receipt-preview.multi #receipt-img, .receipt-preview.multi .rc-peek { height: auto; width: auto; max-height: var(--receipt-img-h); }
-.receipt-preview.multi #receipt-img { max-width: calc((100% - 24px) / 1.2); }
+.receipt-preview.multi #receipt-img { max-width: calc((100% - 24px) / 1.4); }
 .receipt-preview.multi .rc-peek {
-  position: absolute; top: 50%; max-width: calc((100% - 40px) / 1.2);   /* the same size as the middle one: a percentage here is of the box WITH its 8px padding, so 16px more is taken off */
+  position: absolute; top: 50%; max-width: calc((100% - 40px) / 1.4);   /* the same size as the middle one: a percentage here is of the box WITH its 8px padding, so 16px more is taken off */
   opacity: var(--rc-peek-opacity); cursor: pointer;
 }
 .rc-peek[hidden] { display: none; }
-/* left: 0 and a move of 90% of its own width to the left leaves the last tenth of the previous receipt at the left edge; the next one mirrors it */
-.receipt-preview.multi .rc-prev { left: 0; transform: translate(-90%, -50%); }
-.receipt-preview.multi .rc-next { right: 0; transform: translate(90%, -50%); }
+/* left: 0 and a move of 80% of its own width to the left leaves the last fifth of the previous receipt at the left edge; the next one mirrors it */
+.receipt-preview.multi .rc-prev { left: 0; transform: translate(-80%, -50%); }
+.receipt-preview.multi .rc-next { right: 0; transform: translate(80%, -50%); }
 
 /* the receipt that slid out (receipt-carousel.js): set over the middle picture by script, so only the look is here */
 .receipt-preview.multi .rc-ghost { position: absolute; max-width: none; object-fit: contain; background: #fff; border-radius: 8px; pointer-events: none; }

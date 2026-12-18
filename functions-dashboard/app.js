@@ -103,7 +103,10 @@ function endLanding() {
 
 // The gate is born invisible (.gate-pending) and only fades in once we know there is no session to resume, so a returning visitor
 // never sees it flash. The timeout is a failsafe so a slow or failed session check cannot leave a blank page.
-const revealGate = () => $("gate").classList.remove("gate-pending");
+const revealGate = () => {
+  $("gate").classList.remove("gate-pending");
+  $("gate-form").querySelector('button[type="submit"]').disabled = false;   // gate-early.js dims it until this script is ready
+};
 const gateFailsafe = setTimeout(revealGate, 2000);
 client.auth.getSession().then(async ({ data }) => {
   clearTimeout(gateFailsafe);

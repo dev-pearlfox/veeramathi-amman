@@ -3,8 +3,9 @@
 //   - receiptSecondMobile(tr, mobile): the second number to offer, or "". Only offered when the row's own number is still the member's first number,
 //     so a number typed by hand in a donation row is never swapped for somebody else's.
 //   - receiptNumbers(data): the usable numbers, first number first.
-//   - showReceiptPick(box, numbers, onPick) / hideReceiptPick(): the small popup. A number button's click calls onPick(number) in that same click, so
-//     receipt.js can still copy the picture and open WhatsApp in the click's first moment (a browser only allows that right after a click).
+//   - showReceiptChoice(box, title, choices, onPick) / hideReceiptPick(): the small popup, one button per choice ({ label, value }). A button's click calls
+//     onPick(value) in that same click, so receipt.js can still copy the picture and open WhatsApp in the click's first moment (a browser only allows that
+//     right after a click). showReceiptPick(box, numbers, onPick) is the which-number popup built on it. receipt-all.js uses it for "this receipt / all receipts".
 // Loaded after receipt.js (everything here runs later, on a click). Needs people (app.js), memberForName (income.js), receiptPhone (receipt.js),
 // formatMobile (shared.js). Styles: the end of receipt.css.
 
@@ -25,23 +26,24 @@ function hideReceiptPick() {
   document.getElementById("receipt-pick")?.remove();
 }
 
-function showReceiptPick(box, numbers, onPick) {
+function showReceiptChoice(box, title, choices, onPick) {
   hideReceiptPick();
   const layer = document.createElement("div");
   layer.id = "receipt-pick";
   layer.className = "receipt-pick";
   layer.innerHTML = `<div class="receipt-pick-card" role="dialog" aria-modal="true" aria-labelledby="receipt-pick-title">
-      <h4 id="receipt-pick-title">Send the receipt to which number?</h4>
+      <h4 id="receipt-pick-title"></h4>
       <div class="receipt-pick-list"></div>
       <button type="button" class="secondary receipt-pick-back">Back</button>
     </div>`;
   const list = layer.querySelector(".receipt-pick-list");
-  numbers.forEach((n, i) => {
+  layer.querySelector("h4").textContent = title;
+  choices.forEach(({ label, value }) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "receipt-pick-num";
-    b.textContent = `${formatMobile(n)}  (${i === 0 ? "1st" : "2nd"} number)`;
-    b.addEventListener("click", () => { hideReceiptPick(); onPick(n); });   // the click itself carries on: see the header comment
+    b.textContent = label;
+    b.addEventListener("click", () => { hideReceiptPick(); onPick(value); });   // the click itself carries on: see the header comment
     list.append(b);
   });
   const back = () => { hideReceiptPick(); box.querySelector("#receipt-wa")?.focus(); };
@@ -61,3 +63,6 @@ function showReceiptPick(box, numbers, onPick) {
   box.append(layer);
   list.querySelector("button").focus();
 }
+
+const showReceiptPick = (box, numbers, onPick) => showReceiptChoice(box, "Send the receipt to which number?",
+  numbers.map((n, i) => ({ label: `${formatMobile(n)}  (${i === 0 ? "1st" : "2nd"} number)`, value: n })), onPick);

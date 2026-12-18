@@ -251,5 +251,5 @@ async function showNewMember(person) {
   const wrap = tr.closest('[id$="tbody-wrap"]');   // #sheet-tbody-wrap or #income-tbody-wrap
   if (wrap) wrap.scrollLeft = 0;   // the name is at the left edge: a phone may have been scrolled sideways
   tr.scrollIntoView({ behavior: "smooth", block: "center" });
-  blinkRow(tr, "ok");   // shared.js
+  blinkRowWhenStill(tr, "ok");   // shared.js: after the scroll has arrived, so a long list does not blink before the row is in sight
 }

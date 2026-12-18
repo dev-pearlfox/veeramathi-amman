@@ -47,6 +47,22 @@ document.addEventListener("click", async (e) => {
   openReceiptBox(tr);
 });
 
+// The first money of a line was finished (and its receipt number given): open the receipt box by itself, like a tick does (owner request 30 Dec,
+// "Warning: Heart Logic" given). Cancel in the box takes the money back: the amount box is emptied the way a person would, so income.js's own rules run (the number goes
+// back to the counter, the date goes, the line is saved). A tab without a receipt icon (செலவு) opens nothing. The row is found again by its id: it may have been drawn again.
+const incomeAmountBoxOf = (id) => document.querySelector(`#income-body tr[data-id="${id}"] .f-income[data-field="amount"]`);
+function offerReceiptForNewMoney(rowId) {
+  const box = incomeAmountBoxOf(rowId), tr = box?.closest("tr");
+  if (!tr || !tr.querySelector(".receipt-btn") || !(incomeAmountOf(tr) > 0)) return;
+  openReceiptBox(tr, () => {
+    const live = incomeAmountBoxOf(rowId);
+    if (!live) return;
+    live.value = "";
+    live.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+window.offerReceiptForNewMoney = offerReceiptForNewMoney;
+
 // Typing in a donation row's தொகை box: the icon follows at once (income.js saves the row by itself).
 document.getElementById("income-body").addEventListener("input", (e) => {
   if (e.target.matches('.f-income[data-field="amount"]')) syncReceiptIcon(e.target.closest("tr"));

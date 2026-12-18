@@ -1,5 +1,5 @@
 // The receipt box when the person has MORE than one receipt (owner request 26 Dec): the receipt shown stays in the middle, the previous and the next one peek in
-// faded at its sides (about a tenth of each), with round arrows and "2 / 3" under it. A tap on a peeking receipt, an arrow, or a swipe sideways moves to it.
+// faded at its sides (about a fifth of each since 30 Dec), with round arrows and "2 / 3" under it. A tap on a peeking receipt, an arrow, or a swipe sideways moves to it.
 // Which receipts there are comes from receipt-set.js. Everything else (the number box, WhatsApp, Print, Save, Cancel) works on the receipt in the middle, as
 // before, and each receipt keeps its own state: a receipt already sent keeps its Cancel turned into Close when the clerk comes back to it, and Cancel (which
 // takes back a payment just ticked) belongs to that new payment only; on the others the button reads Close.
@@ -160,4 +160,4 @@ function rcStop() {
   ["prev", "next"].forEach((side) => { rcPeekRun[side]++; rcParts[side].hidden = true; rcParts[side].style.visibility = ""; rcParts[side].removeAttribute("src"); });
 }
 
-window.receiptCarousel = { start: rcStart, stop: rcStop };
+window.receiptCarousel = { start: rcStart, stop: rcStop, all: () => rcSet };   // all(): { items, index } while the box has several receipts, else null (receipt-all.js)

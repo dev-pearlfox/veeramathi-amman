@@ -1,0 +1,14 @@
+/* Tick boxes you can hit with a thumb (phones only, 600px and below; owner request, "Warning: Heart Logic" given). Before: the head-tax tick was
+   18px, it stuck out 7px past its cell onto the divider line, and a tap 6px beside it missed. Now: the box is 26px with room around it.
+   The extra room (26px) comes from the column, so the box, the price and the receipt icon all fit with space to spare:
+   - the தலைக்கட்டு sheet: the தலைக்கட்டு வரி column 120px -> 146px (the table gets the same 26px, see ledger-pin.css for the 874px);
+   - the Overview tab: the same 26px for the தலைக்கட்டு வரி and the முடி காணிக்கை columns (all-view.js, TICK_PHONE_EXTRA_PX);
+   - the Ab. (absent) box 22px -> 28px inside its 44px column.
+   Laptop and tablet are untouched. Load this AFTER ledger-pin.css and absent.css (same selectors, later wins). */
+@media (max-width: 600px) {
+  .santha-cell input[type="checkbox"] { width: 26px; height: 26px; margin: 0; }
+  table.sheet.ledger-sheet { width: calc(900px + var(--name-phone-px)); }
+  table.sheet.ledger-sheet th:nth-child(8), table.sheet.ledger-sheet td:nth-child(8) { width: 146px; }
+  .absent-box { width: 28px; height: 28px; }
+  table.sheet td .absent-box input { width: 28px; height: 28px; }
+}

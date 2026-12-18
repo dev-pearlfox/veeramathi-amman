@@ -1,11 +1,11 @@
-/* The வரவு tabs as one dropdown on phones (tabs-menu.js). Nothing here moves or resizes anything the sticky stack or syncPillsCardCollapse
+/* The வரவு tabs as one dropdown on phones AND tablets, 1024px and narrower (owner request 30 Dec: "for the tab view also the dropdown, same like mobile"; it was 600px, phones only) (tabs-menu.js). Nothing here moves or resizes anything the sticky stack or syncPillsCardCollapse
    measures: the panel is position: absolute, so opening it never makes the pinned title taller (Heart Logic). */
 
-/* Wider than a phone: the wrapper and the panel dissolve, so the tab pills sit in .title-group exactly as they did before. */
+/* Wider than a tablet: the wrapper and the panel dissolve, so the tab pills sit in .title-group exactly as they did before. */
 .tabs-menu-wrap, .tabs-menu { display: contents; }
 .tabs-menu-btn { display: none; }
 
-@media (max-width: 600px) {
+@media (max-width: 1024px) {
   .tabs-menu-wrap { display: block; position: relative; }
   .tabs-menu-btn { display: inline-flex; align-items: center; gap: 12px; }
   /* A small chevron drawn with borders, so it takes the text colour of the pill (white when the pill is highlighted). */
