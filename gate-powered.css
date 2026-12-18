@@ -1,0 +1,25 @@
+/* "Powered by PearlFox" line at the bottom of the login card (shared by Accounts and Dashboard).
+   The approved PearlFox full logo, cut in two so each part can have its own size: the fox-and-pearl symbol (pearlfox-symbol.webp)
+   and the name (pearlfox-wordmark.webp, the version with the thin dark outline, because the plain one fades into a white card).
+   Both files are 3x the size they are shown at, so they stay sharp on a high-resolution phone screen. */
+.gate-powered {
+  display: flex;
+  flex-direction: column;   /* "Powered by" on its own line, the fox and the name below it, all on the middle line of the card */
+  align-items: center;
+  gap: 4px;
+  margin: 6px auto 0;
+  max-width: 280px;
+}
+/* From the button down the card is kept compact. #gate-status (under the button) is always empty now, because a wrong password is shown
+   inside the password box. It stays in the page as a live region for screen readers, but it no longer holds back any space. */
+#gate .status { min-height: 0; margin: 0; }   /* margin: the Admin page had the browser's default one here, the Accounts page already had none */
+#gate .card { padding-bottom: 12px; }
+.gate-powered span { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em; color: var(--text, #2a1a10); }   /* the page's own dark text colour (brown on Accounts, deep green on Admin) */
+.gate-powered-logo { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.gate-powered img { display: block; width: auto; }
+.gate-powered .pf-symbol { height: 80px; }     /* the symbol keeps the size it had inside the full logo; the name has its own size */
+.gate-powered .pf-wordmark { width: 120px; height: auto; }   /* the name is a little bigger than it was inside the full logo (about 83 px) */
+@media (max-height: 680px) {   /* short screens: same rule as the gate photo, so the card still fits without scrolling */
+  .gate-powered .pf-symbol { height: 64px; }
+  .gate-powered .pf-wordmark { width: 96px; }
+}

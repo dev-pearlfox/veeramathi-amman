@@ -7,7 +7,7 @@
 //   landing        -> when the gate is revealed (its .gate-pending class goes), .gate-landing is on for LANDING_MS so gate-landing.css can
 //                     bring the items of the card in one by one (the card itself has its own transition in entrance.css)
 
-const LANDING_MS = 2400;   // the last item starts at 0.5s + 4 x 0.16s and takes 0.7s, so about 1.9s; a little spare
+const LANDING_MS = 2400;   // the last item starts at 0.5s + 5 x 0.16s and takes 0.7s, so about 2.0s; a little spare
 const gateEl = document.getElementById("gate");
 if (gateEl) {
   new MutationObserver((_, observer) => {
