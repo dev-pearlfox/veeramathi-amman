@@ -1,6 +1,6 @@
 # PRD: Sri Veeramathi Amman Thunai
 
-Product requirements. Live at <https://veeramathi.pearlfox.io>. Status as of commit `202c4b8` plus the mobile column and auto-fill (this commit).
+Product requirements. Live at <https://veeramathi.pearlfox.io>. Status as of commit `2384bb7` (29 Dec 2026) plus the uncommitted work listed at the top of [TASKS.md](./TASKS.md).
 
 Companion docs: [ARCHITECTURE.md](./ARCHITECTURE.md) (how it is built), [DESIGN.md](./DESIGN.md) (how it looks),
 [RULES.md](./RULES.md) (how we work), [TASKS.md](./TASKS.md) (what is next), [MEMORY.md](./MEMORY.md) (what we decided
@@ -24,7 +24,7 @@ the paper work with two small websites:
 | Society clerk / treasurer | Accounts | Fast data entry, often on a phone or tablet; receipts to hand out or send; never lose an entry. |
 | Society office-bearers | Dashboard | Totals per function and year, who has not paid, a printable booklet. |
 | Owner (Manvi, PearlFox) | Both | Small, safe changes; nothing that breaks the pinned layout. |
-| Members | Nobody logs in | They receive a receipt picture (WhatsApp, SMS or print) and the printed booklet. |
+| Members | Nobody logs in | They receive a receipt picture (WhatsApp or print) and the printed booklet. |
 
 ## 3. Goals
 
@@ -47,30 +47,47 @@ the paper work with two small websites:
 
 ### 5.1 Accounts (`function-expenses/`)
 
-**Members page.** One list of house heads. Fields: Tamil name, English name, Home Address (the old ஊர் place, with its own address popup), Postal Address (a second address popup), mobile,
-date of birth, S.No., roll number (permanent, starts at 1001), Avoid flag. Column filters, print. A lock mode keeps
-accidental edits out. Every member is on every function's sheet, except those marked Avoid (unless they already
-have an entry for that function, so recorded money never disappears).
+**Members page.** Two lists: **தலைக்கட்டு** (the house heads, in family tables, each table's S.No. restarting at 1) and **Donors** (Others). Fields: Tamil name,
+English name, Home Address and Postal Address (each with its own popup), two mobile numbers (with country code), date of birth, S.No., Roll No. (permanent,
+starts at 1001, தலைக்கட்டு only; donors get D1, D2 ...), a Created column, an Avoid flag. No repeated name. Column filters, print, a lock mode that keeps
+accidental edits out. Every தலைக்கட்டு member is on every function's sheet, except those marked Avoid (unless they already have an entry for that function, so
+recorded money never disappears). A printable A4 list of people with no mobile number exists too (`missing-phones.html`).
 
-**Ledger sheet.** Pick a function (pills of "name (year)", oldest year first). One row per member: receipt no.
-(இரசீது எண்), தலைக்கட்டு வரி (a fixed amount per function, ticked when paid), notes (குறிப்பு icon with a popup),
-total. Autosave; edits are saved if the tab is closed or hidden.
+**Add and Edit a person (Accounts page).** The round **+** in the red footer (on every tab) offers தலைக்கட்டு or Donors and opens a popup with the Members page's
+rules (a name is needed, no repeated name, a valid mobile). A தலைக்கட்டு person goes to the end of the last family table; a donor gets a D-number. The last
+column of the sheet and the Overview is a small pen: **Edit** opens the same form with the person's boxes and the row's note. Both work on a locked function
+for the people list (no money is written). On a phone the popup is full screen with a Save bar that stays in view.
 
-**வரவு tabs** beside the members tab, in this order: முந்தைய இருப்பு, உண்டியல், திருப்பணி நன்கொடை, நன்கொடை,
-பௌர்ணமி / முடி காணிக்கை. Each has its own columns and total label (see `income-categories.js`).
-The two donation tabs (திருப்பணி நன்கொடை, நன்கொடை) have a மொபைல் எண் column after பெயர். When the பெயர் box is left and its
-text exactly equals a member's Tamil name (or English name, ignoring capitals), that member's mobile is copied into the
-row, replacing what was typed. It is a copy, not a link. A member with no mobile, or a name that is not a member, leaves
-the row alone.
-**செலவு** is a free list (description, amount, note).
+**Accounts page tabs.** After login it opens on the **Overview** (later it remembers the last tab): ONE table with every person (தலைக்கட்டு, then donors), the
+head tax tick and a receipt icon and amount for each other payment, sums in the red footer. Then the **தலைக்கட்டு ledger sheet** (one row per member per
+function: receipt no. இரசீது எண், தலைக்கட்டு வரி ticked when paid, **Ab.** absent for this function only, the Edit pen, total). Autosave; edits are saved if the tab is
+closed or hidden; a save that did not reach the database is never silent (a "Not saved" banner, Retry, automatic retry, a leave-page guard).
+
+**வரவு tabs**: முந்தைய இருப்பு, உண்டியல், திருப்பணி நன்கொடை, நன்கொடை, பௌர்ணமி / முடி காணிக்கை, and any Fund Collection the admin added to that function. Which tabs a function
+has is chosen in the Dashboard's Add Function popup, not on the Accounts page. Each has its own columns and total label (see `income-categories.js`), a
+filter row and a Roll No. column that links a payment line to a person on the Overview. The two donation tabs have a மொபைல் எண் column after பெயர். When the பெயர் box is left and its
+text exactly equals a member's Tamil name (or English name, ignoring capitals), that member's mobile is copied into the row, replacing what was typed (a copy, not a link).
+**செலவு** is a free list (description, amount, note); a new function starts with last year's செலவு line descriptions (amounts 0).
+
+**Completed functions are locked.** A function is completed by itself after 15 January of its year, or earlier when the admin marks it in Dashboard > Admin.
+A locked function is read-only on the Accounts page (no delete cross, money boxes closed, receipts can still be opened to look at).
 
 **Receipts.**
-- Ticking a head-tax box opens the receipt box: receipt number, a preview picture, and the buttons WhatsApp,
-  Print receipt, Save image, SMS, Not now. Nothing is sent by itself.
-- Receipt numbering: a pill after the செலவு tab shows "Next 107". Tapping it sets the starting number. After that,
-  ticking a row with an empty receipt field fills the next number in. Saved on that device only.
-- Receipt folder (laptop Chrome or Edge): receipt pictures are filed into a chosen folder. File name:
+- Ticking a payment box opens the receipt box; so does the receipt icon next to any paid amount. It shows the receipt number, a preview picture and the buttons
+  **WhatsApp**, **Print receipt**, **Save and close** and **Cancel / Close**. Nothing is sent by itself. All of them stay off until the receipt has a number.
+- A person with more than one receipt in the open function (head tax first, then every paid line) gets arrows, "2 / 4", faded neighbours and a smooth slide;
+  WhatsApp stays one receipt at a time. Cancel undoes the payment only for the box opened by the tick and only until something was sent, printed or saved.
+- The picture (1080 x 1618): an orange banner, four temple lines, the Amma, the rows, the amount in words, an orange amount box ending in "/-", and a
+  "Powered by PearlFox" capsule. The same picture is used for the preview, WhatsApp, the saved file and the A5 print.
+- On a phone the preview shrinks (never under 200px) so the buttons need little or no scrolling.
+- Receipt numbering: a pill after the செலவு tab shows "Next 107". Tapping it sets the starting number. After that, every payment with an empty receipt field takes
+  the next number. **The counter is shared by every device** (one row in the database); with no signal the number stays empty and is typed by hand.
+- Receipt folder (laptop Chrome or Edge only): pictures are filed into a chosen folder. File name:
   `<receipt no>_தலைக்கட்டு_இரசீது_<member full name>.png`.
+- A person with two mobile numbers: WhatsApp asks which one to send to.
+
+**Phones (600px and below).** A dropdown replaces the வரவு pills; a draggable sideways scrollbar sits on the red footer; only the Tamil name (210px) is pinned on every
+table; a swipe on a name or note box scrolls the table instead of the text, a tap focuses the box.
 
 **Print / save as PDF** for the ledger sheet and the members list.
 
@@ -81,8 +98,10 @@ the row alone.
 - **Explore**: the same numbers filtered by Year and Function pills, the per-person ledger, a Materials tile (the
   table is empty today), and the
   Unpaid சந்தா list with tap-to-call.
-- **Admin**: add a function, set a function's fixed head-tax price, change the Dashboard and Accounts passwords,
-  sign out, and the **Invitation** card.
+- **Admin**: add a function (a popup that also chooses which tabs the function starts with, and copies last year's செலவு lines), set a function's fixed
+  prices (head tax, முடி காணிக்கை), **Completed functions** (lock and unlock), **Fund Collections** (a named drive such as Land Purchase inside one function,
+  which becomes a tab on the Accounts page and is shown apart from the function's வரவு), **Log History** (what was added, changed or deleted in the last
+  10 days), change the Dashboard and Accounts passwords, sign out, and the **Invitation** card.
 - **Print / save as PDF** of a one-page summary.
 
 ### 5.3 Invitation booklet
@@ -92,7 +111,7 @@ the row alone.
 - 12 pages, each 9 x 12 in. Order: cover, invitation letter, donors and appeal, the long lists (head-tax payers,
   donors), gifts in kind, expense list, income and expense summary. Blank pages are added so the count is a multiple
   of 4.
-- Preview, one page at a time, pinch to zoom on touch. Every page is editable; a red "Edit Mode" banner shows.
+- Preview, one page at a time, pinch to zoom on touch. Every page is editable; a red "Edit Mode" banner shows. A Word (.docx) download of the preview.
 - Three outputs: **Booklet print** (black and white, two pages per 18 x 12 in sheet, imposed 12|1, 2|11, 10|3,
   4|9, 8|5, 6|7), **WhatsApp sharing - Normal** (colour PDF, single pages), **WhatsApp sharing - Rich festive**
   (colour with maroon and gold frame, ornaments and styled tables).
@@ -104,12 +123,15 @@ the row alone.
   counts as that amount. The rule of who pays lives only in `function-rules.js`.
 - **முந்தைய இருப்பு** (last year's leftover) counts in வரவு and மீதி on the Dashboard **only when one year is
   selected**. Across several years it would count the same money twice.
-- A function name is unique per year.
+- **முடி காணிக்கை** is a tick with a fixed price per function (default 201). A tick or a typed amount on any payment line is its own receipt.
+- **Fund Collection** money is NOT part of the function's வரவு or balance; the Dashboard and the invitation show it apart.
+- A function is **locked** after 15 January of its year (or when the admin marks it completed): the Accounts page is read-only for its money.
+- A function name is unique per year. A person's name is unique (Tamil name, or English name when there is no Tamil name).
 - Income kind keys (stored in the database) are never renamed once data exists. Labels may change.
 
 ## 7. Quality bar
 
-- Works on a phone first, then laptop. No sideways page scroll.
+- Works on a phone first, then laptop. No sideways page scroll (the tables scroll inside their own box, with a draggable bar in the footer).
 - Pinned header and filter stack stay put while the tables scroll (the "heart" layout, see HEART_LOGIC.md).
 - Tamil text everywhere readable; amounts formatted the Indian way (for example 1,74,455).
 - A page never silently loses typed data.

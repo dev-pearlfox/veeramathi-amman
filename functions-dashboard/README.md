@@ -6,8 +6,8 @@ Live at https://veeramathi.pearlfox.io (GitHub Pages, deployed from `main`).
 | Folder | What it is |
 |---|---|
 | `function-expenses/` | **Accounts**: the data-entry site. House-heads ledger per function (receipt no., head tax, total, note), the செலவு (expense) free list, and the extra வரவு tables முந்தைய இருப்பு, உண்டியல், திருப்பணி நன்கொடை, நன்கொடை, பௌர்ணமி / முடி காணிக்கை. Autosaves. |
-| `functions-dashboard/` | **Dashboard**: Overview, Explore and Admin tabs, charts, compare years, unpaid list, print / PDF, add functions, change passwords. |
-| repo root | Files both sites load: `expense-lines.js`, `income-categories.js`, `function-rules.js`. |
+| `functions-dashboard/` | **Dashboard**: Overview, Explore and Admin tabs, charts, compare years, unpaid list, print / PDF, add functions (with their tabs), Completed functions (lock), Fund Collections, Log History, change passwords, and the Invitation booklet. |
+| repo root | Files both sites load: `expense-lines.js`, `income-categories.js`, `function-rules.js`, `member-order.js`, `money-format.js`, `confirm-dialog.js`, `button-zoom.js` and the login gate files. |
 
 ## Sign-in
 
@@ -32,7 +32,9 @@ password; the email is fixed in each `supabase-config.js`.
 
 The whole database is ONE file: `functions-dashboard/supabase/schema.sql`. Paste it into the Supabase **SQL editor**
 and run it once on a new project (it is safe to run again). It creates the tables (`people`, `functions`,
-`ledger_entries`, `expense_entries`, `income_entries`, `materials`) and the access rules (signed-in users only).
+`ledger_entries`, `expense_entries`, `income_entries`, `materials`, `fund_collections`, `receipt_counter`) and the access rules (signed-in users only).
+Later changes are separate `migrate-*.sql` files in the same folder (for example `migrate-function-lock.sql`, `migrate-absent.sql`, `migrate-log-history.sql`), each with an `-undo` file
+where one exists. They are run by the owner in the Supabase SQL editor; nothing in the code runs SQL.
 There is no member "type": every member is on every function's sheet, except those marked Avoid.
 
 ## Rules of the code

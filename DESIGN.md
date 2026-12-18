@@ -2,7 +2,7 @@
 
 The visual and interaction language. The source of truth for the tokens is the `:root` block at the top of
 `function-expenses/style.css` (Accounts) and `functions-dashboard/style.css` (Dashboard); this file explains them and
-records the rules around them. Status as of commit `202c4b8` plus the mobile column and auto-fill (this commit). See also [ARCHITECTURE.md](./ARCHITECTURE.md).
+records the rules around them. Status as of commit `2384bb7` (29 Dec 2026) plus the uncommitted work listed at the top of [TASKS.md](./TASKS.md). See also [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ---
 
@@ -54,10 +54,26 @@ The header is an orange to red gradient with white text. The Dashboard uses the 
 - **Settings pill**: a round white gear inside the pill, then "Next 107" (or "Next -" when numbering is off). Same
   height as the other pills.
 - **Receipt / settings dialog** (`receipt.css`): a centred card on a dim backdrop; primary button orange, secondary
-  buttons outlined; a status line under the fields (red for errors).
+  buttons outlined; a status line under the fields (red for errors). With several receipts (`receipt-carousel.css`) the
+  picture sits in the middle with the previous and next one faded at its sides (about a tenth of each), round arrows and
+  "2 / 4" under it, and a 250 ms slide. On a phone the picture's height is measured to fit (`receipt-fit.js`, 200px at least).
+- **Add / Edit person popup** (`add-member-popup.css`): a plain fixed overlay (z-index 900, below the address popups), a centred
+  card on a laptop and full screen on a phone with a Save bar that stays in view. Headline and button bar are plain `div`s
+  (`am-head`, `am-actions`), not a `<dialog>`, so the address popup can sit above them.
+- **The + in the footer** (`add-member-fab.css`): a round button in the red footer on every tab; its menu has two buttons
+  (தலைக்கட்டு, Donors), full width, bold, left-aligned.
 - **Tables**: header cell cream, rows alternate `--surface` / `--surface-2`, column filters under the header. Numbers
   right-aligned. Totals row in bold.
 - **Sticky stack**: header, filter card and table header are ONE sticky block (Heart Logic).
+
+### 4a. Phones (600px and below)
+
+- One dropdown replaces the வரவு pills (`tabs-menu.css`).
+- Only the Tamil name is pinned, 210px wide on every table (one shared number); the rest scrolls under it (`ledger-pin.css`, `income-pin.css`,
+  `all-view.css`; `pin-layer.css` keeps the pinned cell above the sliding boxes and must stay LAST among the pin files).
+- A draggable sideways scrollbar sits on top of the red footer (`hbar.css`).
+- A text box that is not focused ignores touches, so a swipe scrolls the table; a tap focuses it (`touch-scroll.css`).
+- Filter boxes are 16px so an iPhone does not zoom in.
 
 ## 5. Layout rules (protected)
 
@@ -100,3 +116,20 @@ and the two deities in grey.
 The text, page size and page order are identical in all three modes.
 
 **Edit Mode**: in the preview every page is editable and a red "Edit Mode" banner says so.
+
+## 9. The receipt picture (`receipt-image.js`)
+
+One picture, 1080 x 1618, for the preview, WhatsApp, the saved file and the A5 print. Top to bottom: an orange banner with the temple name, four temple
+lines (the temple name again in red), the Amma (drawn with `multiply` straight on the cream, no white panel), the title and rows, the amount in words,
+an orange amount box ending in "/-", and a right-aligned brown "Powered by PearlFox" capsule.
+
+| Part | Colour |
+|---|---|
+| Banner and amount box | gradient `#ea580c` to `#d9480f` (`RECEIPT_COLOURS.orange`, `bandEnd`; no red) |
+| Red temple-name line | `#dc2626` |
+| Powered by capsule | `#3b2515` (the lightest safe brown is about `#42291a`) |
+
+Rules the owner chose: the temple name stays in BOTH the banner and the red line; "/-" is only in the amount box (not in the words line, the popup text or the
+tables); no paper features for now ("Received with thanks", a sign-off, paper colours). Five other designs were tried and kept outside the repo
+(`../Veeramathiymman-receipt-designs/`); the owner kept this one. A long amount shrinks (`fitText`, Poppins) only if it would come within 30px of a long label.
+Tamil text stays on the device font.

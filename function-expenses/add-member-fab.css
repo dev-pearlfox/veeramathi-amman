@@ -22,10 +22,10 @@
   transition: opacity 0.16s ease, scale 0.16s ease, translate 0.16s ease, visibility 0s linear 0.16s;
 }
 .add-member-menu.open { opacity: 1; scale: 1; translate: 0 0; visibility: visible; pointer-events: auto; transition-delay: 0s; }
-.add-member-menu a {
-  display: block; padding: 11px 16px; border-radius: 11px; color: var(--accent, #bb3f0b);
-  font-weight: 700; font-size: 0.95rem; text-decoration: none; white-space: nowrap;
+.add-member-menu button {
+  display: block; width: 100%; padding: 11px 16px; border: 0; border-radius: 11px; background: none; color: var(--accent, #bb3f0b);
+  font: inherit; font-weight: 700; font-size: 0.95rem; text-align: left; white-space: nowrap; cursor: pointer;
 }
-.add-member-menu a:hover, .add-member-menu a:focus-visible { background: var(--accent, #bb3f0b); color: #fff; outline: none; }
+.add-member-menu button:hover, .add-member-menu button:focus-visible { background: var(--accent, #bb3f0b); color: #fff; outline: none; }
 @media (max-width: 600px) { .add-member-fab, .add-member-menu { --fab-right: 12px; } }
 @media (prefers-reduced-motion: reduce) { .add-member-menu, .add-member-fab svg { transition: none; } }

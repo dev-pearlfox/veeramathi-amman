@@ -26,8 +26,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" /></noscript>
 <link rel="stylesheet" href="style.css?v=20261228a" />
 <link rel="stylesheet" href="date-picker.css?v=20261115a" />
-<link rel="stylesheet" href="receipt.css?v=20261225a" />
-<link rel="stylesheet" href="receipt-carousel.css?v=20261226d" />
+<link rel="stylesheet" href="receipt.css?v=20261229b" />
+<link rel="stylesheet" href="receipt-carousel.css?v=20261229a" />
 <link rel="stylesheet" href="save-failures.css?v=20261218a" />
 <link rel="stylesheet" href="receipt-icon.css?v=20261213b" />
 <link rel="stylesheet" href="expenses.css?v=20261219a" />
@@ -54,7 +54,7 @@
 <link rel="stylesheet" href="pin-layer.css?v=20261222h" />   <!-- keep last among the pin files -->
 <link rel="stylesheet" href="function-lock.css?v=20261226a" />
 <link rel="stylesheet" href="../confirm-dialog.css?v=20261213c" />
-<link rel="stylesheet" href="add-member-fab.css?v=20261225b" />
+<link rel="stylesheet" href="add-member-fab.css?v=20261229a" />
 <link rel="stylesheet" href="member-address.css?v=20261124b" />
 <link rel="stylesheet" href="country-picker.css?v=20261222a" />
 <link rel="stylesheet" href="add-member-popup.css?v=20261226e" />
@@ -185,8 +185,8 @@
     </div>
     <button type="button" class="add-member-fab" id="add-member-fab" aria-label="Add a new member or donor" aria-haspopup="menu" aria-expanded="false" aria-controls="add-member-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="add-member-menu" id="add-member-menu" role="menu" aria-label="Add a new member or donor">
-      <a role="menuitem" href="members.html?add=thalaikattu" data-add="thalaikattu">தலைக்கட்டு</a>
-      <a role="menuitem" href="members.html?add=others" data-add="others">Donors</a>
+      <button type="button" role="menuitem" data-add="thalaikattu">தலைக்கட்டு</button>
+      <button type="button" role="menuitem" data-add="others">Donors</button>
     </div>
     <div class="all-grand" id="all-grand"><span class="totals-value totals-grand totals-shine">Grand Total = <span id="all-grand-total">0</span></span></div>
     <div class="totals-track" id="totals-track">
@@ -236,9 +236,10 @@
 <script src="amount-words.js?v=20261228a" defer></script>
 <script src="receipt-image.js?v=20261228j" defer></script>
 <script src="receipt-folder.js?v=20261124a" defer></script>
-<script src="receipt.js?v=20261227a" defer></script>
+<script src="receipt.js?v=20261229b" defer></script>
 <script src="receipt-set.js?v=20261226a" defer></script>
-<script src="receipt-carousel.js?v=20261226c" defer></script>
+<script src="receipt-carousel.js?v=20261229a" defer></script>
+<script src="receipt-fit.js?v=20261229a" defer></script>
 <script src="receipt-pick.js?v=20261218a" defer></script>
 <script src="receipt-duplicate.js?v=20261214a" defer></script>
 <script src="receipt-icon.js?v=20261214b" defer></script>
@@ -251,7 +252,7 @@
 <script src="country-picker.js?v=20261214a" defer></script>
 <script src="add-member-popup.js?v=20261226d" defer></script>
 <script src="edit-member-popup.js?v=20261227a" defer></script>
-<script src="add-member-fab.js?v=20261225a" defer></script>
+<script src="add-member-fab.js?v=20261229a" defer></script>
 <script src="money-guard.js?v=20261227a" defer></script>
 <script src="enter-commit.js?v=20261214a" defer></script>
 <script src="app.js?v=20261227b" defer></script>
