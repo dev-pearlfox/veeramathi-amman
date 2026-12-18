@@ -47,7 +47,6 @@ function placeAllSums() {
   const frame = wrap.getBoundingClientRect(), strip = document.getElementById("totals-track").getBoundingClientRect();
   box.style.left = `${frame.left + wrap.clientLeft - strip.left}px`;
   box.style.width = `${wrap.clientWidth}px`;
-  document.documentElement.style.setProperty("--income-max", wrap.scrollWidth - wrap.clientWidth);   // sums-follow.css: how far the sums travel
   moveAllSums();
 }
 // Moving the sums with the scroll. Where the browser can tie them to the scroll position itself (sums-follow.css) nothing is done here; elsewhere this runs on every
@@ -64,6 +63,6 @@ allSumsWrap.addEventListener("scroll", moveAllSums, { passive: true });
 window.addEventListener("resize", placeAllSums);
 const allSumsResize = new ResizeObserver(placeAllSums);
 allSumsResize.observe(allSumsWrap);
-allSumsResize.observe(allSumsWrap.querySelector("table"));   // another tab's columns make the table wider or narrower: the sums' travel changes with it
+allSumsResize.observe(allSumsWrap.querySelector("table"));   // another tab's columns make the table wider or narrower (the sums' travel, --income-max, is measured in head-follow.js)
 document.getElementById("income-card").addEventListener("animationend", placeAllSums);
 document.getElementById("income-card").addEventListener("transitionend", placeAllSums);

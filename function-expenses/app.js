@@ -563,14 +563,14 @@ $("sheet-tbody-wrap").addEventListener("scroll", () => {
 (() => {
   const rows = $("income-tbody-wrap"), head = $("income-thead-wrap");
   let driver = rows, release;
-  const grab = (box) => () => { clearTimeout(release); driver = box; };
-  const letGo = () => { clearTimeout(release); release = setTimeout(() => { driver = rows; }, 900); };
+  const grab = (box) => () => { clearTimeout(release); driver = box; if (box === head) headDrive(true); };   // head-follow.js: tablets and laptops follow by CSS
+  const letGo = () => { clearTimeout(release); release = setTimeout(() => { driver = rows; headDrive(false); }, 900); };
   for (const box of [rows, head]) {
     for (const start of ["touchstart", "pointerdown", "wheel"]) box.addEventListener(start, grab(box), { passive: true });
     for (const end of ["touchend", "touchcancel", "pointerup", "wheel"]) box.addEventListener(end, letGo, { passive: true });
   }
   const follow = (from, to) => from.addEventListener("scroll", () => { if (driver === from) to.scrollLeft = from.scrollLeft; }, { passive: true });
-  follow(rows, head);
+  rows.addEventListener("scroll", () => { if (driver === rows && !headFollowedByCss()) head.scrollLeft = rows.scrollLeft; }, { passive: true });   // phones: the script; elsewhere head-follow.css
   follow(head, rows);
 })();
 

@@ -1,0 +1,18 @@
+/* The pinned column header follows the rows' sideways scroll WITHOUT any script (owner request 30 Dec: "footer is smooth but the header is not").
+   Before, app.js copied the rows' scrollLeft into the header on every scroll event: it waits for the busy main thread, so the header stuttered
+   while the rows (scrolled by the browser itself) glided. Now the browser ties the header's movement to the rows' scroll position directly
+   (the scroll timeline --income-x from sums-follow.css, distance --income-max from head-follow.js), the same way the Overview footer sums move.
+   601px and wider only (phones keep the script: there the header has a different pin, only the name). Same two features as the @supports in
+   sums-follow.css and HEAD_FOLLOW_QUERY / headFollowedByCss() in head-follow.js: keep them in step.
+   The header table slides left by the scroll. The Overview's pinned cells (S.No, Roll No., Ab., பெயர்: they sit at their own natural place, so
+   "pinned" simply means "does not slide") get the same distance back, so they stay where they are. While a finger is ON the header (body.head-drive, set
+   by app.js) both animations above are off (:not(.head-drive)) and the header scrolls natively as before, so a swipe on the column titles still moves the rows. */
+@supports (animation-timeline: scroll()) and (timeline-scope: --income-x) {
+  @media (min-width: 601px) {
+    body:not(.head-drive) #income-thead-wrap > table { animation: head-slide linear both; animation-timeline: --income-x; }
+    body.view-all:not(.head-drive) #income-head tr > :nth-child(-n+3),
+    body.view-all.all-pin4:not(.head-drive) #income-head tr > :nth-child(4) { animation: head-unslide linear both; animation-timeline: --income-x; }
+    @keyframes head-slide { to { transform: translateX(calc(-1px * var(--income-max, 0))); } }
+    @keyframes head-unslide { to { transform: translateX(calc(1px * var(--income-max, 0))); } }
+  }
+}
