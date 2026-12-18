@@ -23,6 +23,10 @@ table.sheet.income-table tbody tr.all-banner > td {
 }
 table.sheet.income-table tbody tr.all-banner > td { height: 34px; font-size: 0.95rem; font-weight: 800; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
 
+/* A donor's empty தலைக்கட்டு வரி cell: one red line, centred both ways. It reuses .santha-cell (same 48px row height, centred up and down). */
+.santha-cell.no-tax { justify-content: center; }
+.santha-cell.no-tax > span { display: block; width: 14px; height: 2px; border-radius: 2px; background: var(--accent-2); }
+
 /* A person marked Avoid is greyed out. Only the CONTENT of each cell fades, never the row: a translucent row cannot hide what scrolls under the pinned
    columns (thin cell borders and button shadows showed through). Plain text sits in a <span> so `> *` reaches it. */
 .income-table tr.all-row.row-avoided > td > * { opacity: 0.45; }

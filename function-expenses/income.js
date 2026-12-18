@@ -91,9 +91,20 @@ function syncIncomeLoading() {
   document.body.classList.toggle("income-loading", !!incomeView && incomeFetchingKey === incomeKey());
 }
 
+// The tab the page opens on, once, when it first loads (owner request, 27 Dec): the Overview right after a login, then the tab the clerk was last on.
+// A remembered tab that does not exist for this function (another function's fund, a tab switched off) is dropped by syncIncomeView, which runs next.
+function startingIncomeView() {
+  const saved = savedAccountsTab();
+  if (!saved) return ALL_VIEW;
+  if (saved === "sheet") return null;
+  const keys = [ALL_VIEW, EXPENSE_KIND.key, ...INCOME_KINDS.map((k) => k.key), ...fundKindsOf(selectedFunctionId).map((k) => k.key)];
+  return keys.includes(saved) ? saved : ALL_VIEW;
+}
+
 // Only one of members / செலவு / an income table is on screen at a time.
 function setIncomeView(key) {
   incomeView = key;
+  rememberAccountsTab(key);   // shared.js: a refresh opens this tab again
   applySheetVisibility();   // app.js
   syncIncomeView();
 }
@@ -133,8 +144,8 @@ async function loadIncome() {
 
 function renderIncomeTotal() {
   const total = incomeRows.reduce((sum, r) => sum + (r.amount || 0), 0);
-  document.getElementById("income-total").textContent = formatMoney(total);
-  document.getElementById("line-strip-total").textContent = formatMoney(total);   // the bottom strip, same number
+  document.getElementById("income-total").textContent = formatRupees(total);
+  document.getElementById("line-strip-total").textContent = formatRupees(total);   // the bottom strip, same number
 }
 
 const shownColumns = (k) => k.columns.filter((c) => !c.hidden);   // a `hidden` column (income-categories.js) is in the data and in every row, but not on screen
@@ -356,7 +367,7 @@ document.getElementById("income-body").addEventListener("click", async (e) => {
   const row = incomeRows.find((r) => r.id === e.target.closest("tr").dataset.id);
   if (!row) return;
   if (!incomeRowIsEmpty(row)) {
-    const rows = [["Name", row.name || row.nameEn], ["Amount", row.amount ? `₹ ${formatMoney(parseMoney(String(row.amount)))}` : ""]].filter(([, v]) => v);   // say WHICH line
+    const rows = [["Name", row.name || row.nameEn], ["Amount", row.amount ? formatRupees(parseMoney(String(row.amount))) : ""]].filter(([, v]) => v);   // say WHICH line
     const sure = await askDialog({ title: "Remove this row?", message: "இந்த வரியை நீக்கவா?", rows, okText: "Remove", danger: true });   // ../confirm-dialog.js
     if (!sure || !incomeRows.includes(row)) return;   // cancelled, or the row went away while the box was open
   }

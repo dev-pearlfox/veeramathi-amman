@@ -483,19 +483,22 @@ Files: `tabs-menu.js/css`, `hbar.js/css`, `ledger-pin.css`, `income-pin.css`, `a
 
 ---
 
-## 18. Every amount of money shows the rupee sign, close to the number (owner request, direct; "Warning: Heart Logic" given)
+## 18. Every amount of money shows the rupee sign, close to the number (owner request, direct; "Warning: Heart Logic" given; DONE 27 Dec)
 
-**The rule:** wherever money is shown, it is written as the rupee sign, then a thin space, then the amount: `₹` + `\u2009` + `formatMoney(amount)`, e.g. `₹ 1,09,203`.
-The gap is the thin space (U+2009) on purpose: as small as it can be and still not touch the number. A normal space is too wide, no space makes the sign stick to the digits.
-This is the standard for what exists and for everything added later (new cards, tables, totals, popups, receipts, the Explore tab's cards).
+**The rule:** wherever money is shown, it is written by ONE helper, `formatRupees(n)` in `../money-format.js` (next to `formatMoney`): the rupee sign, a thin space, then the amount, e.g. `₹ 1,09,203`.
+The gap is **U+202F (narrow no-break space)**, on purpose: as small as a gap can be and still not touch the number, and it NEVER breaks a line. (U+2009, the ordinary thin space, looks the same
+but a narrow cell, like the head tax cell, then drew the `₹` alone on one line and the digits under it: that is why it was not used.) A normal space is too wide, no space makes the sign stick to the digits.
+Nobody types a `₹` by hand: every screen calls `formatRupees`. This is the standard for what exists and for everything added later (new cards, tables, totals, popups, receipts).
 
-- **Applies to:** the Overview and Explore cards, every table total and footer, money in popups and receipts, the Dashboard numbers. Not to money **input** boxes (the user types digits only,
-  `filterWholeNumber` in `money-format.js` stays as it is) and not to column headings.
-- **Already follows it:** the All tab's footer sums (`rupees()` in `all-sums.js`). The invitation pages keep their own printed form (`₹` + a non-breaking space), because they are printed pages.
-- **Not yet following it:** the Overview and Explore cards, the Dashboard cards, most table totals, and the money lines in some popups (e.g. `income.js` uses a normal space). These are changed one place at a time.
-- **One copy only (DRY):** the sign and the thin space are written once, in a shared helper next to `formatMoney` in `../money-format.js` (to be added when the first screen is changed).
-  Every screen calls it. Nobody types a `₹` by hand again.
+- **Now follows it:** the Accounts sheet (price beside each tick, the Collected / Need strip), the Overview (prices, column sums, Grand Total), every வரவு tab's total and bottom strip, the "are you sure" question
+  (money-guard.js), the receipt popup line, the receipt PICTURE (`₹ 1,000`, was `Rs. 1,000`), the printed tables, and the whole Dashboard (`money()` in `core.js` calls it: tiles, count-up, bar lists, tables,
+  notes, Compare, Funds, Unpaid, the Admin questions, Log History).
+- **Does NOT use it:** money **input** boxes (the user types digits only: `filterWholeNumber`, `showMoneyBox` stay as they are), column headings, the chart axes (plain numbers), and the invitation pages
+  (they keep their own printed form: `₹` + a non-breaking space).
+- **`parseMoney` reads it back:** it strips commas, the `₹` and any space, so code that reads a SHOWN amount (the fixed-price tick in money-guard.js, the Dashboard count-up) still gets the number.
+  The print table's number test (`PRINT_NUMBER`) accepts the sign, so printed amount columns still line up on the right.
 - **Sizes:** the sign takes the size and colour of its amount, so a big card number gets a big sign. It is never a separate, smaller badge, and it adds no padding of its own.
+- **Do not:** show a `₹` inside an input box, put `₹` in a column heading, or build the string by hand somewhere.
 
 ## 19. The Edit popup (owner request 26 Dec; "Warning: Heart Logic" given, the last column is in section 15 and the 1280px sheet width)
 The last column (`.note-th` / `.note-cell` / `.note-btn`, still 30px, so the sheet width is unchanged) is now a small pen: **Edit**. It opens the add-member popup's form in

@@ -56,6 +56,8 @@ function fillReceiptFields(tr) {
   set("f-mobile", p.mobile);
 }
 
+// A donor never owes the head tax, so that cell is not left looking forgotten: one short red line, centred (owner request, 27 Dec; all-view.css .no-tax).
+const NO_TAX_MARK = '<div class="santha-cell no-tax" role="img" aria-label="No head tax (donor)" title="Donors do not pay the head tax"><span></span></div>';
 function allRowHtml(p, e) {
   const who = displayName(p), santhaAmount = currentSanthaAmount(), thal = isThalaikattu(p), noHeadTax = headTaxOff(selectedFunctionId);
   return `<tr data-person="${p.id}" class="all-row${p.avoid ? " row-avoided" : ""}${absentRowClass(e)}">
@@ -70,9 +72,9 @@ function allRowHtml(p, e) {
     ${allCell(p, "mobile", formatMobile(p.mobile))}
     <td${noHeadTax ? " hidden" : ""}>${thal && !noHeadTax ? `<div class="santha-cell">
       <input type="checkbox" class="f-santha-check" ${ariaLabelAttr("தலைக்கட்டு வரி", who)} data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} ${e.absent ? 'disabled data-absent-off="1"' : ""} />
-      <span class="santha-amount ${e.santha_checked ? "" : "faded"}">${formatMoney(santhaAmount)}</span>
+      <span class="santha-amount ${e.santha_checked ? "" : "faded"}">${formatRupees(santhaAmount)}</span>
       ${receiptIconButton(e.santha_checked, who)}
-    </div>` : `<input type="checkbox" class="f-santha-check" hidden disabled data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} />`}</td>
+    </div>` : `${noHeadTax ? "" : NO_TAX_MARK}<input type="checkbox" class="f-santha-check" hidden disabled data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} />`}</td>
     ${allPayCols().map(([key]) => payCellHtml(p, key)).join("")}
     <td class="note-cell"><input type="hidden" class="f-paid" value="${escapeHtml(e.paid || "")}" />${noteButton(e.paid || "", who)}</td>
   </tr>`;
@@ -129,6 +131,7 @@ const redrawAllFiltered = debounce(() => { flushPendingCellSaves(); renderAllVie
 function onAllFilterChange(e) {
   const key = e.target.dataset?.filter;
   if (!key || incomeView !== ALL_VIEW) return;
+  if ((allFilters[key] || "") === e.target.value) return;   // leaving a box fires "change" after the typing was already applied: a redraw then would throw away the cell the user just clicked (owner bug 9)
   allFilters[key] = e.target.value;
   redrawAllFiltered();
 }
@@ -137,6 +140,19 @@ function onAllFilterChange(e) {
 // The footer of the screen on this tab: the sum of each money column (all-sums.js).
 function updateAllTotal() {
   renderAllSums(allCols());
+}
+
+// Draws the rows. A text box that has the cursor (the user clicked a cell a moment after typing in a filter, before the redraw came) gets its cursor back in the new
+// row: same person, same box, same place in the text. Only text boxes: a button or a popup that took the focus must keep it (owner bug 9).
+function setAllBodyHtml(html) {
+  const body = document.getElementById("income-body"), now = document.activeElement;
+  const tr = now && body.contains(now) && now.matches('input:not([type="checkbox"]), textarea') ? now.closest("tr[data-person]") : null;
+  const keep = tr && { person: tr.dataset.person, at: [...tr.querySelectorAll("input, textarea")].indexOf(now), from: now.selectionStart, to: now.selectionEnd };
+  body.innerHTML = html;
+  const back = keep && [...body.querySelectorAll("tr[data-person]")].find((row) => row.dataset.person === keep.person)?.querySelectorAll("input, textarea")[keep.at];
+  if (!back || back.disabled) return;
+  back.focus({ preventScroll: true });
+  try { back.setSelectionRange(keep.from, keep.to); } catch { /* a box type without a caret */ }
 }
 
 function renderAllView() {
@@ -168,9 +184,8 @@ function renderAllView() {
   const joined = peopleOfThisFunction();   // not the people who were added after this function
   const shown = (list) => list.filter((p) => allRowMatches(p, entryOf(p)));   // the header filters decide, for both parts alike
   const thalaikattu = shown(joined.filter(isThalaikattu)), donors = shown(joined.filter((p) => !isThalaikattu(p)));
-  document.getElementById("income-body").innerHTML =
-    thalaikattuRowsHtml(thalaikattu, entryOf) +
-    allBar("all-banner", `Donors - ${donors.length}`) + donors.map((p) => allRowHtml(p, entryOf(p))).join("");
+  setAllBodyHtml(thalaikattuRowsHtml(thalaikattu, entryOf) +
+    allBar("all-banner", `Donors - ${donors.length}`) + donors.map((p) => allRowHtml(p, entryOf(p))).join(""));
   document.getElementById("income-foot").innerHTML = "";
   updateAllTotal();
   ensureAllPayments();   // all-payments.js: what people paid in the other tabs, when not fetched for this function yet

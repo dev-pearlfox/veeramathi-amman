@@ -46,6 +46,7 @@ $("gate-form").addEventListener("submit", async (e) => {
     blinkGateError(submitBtn, error.message || "Sign-in failed.");
     return;
   }
+  forgetAccountsTab();   // shared.js: a fresh login opens on the Overview
   await playGateSuccess(submitBtn);
   unlockApp({ slide: true });
 });
@@ -146,6 +147,7 @@ client.auth.onAuthStateChange((event) => {
   if (event === "SIGNED_OUT") {
     $("app").classList.add("hidden");
     $("gate").classList.remove("hidden");
+    forgetAccountsTab();   // shared.js: whoever signs in next starts on the Overview
     revealGate();   // an auto-unlocked visit never revealed it: don't bring it back invisible
     $("gate-password").value = "";
     setStatus("gate-status", "", false);
@@ -264,11 +266,13 @@ if (sheetTitleEl) new MutationObserver(syncPillRowOverflow).observe(sheetTitleEl
 
 // ---------- Data loading ----------
 
+let startTabChosen = false;   // the opening tab is chosen once; loadAll runs again after some changes
 async function loadAll() {
   // people and functions do not depend on each other: one round trip instead of two. The pills (whose title shows
   // the member count) are drawn once both are in.
   try {
     await Promise.all([loadPeople(), loadFunctions(), loadFunds()]);   // loadFunds: income.js
+    if (!startTabChosen) { startTabChosen = true; incomeView = startingIncomeView(); applySheetVisibility(); }   // income.js: Overview after a login, else the tab last used
     renderFunctionPills();
     await loadLedgerEntries();
   } finally {
@@ -509,7 +513,7 @@ function renderSheet() {
         <td>
           <div class="santha-cell">
             <input type="checkbox" class="f-santha-check" ${ariaLabelAttr(SHEET_LABELS.santha, who)} data-amount="${santhaAmount}" ${e.santha_checked ? "checked" : ""} ${e.absent ? "disabled data-absent-off=\"1\"" : ""} />
-            <span class="santha-amount ${e.santha_checked ? "" : "faded"}">${formatMoney(santhaAmount)}</span>
+            <span class="santha-amount ${e.santha_checked ? "" : "faded"}">${formatRupees(santhaAmount)}</span>
             ${receiptIconButton(e.santha_checked, who)}
           </div>
         </td>
@@ -527,10 +531,10 @@ const SHEET_LABELS = { receipt: "இரசீது எண்", name: "பெய
 function updateTotalsBanner(rows) {
   // Collected = what is ticked so far; / total = every head on this sheet paying the head tax; Need = the part still to collect
   const collected = rows.reduce((sum, { e }) => sum + Number(e.total), 0);
-  $("totals-total").textContent = formatMoney(collected);
+  $("totals-total").textContent = formatRupees(collected);
   const expected = absentCountable(rows) * currentSanthaAmount();   // absent.js: the absent do not give it
-  $("totals-expected").textContent = formatMoney(expected);
-  $("totals-need").textContent = formatMoney(Math.max(expected - collected, 0));   // still to collect
+  $("totals-expected").textContent = formatRupees(expected);
+  $("totals-need").textContent = formatRupees(Math.max(expected - collected, 0));   // still to collect
 }
 
 // #sheet-thead-wrap itself doesn't scroll horizontally (overflow:hidden —

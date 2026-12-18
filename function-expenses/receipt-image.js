@@ -43,7 +43,7 @@ function loadReceiptArt() {
 const loadReceiptFonts = () => Promise.all([
   document.fonts.load(`800 40px ${RECEIPT_FONT}`, "ஸ்ரீ வீரமாத்தி"),
   document.fonts.load(`700 40px ${RECEIPT_FONT}`, "இரசீது"),
-  document.fonts.load("800 40px Poppins", "Rs. 0123456789"),
+  document.fonts.load("800 40px Poppins", "₹ 0123456789"),
 ]);
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -127,7 +127,7 @@ function drawReceipt(ctx, d, art, rows, height) {
   ctx.fillStyle = "#fff"; ctx.textAlign = "left";
   fitText(ctx, d.title || "தலைக்கட்டு வரி", 110, boxY + 74, 360, 800, 40);   // the tab's name for a donation
   ctx.textAlign = "right"; ctx.font = `800 62px Poppins, sans-serif`;
-  ctx.fillText(`Rs. ${formatMoney(d.amount)}`, W - 110, boxY + 82);
+  ctx.fillText(formatRupees(d.amount), W - 110, boxY + 82);
 
   ctx.textAlign = "center"; ctx.fillStyle = C.muted;
   fitText(ctx, "தங்கள் ஆதரவிற்கு மனமார்ந்த நன்றி.", W / 2, height - 60, W - 140, 700, 34);

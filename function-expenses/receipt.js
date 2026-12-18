@@ -268,7 +268,7 @@ function openReceiptBox(tr, undo = null) {
   hideReceiptPick();
   const phone = receiptPhone(receiptData.mobile);
   receiptEl("receipt-title").textContent = receiptData.name;
-  receiptEl("receipt-sub").textContent = `${receiptData.place ? `${receiptData.place} · ` : ""}${receiptData.mobile || "no mobile number"} · ${receiptData.title || "தலைக்கட்டு வரி"} ரூ.${formatMoney(receiptData.amount)}`;
+  receiptEl("receipt-sub").textContent = `${receiptData.place ? `${receiptData.place} · ` : ""}${receiptData.mobile || "no mobile number"} · ${receiptData.title || "தலைக்கட்டு வரி"} ${formatRupees(receiptData.amount)}`;
   receiptFolderNote = "";
   receiptEl("receipt-no").value = receiptData.receipt;
   receiptEl("receipt-img").removeAttribute("src");

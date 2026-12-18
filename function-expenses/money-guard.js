@@ -41,7 +41,7 @@
     askDialog({
       title: "இந்த தொகையை மாற்றவா? (Change this amount?)",
       message: "இந்த தொகை ஏற்கனவே பதிவாகியுள்ளது. (This amount is already saved.)",
-      rows: rowsFor(box, formatMoney(rupees(box))),
+      rows: rowsFor(box, formatRupees(rupees(box))),
       okText: "மாற்று (Change)",
       cancelText: "வேண்டாம் (No)",
     }).then((answer) => {
@@ -66,7 +66,7 @@
     askDialog({
       title: "இந்த கட்டணத்தை நீக்கவா? (Remove this payment?)",
       message: "டிக் நீக்கினால் இந்த தொகை 0 ஆகும். (Unticking sets this amount to 0.)",
-      rows: rowsFor(tick, formatMoney(amount)),
+      rows: rowsFor(tick, formatRupees(amount)),
       okText: "நீக்கு (Remove)",
       cancelText: "வேண்டாம் (No)",
       danger: true,

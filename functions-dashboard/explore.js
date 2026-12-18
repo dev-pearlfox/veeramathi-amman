@@ -64,8 +64,7 @@ function renderExplore() {
     ? `முந்தைய இருப்பு ${money(s.income.carryNotCounted)} of a later year is not counted here: it is last year's money, already counted. Pick that year alone to include it.`
     : "";
   $("ex-expense-list").innerHTML = barList(expenseItems(s.expenses), s.expense, "expense");
-  const materialCost = exploreMaterials.reduce((sum, m) => sum + Number(m.cost || 0), 0);
-  $("ex-material-note").textContent = `Material usage for this selection: ${money(materialCost)} (tracked separately, not included in செலவு).`;
+  setDetailTiles("ex", s, ids, exploreMaterials);   // widgets.js: the same cards as Overview (its Material Cost tile replaces the old note here)
 
   renderUnpaid(exploreFunctions());   // unpaid.js
 

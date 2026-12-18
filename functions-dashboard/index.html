@@ -24,7 +24,7 @@
 <!-- The font stylesheet no longer blocks the page: it loads as "print" and switches to "all" when it arrives (swap shows the fallback font meanwhile). -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" /></noscript>
-<link rel="stylesheet" href="style.css?v=20261225a" />
+<link rel="stylesheet" href="style.css?v=20261227a" />
 <link rel="stylesheet" href="log-history.css?v=20261218a" />
 <link rel="stylesheet" href="entrance.css?v=20261225a" />
 <link rel="stylesheet" href="invitation.css?v=20261216zm" />
@@ -173,6 +173,13 @@
         <div class="hero-tile balance" id="ex-balance-tile"><div class="label">மீதி &middot; Balance</div><div class="value" id="ex-balance">0</div></div>
       </div>
 
+      <div class="tiles">
+        <div class="tile"><div class="label">Total தலைக்கட்டு வரி</div><div class="value" id="ex-santha">0</div></div>
+        <span id="ex-extra-tiles"></span>
+        <div class="tile"><div class="label">Material Cost <small>(separate)</small></div><div class="value" id="ex-material">0</div></div>
+        <span id="ex-fund-tiles"></span>
+      </div>
+
       <div class="two-col">
         <div class="card">
           <h2>வரவு by type</h2>
@@ -182,7 +189,6 @@
           <h2>செலவு by item</h2>
           <div id="ex-expense-list"></div>
           <p class="note" id="ex-carry-note"></p>
-          <p class="note" id="ex-material-note"></p>
         </div>
       </div>
 
@@ -417,24 +423,25 @@
 <script src="../expense-lines.js?v=20261114a" defer></script>
 <script src="../income-categories.js?v=20261221a" defer></script>
 <script src="../function-rules.js?v=20261220c" defer></script>
-<script src="../money-format.js?v=20261113b" defer></script>
+<script src="../money-format.js?v=20261227b" defer></script>
 <script src="../member-order.js?v=20261122a" defer></script>
 <script src="../password-toggle.js?v=20261222b" defer></script>
 <script src="../gate-motion.js?v=20261224a" defer></script>
 <script src="../filter-clear.js?v=20261213a" defer></script>
 <script src="../confirm-dialog.js?v=20261213b" defer></script>
-<script src="core.js?v=20261212b" defer></script>
+<script src="core.js?v=20261227a" defer></script>
 <script src="data.js?v=20261222a" defer></script>
 <script src="charts.js?v=20261212b" defer></script>
-<script src="widgets.js?v=20261212b" defer></script>
-<script src="overview.js?v=20261222a" defer></script>
+<script src="widgets.js?v=20261227b" defer></script>
+<script src="overview.js?v=20261227a" defer></script>
 <script src="compare.js?v=20261105s" defer></script>
-<script src="explore.js?v=20261222a" defer></script>
+<script src="explore.js?v=20261227a" defer></script>
 <script src="unpaid.js?v=20261214b" defer></script>
 <script src="new-function-tabs.js?v=20261220a" defer></script>
-<script src="admin.js?v=20261222a" defer></script>
+<script src="copy-expense-lines.js?v=20261227a" defer></script>
+<script src="admin.js?v=20261227a" defer></script>
 <script src="completed.js?v=20261217b" defer></script>
-<script src="log-history.js?v=20261219a" defer></script>
+<script src="log-history.js?v=20261227a" defer></script>
 <script src="funds.js?v=20261217b" defer></script>
 <script src="invitation-text.js?v=20261220o" defer></script>
 <script src="invitation-pages.js?v=20261219a" defer></script>
@@ -446,6 +453,6 @@
 <script src="docx-fonts.js?v=20261216c" defer></script>
 <script src="invitation-docx.js?v=20261216c" defer></script>
 <script src="invitation-word.js?v=20261216c" defer></script>
-<script src="app.js?v=20261222b" defer></script>
+<script src="app.js?v=20261227a" defer></script>
 </body>
 </html>

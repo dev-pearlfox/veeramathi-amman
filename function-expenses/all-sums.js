@@ -24,11 +24,10 @@ function allColumnSums(columns) {
 const phoneSums = window.matchMedia("(max-width: 600px)");   // the same query as the phone block in all-view.css
 phoneSums.addEventListener("change", () => { if (incomeView === ALL_VIEW) updateAllTotal(); });   // a rotated phone / resized window pins different columns
 
-const rupees = (amount) => `₹\u2009${formatMoney(amount)}`;   // a thin space after the ₹ sign, so it does not touch the figure
 
 function renderAllSums(columns) {
   const sums = allColumnSums(columns);
-  document.getElementById("all-grand-total").textContent = rupees([...sums.values()].reduce((a, b) => a + b, 0));   // everything collected: head tax + every payment column
+  document.getElementById("all-grand-total").textContent = formatRupees([...sums.values()].reduce((a, b) => a + b, 0));   // everything collected: head tax + every payment column
   const pinnedCount = columns[2][0] === "absent" ? 4 : 3;   // the columns up to and including the name (all-view.css, .all-pin4)
   // Desktop pins all of them; on a phone only the name is pinned (all-view.css), and the ones before it scroll away. Their width goes into the track as an
   // empty lead, so every sum still lines up with its column: the pin box is then just the name's width, and the sums slide under its right edge.
@@ -36,7 +35,7 @@ function renderAllSums(columns) {
   const widthOf = (list) => list.reduce((a, c) => a + c[2], 0);
   document.getElementById("all-sums-pin").style.width = `${widthOf(columns.slice(lead.length, pinnedCount))}px`;
   document.getElementById("all-sums-track").innerHTML = (lead.length ? `<span class="all-sum" style="width:${widthOf(lead)}px"></span>` : "") + columns.slice(pinnedCount).map(([key, , px]) =>
-    `<span class="all-sum" style="width:${px}px">${sums.has(key) ? `<span class="totals-value">${rupees(sums.get(key))}</span>` : key === "mobile" ? `<span class="totals-value all-sums-word">மொத்தம்</span>` : ""}</span>`).join("");
+    `<span class="all-sum" style="width:${px}px">${sums.has(key) ? `<span class="totals-value">${formatRupees(sums.get(key))}</span>` : key === "mobile" ? `<span class="totals-value all-sums-word">மொத்தம்</span>` : ""}</span>`).join("");
   placeAllSums();
   requestAnimationFrame(placeAllSums);   // once the table has been laid out in its new place
 }

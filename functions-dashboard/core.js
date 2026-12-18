@@ -31,5 +31,5 @@ function escapeHtml(str) {
 }
 
 function money(n) {
-  return formatMoney(n);   // ../money-format.js: Indian grouping, the same as the Accounts page
+  return formatRupees(n);   // ../money-format.js: Indian grouping and the rupee sign + thin space, the same as the Accounts page
 }

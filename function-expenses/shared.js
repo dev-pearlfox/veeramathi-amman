@@ -200,9 +200,18 @@ function isInteractiveTarget(el) {
 // reload guarantees no stale in-memory state (open cells, unsaved
 // debounced timers) survives past a logout.
 async function signOutAndReload(client) {
+  forgetAccountsTab();   // the next login starts on the Overview again
   await client.auth.signOut();
   window.location.reload();
 }
+
+// The tab the Accounts page was on (owner request, 27 Dec): right after a login it opens on the Overview, and from then on every refresh opens the tab
+// the clerk was last on. "" = nothing remembered yet = a fresh login. income.js setIncomeView writes it; app.js reads it once, when the page first loads.
+// A login, a logout and a signed-out session (app.js) all forget it. The தலைக்கட்டு sheet (no tab open) is stored as "sheet".
+const ACCOUNTS_TAB_KEY = "veeramathi.accountsTab";
+const rememberAccountsTab = (view) => { try { localStorage.setItem(ACCOUNTS_TAB_KEY, view || "sheet"); } catch { /* private mode: nothing to remember with */ } };
+const savedAccountsTab = () => { try { return localStorage.getItem(ACCOUNTS_TAB_KEY) || ""; } catch { return ""; } };
+const forgetAccountsTab = () => { try { localStorage.removeItem(ACCOUNTS_TAB_KEY); } catch { /* nothing to forget */ } };
 
 // Trailing-edge debounce — fn runs `wait` ms after the LAST call. Used
 // by both pages for filter-input re-renders and members.js for the
