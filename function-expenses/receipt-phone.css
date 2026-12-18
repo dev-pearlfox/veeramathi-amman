@@ -1,0 +1,18 @@
+/* The receipt box on a phone: a bigger picture (owner request 30 Dec, "a little big side"). Phones only (600px and below); laptop and tablet are untouched.
+   Before: at 390x800 the picture was 236x368 and at 360x640 only 130x202 (the writing could not be read). Now the space around the picture is trimmed
+   (frame padding, gaps, the folder sentence in smaller type, shorter buttons) and receipt-fit.js gives that room to the picture. Nothing is hidden: the
+   heading, the number box, the warnings, the folder row and all four buttons stay. Load AFTER receipt.css and receipt-carousel.css (same selectors, later wins). */
+@media (max-width: 600px) {
+  .receipt-box { padding: 8px; }
+  .receipt-card { padding: 12px 12px 10px; }
+  .receipt-card h3 { font-size: 1rem; }
+  .receipt-sub { margin: 2px 0 8px; font-size: 0.8rem; }
+  .receipt-preview { margin-bottom: 8px; padding: 4px; }
+  .receipt-field { margin-bottom: 6px; }
+  .receipt-field input { margin-top: 3px; padding: 6px 10px; }
+  .receipt-status { margin-bottom: 6px; }
+  .receipt-folder { gap: 6px; margin-bottom: 6px; font-size: 0.7rem; }
+  .receipt-folder button { min-height: 32px; padding: 4px 10px; }
+  .receipt-actions { gap: 6px; bottom: -10px; margin-bottom: -10px; padding: 6px 0 10px; }
+  .receipt-actions button { min-height: 40px; padding: 6px 12px; }
+}

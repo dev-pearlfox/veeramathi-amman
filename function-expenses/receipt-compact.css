@@ -1,0 +1,23 @@
+/* The receipt box on a laptop or tablet, made compact (owner request 30 Dec: "make this window compact but do not change the receipt view size").
+   Only the space AROUND the picture is trimmed: the card keeps its 460px width and the picture keeps its height (--receipt-img-h) and its look, so the
+   receipt reads exactly as before. The number box sits on ONE row with its label, the four buttons fit on ONE row, and the paddings and gaps are smaller.
+   Phones (600px and below) are untouched here: receipt-phone.css owns them, and receipt-fit.js gives any room saved there to the picture.
+   Load AFTER receipt.css, receipt-carousel.css and receipt-phone.css (same selectors, later wins). */
+@media (min-width: 601px) {
+  .receipt-box { padding: 8px; }
+  .receipt-card { padding: 12px 18px 10px; }   /* the sides stay 18px: the picture's width limit comes from them */
+  .receipt-card h3 { font-size: 1rem; }
+  .receipt-sub { margin: 2px 0 8px; font-size: 0.8rem; }
+  .receipt-preview { margin-bottom: 6px; padding: 6px 8px; }   /* the sides stay 8px, for the same reason */
+  .rc-nav { margin: -2px 0 4px; gap: 12px; }
+  .rc-arrow { width: 30px; height: 30px; font-size: 1.25rem; }
+  .receipt-field { display: flex; flex-direction: row; align-items: center;   /* (style.css makes every label a column) */
+    white-space: nowrap; gap: 10px; margin-bottom: 6px; }   /* label and number box side by side */
+  .receipt-field input { flex: 1; width: auto; min-width: 0; min-height: 36px; margin-top: 0; padding: 6px 10px; }
+  .receipt-status { margin-bottom: 4px; }
+  .receipt-folder { gap: 6px; margin-bottom: 6px; font-size: 0.72rem; }
+  .receipt-folder button { min-height: 32px; padding: 4px 10px; }
+  .receipt-note { margin: 2px 0; }
+  .receipt-actions { gap: 6px; bottom: -10px; margin-bottom: -10px; padding: 6px 0 10px; flex-wrap: nowrap; }   /* all four on one row */
+  .receipt-actions button { min-height: 38px; padding: 6px 8px; font-size: 0.9rem; white-space: nowrap; }
+}

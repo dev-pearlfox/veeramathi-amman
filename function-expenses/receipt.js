@@ -56,7 +56,7 @@ const receiptEl = (id) => receiptBox.querySelector(`#${id}`);
 // 111_தலைக்கட்டு_இரசீது_Ramesh_Kumar.png: the receipt number (left out while empty), two fixed words and the member's full name;
 // spaces and odd characters become "_".
 const fileSafe = (text) => text.replace(/[^\w\u0B80-\u0BFF-]+/g, "_").replace(/^_+|_+$/g, "");
-const receiptFileName = () => `${[fileSafe(receiptData.receipt), fileSafe(receiptData.title ?? "") || "தலைக்கட்டு", "இரசீது", fileSafe(receiptData.name)].filter(Boolean).join("_")}.png`;
+const receiptFileName = (d = receiptData) => `${[fileSafe(d.receipt), fileSafe(d.title ?? "") || "தலைக்கட்டு", "இரசீது", fileSafe(d.name)].filter(Boolean).join("_")}.png`;   // d: the receipt's details; the open one by default (receipt-all.js passes the others)
 const setReceiptStatus = (text, isError = false) => {
   receiptStatusText = text; receiptStatusIsError = isError;
   const el = receiptEl("receipt-status");
@@ -94,9 +94,9 @@ function refreshReceiptImage() {
 // Copy the picture and open the member's chat; either way the clerk presses Send. The copy and the new tab only work in the moment right after the click,
 // so they come FIRST and nothing is awaited before them. (Filing the picture in the Receipt folder used to come first: its permission check or prompt used that
 // moment up, and WhatsApp then opened on the right number with no picture to send.) The folder save follows.
-async function sendReceiptOnWhatsApp(number) {
+async function sendReceiptOnWhatsApp(number, scope = "one") {   // scope "all": every receipt of the person as one picture (receipt-all.js)
   receiptHandedOut = true; syncCancelButton();   // only now (not on the WhatsApp button's first press): backing out of the which-number popup sends nothing
-  const blobPromise = receiptBlobPromise;
+  const blobPromise = scope === "all" ? allReceiptsBlobPromise() : receiptBlobPromise;
   const touchDevice = window.matchMedia("(pointer: coarse)").matches;
   let copied = true;
   try {
@@ -109,11 +109,13 @@ async function sendReceiptOnWhatsApp(number) {
   const tab = window.open(`https://wa.me/${receiptPhone(number)}`, "_blank");
   if (tab) tab.opener = null;
   if (!tab) setReceiptStatus("The browser blocked the WhatsApp tab. Allow pop-ups for this site, then press WhatsApp again.", true);
+  else if (copied && scope === "all") setReceiptStatus(`Copied ${receiptCountInBox()}`);   // owner request 30 Dec: no long note, just how many
   else if (copied) setReceiptStatus(touchDevice
     ? "Receipt picture copied. In the WhatsApp chat that just opened, touch and hold the message box, choose Paste, then Send."
     : "Receipt picture copied. In the WhatsApp chat that just opened, click the message box, press Ctrl+V (Cmd+V on a Mac), then Send.");
   else setReceiptStatus("Could not copy the picture, so it was saved instead. In the WhatsApp chat that just opened, attach it with the clip (+) icon, then Send.");
   await keepReceiptCopy();
+  if (scope === "all") await saveOtherReceipts();   // receipt-all.js: the picture sent was ONE stack, so each receipt is also filed on its own
 }
 
 // Folder if one was chosen, else an ordinary download.
@@ -211,10 +213,15 @@ function buildReceiptBox() {
     await keepReceiptCopy();
   });
   // Two numbers: ask which one first (receipt-pick.js); its button is a click of its own, so the copy and the new tab still come right after a click.
+  // Several receipts (arrows): first "this one or all?" (receipt-all.js). Every popup button is a click of its own, so the copy still comes right after a click.
   receiptEl("receipt-wa").addEventListener("click", () => {
-    const numbers = receiptNumbers(receiptData);
-    if (numbers.length > 1) showReceiptPick(receiptBox, numbers, sendReceiptOnWhatsApp);
-    else sendReceiptOnWhatsApp(receiptData.mobile);
+    const sendTo = (scope) => {
+      const numbers = receiptNumbers(receiptData);
+      if (numbers.length > 1) showReceiptPick(receiptBox, numbers, (number) => sendReceiptOnWhatsApp(number, scope));
+      else sendReceiptOnWhatsApp(receiptData.mobile, scope);
+    };
+    if (receiptCountInBox() > 1) askWhichReceipts(receiptBox, sendTo);
+    else sendTo("one");
   });
   receiptEl("receipt-print").addEventListener("click", printReceipt);
   receiptEl("receipt-save-close").addEventListener("click", async () => {

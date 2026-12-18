@@ -6,8 +6,8 @@
 // the box works without this file. Needs receipt.js's box (receiptBox).
 
 const RF_MIN_PX = 200;
-const RF_MAX_PX = 420;
-const RF_MAX_SCREEN_SHARE = 0.46;
+const RF_MAX_PX = 470;   // was 420: the owner asked for a bigger picture (30 Dec); receipt-phone.css trims the space around it
+const RF_MAX_SCREEN_SHARE = 0.54;   // was 0.46
 const RF_PHONE = window.matchMedia("(max-width: 600px)");
 let rfFrame = 0;
 

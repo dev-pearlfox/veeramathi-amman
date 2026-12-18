@@ -47,6 +47,7 @@ $("gate-form").addEventListener("submit", async (e) => {
     return;
   }
   forgetAccountsTab();   // shared.js: a fresh login opens on the Overview
+  startEarlyReads();     // early-reads.js: read the data while the green blink plays, not after it
   await playGateSuccess(submitBtn);
   unlockApp({ slide: true });
 });
@@ -121,6 +122,7 @@ function unlockApp({ slide = false } = {}) {
   // #gate-password's autofocus can scroll the page on short (mobile) viewports, and that residual scroll position does not
   // reset by itself once #gate is hidden and #app appears, so put it back at the top.
   window.scrollTo(0, 0);
+  startEarlyReads();   // early-reads.js: already started by a fresh login; this is for a visitor who was signed in
   loadAll();
 }
 
@@ -132,7 +134,10 @@ function unlockApp({ slide = false } = {}) {
 // The gate is born invisible (.gate-pending) and only fades in once we know
 // there's no session, so returning visitors never see it flash. The timeout
 // is a failsafe so a slow/failed session check can't leave a blank page.
-const revealGate = () => $("gate").classList.remove("gate-pending");
+const revealGate = () => {
+  $("gate").classList.remove("gate-pending");
+  $("gate-form").querySelector('button[type="submit"]').disabled = false;   // gate-early.js dims it until this script is ready
+};
 const gateFailsafe = setTimeout(revealGate, 2000);
 client.auth.getSession().then(({ data: { session } }) => {
   clearTimeout(gateFailsafe);
@@ -296,8 +301,9 @@ function staggerFirstRows() {
   for (let i = 0; i < count; i++) rows[i].style.setProperty("--i", i);
 }
 
+const peopleQuery = () => client.from("people").select("*").order("member_no", { ascending: true, nullsFirst: false }).order("name");
 async function loadPeople() {
-  const { data, error } = await client.from("people").select("*").order("member_no", { ascending: true, nullsFirst: false }).order("name");
+  const { data, error } = await (takeEarly("people") ?? peopleQuery());   // early-reads.js
   if (error) {
     setStatus("sheet-status", "Error loading members: " + error.message, true);
     return;
@@ -305,8 +311,9 @@ async function loadPeople() {
   people = data.sort(compareMembers);   // தலைக்கட்டு first, then Others (member-order.js). Family table order (member-order.js), not S.No. alone: S.No. repeats in every table
 }
 
+const functionsQuery = () => client.from("functions").select("*").order("year", { ascending: false });
 async function loadFunctions() {
-  const { data, error } = await client.from("functions").select("*").order("year", { ascending: false });
+  const { data, error } = await (takeEarly("functions") ?? functionsQuery());
   if (error) {
     setStatus("sheet-status", "Error loading functions: " + error.message, true);
     return;
@@ -321,16 +328,20 @@ const DEFAULT_FUNCTION = { name: "தை திருவிழா", year: 2027 }
 const functionPillLabel = (f) => `${f.name} (${f.year})`;
 const pillOrder = () => [...functionsList].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
 
+// Which function is open: the one already picked, else (nothing valid picked yet) தை திருவிழா 2027 (DEFAULT_FUNCTION). If it is not in
+// the database, fall back to this year's first function, or the newest year's if this year has none. Also used by early-reads.js.
+function pickFunctionId(list, currentId) {
+  const funcs = [...list].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
+  if (funcs.some((f) => f.id === currentId)) return currentId;
+  const preferred = funcs.find((f) => f.name === DEFAULT_FUNCTION.name && f.year === DEFAULT_FUNCTION.year);
+  const thisYear = new Date().getFullYear();
+  const year = funcs.some((f) => f.year === thisYear) ? thisYear : funcs.at(-1)?.year;
+  return preferred?.id ?? funcs.find((f) => f.year === year)?.id ?? null;
+}
+
 function renderFunctionPills() {
   const funcs = pillOrder();
-  if (!funcs.some((f) => f.id === selectedFunctionId)) {
-    // Nothing (valid) picked yet: தை திருவிழா 2027 (DEFAULT_FUNCTION). If it is not in the database, fall back to this
-    // year's first function, or the newest year's if this year has none.
-    const preferred = funcs.find((f) => f.name === DEFAULT_FUNCTION.name && f.year === DEFAULT_FUNCTION.year);
-    const thisYear = new Date().getFullYear();
-    const year = funcs.some((f) => f.year === thisYear) ? thisYear : funcs.at(-1)?.year;
-    selectedFunctionId = preferred?.id ?? funcs.find((f) => f.year === year)?.id ?? null;
-  }
+  selectedFunctionId = pickFunctionId(functionsList, selectedFunctionId);
   $("function-pills").innerHTML = funcs
     .map((f) => `<button type="button" class="pill ${f.id === selectedFunctionId ? "active" : ""}" data-function="${f.id}">${escapeHtml(functionPillLabel(f))}</button>`)
     .join("");
@@ -403,6 +414,7 @@ $("function-pills").addEventListener("click", async (e) => {
   await loadLedgerEntries();
 });
 
+const ledgerQuery = (funcId) => client.from("ledger_entries").select("*").eq("function_id", funcId);
 async function loadLedgerEntries() {
   const funcId = selectedFunctionId;
   if (!funcId) {
@@ -410,7 +422,7 @@ async function loadLedgerEntries() {
     $("sheet-body").innerHTML = "";
     return;
   }
-  const [{ data, error }] = await Promise.all([client.from("ledger_entries").select("*").eq("function_id", funcId), absentColumnExists()]);   // absent.js: asked once
+  const [{ data, error }] = await Promise.all([takeEarly(`ledger|${funcId}`) ?? ledgerQuery(funcId), absentColumnExists()]);   // early-reads.js   // absent.js: asked once
   if (funcId !== selectedFunctionId) return;   // the user clicked another pill while this was loading: that load wins
   if (error) {
     setStatus("sheet-status", "Error loading sheet: " + error.message, true);

@@ -85,6 +85,7 @@ function ensureAllPayments() {
   if (allPay.funcId !== selectedFunctionId && allPayFailedFor !== selectedFunctionId) refreshAllPayments();
 }
 
+const paymentsQuery = (funcId) => client.from("income_entries").select("id, kind, roll_no, amount, receipt_no, received_on").eq("function_id", funcId).neq("roll_no", "");
 async function refreshAllPayments() {
   const funcId = selectedFunctionId;
   if (!funcId || allPayFetching) return;
@@ -94,7 +95,7 @@ async function refreshAllPayments() {
     flushIncomeSaves(); flushPaySaves();   // a line typed a moment ago in a tab / box here: stored first, so this read sees it
     await whenSavesDone();                 // shared.js
     if (!payKinds().length) { setAllPayments(funcId, []); return; }
-    const { data, error } = await client.from("income_entries").select("id, kind, roll_no, amount, receipt_no, received_on").eq("function_id", funcId).neq("roll_no", "");
+    const { data, error } = await (takeEarly(`pay|${funcId}`) ?? paymentsQuery(funcId));   // early-reads.js
     if (funcId !== selectedFunctionId) return;   // another function was picked meanwhile
     if (error) { allPayFailedFor = funcId; const hint = /roll_no/.test(error.message) ? " Run migrate-roll-no.sql (step 1) in Supabase -> SQL Editor once, then reload." : "";
       setStatus("sheet-status", "Could not load what people paid in the other tabs: " + error.message + "." + hint, true); return; }
@@ -190,11 +191,13 @@ registerLeaveSaver(flushPaySaves);
 // typing 3, pausing, then 00 must not hand out a number for 3. Only a box that started empty and without a number asks for one, as before: editing
 // the money of a line that was already paid (old lines may have no number) takes none.
 const payWantsNumber = new Map();   // "personId|kind" -> true while the current typing started from an empty, number-less line
+const payBefore = new Map();   // "personId|kind" -> the line as it was when that typing began (null = no line yet): what Cancel in the receipt box goes back to
 function noteTypingStart(box) {
   const key = `${box.closest("tr").dataset.person}|${box.dataset.pay}`;
   if (payWantsNumber.has(key)) return;
   const person = people.find((p) => p.id === box.closest("tr").dataset.person), lines = person ? paymentsOf(person, box.dataset.pay) : [];
   payWantsNumber.set(key, lines.length <= 1 && !(paymentTotal(person, box.dataset.pay) > 0) && !lines[0]?.receipt_no);
+  payBefore.set(key, lines[0] ? { ...lines[0] } : null);
 }
 
 async function giveLineANumber(personId, kindKey, funcId) {
@@ -213,13 +216,17 @@ async function giveLineANumber(personId, kindKey, funcId) {
 // so the receipt icon (openPaymentReceipt waits for this queue) opens the box with the number in it.
 function finishPayBox(box) {
   const personId = box.closest("tr").dataset.person, kindKey = box.dataset.pay, key = `${personId}|${kindKey}`, funcId = selectedFunctionId;
-  const wants = payWantsNumber.get(key);
+  const wants = payWantsNumber.get(key), before = payBefore.get(key) ?? null;
   payWantsNumber.delete(key);
+  payBefore.delete(key);
   const waiting = allPaySaveTimers[key];
   if (waiting) { clearTimeout(waiting.timer); delete allPaySaveTimers[key]; savePayment(personId, kindKey, waiting.funcId, box.value, false); }
   if (!wants) return;
   payQueues[key] = (payQueues[key] ?? Promise.resolve()).then(() => giveLineANumber(personId, kindKey, funcId))
     .catch((e) => setStatus("sheet-status", "Error saving the receipt number: " + (e?.message ?? e), true));
+  // The first money of the line is finished: the receipt box opens by itself, like a tick does (owner request 30 Dec, "Warning: Heart Logic" given).
+  // Cancel in it takes this money back (undoPaymentTick). Nothing opens when the money was cleared again, or for a line that already had money.
+  payQueues[key].then(() => openPaymentReceipt(personId, kindKey, () => undoPaymentTick(personId, kindKey, funcId, before)));
 }
 
 // ---------- The boxes ----------
@@ -234,7 +241,9 @@ allPayBody.addEventListener("input", (e) => {
 });
 allPayBody.addEventListener("focusin", (e) => {
   if (!e.target.classList?.contains("pay-input")) return;
-  payWantsNumber.delete(`${e.target.closest("tr").dataset.person}|${e.target.dataset.pay}`);   // a new visit to the box: what an earlier, unfinished one noted is forgotten
+  const visit = `${e.target.closest("tr").dataset.person}|${e.target.dataset.pay}`;
+  payWantsNumber.delete(visit);   // a new visit to the box: what an earlier, unfinished one noted is forgotten
+  payBefore.delete(visit);
   editMoneyBox(e.target);
 });
 allPayBody.addEventListener("change", (e) => {

@@ -32,8 +32,9 @@ const INCOME_FIELDS = Object.keys(FIELD_TYPES);
 // The fund collections the admin made (fund_collections table), every function's: [{ id, function_id, title }]. Each is one more tab
 // of its own function and a table like நன்கொடை (fundKind, income-categories.js). A missing table (SQL not run yet) just means none.
 let fundsList = [];
+const fundsQuery = () => client.from("fund_collections").select("*").order("created_at");
 async function loadFunds() {
-  const { data, error } = await client.from("fund_collections").select("*").order("created_at");
+  const { data, error } = await (takeEarly("funds") ?? fundsQuery());   // early-reads.js
   if (error) { console.warn("Fund collections not loaded:", error.message); return; }
   fundsList = data;
 }
@@ -324,7 +325,7 @@ document.getElementById("income-body").addEventListener("change", (e) => {
   const row = input?.dataset.field === "amount" && incomeRows.find((r) => r.id === input.closest("tr").dataset.id);
   if (!row?.wantsNumber || !selectedFunctionId) return;
   row.wantsNumber = false;
-  autoReceiptNumber(row, selectedFunctionId, incomeView);
+  autoReceiptNumber(row, selectedFunctionId, incomeView).then(() => window.offerReceiptForNewMoney?.(row.id));   // receipt-icon.js: the box opens by itself, like a tick
 });
 
 // Like the members sheet: once the user leaves a phone box, show the number in groups (shared.js formatMobile).

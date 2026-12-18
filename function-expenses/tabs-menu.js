@@ -1,7 +1,7 @@
-// The வரவு tabs as ONE dropdown button on phones (owner decision, Heart Logic permission given). Styles: tabs-menu.css.
+// The வரவு tabs as ONE dropdown button on phones and tablets (owner decision, Heart Logic permission given). Styles: tabs-menu.css.
 //
 // The markup is the same on every screen: the existing tab buttons are wrapped, with a trigger button in front of them.
-// tabs-menu.css decides what is seen. Wider than 600px the wrapper dissolves (display: contents), the trigger is hidden and the pills
+// tabs-menu.css decides what is seen. Wider than 1024px (a tablet, sideways, is the widest that gets the dropdown) the wrapper dissolves (display: contents), the trigger is hidden and the pills
 // are exactly as before. On a phone the trigger shows the name of the open tab and the pills float in a panel over the page (position:
 // absolute, so the pinned header never grows: Heart Logic).
 //

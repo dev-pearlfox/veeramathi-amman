@@ -21,6 +21,26 @@ function blinkRow(tr, kind) {
   tr._blinkTimer = setTimeout(() => tr.classList.remove(cls), ROW_ADDED_BLINK_MS);
 }
 
+// Blink a row once it has STOPPED moving (owner request 30 Dec). blinkRow() starts at once, but a smooth scroll to a row far down a long list takes longer
+// than the 3 blinks, so the blink was over before the row arrived. This waits until the row's place on the screen has not changed for STILL_FRAMES frames
+// (about 130 ms; a row that needs no scrolling blinks after that short wait), then blinks it. Gives up waiting after GIVE_UP_MS and blinks anyway.
+// A row that was drawn again meanwhile (no longer in the page) is left alone, like blinkRow() would be.
+const BLINK_STILL_FRAMES = 8;
+const BLINK_GIVE_UP_MS = 2500;
+function blinkRowWhenStill(tr, kind) {
+  let lastTop = null, stillFrames = 0;
+  const started = performance.now();
+  const look = () => {
+    if (!tr.isConnected) return;
+    const top = Math.round(tr.getBoundingClientRect().top);
+    stillFrames = top === lastTop ? stillFrames + 1 : 0;
+    lastTop = top;
+    if (stillFrames >= BLINK_STILL_FRAMES || performance.now() - started > BLINK_GIVE_UP_MS) blinkRow(tr, kind);
+    else requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+}
+
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }

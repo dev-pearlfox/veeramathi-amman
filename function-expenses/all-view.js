@@ -35,7 +35,12 @@ const allOnPhone = window.matchMedia("(max-width: 600px)");
 // A function with தலைக்கட்டு switched off (tab-manage.js) has no தலைக்கட்டு வரி column.
 const allColsBeforePay = () => ALL_COLS_BEFORE_PAY.filter((c) => !["santha", "absent"].includes(c[0]) || !headTaxOff(selectedFunctionId))
   .map((c) => (c[0] === "name" && allOnPhone.matches ? [c[0], c[1], ALL_NAME_PHONE_PX] : c));
-const allCols = () => [...allColsBeforePay(), ...allPayCols(), ALL_NOTE_COL];
+// The tick columns (தலைக்கட்டு வரி and the fixed-price payment ones) get 26px more on a phone, so the bigger tick box (tick-phone.css) fits and is easy to hit
+// (owner request, Heart Logic permission given). The one place the widths are made, so the table, the pinned offsets and the sums all follow.
+const TICK_PHONE_EXTRA_PX = 26;
+const isTickColumn = (key) => key === "santha" || (key.startsWith(PAY_COL_PREFIX) && isFixedKind(key.slice(PAY_COL_PREFIX.length)));
+const roomForTick = (c) => (allOnPhone.matches && isTickColumn(c[0]) ? [c[0], c[1], c[2] + TICK_PHONE_EXTRA_PX] : c);
+const allCols = () => [...allColsBeforePay(), ...allPayCols(), ALL_NOTE_COL].map(roomForTick);
 allOnPhone.addEventListener("change", () => { if (incomeView === ALL_VIEW) renderAllView(); });   // a rotated phone or a resized window: widths and pinned offsets again
 
 const allButtonHtml = () =>
@@ -103,7 +108,7 @@ const ALL_SANTHA_CHOICES = [["", "அனைத்தும்"], ["paid", "ச�
 function allFilterCell([key, label]) {
   if (ALL_NO_FILTER.includes(key)) return "<td></td>";
   const aria = `aria-label="Filter by ${escapeHtml(label)}"`;
-  if (key === "santha" || (key.startsWith(PAY_COL_PREFIX) && isFixedKind(key.slice(PAY_COL_PREFIX.length)))) {   // the two tick columns: all / paid / unpaid
+  if (isTickColumn(key)) {   // the two tick columns: all / paid / unpaid
     const options = ALL_SANTHA_CHOICES.map(([value, text]) => `<option value="${value}"${allFilters[key] === value ? " selected" : ""}>${text}</option>`).join("");
     return `<td><select class="filter-input" data-filter="${key}" ${aria}>${options}</select></td>`;
   }

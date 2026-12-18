@@ -9,14 +9,10 @@
 const ABSENT_COLUMN = "absent";
 
 let absentSupported = false;   // set by absentColumnExists(); false until the database has the column
-let absentAsked = false;
-async function absentColumnExists() {
-  if (!absentAsked) {
-    const { error } = await client.from("ledger_entries").select(ABSENT_COLUMN).limit(1);
-    absentSupported = !error;
-    absentAsked = true;
-  }
-  return absentSupported;
+let absentQuestion = null;   // the one question, kept while it is under way: a second caller waits for it instead of asking again (early-reads.js asks first)
+function absentColumnExists() {
+  absentQuestion ??= client.from("ledger_entries").select(ABSENT_COLUMN).limit(1).then(({ error }) => { absentSupported = !error; return absentSupported; });
+  return absentQuestion;
 }
 
 // The people of this function that are ticked absent.
