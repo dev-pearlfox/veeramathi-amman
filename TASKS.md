@@ -11,6 +11,33 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 
 ## 00. Add Function confirmation popup---
 
+## 00000000. Receipts: carousel and the new picture (26-28 Dec)
+
+- [x] The receipt box shows all of a person's receipts in the open function (head tax first, then every paid line) with arrows, a count, a number box, faded neighbours and a smooth slide (`receipt-set.js`, `receipt-carousel.js/css`; `all-payments.js` no longer limits the icon to one line).
+- [x] The picture (`receipt-image.js`): temple lines under the orange banner, the Amma on the cream card, amount in words (`amount-words.js`), "/-" after the amount, right-aligned brown Powered by capsule, compact bottom. 1080 x 1618.
+- [ ] **P1 (owner, device)** Try the carousel and the new picture on a real phone and on the real database (only headless simulations so far), including the A5 print and the phone preview scroll.
+- [ ] **P2 (owner)** The temple name shows twice (banner and the red line): keep, or remove one?
+- [ ] **P2 (owner)** Slide text lag: the heading, count and number change when the slide lands, so Print pressed in that gap prints the old receipt. Switch the text at the start, or lock Print and WhatsApp until it lands?
+- [ ] **P3** Not on the paper receipt yet: "Received with thanks", committee sign-off, paper colours (owner chose only the words and the header). Other designs: `../Veeramathiymman-receipt-designs/`.
+- [ ] **P3** "/-" is only in the amount box, not in the words line or the box text.
+
+---
+
+## 0000000. Add member popup on the Accounts page (25 Dec; committed by the other session in `603f412`)
+
+- [x] The + shows on EVERY tab (`add-member-fab.css`); its menu opens the popup instead of the Members page (`add-member-fab.js`, Ctrl/Cmd/Shift-click still goes to `members.html?add=`).
+- [x] `add-member-popup.js/css`: full screen on a phone, centred card on a laptop/tablet. Fields: பெயர், English Name, Home Address, Postal Address (the existing popup), Mobile + code, Another Mobile + code, பிறந்த தேதி. S.No. and Roll No. shown, filled in when saved.
+- [x] Same rules as the Members add row: a name is needed, no repeated name, mobile checked, race-safe numbers (`insertPersonRaceSafe`). Errors show inside the popup, which stays open.
+- [x] தலைக்கட்டு goes to the end of the LAST table; Donors get a D-number and no table. Works on a locked or completed function.
+- [x] After saving: popup closes, non-sheet tabs switch to Overview, the row scrolls into view and blinks green, a message names the Roll No. If the open function is older than the person (`startedBy`, `function-rules.js`) the row is not on its list: the message says so.
+- [x] `member-address.js` now also treats the popup as "a person not saved yet" (`addrPersonOf`); `index.html` loads `member-address`, `country-picker` and their CSS.
+- [x] Headless tests (simulation, NOT a real phone) at 360, 390, 430, 1280: every tab, empty name, duplicate name, bad mobile, server refusal, Esc, Postal popup and country list above the form, donor and தலைக்கட்டு saves, Members page add row unchanged.
+- [ ] **P1 (owner, device)** Try it on the S23 and an iPhone: keyboard opening, the Postal popup above the keyboard, Save at the bottom.
+- [ ] **P2 (owner)** Delete the now-unused `add-member-arrive.js` and the `?add=` links? Kept for now (asked, not answered).
+- [ ] **P3** Known: on the Overview and line tabs the pinned name cell flashes see-through green during the blink (`row-blink`, same as after any save).
+
+---
+
 ## 000000. Mobile view pass (22 Dec, NOT committed yet)
 
 - [x] Dropdown instead of the வரவு pills on a phone (`tabs-menu.js/css`).

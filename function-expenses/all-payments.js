@@ -7,8 +7,9 @@
 //   - an amount typed here is saved to that tab: it updates the person's line, or creates one (name, English name and mobile filled in)
 //     when there is none. With two or more lines the box shows their total and is read-only (change them in the tab).
 //   - clearing the box sets the line's amount to 0; it never deletes a line (a receipt number or note may live on it).
-//   - the receipt icon beside each amount (receipt-icon.js) opens the receipt box for that person's ONE line in that tab; the receipt number typed
-//     there is saved on the line (income_entries.receipt_no), so it also shows in the tab. With two or more lines the icon stays off.
+//   - the receipt icon beside each amount (receipt-icon.js) opens the receipt box for that person's line in that tab (the first, when there are several: every
+//     line is a receipt of its own and the box has arrows between them, receipt-carousel.js); the receipt number typed there is saved on the line
+//     (income_entries.receipt_no), so it also shows in the tab.
 // A tab of a FIXED price is not typed but ticked, like the தலைக்கட்டு வரி: the பௌர்ணமி / முடி காணிக்கை column is a tick box beside the price the admin set on the
 //   Dashboard (functions.mudi_kanikai_amount, 201 until set). Ticking stores a line with that amount (and the next receipt number, receipt-settings.js) and
 //   opens the receipt box; unticking sets the line to 0 (the line stays). Two or more lines in that tab: a ticked, locked box (change them in the tab).
@@ -60,7 +61,7 @@ function payCellHtml(person, colKey) {
   if (isFixedKind(kindKey)) return fixedCellHtml(person, kindKey, label, lines, total);
   const readonly = many ? ` readonly title="${lines.length} payments: change them in the ${escapeHtml(label)} tab"` : "";
   const waiting = allPay.funcId !== selectedFunctionId ? " disabled" : "";   // not fetched yet (or could not be): nothing typed here could be matched to a line
-  const icon = receiptIconButton(!waiting && lines.length === 1 && total > 0, `${displayName(person)} (${label})`, ` data-pay-kind="${escapeHtml(kindKey)}"`);
+  const icon = receiptIconButton(!waiting && total > 0, `${displayName(person)} (${label})`, ` data-pay-kind="${escapeHtml(kindKey)}"`);
   return `<td><div class="cell-flex pay-flex"><input type="text" class="pay-input${many ? " pay-many" : ""}" data-pay="${escapeHtml(kindKey)}" inputmode="numeric" ${ariaLabelAttr(label, displayName(person))} value="${total ? formatMoney(total) : ""}"${readonly}${waiting} />${icon}</div></td>`;
 }
 
@@ -70,7 +71,7 @@ function fixedCellHtml(person, kindKey, label, lines, total) {
   const who = `${displayName(person)} (${label})`;
   const hint = many ? `${lines.length} payments: change them in the ${escapeHtml(label)} tab` : !price ? "Set the price on the Dashboard first (Admin)" : "";
   const off = waiting || many || !price;
-  const icon = receiptIconButton(!waiting && lines.length === 1 && paid, who, ` data-pay-kind="${escapeHtml(kindKey)}"`);
+  const icon = receiptIconButton(!waiting && paid, who, ` data-pay-kind="${escapeHtml(kindKey)}"`);
   return `<td><div class="santha-cell pay-flex"><input type="checkbox" class="pay-check${many ? " pay-many" : ""}" data-pay="${escapeHtml(kindKey)}" ${ariaLabelAttr(label, displayName(person))}${paid ? " checked" : ""}${off ? " disabled" : ""}${hint ? ` title="${escapeHtml(hint)}"` : ""} />` +
     `<span class="pay-fixed${paid ? "" : " faded"}">${formatRupees(paid ? total : price)}</span>${icon}</div></td>`;
 }
@@ -248,6 +249,7 @@ allPayBody.addEventListener("focusout", (e) => { if (e.target.classList?.contain
 function payReceiptRow(person, kindKey, line) {
   const tr = document.createElement("tr");
   tr.dataset.id = line.id;
+  tr.dataset.person = person.id;   // receipt-set.js: whose other receipts to offer beside this one
   tr.dataset.payKind = kindKey;
   const fields = [["name", displayName(person)], ["nameEn", person.name_en], ["phone", person.mobile], ["amount", line.amount], ["receipt", line.receipt_no], ["date", line.received_on]];
   tr.innerHTML = fields.map(([name, value]) => `<td><input class="f-income" data-field="${name}" value="${escapeHtml(String(value ?? ""))}" /></td>`).join("");
@@ -266,13 +268,14 @@ function savePayReceipt(line, number) {
   }).catch((e) => setStatus("sheet-status", "Error saving the receipt number: " + (e?.message ?? e), true));
 }
 
-// Opens the receipt box of a person's ONE paid line in a tab, once everything typed or ticked a moment ago is stored (so the box shows it and its receipt number).
+// Opens the receipt box of a person's paid line in a tab (the first one when there are several; the arrows in the box reach the others, receipt-carousel.js),
+// once everything typed or ticked a moment ago is stored (so the box shows it and its receipt number).
 async function openPaymentReceipt(personId, kindKey, undo = null) {
   const funcId = selectedFunctionId;
   flushPaySaves();
   await (payQueues[`${personId}|${kindKey}`] ?? Promise.resolve());
   const person = people.find((p) => p.id === personId), lines = person ? paymentsOf(person, kindKey) : [];
-  if (funcId !== selectedFunctionId || lines.length !== 1 || !(Number(lines[0].amount) > 0)) return;
+  if (funcId !== selectedFunctionId || !(Number(lines[0]?.amount) > 0)) return;
   openReceiptBox(payReceiptRow(person, kindKey, lines[0]), undo);
 }
 

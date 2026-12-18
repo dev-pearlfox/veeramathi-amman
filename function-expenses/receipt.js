@@ -164,15 +164,14 @@ function buildReceiptBox() {
     <div class="receipt-card" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
       <h3 id="receipt-title"></h3>
       <p class="receipt-sub" id="receipt-sub"></p>
-      <label class="receipt-field">இரசீது எண் <input type="text" id="receipt-no" inputmode="numeric" /></label>
       <div class="receipt-preview"><img id="receipt-img" alt="Receipt preview" /></div>
+      <label class="receipt-field">இரசீது எண் <input type="text" id="receipt-no" inputmode="numeric" /></label>
       <p class="receipt-status" id="receipt-status" role="status" aria-live="polite"></p>
       <p class="receipt-status error" id="receipt-dup" role="status" aria-live="polite"></p>
       <div class="receipt-folder" id="receipt-folder-row" hidden>
         <span>Receipts save loose in Downloads. Pick a folder named Receipts once (press New Folder in the window).</span>
         <button type="button" id="receipt-folder-pick" class="secondary">Choose Receipts folder</button>
       </div>
-      <p class="receipt-note">Nothing is sent from here by itself: WhatsApp opens with everything ready, and you press Send. Each button also saves the receipt picture. <span id="receipt-cancel-note">Cancel takes this payment back (until you send, print or save the receipt).</span></p>
       <div class="receipt-actions">
         <button type="button" id="receipt-wa" class="receipt-wa">WhatsApp</button>
         <button type="button" id="receipt-print">Print receipt</button>
@@ -230,7 +229,6 @@ function buildReceiptBox() {
 const receiptCanUndo = () => !!receiptUndo && !receiptHandedOut;
 function syncCancelButton() {
   receiptEl("receipt-close").textContent = receiptCanUndo() ? "Cancel" : "Close";
-  receiptEl("receipt-cancel-note").hidden = !receiptCanUndo();
 }
 function cancelReceipt() {
   const undo = receiptCanUndo() ? receiptUndo : null;
@@ -259,6 +257,13 @@ function syncReceiptActions() {
 function openReceiptBox(tr, undo = null) {
   if (!receiptBox) buildReceiptBox();
   receiptOpener = document.activeElement;
+  showReceipt(tr, undo, true);
+  window.receiptCarousel?.start(tr, undo);   // receipt-carousel.js: when this person has more receipts, arrows and the next one peeking in (optional: the box works alone)
+}
+
+// Puts ONE receipt in the box. `opening`: the box is opening now (the old picture goes, the cursor is placed); false: the clerk moved to another of the
+// person's receipts (receipt-carousel.js), so the old picture stays until the new one is drawn and the focus stays on the arrow that was pressed.
+function showReceipt(tr, undo, opening) {
   receiptRow = tr;
   receiptUndo = undo;
   receiptHandedOut = false;
@@ -271,17 +276,18 @@ function openReceiptBox(tr, undo = null) {
   receiptEl("receipt-sub").textContent = `${receiptData.place ? `${receiptData.place} · ` : ""}${receiptData.mobile || "no mobile number"} · ${receiptData.title || "தலைக்கட்டு வரி"} ${formatRupees(receiptData.amount)}`;
   receiptFolderNote = "";
   receiptEl("receipt-no").value = receiptData.receipt;
-  receiptEl("receipt-img").removeAttribute("src");
+  if (opening) receiptEl("receipt-img").removeAttribute("src");
   syncReceiptActions();
   receiptBox.classList.remove("hidden");
   showFolderPrompt();
   refreshReceiptImage();
   checkReceiptDuplicate();   // receipt-duplicate.js: a number from another phone's counter can already be taken
-  (!receiptData.receipt ? receiptEl("receipt-no") : phone ? receiptEl("receipt-wa") : receiptEl("receipt-print")).focus();   // no number yet: the cursor goes to the number box
+  if (opening) (!receiptData.receipt ? receiptEl("receipt-no") : phone ? receiptEl("receipt-wa") : receiptEl("receipt-print")).focus();   // no number yet: the cursor goes to the number box
 }
 
 function closeReceiptBox() {
   receiptBox.classList.add("hidden");
+  window.receiptCarousel?.stop();
   receiptRow = receiptData = receiptBlobPromise = receiptUndo = null;
   clearTimeout(receiptDupTimer);
   if (receiptOpener?.isConnected && receiptOpener !== document.body) receiptOpener.focus({ preventScroll: true });   // a redrawn table has no such control any more: nothing to return to
