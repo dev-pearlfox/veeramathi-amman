@@ -1,0 +1,18 @@
+/* The Admin login card is the Accounts one in size, corners, font and password box (owner request 28 Dec).
+   Size and spacing come from style.css + ../gate-compact.css; the other numbers are those of ../function-expenses/style.css.
+   The page behind the card and the society name above the photo and the Sign in button stay Admin's own green. Only inside #gate: once signed in,
+   the Dashboard itself stays green. The Admin-only words stay as they are: "Admin Page" and "Sign in". */
+#gate {
+  --bg: #fff8f1; --surface: #ffffff; --surface-2: #fff2e4; --text: #2a1a10; --muted: #8a6f5c; --border: #f2ddc7;
+  --accent: #bb3f0b; --accent-2: #dc2626; --accent-soft: #ffe8d4; --radius: 16px;
+  --shadow: 0 1px 2px rgba(120, 53, 15, 0.06), 0 12px 28px -10px rgba(234, 88, 12, 0.28);
+  color: var(--text);   /* the Dashboard's page text is deep green: inside the gate it is the Accounts brown */
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(180deg, #eafbf3, #f3faf7);   /* the page behind the card keeps Admin's own light green (owner request 28 Dec); the colour values are the old ones written out, because --bg above is now the Accounts cream */
+}
+#gate input { border-radius: 12px; }
+#gate button[type="submit"] {
+  border-radius: 12px;
+  background: #10b981;   /* Admin's own green, written out because --accent above is now the Accounts orange */
+  box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.5);
+}

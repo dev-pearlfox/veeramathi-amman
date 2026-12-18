@@ -567,12 +567,16 @@ th { color: var(--muted); font-weight: 600; }
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: linear-gradient(160deg, #ea580c, #c2410c 45%, #7c2d12);
+  /* Softer, more orange login (owner request 28 Dec): the page fades from bright orange to a deep orange, no dark red-brown at the end;
+     the Login button ends in a warm orange instead of red (white text on it stays readable); the society name is orange-brown, not red.
+     --accent-2 is set only inside #gate, so the buttons on the rest of the page are untouched. The red error blink stays red. */
+  --accent-2: #d4570a;
+  background: linear-gradient(160deg, #f97316, #ea580c 50%, #c2410c);
 }
 
 #gate .card { container-type: inline-size; width: 100%; max-width: 460px; text-align: center; }
 /* The photo is portrait (385x520), so it is capped by height: the password box stays on screen on a phone. */
-.gate-name { margin: 0 0 10px; font-family: 'Noto Sans Tamil', 'Poppins', sans-serif; font-size: 1.1rem; font-size: min(1.7rem, 5.6cqw); font-weight: 800; line-height: 1.3; white-space: nowrap; color: #9a3412; }   /* the society name above the gate photo: ONE row, its size follows the card width (cqw, see the .card rule below) */
+.gate-name { margin: 0 0 10px; font-family: 'Noto Sans Tamil', 'Poppins', sans-serif; font-size: 1.1rem; font-size: min(1.7rem, 5.6cqw); font-weight: 800; line-height: 1.3; white-space: nowrap; color: #c2410c; }   /* the society name above the gate photo: ONE row, its size follows the card width (cqw, see the .card rule below) */
 .gate-logo { height: 260px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto 12px; }
 @media (max-height: 680px) { .gate-logo { height: 170px; } }   /* short screens: keep the password box and button on screen */
 .gate-subtitle { color: var(--muted); margin: -6px 0 8px; font-size: 2rem; }

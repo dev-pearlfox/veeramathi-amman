@@ -17,9 +17,9 @@
 .gate-powered span { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em; color: var(--text, #2a1a10); }   /* the page's own dark text colour (brown on Accounts, deep green on Admin) */
 .gate-powered-logo { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .gate-powered img { display: block; width: auto; }
-.gate-powered .pf-symbol { height: 80px; }     /* the symbol keeps the size it had inside the full logo; the name has its own size */
-.gate-powered .pf-wordmark { width: 120px; height: auto; }   /* the name is a little bigger than it was inside the full logo (about 83 px) */
+.gate-powered .pf-symbol { height: 68px; }     /* the symbol keeps the size it had inside the full logo; the name has its own size */
+.gate-powered .pf-wordmark { width: 104px; height: auto; }   /* the name is a little bigger than it was inside the full logo (about 83 px) */
 @media (max-height: 680px) {   /* short screens: same rule as the gate photo, so the card still fits without scrolling */
-  .gate-powered .pf-symbol { height: 64px; }
-  .gate-powered .pf-wordmark { width: 96px; }
+  .gate-powered .pf-symbol { height: 56px; }
+  .gate-powered .pf-wordmark { width: 88px; }
 }
