@@ -81,6 +81,13 @@ function rcPaint() {
   rcPeek("next", items[index + 1]);
 }
 
+// While a slide runs the heading and the number already belong to the NEW receipt but the buttons still act on the old one until the box has moved on,
+// so they are switched off for those quarter of a second: a press (or a key) would otherwise print or send the wrong receipt.
+function rcLock(on) {
+  rcBusy = on;
+  receiptBox?.querySelector(".receipt-actions")?.toggleAttribute("inert", on);
+}
+
 // The box moves on to the next (step 1) or previous (-1) receipt: the state, the texts, the number, the neighbours.
 function rcMove(step) {
   const leaving = rcSet.items[rcSet.index];
@@ -107,7 +114,9 @@ async function rcGo(step) {
   const side = step > 0 ? "next" : "prev", otherSide = step > 0 ? "prev" : "next";
   const incoming = rcParts[side], far = rcParts[otherSide], mid = receiptEl("receipt-img"), item = rcSet.items[to];
   if (!incoming.getAttribute("src") || !item.url || !mid.currentSrc || matchMedia("(prefers-reduced-motion: reduce)").matches) { rcMove(step); return; }
-  rcBusy = true;
+  rcLock(true);
+  rcParts.count.textContent = `${to + 1} / ${rcSet.items.length}`;
+  paintReceiptText(receiptDetails(item.tr));   // receipt.js: the heading and the number change as the slide starts, not when it lands
   const run = rcRun, centre = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
   rcDropGhost();
   const dx = centre(incoming) - centre(mid);
@@ -115,7 +124,7 @@ async function rcGo(step) {
   rcGhostSide = otherSide;
   mid.src = item.url;   // under the ghost, so nothing shows yet
   await Promise.all([mid.decode(), ghost.decode()]).catch(() => {});
-  const land = (moving) => { moving.forEach((a) => a.cancel()); incoming.style.visibility = ""; rcBusy = false; };
+  const land = (moving) => { moving.forEach((a) => a.cancel()); incoming.style.visibility = ""; rcLock(false); };
   if (run !== rcRun) { rcDropGhost(); land([]); return; }
   incoming.style.visibility = "hidden";
   const go = (el, translate, opacity) => el.animate({ translate, ...(opacity && { opacity }) }, { duration: RC_SLIDE_MS, easing: "ease-in-out", fill: "both" });

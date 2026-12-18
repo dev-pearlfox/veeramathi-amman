@@ -6,7 +6,7 @@ invitation booklet. By **PearlFox**, live at <https://veeramathi.pearlfox.io>.
 Two static websites in one repo, sharing one Supabase database. There is no build step: the HTML files open
 straight in a browser and GitHub Pages serves the repo as it is.
 
-Status as of commit `202c4b8` plus the mobile column and auto-fill (this commit).
+Status as of commit `2384bb7` (29 Dec 2026) plus the uncommitted work listed at the top of [TASKS.md](./TASKS.md).
 
 ## The two sites
 
@@ -15,19 +15,25 @@ Status as of commit `202c4b8` plus the mobile column and auto-fill (this commit)
 | `function-expenses/` | **Accounts** | Data entry. Members page, the house-heads ledger per function, the செலவு (expense) list, the extra வரவு (income) tables, receipts. |
 | `functions-dashboard/` | **Admin Page** (the Dashboard) | Totals, charts, compare years, unpaid list, add functions, change passwords, and the **Invitation** booklet. |
 
-Files both sites load sit at the repo root: `income-categories.js`, `expense-lines.js`, `function-rules.js`,
-`money-format.js`, `password-toggle.js/.css`, `filter-clear.js/.css`, logos, favicons and `og-image.jpg`.
+Files both sites load sit at the repo root: `income-categories.js`, `expense-lines.js`, `function-rules.js`, `member-order.js`,
+`money-format.js`, `confirm-dialog.js/.css`, `button-zoom.js/.css`, `password-toggle.js/.css`, `filter-clear.js/.css`, the login gate files
+(`gate-*.css`, `gate-motion.js`), logos, favicons and `og-image.jpg`.
 
 ## What it does
 
-- **Members** (`function-expenses/members.html`): the society's house heads, with address popup, date of birth,
-  roll number (from 1001), an Avoid flag for people no longer active, filters and print.
-- **Ledger sheet** (`function-expenses/index.html`): one row per member per function: receipt number, தலைக்கட்டு வரி
-  (head tax) with a paid tick, a note. Autosaves.
-- **வரவு and செலவு tables**: முந்தைய இருப்பு, உண்டியல், திருப்பணி நன்கொடை, நன்கொடை, பௌர்ணமி / முடி காணிக்கை, and the
-  செலவு free list.
-- **Receipts**: ticking a paid box opens a box with a receipt picture. Send by WhatsApp, print, save the image or
-  SMS. Receipt numbers can fill in by themselves ("Next 107" pill after the செலவு tab).
+- **Members** (`function-expenses/members.html`): the society's house heads (தலைக்கட்டு, in family tables) and the Donors (Others),
+  with address popups, two mobile numbers, date of birth, roll number (from 1001; donors get D1, D2 ...), an Avoid flag for people no
+  longer active, a Created column, filters and print.
+- **Accounts** (`function-expenses/index.html`): opens on the **Overview**, one table of every person in the function with the head
+  tax and each payment tick. Beside it: the தலைக்கட்டு ledger sheet (receipt number, head tax tick, Ab. absent box, an Edit pen),
+  the வரவு tables (முந்தைய இருப்பு, உண்டியல், திருப்பணி நன்கொடை, நன்கொடை, பௌர்ணமி / முடி காணிக்கை, fund collections) and the
+  செலவு free list. Autosaves; a failed save shows a "Not saved" banner and retries.
+- **Add and Edit a person** from the round + in the footer or the pen: one popup (full screen on a phone).
+- **Receipts**: ticking a paid box, or pressing a receipt icon, opens a box with the receipt picture. A person with several
+  receipts in the open function gets arrows, "2 / 4" and a slide between them. Send by WhatsApp, print (A5) or save and close.
+  Receipt numbers come from ONE shared counter ("Next 107" pill after the செலவு tab).
+- **Phones**: a dropdown replaces the வரவு pills, a draggable scrollbar sits in the red footer, only the 210px Tamil name is pinned.
+- **Completed functions** are locked (15 January of their year, or when the admin marks one): read-only on the Accounts page.
 - **Dashboard**: Overview, Explore and Admin tabs; compare years; unpaid list; print or save as PDF.
 - **Invitation booklet** (Dashboard, Admin tab): 12 pages, 9 x 12 in, preview with pinch to zoom, editable pages,
   print as a folded booklet, or as a WhatsApp PDF in a Normal or Rich festive look.

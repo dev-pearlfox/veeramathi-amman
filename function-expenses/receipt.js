@@ -180,6 +180,7 @@ function buildReceiptBox() {
       </div>
     </div>`;
   document.body.appendChild(receiptBox);
+  window.receiptFit?.watch(receiptBox);   // receipt-fit.js: the picture is as tall as the room left on a phone (optional)
 
   receiptEl("receipt-close").addEventListener("click", cancelReceipt);
   receiptBox.addEventListener("mousedown", (e) => { if (e.target === receiptBox) closeReceiptBox(); });   // outside the card: close only, the payment stays
@@ -263,6 +264,13 @@ function openReceiptBox(tr, undo = null) {
 
 // Puts ONE receipt in the box. `opening`: the box is opening now (the old picture goes, the cursor is placed); false: the clerk moved to another of the
 // person's receipts (receipt-carousel.js), so the old picture stays until the new one is drawn and the focus stays on the arrow that was pressed.
+// The words on top of the box and the number box: whose receipt, what for, how much (also painted by receipt-carousel.js as a slide starts).
+function paintReceiptText(data) {
+  receiptEl("receipt-title").textContent = data.name;
+  receiptEl("receipt-sub").textContent = `${data.place ? `${data.place} · ` : ""}${data.mobile || "no mobile number"} · ${data.title || "தலைக்கட்டு வரி"} ${formatRupees(data.amount)}`;
+  receiptEl("receipt-no").value = data.receipt;
+}
+
 function showReceipt(tr, undo, opening) {
   receiptRow = tr;
   receiptUndo = undo;
@@ -272,13 +280,12 @@ function showReceipt(tr, undo, opening) {
   receiptData.mobile2 = receiptSecondMobile(tr, receiptData.mobile);   // receipt-pick.js: "" for nearly everybody
   hideReceiptPick();
   const phone = receiptPhone(receiptData.mobile);
-  receiptEl("receipt-title").textContent = receiptData.name;
-  receiptEl("receipt-sub").textContent = `${receiptData.place ? `${receiptData.place} · ` : ""}${receiptData.mobile || "no mobile number"} · ${receiptData.title || "தலைக்கட்டு வரி"} ${formatRupees(receiptData.amount)}`;
+  paintReceiptText(receiptData);
   receiptFolderNote = "";
-  receiptEl("receipt-no").value = receiptData.receipt;
   if (opening) receiptEl("receipt-img").removeAttribute("src");
   syncReceiptActions();
   receiptBox.classList.remove("hidden");
+  window.receiptFit?.fit();
   showFolderPrompt();
   refreshReceiptImage();
   checkReceiptDuplicate();   // receipt-duplicate.js: a number from another phone's counter can already be taken

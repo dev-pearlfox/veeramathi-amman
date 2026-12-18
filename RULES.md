@@ -1,6 +1,6 @@
 # Rules: Sri Veeramathi Amman Thunai
 
-How we work on this repo. These apply to every contributor, human or AI agent. Status as of commit `202c4b8` plus the mobile column and auto-fill (this commit).
+How we work on this repo. These apply to every contributor, human or AI agent. Status as of commit `2384bb7` (29 Dec 2026) plus the uncommitted work listed at the top of [TASKS.md](./TASKS.md).
 Hard rules first (breaking one needs the owner's explicit say-so), then conventions.
 
 Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DESIGN.md](./DESIGN.md),
@@ -35,6 +35,9 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 - Say clearly when a check was only a simulation (headless Chrome with a fake database) and not a real device.
 - When an image attachment does not arrive, say so and ask for typed numbers. Do not guess.
 - Do not bring back an option the owner has declined (see MEMORY.md, "Decisions").
+- Ask before assuming, one small step at a time. When there are several questions, ask them one by one.
+- Another session can be working in the same files. Before a commit run `git status` and `git fetch`, stage ONLY your own files, and never add the
+  private Invitation PDF. Say plainly in the report which uncommitted changes are not yours.
 
 ## Conventions
 
@@ -52,7 +55,9 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 
 ### UI
 - Match the site: cream surface, orange accent, Poppins, 16 px radius (DESIGN.md).
-- Mobile first; check 360, 390 and 430 px wide and a laptop width.
+- Mobile first; check 360, 390 and 430 px wide and a laptop width (1280).
+- Tamil text stays on the device font (Noto Sans Tamil is 28 percent wider and broke the fixed-px layout).
+- A fixed phone number (210px name, 200px minimum receipt picture) lives in ONE place; do not copy it into a second file.
 - Tables use literal px column widths. Header and body tables must share the exact same widths.
 
 ### Verifying a change
@@ -62,6 +67,8 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 3. Check the behaviour, not just the look (tick, save, redraw after switching tabs).
 4. After a push: `sleep 40; gh run list --limit 1`, then `curl` the live file.
 5. Say what was not covered: real phone, real database save, real print dialog.
+6. Screenshots: a reused PNG file name has shown a stale copy in the image viewer; write each check to a NEW file name. `sips` cropping silently fails here, so
+   crop inside Chrome.
 
 ### Commits
 - Imperative, specific subject. Group by area: one commit for Accounts, one for the Invitation.

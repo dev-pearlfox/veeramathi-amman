@@ -18,7 +18,10 @@
   color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
 }
 .receipt-preview { display: flex; justify-content: center; margin-bottom: 10px; padding: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
-.receipt-preview img { display: block; height: min(46vh, 420px); width: auto; max-width: 100%; object-fit: contain; background: #fff; border-radius: 8px; }
+/* The picture's height, one value for the box with one receipt (here) and with several (receipt-carousel.css). On a phone receipt-fit.js sets it on the box
+   as the room left (measured), so this is the value for wide screens and the one used until that file has run. */
+.receipt-box { --receipt-img-h: min(46vh, 420px); }
+.receipt-preview img { display: block; height: var(--receipt-img-h); width: auto; max-width: 100%; object-fit: contain; background: #fff; border-radius: 8px; }
 .receipt-status { margin: 0 0 8px; font-size: 0.8rem; color: #166534; }
 .receipt-status.error { color: #b91c1c; }
 .receipt-status:empty { display: none; }

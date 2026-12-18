@@ -2,7 +2,7 @@
 
 Durable project memory: decisions and why, lessons learned, repo state, and what was and was not verified. Read this
 first in a new session. Open work lives in [TASKS.md](./TASKS.md); standing rules in [RULES.md](./RULES.md).
-Last updated after commit `202c4b8` plus the mobile column and auto-fill (this commit).
+Last updated 29 Dec 2026, after commit `2384bb7` plus the uncommitted work listed at the top of TASKS.md.
 
 ---
 
@@ -10,7 +10,7 @@ Last updated after commit `202c4b8` plus the mobile column and auto-fill (this c
 
 - **Owner**: Manvi (PearlFox). Works one small request at a time, often about phone layout, and says "commit and push"
   or "yes" when ready.
-- **Users**: a temple society (clerk, treasurer, office-bearers). Data is Tamil. 82 members as of 2026-11-16.
+- **Users**: a temple society (clerk, treasurer, office-bearers). Data is Tamil. 82 members on 2026-11-16; the Admin check of 29 Dec showed 87 தலைக்கட்டு and 137 donors.
 - **Festival**: தை திருவிழா, in Thai month. The invitation printed in a given year is for the festival of the
   **next** year (2026 accounts, January 2027 festival).
 - **Hosting**: public repo `dev-pearlfox/veeramathi-amman`, branch `main`, GitHub Pages, domain
@@ -25,6 +25,10 @@ Last updated after commit `202c4b8` plus the mobile column and auto-fill (this c
 | The popup waits for its new row to stay put before blinking (`amRowOf`) | A tab switch draws the table twice; measured: the first row was replaced 15ms later and the blink on it was lost |
 | The receipt box is a carousel of one person's receipts in the open function (`receipt-set.js`, `receipt-carousel.js/css`): the head tax, then every paid line of every payment tab; each line is its own receipt | The paper book has one receipt per payment. WhatsApp stays one by one (no "send all"); Cancel (undo of a fresh tick) belongs to that new payment only, other receipts read Close |
 | One receipt picture (`receipt-image.js`) feeds the preview, WhatsApp, saved PNG and A5 print. Order: orange banner, four temple lines, the Amma (drawn with `multiply`, no white panel), title, rows, amount in words (`amount-words.js`), orange amount box with "/-", right-aligned brown Powered by capsule | Owner choices 26-28 Dec after studying the paper receipt. The banner gradient ends in `bandEnd` (deep orange), not `red`, which stays for the temple's name. The amount shrinks only if it would touch a long label. Receipts already sent keep their old look. Other designs are kept outside the repo in `Veeramathiymman-receipt-designs/` |
+| The + menu items are buttons (`data-add="thalaikattu\|others"`), not links to `members.html?add=`; `add-member-arrive.js` and the `?add=` handling were DELETED (29 Dec) | The owner answered "yes" to deleting the old links. Nothing else used them; the popup is the only add route from the Accounts page |
+| Carousel slide: the heading, "2 / 4" and the number box change at the START of the slide; the action buttons are `inert` until it lands (`rcLock`) | The old text lagged behind the picture, and Print pressed in that gap printed the OLD receipt. Measured: reachable false for 250 ms, then true; a real click mid-slide was not heard |
+| Receipt preview on a phone is as tall as the room left (`receipt-fit.js`, measured), floor 200px, ceiling 46% of the screen or 420px | Owner asked for the buttons without scrolling. A fixed `calc(100vh - 590px)` was tried first and made the picture small even for people with no red warning lines, so the room is measured instead. 390x844 and 430x932 fit; 360x640 with both red lines still scrolls about 48px |
+| WhatsApp "this number is not on WhatsApp" for a number that is typed right comes from WhatsApp, not from our code | `receiptPhone` builds `https://wa.me/91<number>` correctly. The remedy is to check the number, or use Print / Save; an optional hint under the button was offered, not chosen |
 | Two static sites, one Supabase DB, no build | Cheap, nothing to host or maintain, easy for the owner to open and check |
 | Two separate logins (Accounts, Dashboard) with separate session keys | The clerk who enters data should not see or change the Dashboard's admin tools |
 | Dashboard is **not** read-only (audit M7) | Its Admin tab adds functions, sets the head-tax price and changes passwords |
@@ -32,7 +36,7 @@ Last updated after commit `202c4b8` plus the mobile column and auto-fill (this c
 | வரவு / செலவு tables use a pinned header table plus a body table with identical literal-px `<col>` widths | A single table with a sticky `th` cannot pin under the stack and scroll sideways. The shared width function keeps them aligned |
 | Date tap on touch calls `showPicker()` | The custom calendar is desktop only; phones need their own picker |
 | Receipt is a picture, sent through the device's share sheet; the laptop copies it and opens the chat | A WhatsApp link cannot attach a picture. The owner declined a paid messaging service, so this is the chosen route |
-| Receipt numbering counter in `localStorage`, per device | No database change needed. A second device must be set up separately |
+| Receipt numbering counter: ONE shared counter in Supabase (`receipt_counter`, 14 Dec); `localStorage` is only the fallback when that SQL is missing | The first version was per device (a second phone had to be set up and numbers could repeat). No signal means the number stays empty and is typed by hand, never made up |
 | Receipt folder via File System Access API (laptop Chrome / Edge only) | Lets the laptop file receipts automatically. Chrome refuses Downloads itself, so the user makes a "Receipt" folder inside it. Other devices fall back to a download |
 | Receipt file name `<no>_தலைக்கட்டு_இரசீது_<full name>.png` | Owner chose the Tamil word இரசீது over "rasithu". Empty number is left out |
 | The settings gear lives in the title block as a pill after செலவு ("Next 107"), not in the page header | Owner's request: next to the செலவு tab, round gear inside the pill, with the next receipt number |
@@ -65,16 +69,25 @@ Last updated after commit `202c4b8` plus the mobile column and auto-fill (this c
 
 ## 4. Repo state
 
-Latest commits on `main`:
+Latest commits on `main` (newest first; dates are the committer's clock, the docs use the owner's calendar):
 
 | Commit | What |
 |---|---|
-| `c9462fc`, `a451131`, `16b1456` | Invitation preview (pinch to zoom, Edit Mode banner) and related work |
-| `01593ca` | Receipt box |
-| `4962390` | Accounts: settings pill, receipt numbering, folder, file names, row 1 fix, "மொத்தம்" label |
-| `202c4b8` | Invitation: Ganesha / Murugan cover, Rich festive option (also `amman_2.png`) |
+| `2384bb7` | Login pages: Accounts softer orange, Admin card the same size as Accounts (keeps green), compact height; delete-2027 SQL (other session) |
+| `64cff73` | Receipts: carousel, smooth slide, the new picture (temple lines, amount in words, orange banner, "/-", Powered by capsule) |
+| `9c7630e` | Overview first, rupee sign everywhere (`formatRupees`), donor dash, Explore cards, copied expense lines |
+| `603f412` | One hover zoom for every button; Edit pen and popup; add-member popup; Save image removed from the receipt box |
+| `b6bcb7e`, `d03c0d3` | Login gate: Powered by PearlFox, compact area, 10-character box, shake / success motion |
+| `480cb59` | Faster start: receipt photo loads after the page, fonts no longer block |
+| `e4bcbe7`, `1524e6b`, `5842b7c` | Phones: pinned name above sliding boxes, swipe vs tap on text boxes, dropdown, footer scrollbar, 210px name |
+| `405ab17` | Overview tab, Roll No. on every tab, Created column, + menu, line filters |
+| `01593ca`, `4962390`, `202c4b8` | The first receipt box, settings pill and numbering, the Ganesha / Murugan cover |
 
-Deployed through `pages.yml`; the last run succeeded and the new files were fetched live.
+Uncommitted on 29 Dec (this work, see TASKS.md): + menu buttons and the deleted `add-member-arrive.js`, the receipt text at the slide start, `receipt-fit.js`, and these docs.
+The other session works in the same files: its login-page work (softer orange Accounts gate, Admin card the same size, compact height, the delete-2027 SQL files) was committed
+and pushed meanwhile as `2384bb7`, taking only its own lines of `function-expenses/index.html`. The private Invitation PDF stays untracked and must stay out of git.
+
+Deployed through `pages.yml` (about 20 to 60 seconds after a push to `main`).
 
 ## 5. What was and was not verified
 
@@ -90,7 +103,7 @@ Deployed through `pages.yml`; the last run succeeded and the new files were fetc
 **Not verified**: a real phone or tablet, a real database save of the new features, real printing, a real WhatsApp
 PDF, the real folder picker, a duplicate-number guard (does not exist), a full-booklet PDF. See TASKS.md section 1.
 
-## 5a. Invitation booklet, 2026 Final proof (12 Dec 2026, not yet committed)
+## 5a. Invitation booklet, 2026 Final proof (12 Dec 2026, committed)
 
 - The designer's PDF (12 pages, 6 sheets at 18 x 12 in) is what is printed; the app's booklet is a draft and the WhatsApp PDF. The proof's text is
   outlined curves, so it was read from page renders and typed in by hand. Receipt books are the source of truth for spellings.
@@ -113,7 +126,7 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   at the first comma and silently drops every town. Glue the extra fields back on. (This hid a clipped row on page 3 for a while.)
 - Not verified: real phone, real print, the real database (the harness uses the CSVs).
 
-## 5b. Add Function popup with the function's tabs (13-14 Dec 2026; Dashboard part pushed, Accounts part not yet committed)
+## 5b. Add Function popup with the function's tabs (13-14 Dec 2026, committed)
 
 - Shared popup: `confirm-dialog.js/css` (`askDialog`, native `<dialog>`, `textContent` only; resolves null on Cancel / Esc / outside click).
 - A custom tab IS a Fund Collection (`income_entries.kind = fund:<id>`), so the Dashboard list stays in sync and its money stays out of the function's வரவு.
@@ -152,7 +165,7 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
 - Test lessons: Chrome's CLI `--print-to-pdf` is quick; CDP `Page.printToPDF` needs `transferMode: ReturnAsStream` (the base64 reply hung the runner). Re-using a PNG file name
   showed me an OLD picture twice: save each render under a new name and cross-check with `pdftotext`.
 
-## 5c. "Ab." (absent) column (19 Dec 2026, not yet committed)
+## 5c. "Ab." (absent) column (19 Dec 2026, committed in `905166b`)
 
 - Meaning (owner): absent for THIS function only, back for the next ones, so no head tax for it. Stored per person per function: `ledger_entries.absent boolean
   not null default false` (`migrate-absent.sql`, run by the owner on 19 Dec; undo file beside it). The global Avoid on the Members page is a different thing
@@ -175,7 +188,7 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
 - Lesson: `nth-child` counts hidden cells too. A hidden Ab. cell in front of the name would have been `nth-child(3)` and broken the pinned name, so a function
   without head tax has no Ab. cell at all.
 
-## 5e. Mobile view pass (22 Dec 2026, NOT committed)
+## 5e. Mobile view pass (22 Dec 2026, committed in `5842b7c`, `1524e6b`, `e4bcbe7`)
 
 - Owner works "mainly for mobile view" now; every item below is phones only (600px and below) and the laptop layout is unchanged. Details and file names:
   HEART_LOGIC.md #17.
@@ -183,23 +196,52 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   (Overview, line tabs, செலவு, தலைக்கட்டு), 210px wide, one shared number (`NAME_PHONE_PX`); S.No no longer pinned on the line tabs (overrides 21 Dec).
 - Done, any screen: no delete cross on a completed function (also when the admin has unlocked it). The owner chose that over keeping the cross for unlocked
   functions. Why it was missed first: 2026 was completed but unlocked (no "Locked" badge), and my first rule keyed on locked.
-- Done 22 Dec (after the push): swipe on a long name box scrolls the table, not the text (`touch-scroll.css/js`, `v=20261222g`, not committed). Found by a real
+- Done 22 Dec (after the push): swipe on a long name box scrolls the table, not the text (`touch-scroll.css/js`, `v=20261222g`, committed in `1524e6b`). Found by a real
   touch drag in headless Chrome (`Input.synthesizeScrollGesture`): the text slid 153px and the table 0 before; 0 and 153 after, on all four tables.
 - Done 22 Dec: S23 Ultra report (right columns paint over the pinned name mid-swipe, only rows with long text). Not reproduced in headless Chrome; added `pin-layer.css`
   (`v=20261222h`): own layer for pinned name cells, text boxes below. Details and the test in HEART_LOGIC.md #17. Waiting for the owner to check on the S23.
 - Open: dropdown items are about 32px tall (tap target usually 44px), the owner has not answered; the line-tab total label spills over the pinned name
-  when scrolled; long Tamil names and a function with the head tax off are not tested on a phone; the page still opens on தலைக்கட்டு, not Overview (not asked).
+  when scrolled; long Tamil names and a function with the head tax off are not tested on a phone; the page used to open on தலைக்கட்டு; since `9c7630e` it opens on Overview and then remembers the last tab.
 - Cache-busters at 22 Dec: dropdown files, all-view.css/js and all-sums.js `20261222a`; ledger-pin, hbar `20261222b`; income.js, income-pin.css, ledger-pin.css
   `20261222c`; function-lock.css/js `20261222e`.
 - Lesson: when the owner says "still there", ask for a whole-screen screenshot first. The title badge showed the page was not locked, which no amount of
   re-testing my locked case would have found.
+
+## 5f. Add / Edit popup and receipts (25-29 Dec 2026)
+
+- Add popup (`add-member-popup.js/css`), Edit popup (`edit-member-popup.js`, the pen) and the + (`add-member-fab.js/css`) are committed. 29 Dec, uncommitted: the
+  + menu items became `<button data-add>`; `add-member-arrive.js` and the `?add=` handling in `members.js` are gone. The old Ctrl/Cmd/Shift-click that opened
+  `members.html?add=` no longer exists.
+- Receipts (`64cff73`): `receipt-set.js` (which receipts), `receipt-carousel.js/css` (arrows, count, peeks, slide: `RC_SLIDE_MS = 250`, `rcBusy`, `rcMove`, async `rcGo`,
+  `rcMakeGhost`, `rcDropGhost`; pictures cached as `item.url`), `amount-words.js`, `receipt-image.js` (layout constants `TEMPLE_TOP = 290`, `ART_TOP = 460`,
+  `ART_H = 490`, `ART_TRIM = 30`, `WORDS_GAP = 12`, `BOX_TO_BOTTOM = 240`, `BOX_SIDE = 70`, `AMOUNT_END = "/-"`, `AMOUNT_GAP = 30`; colours in `RECEIPT_COLOURS`).
+- 29 Dec, uncommitted: `paintReceiptText(data)` in `receipt.js` is the one place that writes the heading, the sub-line and the number box (used by `showReceipt` and by the
+  slide); `rcLock(on)` in `receipt-carousel.js` sets `rcBusy` and the `inert` attribute on `.receipt-actions`; `receipt-fit.js` sets `--receipt-img-h` on the box
+  (`window.receiptFit.watch(box)` once, `.fit()` on every show; a MutationObserver and a resize listener re-fit). `receipt.css` keeps the wide-screen value
+  `min(46vh, 420px)` and `receipt-carousel.css` uses the same variable.
+- Verified (headless Chrome, fake Supabase, a SIMULATION, not a real phone): slide frame by frame at 390 and 1280 (double press ignored, close mid-slide leaves nothing
+  locked, no console errors); text switches in the same instant as the press; Print unreachable for 250 ms then reachable; receipt box heights at 360x640, 360x740,
+  375x667, 390x844, 430x932 and 1280x800, with and without the red warning lines.
+- NOT verified: a real phone or the real database for any of this; the A5 print with the 1618px picture; the keyboard on a real iPhone; a very long amount in words;
+  long real Tamil names or addresses; a function with the head tax off; whether a real phone ever shows the "Choose Receipts folder" row (the code says no).
+- Known, not fixed: the line-tab total label ("மொத்த நன்கொடை") spills over the pinned name when scrolled sideways; the pinned name cell flashes see-through during the row blink;
+  the S23 Ultra overlap (right columns paint over the pinned name mid-swipe in Chrome; not reproducible headless; the owner said "leave it for now"); on the 1280px laptop the
+  receipt card scrolls about 50 to 100px when the red lines show (older behaviour, not a phone case).
+- Device test, function 2027 (29 Dec, real phone and database): income 35,306 (head tax 4,002; திருப்பணி 15,700; நன்கொடை 8,300; முடி காணிக்கை 804; முந்தைய இருப்பு 6,000; உண்டியல் 500), Land Purchase 40,000 (separate, not in income), expense 2,000, balance 33,306, தலைக்கட்டு 88. Hand-added from the rows; the owner confirmed it matches the Admin page. An earlier "baseline" (income 74,591, 87 members) was NOT for 2027 and was wrong to use. The assistant never saw the Admin page.
+  20,000 (separate); தலைக்கட்டு 87; donors 137. Each head-tax scenario adds 7,202 (2,001 + 5,000 + 201) and each donor scenario 5,201.
+- Lessons: (1) the Overview is the first page now, so a test driver that clicks the Overview tab first can flip the page the wrong way: check `incomeView` before clicking.
+  (2) A reused PNG file name has shown a stale copy in the image viewer; render to a new name. (3) `sips` cropping silently fails here; crop inside Chrome.
+  (4) The head-tax receipt icon has no `data-pay-kind`; the payment icons do. (5) The headless Chrome shows the receipt folder row because it has `showDirectoryPicker`;
+  hide that row in a phone test.
 
 ## 6. Test tooling (not in the repo)
 
 Scripts used in `/tmp` (lost on restart; rebuild as needed): a fake-Supabase copy of the Accounts page served on a
 local port; a script that builds a fake-data copy of the whole project for the Dashboard; CDP scripts that open the
 page, click the real buttons, measure and screenshot. Chrome is at
-`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`.
+`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`. In the 29 Dec session the harness was `/tmp/tm/server.mjs` on port 8123 (fake Supabase,
+seed URL `http://localhost:8123/function-expenses/index.html?seed=rc`) with small drivers `rc*.mjs`; stop it with `lsof -ti tcp:8123 | xargs kill`. The real dev server
+(`python3 function-expenses/_nocache_server.py`, port 8099) is login-gated and talks to the real database: never use it for a test that writes.
 **Testing motion:** headless Chrome's `--virtual-time-budget` does NOT run animation frames properly (a `requestAnimationFrame` count-up came out negative and a Chart.js bar
 stayed at 0), so a state check there is fine but animation is not. Drive Chrome in real time over the DevTools protocol instead (Node 24 has a built-in `WebSocket`: spawn Chrome with
 `--remote-debugging-port`, `Page.navigate`, poll `Runtime.evaluate`; `Emulation.setEmulatedMedia` switches on prefers-reduced-motion).

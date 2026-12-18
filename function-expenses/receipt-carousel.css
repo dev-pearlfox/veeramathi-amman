@@ -4,7 +4,7 @@
 /* The middle receipt is a little narrower, so there is room at both sides for a tenth of the next one: width = (box - 8px each side - 12px gaps) / 1.2.
    Height and width stay "auto" with a maximum of each, so the picture keeps its shape and the box hugs it (a fixed height, as receipt.css has for a single
    receipt, would leave white bars above and below it once the width is cut). The selectors beat receipt.css's `.receipt-preview img`. */
-.receipt-preview.multi #receipt-img, .receipt-preview.multi .rc-peek { height: auto; width: auto; max-height: min(46vh, 420px); }
+.receipt-preview.multi #receipt-img, .receipt-preview.multi .rc-peek { height: auto; width: auto; max-height: var(--receipt-img-h); }
 .receipt-preview.multi #receipt-img { max-width: calc((100% - 24px) / 1.2); }
 .receipt-preview.multi .rc-peek {
   position: absolute; top: 50%; max-width: calc((100% - 40px) / 1.2);   /* the same size as the middle one: a percentage here is of the box WITH its 8px padding, so 16px more is taken off */

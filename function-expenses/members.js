@@ -873,4 +873,4 @@ registerLeaveSaver(() => {
   if (focused?.classList?.contains("cell-input") && !focused.readOnly) commitCell(focused);
 });
 
-loadMembers().then(arriveToAddMember);   // add-member-arrive.js: coming from the Accounts page's + button
+loadMembers();
