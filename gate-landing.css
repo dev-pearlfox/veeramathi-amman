@@ -10,7 +10,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Lower specificity than the button's own blink rules in entrance.css on purpose: those still win if the user is very quick. */
-  #gate.gate-landing :is(.gate-name, .gate-logo, .gate-subtitle, label, button) {
+  #gate.gate-landing :is(.gate-name, .gate-logo, .gate-subtitle, label, button, .gate-powered) {
     animation:
       gate-item-fade 0.5s ease both,
       gate-item-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -21,4 +21,5 @@
   #gate.gate-landing .gate-subtitle { --gate-step: 2; }
   #gate.gate-landing label          { --gate-step: 3; }
   #gate.gate-landing button         { --gate-step: 4; }
+  #gate.gate-landing .gate-powered  { --gate-step: 5; }
 }
