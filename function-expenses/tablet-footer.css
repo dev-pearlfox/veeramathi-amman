@@ -1,0 +1,8 @@
+/* TABLET ONLY (the same tablet rule as tablet-title.css / tablet-header.css: 700px to 1024px wide, OR a touch screen up to 1500px wide).
+   Owner request 30 Dec: make the last row of the footer compact. That is the row with the "தலைக்கட்டு விவரம்" and "Admin" buttons (.banner-left-group):
+   it was 46px with 42px buttons. Only the row height (--row-bottom, which expenses.css uses to place both rows) and the buttons' top and bottom
+   padding shrink; the words, the font size, the icons, the side padding and the sums / Collected rows above are untouched. Phones and laptops keep the old size. */
+@media (min-width: 700px) and (max-width: 1024px), (min-width: 1025px) and (max-width: 1500px) and (pointer: coarse) {
+  .totals-banner.totals-banner-two { --row-bottom: 36px; }
+  .totals-banner.totals-banner-two .banner-left-group .header-link-btn { padding-top: 3px; padding-bottom: 3px; }
+}

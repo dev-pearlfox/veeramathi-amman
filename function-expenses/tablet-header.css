@@ -4,4 +4,7 @@
    Phones and laptops keep the banner as it was. */
 @media (min-width: 700px) and (max-width: 1024px), (min-width: 1025px) and (max-width: 1500px) and (pointer: coarse) {
   header:has(.header-logo-main) h1 { min-height: 64px; }
+  /* The Overview's column-name row (owner request 30 Dec): "ROLL NO." and "POSTAL ADDRESS" wrap onto two lines, which made the row 44px tall.
+     Only the line spacing and the top and bottom padding shrink (the words, the font size and the widths stay), so the row is about 10px shorter. The other tabs are not touched. */
+  body.view-all #income-head tr:first-child > th { line-height: 1.12; padding-top: 2px; padding-bottom: 2px; }
 }
