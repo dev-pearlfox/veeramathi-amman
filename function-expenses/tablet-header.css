@@ -1,7 +1,7 @@
-/* TABLET ONLY (700px to 1024px, same range as tablet-title.css): a shorter orange banner at the top (owner request 30 Dec, "Warning: Heart Logic" given).
+/* TABLET ONLY (a TABLET = 700px to 1024px wide, OR any touch screen (primary pointer coarse) up to 1500px wide: an Android tablet held sideways is about 1280px wide. A laptop or desktop with a mouse wider than 1024px is not a tablet. Same rule in tablet-title.css and tabs-menu.css): a shorter orange banner at the top (owner request 30 Dec, "Warning: Heart Logic" given).
    The banner's height is the title's min-height (style.css, 90px) scaled by the compact 0.6 plus the 5px padding. Only that min-height changes here:
    no transform and no padding rule is touched, and syncHeaderTitleCollapse (shared.js) reads h1.offsetHeight on resize, so its margin follows by itself.
    Phones and laptops keep the banner as it was. */
-@media (min-width: 700px) and (max-width: 1024px) {
+@media (min-width: 700px) and (max-width: 1024px), (min-width: 1025px) and (max-width: 1500px) and (pointer: coarse) {
   header:has(.header-logo-main) h1 { min-height: 64px; }
 }
