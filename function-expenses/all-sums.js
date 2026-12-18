@@ -47,12 +47,23 @@ function placeAllSums() {
   const frame = wrap.getBoundingClientRect(), strip = document.getElementById("totals-track").getBoundingClientRect();
   box.style.left = `${frame.left + wrap.clientLeft - strip.left}px`;
   box.style.width = `${wrap.clientWidth}px`;
+  document.documentElement.style.setProperty("--income-max", wrap.scrollWidth - wrap.clientWidth);   // sums-follow.css: how far the sums travel
+  moveAllSums();
+}
+// Moving the sums with the scroll. Where the browser can tie them to the scroll position itself (sums-follow.css) nothing is done here; elsewhere this runs on every
+// scroll event and does ONLY this one cheap write (no measuring, no sizing: that is placeAllSums, which runs when the size changes).
+const SUMS_FOLLOW_BY_CSS = CSS.supports("animation-timeline: scroll()") && CSS.supports("timeline-scope: --income-x");   // the same two features as the @supports in sums-follow.css
+function moveAllSums() {
+  if (SUMS_FOLLOW_BY_CSS) return;
+  const wrap = document.getElementById("income-tbody-wrap");
   document.getElementById("all-sums-track").style.transform = `translateX(${-wrap.scrollLeft}px)`;
 }
 // The frame is not at its place the moment the tab opens (it is hidden, then slides in): measure again when its size changes and when the slide has ended.
 const allSumsWrap = document.getElementById("income-tbody-wrap");
-allSumsWrap.addEventListener("scroll", placeAllSums, { passive: true });
+allSumsWrap.addEventListener("scroll", moveAllSums, { passive: true });
 window.addEventListener("resize", placeAllSums);
-new ResizeObserver(placeAllSums).observe(allSumsWrap);
+const allSumsResize = new ResizeObserver(placeAllSums);
+allSumsResize.observe(allSumsWrap);
+allSumsResize.observe(allSumsWrap.querySelector("table"));   // another tab's columns make the table wider or narrower: the sums' travel changes with it
 document.getElementById("income-card").addEventListener("animationend", placeAllSums);
 document.getElementById("income-card").addEventListener("transitionend", placeAllSums);

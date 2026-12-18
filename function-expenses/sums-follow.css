@@ -1,0 +1,11 @@
+/* The All tab's footer sums follow the table's sideways scroll WITHOUT any script (owner request 30 Dec: "header and footer are not smooth when I swipe").
+   Before, all-sums.js moved the sums on every "scroll" event: that waits for the busy main thread (1000+ rows), so the sums stuttered while the table, which
+   the browser scrolls by itself, glided. Here the browser ties the sums' movement to the table's scroll position directly (CSS scroll-driven animation).
+   The distance is the table's scrollable width, put in --income-max by all-sums.js (placeAllSums). A browser without this feature does not match
+   @supports, so all-sums.js keeps moving the sums itself (SUMS_FOLLOW_BY_CSS there tests the same two features: keep them in step). */
+@supports (animation-timeline: scroll()) and (timeline-scope: --income-x) {
+  body { timeline-scope: --income-x; }
+  #income-tbody-wrap { scroll-timeline: --income-x x; }
+  body.view-all .all-sums-track { animation: sums-follow linear both; animation-timeline: --income-x; }
+  @keyframes sums-follow { to { transform: translateX(calc(-1px * var(--income-max, 0))); } }
+}
