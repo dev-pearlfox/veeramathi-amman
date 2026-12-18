@@ -112,14 +112,7 @@ button {
   box-shadow: 0 6px 14px -6px rgba(16,185,129,0.5);
 }
 button:hover { opacity: 0.92; }
-/* Hover zoom on this page. The shared ../button-zoom.css grows every button 1.18x (and presses at 1.1x), which suits the Accounts page's
-   small buttons but is far too much here: the tabs are 380px wide (+70px) and the full-width form buttons up to 1100px (+200px). So one
-   gentle level (1.06x) for everything, and a smaller one (1.02x) for wide controls. `body` carries the value, not :root, because
-   button-zoom.css sets :root and a value on the nearest ancestor wins whatever the load order. The press is half the hover zoom, so it
-   is never bigger than the hover (the shared 1.1x would be). Reduced motion still switches all of it off (button-zoom.css). */
-body { --button-zoom: 1.06; }
-.tab, form > button, .inv-choice { --button-zoom: 1.02; }
-body :is(button:not(.table-jump-btn), .header-link-btn, .banner-btn):active:not(:disabled) { scale: calc(1 + (var(--button-zoom) - 1) * 0.5); }
+/* Hover zoom: the one shared standard (../button-zoom.css and button-zoom.js), the same few pixels for every button, wide or small. */
 button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); box-shadow: none; }
 
 .status { font-size: 0.85rem; min-height: 1.2em; }

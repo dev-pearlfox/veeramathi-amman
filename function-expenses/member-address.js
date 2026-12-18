@@ -45,20 +45,22 @@ const ADDR_KINDS = {
   postal_address: { title: "Postal address" },
 };
 
-// The add-member row at the bottom has a Postal Address icon too, before the member exists. It edits this stand-in
-// instead of a saved person: Save in the popup keeps the address in memory only, and members.js writes it with the
-// rest of the new member when the row is added (addNewMember).
+// The add-member row at the bottom has a Postal Address icon too, before the member exists (the Accounts page's add-member popup,
+// add-member-popup.js, has the Home Address icon as well). It edits this stand-in instead of a saved person: Save in the popup
+// keeps the address in memory only, and the page writes it with the rest of the new member when it is added.
 const NEW_MEMBER_ID = "new-draft";
 const newMemberDraft = {
   id: NEW_MEMBER_ID,
   postal_address: null,
+  address: null,
   get name() { return document.getElementById("new-m-name").value.trim() || "New member"; },
 };
 // Where the popup's "Saved." goes. The Members page uses its own setStatus(message, isError); the Accounts page (all-view.js) sets
 // window.addrStatusHook, because app.js's setStatus takes a box id first.
 const addrSay = (message, isError) => (window.addrStatusHook ?? setStatus)(message, isError);
+// The add row of the Members page and the add-member popup of the Accounts page (add-member-popup.js) both stand for a person who is not saved yet.
 const addrPersonOf = (button) =>
-  button.closest("tr").id === "new-member-row" ? newMemberDraft : allPeople.find((p) => p.id === button.closest("tr").dataset.person);
+  button.closest("#new-member-row, #add-member-pop") ? newMemberDraft : allPeople.find((p) => p.id === button.closest("tr").dataset.person);
 
 let addrPersonId = null;
 let addrKind = "address";   // which of the two columns the open popup is editing
@@ -246,7 +248,7 @@ function openAddressPopup(button) {
   // Edit mode, Home Address: pre-filled from the ஊர் cell the icon sits in (what is on screen, even if just edited; see
   // splitPlace). Postal Address: just India / Tamil Nadu. A saved address wins over these. They are only stored if
   // something else is typed. View mode: only what is really saved, never the guesses.
-  const fromPlace = () => splitPlace(button.closest("td").querySelector(".cell-input")?.value ?? "");
+  const fromPlace = () => splitPlace(button.closest("td, .am-field").querySelector(".cell-input, input:not(.postal-town)")?.value ?? "");   // the ஊர் box beside the icon (a Members cell, or the add-member popup's field)
   addrDefaults = viewOnly ? {} : addrKind === "address" ? fromPlace() : { country: ADDR_INDIA, state: ADDR_DEFAULT_STATE };
   fillAddressForm({ ...addrDefaults, ...(hasAddress(saved) ? saved : {}) });
   applyAddressMode(viewOnly);
@@ -291,13 +293,13 @@ async function saveAddress() {
       }
     }
     person[addrKind] = address;
-    const icon = isDraft ? document.getElementById("new-m-postal-btn") : document.querySelector(`tr[data-person="${person.id}"] .addr-btn[data-addr="${addrKind}"]`);
+    const icon = isDraft ? document.querySelector(`#new-member-row .addr-btn[data-addr="${addrKind}"], #add-member-pop .addr-btn[data-addr="${addrKind}"]`) : document.querySelector(`tr[data-person="${person.id}"] .addr-btn[data-addr="${addrKind}"]`);
     if (icon) {
       icon.classList.toggle("address-complete", isAddressComplete(address));
-      const town = icon.closest("td").querySelector(".postal-town");   // only the Postal cell has one: its town text follows the form
+      const town = icon.closest("td, .am-field").querySelector(".postal-town");   // only the Postal cell (or the popup's Postal field) has one: its town text follows the form
       if (town) town.value = addrPlaceText(address);
     }
-    addrSay(isDraft ? "Postal address kept. It is saved when you add the member." : "Saved.", false);
+    addrSay(isDraft ? `${ADDR_KINDS[addrKind].title} kept. It is saved when you add the member.` : "Saved.", false);
   }
   closeAddressPopup();
 }

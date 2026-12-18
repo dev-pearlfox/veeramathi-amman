@@ -41,11 +41,6 @@
    some padding, centred. The same width for both words, so nothing jumps when the label changes. */
 #gate button[type="submit"] { width: fit-content; min-width: calc(4.2em + 44px); padding-inline: 22px; margin-inline: auto; }
 
-/* The Sign in button is a wide one, so it takes the page's small level for wide controls (style.css: 1.02x, pressed half of that). The #gate id
-   beats button-zoom.css's selectors; its reduced-motion !important rule still wins. */
-#gate button[type="submit"] { --button-zoom: 1.02; }
-#gate button[type="submit"]:is(:hover, :focus-visible):not(:disabled) { scale: var(--button-zoom); }
-#gate button[type="submit"]:active:not(:disabled) { scale: calc(1 + (var(--button-zoom) - 1) * 0.5); }
 
 /* Wrong password: the button pulses red three times (app.js blinkGateError). A gradient cannot fade into a solid colour, so a
    coloured layer sits on top of the normal background and --blink (a registered number, so it CAN animate) is its opacity. */

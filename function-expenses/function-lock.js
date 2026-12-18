@@ -3,7 +3,7 @@
 // functions.locked decides. The same rule is in functions-dashboard/data.js and in the database (function_is_locked): two sites, no
 // shared bundle. While the picked function is locked, the Accounts page only shows it: every box, tick, select and button of the member sheet, of every வரவு tab
 // (the All tab and the fund tabs included) and of செலவு is switched off, and "+ புதிய வரி" is off too. Looking is still allowed:
-// the receipt icon opens the receipt, the note icon shows the note without a Save (sheet-note.js), the tabs and the filters work.
+// the receipt icon opens the receipt, the pen opens the Edit popup, where the note is shown without being editable (edit-member-popup.js), the tabs and the filters work.
 // The database refuses the writes anyway (functions-dashboard/supabase/migrate-function-lock.sql): this file is the polite front.
 // It adds no save logic and changes none: it only switches controls off after the tables are drawn (they are drawn again on every
 // save or pick of a function, so a MutationObserver re-applies it). Controls it switched off are marked data-fn-lock, so on an unlocked

@@ -24,9 +24,9 @@
 <!-- The font stylesheet no longer blocks the page: it loads as "print" and switches to "all" when it arrives (swap shows the fallback font meanwhile). -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" /></noscript>
-<link rel="stylesheet" href="style.css?v=20261221a" />
+<link rel="stylesheet" href="style.css?v=20261225a" />
 <link rel="stylesheet" href="date-picker.css?v=20261115a" />
-<link rel="stylesheet" href="receipt.css?v=20261218a" />
+<link rel="stylesheet" href="receipt.css?v=20261225a" />
 <link rel="stylesheet" href="save-failures.css?v=20261218a" />
 <link rel="stylesheet" href="receipt-icon.css?v=20261213b" />
 <link rel="stylesheet" href="expenses.css?v=20261219a" />
@@ -35,23 +35,26 @@
 <link rel="stylesheet" href="line-filters.css?v=20261221a" />
 <link rel="stylesheet" href="all-view.css?v=20261222a" />
 <link rel="stylesheet" href="income-pin.css?v=20261222c" />
-<link rel="stylesheet" href="sheet-note.css?v=20261213a" />
+<link rel="stylesheet" href="sheet-note.css?v=20261226a" />
 <link rel="stylesheet" href="absent.css?v=20261219c" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261222j" />
 <link rel="stylesheet" href="../gate-powered.css?v=20261224l" />
 <link rel="stylesheet" href="../gate-landing.css?v=20261224a" />
 <link rel="stylesheet" href="../filter-clear.css?v=20261120b" />
-<link rel="stylesheet" href="../button-zoom.css?v=20261121a" />
-<link rel="stylesheet" href="entrance.css?v=20261222a" />
+<link rel="stylesheet" href="../button-zoom.css?v=20261225a" />
+<link rel="stylesheet" href="entrance.css?v=20261225a" />
 <link rel="stylesheet" href="tab-manage.css?v=20261222a" />
 <link rel="stylesheet" href="tabs-menu.css?v=20261222a" />
 <link rel="stylesheet" href="ledger-pin.css?v=20261222c" />
 <link rel="stylesheet" href="hbar.css?v=20261222b" />
 <link rel="stylesheet" href="touch-scroll.css?v=20261222g" />
 <link rel="stylesheet" href="pin-layer.css?v=20261222h" />   <!-- keep last among the pin files -->
-<link rel="stylesheet" href="function-lock.css?v=20261222e" />
+<link rel="stylesheet" href="function-lock.css?v=20261226a" />
 <link rel="stylesheet" href="../confirm-dialog.css?v=20261213c" />
-<link rel="stylesheet" href="add-member-fab.css?v=20261220d" />
+<link rel="stylesheet" href="add-member-fab.css?v=20261225b" />
+<link rel="stylesheet" href="member-address.css?v=20261124b" />
+<link rel="stylesheet" href="country-picker.css?v=20261222a" />
+<link rel="stylesheet" href="add-member-popup.css?v=20261226e" />
 </head>
 <body class="is-compact">
 
@@ -108,7 +111,7 @@
       <div class="sheet-thead-wrap" id="sheet-thead-wrap">
         <table class="sheet wide ledger-sheet">
           <thead>
-            <tr><th>S.No</th><th>இரசீது எண்</th><th class="absent-th" title="Absent for this function">Ab.</th><th>பெயர்</th><th>English Name</th><th>Home Address</th><th>மொபைல் எண்</th><th>தலைக்கட்டு வரி</th><th class="note-th" title="குறிப்பு (notes)"><span class="sr-only">குறிப்பு</span></th></tr>
+            <tr><th>S.No</th><th>இரசீது எண்</th><th class="absent-th" title="Absent for this function">Ab.</th><th>பெயர்</th><th>English Name</th><th>Home Address</th><th>மொபைல் எண்</th><th>தலைக்கட்டு வரி</th><th class="note-th" title="Edit"><span class="sr-only">Edit</span></th></tr>
             <tr class="filter-row">
               <td><input type="text" id="filter-sno" class="filter-input" placeholder="Filter" aria-label="Filter by S.No" /></td>
               <td><input type="text" id="filter-receipt" class="filter-input" placeholder="Filter" aria-label="Filter by இரசீது எண் (receipt number)" /></td>
@@ -179,8 +182,8 @@
     </div>
     <button type="button" class="add-member-fab" id="add-member-fab" aria-label="Add a new member or donor" aria-haspopup="menu" aria-expanded="false" aria-controls="add-member-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="add-member-menu" id="add-member-menu" role="menu" aria-label="Add a new member or donor">
-      <a role="menuitem" href="members.html?add=thalaikattu">தலைக்கட்டு</a>
-      <a role="menuitem" href="members.html?add=others">Donors</a>
+      <a role="menuitem" href="members.html?add=thalaikattu" data-add="thalaikattu">தலைக்கட்டு</a>
+      <a role="menuitem" href="members.html?add=others" data-add="others">Donors</a>
     </div>
     <div class="all-grand" id="all-grand"><span class="totals-value totals-grand totals-shine">Grand Total = <span id="all-grand-total">0</span></span></div>
     <div class="totals-track" id="totals-track">
@@ -196,6 +199,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" defer crossorigin="anonymous"></script>
 <script src="supabase-config.js?v=20261105t" defer></script>
+<script src="../button-zoom.js?v=20261225a" defer></script>
 <script src="../member-order.js?v=20261122a" defer></script>
 <script src="country-codes.js?v=20261214a" defer></script>
 <script src="shared.js?v=20261221a" defer></script>
@@ -213,7 +217,7 @@
 <script src="income.js?v=20261222c" defer></script>
 <script src="tab-manage.js?v=20261222a" defer></script>
 <script src="tabs-menu.js?v=20261222a" defer></script>
-<script src="function-lock.js?v=20261222e" defer></script>
+<script src="function-lock.js?v=20261226a" defer></script>
 <script src="name-suggest.js?v=20261214a" defer></script>
 <script src="roll-warning.js?v=20261220b" defer></script>
 <script src="line-filters.js?v=20261221c" defer></script>
@@ -225,10 +229,10 @@
 <script src="all-controls.js?v=20261214a" defer></script>
 <script src="print-table.js?v=20261219a" defer></script>
 <script src="print.js?v=20261219b" defer></script>
-<script src="sheet-note.js?v=20261217a" defer></script>
+<script src="sheet-note.js?v=20261226a" defer></script>
 <script src="receipt-image.js?v=20261223b" defer></script>
 <script src="receipt-folder.js?v=20261124a" defer></script>
-<script src="receipt.js?v=20261218a" defer></script>
+<script src="receipt.js?v=20261226a" defer></script>
 <script src="receipt-pick.js?v=20261218a" defer></script>
 <script src="receipt-duplicate.js?v=20261214a" defer></script>
 <script src="receipt-icon.js?v=20261214b" defer></script>
@@ -237,7 +241,11 @@
 <script src="hbar.js?v=20261222b" defer></script>
 <script src="touch-scroll.js?v=20261222g" defer></script>
 <script src="../confirm-dialog.js?v=20261213b" defer></script>
-<script src="add-member-fab.js?v=20261220b" defer></script>
+<script src="member-address.js?v=20261225b" defer></script>
+<script src="country-picker.js?v=20261214a" defer></script>
+<script src="add-member-popup.js?v=20261226d" defer></script>
+<script src="edit-member-popup.js?v=20261226a" defer></script>
+<script src="add-member-fab.js?v=20261225a" defer></script>
 <script src="money-guard.js?v=20261214a" defer></script>
 <script src="enter-commit.js?v=20261214a" defer></script>
 <script src="app.js?v=20261222c" defer></script>

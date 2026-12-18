@@ -63,11 +63,6 @@
    some padding, centred. The same width for both words, so nothing jumps when the label changes. */
 #gate button[type="submit"] { width: fit-content; min-width: calc(4.2em + 44px); padding-inline: 22px; margin-inline: auto; }
 
-/* The Login button's hover/press zoom is 30% of the site-wide one (button-zoom.css: 1.18 on hover,
-   1.1 pressed), so it grows only slightly. Derived from --button-zoom, so it follows if that changes.
-   The #gate id beats button-zoom.css's selectors; its reduced-motion !important rule still wins. */
-#gate button[type="submit"]:is(:hover, :focus-visible):not(:disabled) { scale: calc(1 + (var(--button-zoom) - 1) * 0.3); }
-#gate button[type="submit"]:active:not(:disabled) { scale: calc(1 + (1.1 - 1) * 0.3); }
 
 /* Wrong password: the Login button pulses red three times (app.js blinkGateError
    adds/removes .gate-error), and the red glows outside the button too.
@@ -222,7 +217,7 @@ body.tab-slide-left  :is(.sheet-thead-wrap, .sheet-table-card, #income-card) { a
 body.tab-slide-left #app, body.tab-slide-right #app { overflow-x: clip; }
 
 /* ---- Year pills: room for the hover zoom ----
-   button-zoom.css grows a hovered button to 1.18x. This row scrolls sideways (overflow-x:auto), which also CLIPS, and it only had
+   button-zoom.css grows a hovered button (up to 1.18x for a small one). This row scrolls sideways (overflow-x:auto), which also CLIPS, and it only had
    ~12px of spare room at each end and 6px between the pills: the zoomed pill was sliced flat at the edge and ran into its neighbour.
    --pill-room is the gap between the pills AND the empty room at each end (one number, so they can't disagree); the ::before / ::after
    spacers from style.css shrink to 0 because the gap already provides the room next to them. The side margins are -(room + 2px), the
