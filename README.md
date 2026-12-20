@@ -13,7 +13,7 @@ Status as of commit `2384bb7` (29 Dec 2026) plus the uncommitted work listed at 
 | Folder | Called | What it is for |
 |---|---|---|
 | `function-expenses/` | **Accounts** | Data entry. Members page, the house-heads ledger per function, the செலவு (expense) list, the extra வரவு (income) tables, receipts. |
-| `functions-dashboard/` | **Admin Page** (the Dashboard) | Totals, charts, compare years, unpaid list, add functions, change passwords, and the **Invitation** booklet. |
+| `functions-dashboard/` | **Admin Page** (the Dashboard) | Totals, charts, compare years, unpaid list, add functions, change passwords, the **Invitation** booklet and the **Address Directory**. |
 
 Files both sites load sit at the repo root: `income-categories.js`, `expense-lines.js`, `function-rules.js`, `member-order.js`,
 `money-format.js`, `confirm-dialog.js/.css`, `button-zoom.js/.css`, `password-toggle.js/.css`, `filter-clear.js/.css`, the login gate files
@@ -37,6 +37,8 @@ Files both sites load sit at the repo root: `income-categories.js`, `expense-lin
 - **Dashboard**: Overview, Explore and Admin tabs; compare years; unpaid list; print or save as PDF.
 - **Invitation booklet** (Dashboard, Admin tab): 12 pages, 9 x 12 in, preview with pinch to zoom, editable pages,
   print as a folded booklet, or as a WhatsApp PDF in a Normal or Rich festive look.
+- **Address Directory** (Dashboard, Admin tab, under Invitation Design): Open shows one table per person on an A4 sheet: Roll No. and
+  name, the Home and Postal Address side by side, and the two mobile numbers (1st - / 2nd -); Print / Save as PDF makes the PDF through the browser's print dialog.
 
 ## Sign-in
 

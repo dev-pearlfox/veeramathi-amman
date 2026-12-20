@@ -1,0 +1,65 @@
+/* Admin > Address Directory (address-directory.js): the full-screen A4 preview (one table per member), and what the browser prints / saves as the PDF.
+   The overlay sits OUTSIDE #app on purpose: style.css hides every child of #app when printing (only the invitation is exempt). */
+
+.ad-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+#ad-overlay { display: none; position: fixed; inset: 0; z-index: 100; flex-direction: column; background: #374151; }
+#ad-overlay.open { display: flex; }
+@media screen { body.ad-open { overflow: hidden; overscroll-behavior: none; } }
+
+.ad-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; background: #111827; color: #fff; }
+.ad-bar-title { font-weight: 700; margin-right: auto; }
+.ad-bar-count { font-size: 0.85rem; color: #cbd5e1; }
+.ad-bar button { min-height: 38px; padding: 6px 16px; }
+.ad-bar .secondary { background: transparent; color: #fff; border: 1px solid #94a3b8; }
+
+.ad-scroll { flex: 1; overflow: auto; padding: 16px 10px 40px; -webkit-overflow-scrolling: touch; }
+.ad-sheet { width: min(210mm, 100%); margin: 0 auto; padding: 12mm 12mm 8mm; background: #fff; color: #111; box-shadow: 0 4px 22px rgba(0, 0, 0, 0.35); }
+.ad-title { margin: 0; font-size: 1.3rem; text-align: center; }
+.ad-sub { margin: 4px 0 12px; font-size: 0.85rem; text-align: center; color: #444; }
+
+/* One table per member. min-width / margin: style.css gives every table 480px and a top margin, too wide for a phone sheet. */
+.ad-card { width: 100%; min-width: 0; margin: 0 0 10px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 0.9rem; break-inside: avoid; page-break-inside: avoid; }
+.ad-card th, .ad-card td { padding: 4px 8px; border: 0 solid #9ca3af; border-width: 0 1px 1px 0; color: #111; text-align: left; vertical-align: top; overflow-wrap: anywhere; }   /* table-layout fixed: Home and Postal are always the same width */
+.ad-card .ad-label { width: 86px; background: #f3f4f6; color: #374151; font-weight: 600; font-size: 0.78rem; white-space: nowrap; }
+.ad-top td { background: #e5e7eb; border-color: #6b7280; }
+/* Rounded corners (owner request, 30 Dec). border-radius needs separate borders, so each cell draws its right and bottom line, and the first column / first row add the left and top. */
+.ad-card tr > :first-child { border-left-width: 1px; }
+.ad-card tr:first-child > * { border-top-width: 1px; }
+.ad-card tr:first-child > :first-child { border-top-left-radius: 8px; }
+.ad-card tr:first-child > :last-child { border-top-right-radius: 8px; }
+.ad-card tr:last-child > :first-child { border-bottom-left-radius: 8px; }
+.ad-card tr:last-child > :last-child { border-bottom-right-radius: 8px; }
+.ad-cap { display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: #4b5563; }
+.ad-roll { font-size: 1.15rem; font-weight: 800; }
+.ad-name { font-size: 1.02rem; font-weight: 700; }
+.ad-name small { display: block; font-size: 0.78rem; font-weight: 400; color: #444; }
+.ad-heads th { background: #fff; font-size: 0.8rem; }
+.ad-heads th.ad-label { background: #f3f4f6; }
+.ad-phones td { font-weight: 600; white-space: nowrap; }
+.ad-none { color: #d00000; font-weight: 600; }   /* anything missing is red (owner request); it prints red too */
+
+@media (max-width: 600px) {
+  .ad-scroll { padding: 8px 6px 40px; }
+  .ad-sheet { padding: 8px 6px; }
+  .ad-card { font-size: 0.82rem; }
+  .ad-card th, .ad-card td { padding: 4px 6px; }
+  .ad-card .ad-label { width: 62px; font-size: 0.7rem; white-space: normal; }
+  .ad-phones td { white-space: normal; }
+  .ad-bar-title { display: none; }   /* the sheet below already says Address Directory: one bar row less */
+  .ad-bar-count { flex: 1 0 100%; }
+}
+
+@page ad {
+  size: A4;
+  margin: 12mm 12mm 16mm;
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; color: #555; }   /* newer browsers only; older ones print without the number */
+}
+@media print {
+  body.ad-printing > *:not(#ad-overlay) { display: none !important; }
+  body.ad-printing { margin: 0; padding: 0; min-height: 0; background: #fff; }
+  body.ad-printing #ad-overlay { display: block; position: static; background: none; }
+  body.ad-printing .ad-bar { display: none; }
+  body.ad-printing .ad-scroll { overflow: visible; padding: 0; }
+  body.ad-printing .ad-sheet { page: ad; width: auto; margin: 0; padding: 0; box-shadow: none; }
+}

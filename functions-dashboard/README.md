@@ -6,7 +6,7 @@ Live at https://veeramathi.pearlfox.io (GitHub Pages, deployed from `main`).
 | Folder | What it is |
 |---|---|
 | `function-expenses/` | **Accounts**: the data-entry site. House-heads ledger per function (receipt no., head tax, total, note), the செலவு (expense) free list, and the extra வரவு tables முந்தைய இருப்பு, உண்டியல், திருப்பணி நன்கொடை, நன்கொடை, பௌர்ணமி / முடி காணிக்கை. Autosaves. |
-| `functions-dashboard/` | **Dashboard**: Overview, Explore and Admin tabs, charts, compare years, unpaid list, print / PDF, add functions (with their tabs), Completed functions (lock), Fund Collections, Log History, change passwords, and the Invitation booklet. |
+| `functions-dashboard/` | **Dashboard**: Overview, Explore and Admin tabs, charts, compare years, unpaid list, print / PDF, add functions (with their tabs), Completed functions (lock), Fund Collections, Log History, change passwords, the Invitation booklet and the Address Directory (one table per person with both addresses and mobile numbers, as an A4 PDF). |
 | repo root | Files both sites load: `expense-lines.js`, `income-categories.js`, `function-rules.js`, `member-order.js`, `money-format.js`, `confirm-dialog.js`, `button-zoom.js` and the login gate files. |
 
 ## Sign-in

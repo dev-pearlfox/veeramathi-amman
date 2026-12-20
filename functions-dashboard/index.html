@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="invitation.css?v=20261216zm" />
 <link rel="stylesheet" href="invitation-festive.css?v=20261216t" />
 <link rel="stylesheet" href="invitation-thumb.css?v=20261220o" />
+<link rel="stylesheet" href="address-directory.css?v=20261231k" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261222j" />
 <link rel="stylesheet" href="../gate-powered.css?v=20261228a" />
 <link rel="stylesheet" href="../gate-landing.css?v=20261224a" />
@@ -310,6 +311,16 @@
           <p class="status" id="inv-hint" role="status" aria-live="polite"></p>
         </div>
 
+        <!-- Address Directory (address-directory.js): every person's address with the Roll No., as a preview that prints / saves as a PDF. -->
+        <div class="card" id="address-card">
+          <h2>Address Directory</h2>
+          <p class="note">One table for every person: the Roll No., the name, the Home and Postal Address side by side, and the two mobile numbers, all from the Members page.</p>
+          <div class="ad-actions">
+            <button type="button" id="ad-open">Open</button>
+          </div>
+          <p class="status" id="ad-status" role="status" aria-live="polite"></p>
+        </div>
+
         <div class="card">
         <h2>Modify the fixed money</h2>
         <p class="note">A price can be changed until 15 January of the function's year. After that the function is completed and locked, and its price is fixed until you unlock it under Completed functions.</p>
@@ -419,6 +430,23 @@
   </div>
 </div>
 
+<!-- The address directory preview (address-directory.js). Outside #app on purpose: style.css hides everything inside #app when printing. -->
+<div id="ad-overlay" role="dialog" aria-modal="true" aria-label="Address Directory">
+  <div class="ad-bar">
+    <span class="ad-bar-title">Address Directory</span>
+    <span class="ad-bar-count" id="ad-summary"></span>
+    <button type="button" id="ad-print">Print / Save as PDF</button>
+    <button type="button" class="secondary" id="ad-close">Close</button>
+  </div>
+  <div class="ad-scroll">
+    <div class="ad-sheet">
+      <h1 class="ad-title">Address Directory</h1>
+      <p class="ad-sub" id="ad-date"></p>
+      <div id="ad-members"></div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" defer crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" defer crossorigin="anonymous"></script>
 <script src="supabase-config.js?v=20261105s" defer></script>
@@ -456,6 +484,7 @@
 <script src="docx-fonts.js?v=20261216c" defer></script>
 <script src="invitation-docx.js?v=20261216c" defer></script>
 <script src="invitation-word.js?v=20261216c" defer></script>
+<script src="address-directory.js?v=20261231i" defer></script>
 <script src="app.js?v=20261230a" defer></script>
 </body>
 </html>
