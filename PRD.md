@@ -101,7 +101,7 @@ table; a swipe on a name or note box scrolls the table instead of the text, a ta
 - **Admin**: add a function (a popup that also chooses which tabs the function starts with, and copies last year's செலவு lines), set a function's fixed
   prices (head tax, முடி காணிக்கை), **Completed functions** (lock and unlock), **Fund Collections** (a named drive such as Land Purchase inside one function,
   which becomes a tab on the Accounts page and is shown apart from the function's வரவு), **Log History** (what was added, changed or deleted in the last
-  10 days), change the Dashboard and Accounts passwords, sign out, the **Invitation** card, and the **Address Directory** card (Open shows an A4 sheet with one table per person: தலைக்கட்டு by Roll No., then donors D1, D2...; row 1 Roll No. and name, then Home and Postal Address side by side (one row per detail, empty rows left out), then `1st - ` and `2nd - ` mobile numbers, anything missing shows as red `?????????????`; Print / Save as PDF).
+  10 days), change the Dashboard and Accounts passwords, sign out, the **Invitation** card, and the **Address Directory** card (Open shows an A4 sheet with one table per person: தலைக்கட்டு by Roll No., then donors D1, D2...; row 1 Roll No. and name, then Postal and Home Address side by side (Postal on the left) (all nine address lines on every card, an empty one in red), then `1st - ` and `2nd - ` mobile numbers, anything missing shows as red `?????????????`; Print / Save as PDF).
 - **Print / save as PDF** of a one-page summary.
 
 ### 5.3 Invitation booklet

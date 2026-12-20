@@ -1,5 +1,5 @@
 // Admin tab, "Address Directory" card: Open shows a full-screen A4 preview with ONE TABLE PER MEMBER (owner's design, 30 Dec): row 1 the Roll No. and the
-// name; then one row per address detail, the Home Address on the left and the Postal Address on the right; the last row the two mobile numbers
+// name; then one row per address detail, the Postal Address on the left and the Home Address on the right (owner swapped them, 30 Dec); the last row the two mobile numbers
 // ("1st - ..." and "2nd - ..."). Print / Save as PDF makes the PDF through the browser's print dialog (the same way as the Invitation). Nothing is written anywhere.
 // The people are read when Open is pressed: the Dashboard's own people list leaves the address columns out on purpose to stay small (data.js), and this way
 // the directory is always the latest. people.address is the Home Address, people.postal_address the Postal one (both typed on the Members page).
@@ -14,11 +14,11 @@ const AD_ROWS = [["door", "Door No."], ["street", "Street"], ["area", "Area"], [
 const AD_NO_NUMBER = 1e9;          // a person with no number yet goes to the end of their list
 
 const adPart = (address, key) => String(address?.[key] ?? "").trim();
-const adHasRow = (person, key) => Boolean(adPart(person.address, key) || adPart(person.postal_address, key));   // a row is drawn only when Home or Postal has that detail
-const adHasAddress = (person) => AD_ROWS.some(([key]) => adHasRow(person, key));
+const AD_OPTIONAL = ["town"];   // optional on the Members form too (member-address.js OPTIONAL_ADDRESS_FIELDS): left blank, not red, when empty
 const adHasPart = (address) => AD_ROWS.some(([key]) => adPart(address, key));   // is any detail of this one address filled in?
+const adHasAddress = (person) => adHasPart(person.address) || adHasPart(person.postal_address);
 // Home Address only, no Postal Address at all: every Postal row says "Same" (owner request, 30 Dec). Not red: nothing is missing.
-const adPostalCell = (person, key) => (!adHasPart(person.postal_address) && adHasPart(person.address) ? AD_SAME : adCell(adPart(person.postal_address, key)));
+const adPostalCell = (person, key) => (!adHasPart(person.postal_address) && adPart(person.address, key) ? AD_SAME : adCell(adPart(person.postal_address, key), key));
 
 // Stored as plain 10 digits (India) or "+971501234567" (another country). India reads as 98765 43210, as on the Members page.
 function adMobileText(value) {
@@ -41,7 +41,7 @@ const adCompare = (a, b) => Number(isThalaikattu(b)) - Number(isThalaikattu(a))
 
 // Anything missing is drawn by adMissing: red (address-directory.css .ad-none), so it cannot be overlooked (owner request, 30 Dec).
 const adMissing = (text = AD_MISSING) => `<span class="ad-none">${text}</span>`;
-const adCell = (value) => (value ? escapeHtml(value) : adMissing());
+const adCell = (value, key) => (value ? escapeHtml(value) : AD_OPTIONAL.includes(key) ? "" : adMissing());
 // "1st - 98765 43210" / "2nd - ...". A missing 1st number is red; the 2nd is optional, so without it the cell stays empty (owner request, 30 Dec).
 const adPhone = (label, number, optional = false) => {
   const text = adMobileText(number);
@@ -51,14 +51,15 @@ const adPhone = (label, number, optional = false) => {
 
 function adCardHtml(person) {
   const english = person.name && person.name_en ? `<small>${escapeHtml(person.name_en)}</small>` : "";
-  const rows = AD_ROWS.filter(([key]) => adHasRow(person, key)).map(([key, label]) => `
-      <tr><th class="ad-label" scope="row">${label}</th><td>${adCell(adPart(person.address, key))}</td><td>${adPostalCell(person, key)}</td></tr>`).join("");
+  // Every card lists ALL nine lines, so a missing one shows red instead of the row vanishing (owner request, 30 Dec).
+  const rows = !adHasAddress(person) ? "" : AD_ROWS.map(([key, label]) => `
+      <tr><th class="ad-label" scope="row">${label}</th><td>${adPostalCell(person, key)}</td><td>${adCell(adPart(person.address, key), key)}</td></tr>`).join("");
   return `<table class="ad-card">
       <tr class="ad-top">
         <td class="ad-label"><span class="ad-cap">Roll No.</span><span class="ad-roll">${adRollLabel(person) === "" ? adMissing(AD_MISSING_ROLL) : escapeHtml(String(adRollLabel(person)))}</span></td>
         <td colspan="2"><span class="ad-cap">Name</span><span class="ad-name">${person.name || person.name_en ? escapeHtml(person.name || person.name_en) : adMissing()}${english}</span></td>
       </tr>
-      <tr class="ad-heads"><th class="ad-label"></th><th scope="col">Home Address</th><th scope="col">Postal Address</th></tr>${rows}
+      <tr class="ad-heads"><th class="ad-label"></th><th scope="col">Postal Address</th><th scope="col">Home Address</th></tr>${rows}
       ${adHasAddress(person) ? "" : `<tr><td colspan="3">${adMissing()}</td></tr>`}
       <tr class="ad-phones"><th class="ad-label" scope="row">Mobile</th><td>${adPhone("1st", person.mobile)}</td><td>${adPhone("2nd", person.mobile2, true)}</td></tr>
     </table>`;
