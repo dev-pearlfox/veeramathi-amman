@@ -38,7 +38,7 @@ Files both sites load sit at the repo root: `income-categories.js`, `expense-lin
 - **Invitation booklet** (Dashboard, Admin tab): 12 pages, 9 x 12 in, preview with pinch to zoom, editable pages,
   print as a folded booklet, or as a WhatsApp PDF in a Normal or Rich festive look.
 - **Address Directory** (Dashboard, Admin tab, under Invitation Design): Open shows one table per person on an A4 sheet: Roll No. and
-  name, the Postal and Home Address side by side, and the two mobile numbers (1st - / 2nd -); Print / Save as PDF makes the PDF through the browser's print dialog.
+  name, the Home and Postal Address side by side, and the two mobile numbers (1st - / 2nd -); Print / Save as PDF makes the PDF through the browser's print dialog.
 
 ## Sign-in
 
