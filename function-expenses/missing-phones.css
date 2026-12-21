@@ -43,3 +43,6 @@ body { margin: 0; background: #e8e4dc; color: #1b1b1b; font-family: "Noto Sans T
   .mp-sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
 }
 @media (max-width: 700px) { .mp-sheet { width: auto; margin: 8px; padding: 6mm; } }
+
+/* The PearlFox mark in the title block (pearlfox-mark.css / .js): a quiet line under the text, centred, inside the header (nothing is placed over anything). */
+.mp-head .mp-pf { margin-top: 2mm; }

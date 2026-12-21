@@ -75,6 +75,7 @@ function render() {
     <header class="mp-head">
       <h1>ஸ்ரீ வீரமாத்தி அம்மன் துணை</h1>
       <p>Mobile number missing list, ${missing.length} people. Please collect the number and write it in the last column. ${todayText()}</p>
+      <p class="mp-pf">${pearlfoxMarkHtml()}</p>
     </header>
     ${body || `<p class="mp-none">Nobody is missing a mobile number.</p>`}`;
   document.querySelectorAll(".mp-sort").forEach((b) => {

@@ -35,7 +35,7 @@ function printTable({ heading, fileTitle, head, body, foot = [] }) {
     <h1>Sri Veeramathi Amman Thunai</h1>
     <h2>${escapeHtml(heading)}</h2>
     <p class="print-meta">printed ${new Date().toLocaleDateString()}</p>
-    <table><thead>${rows([head], "th")}</thead><tbody>${rows(body) || `<tr><td colspan="${head.length}">Nothing recorded.</td></tr>`}</tbody>
+    <table><thead><tr class="print-pf-row"><td colspan="${head.length}">${pearlfoxMarkHtml()}</td></tr>${rows([head], "th")}</thead><tbody>${rows(body) || `<tr><td colspan="${head.length}">Nothing recorded.</td></tr>`}</tbody>
       <tfoot>${rows(foot)}</tfoot></table>`;
 
   // The browser uses the page title as the default PDF file name, so give it a useful one for the print only.
