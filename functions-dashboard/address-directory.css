@@ -15,10 +15,12 @@
 
 /* The two view buttons: one joined pair, the one on screen is white. */
 .ad-views { display: flex; }
-.ad-bar .ad-view-btn { background: transparent; color: #fff; border: 1px solid #94a3b8; border-radius: 0; }
+.ad-bar .ad-view-btn, .ad-bar .ad-toggle-btn { background: transparent; color: #fff; border: 1px solid #94a3b8; border-radius: 0; }
 .ad-bar .ad-view-btn:first-child { border-radius: 8px 0 0 8px; }
 .ad-bar .ad-view-btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
-.ad-bar .ad-view-btn[aria-pressed="true"] { background: #fff; color: #111827; font-weight: 700; }
+.ad-bar .ad-view-btn[aria-pressed="true"], .ad-bar .ad-toggle-btn[aria-pressed="true"] { background: #fff; color: #111827; font-weight: 700; }
+.ad-bar .ad-toggle-btn { border-radius: 8px; }   /* a button of its own, not half of the pair */
+#ad-overlay:not(.post-view) #ad-show-no { display: none; }   /* only the Post Address view has Roll Nos. to hide */
 
 .ad-scroll { flex: 1; overflow: auto; padding: 16px 10px 40px; -webkit-overflow-scrolling: touch; }
 .ad-pages { display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -30,6 +32,12 @@
 /* Hidden box in which address-pages.js measures the blocks: as wide as a sheet; #ad-probe is as high as the text area of a sheet. */
 #ad-measure { position: absolute; left: -99999px; top: 0; visibility: hidden; pointer-events: none; box-sizing: border-box; width: 210mm; padding: 0 12mm; }
 #ad-probe { height: 269mm; }
+/* The Post Address sheets use the paper (owner request, 22 Dec 2026): margins 6 / 6 / 10 mm instead of 12 / 12 / 16, no heading, tighter entries. #ad-m-post is wider than the
+   padded measure box by the 12 mm that the sheet's sides give back; #ad-probe-post is the text height: 297 - 6 - 10 = 281 mm. */
+#ad-probe-post { height: 281mm; }
+#ad-m-post { margin: 0 -6mm; }
+#ad-pages-post .ad-page { padding: 6mm 6mm 10mm; }
+#ad-pages-post .ad-page-no { bottom: 3.5mm; font-size: 8pt; }
 .ad-title { margin: 0; font-size: 1.3rem; text-align: center; }
 .ad-sub { margin: 4px 0 12px; font-size: 0.85rem; text-align: center; color: #444; }
 
@@ -55,8 +63,8 @@
 .ad-card td.ad-same { text-align: center; vertical-align: middle; font-weight: 800; font-size: 1rem; background: #f9fafb; }   /* "Same as Home Address": one box over the nine Postal rows */
 /* Post Address view: two columns of entries like the final address PDF; an entry never splits across pages. */
 .ad-grid { display: grid; grid-template-columns: 1fr 1fr; padding: 1px 0 1px 1px; }   /* the 1px makes room for the overlapping entry borders */
-.ad-post { margin: 0 0 -1px -1px; padding: 6px 8px; border: 1px solid #9ca3af; font-size: 0.82rem; line-height: 1.35; break-inside: avoid; page-break-inside: avoid; overflow-wrap: anywhere; }
-.ad-post p { margin: 2px 0 0; }
+.ad-post { margin: 0 0 -1px -1px; padding: 4px 6px; border: 1px solid #9ca3af; font-size: 0.82rem; line-height: 1.3; break-inside: avoid; page-break-inside: avoid; overflow-wrap: anywhere; }
+.ad-post p { margin: 1px 0 0; }
 .ad-post-no { font-weight: 700; color: #1f5fa8; }
 .ad-post-name { font-weight: 700; }
 .ad-post-address { color: #333; }

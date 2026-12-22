@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="invitation.css?v=20261216zm" />
 <link rel="stylesheet" href="invitation-festive.css?v=20261216t" />
 <link rel="stylesheet" href="invitation-thumb.css?v=20261220o" />
-<link rel="stylesheet" href="address-directory.css?v=20261231p" />
+<link rel="stylesheet" href="address-directory.css?v=20261231r" />
 <link rel="stylesheet" href="print-report.css?v=20261231c" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261222j" />
 <link rel="stylesheet" href="../gate-powered.css?v=20261228a" />
@@ -444,6 +444,7 @@
       <button type="button" class="ad-view-btn" id="ad-view-cards" aria-pressed="true">Directory view</button>
       <button type="button" class="ad-view-btn" id="ad-view-post" aria-pressed="false">Post Address view</button>
     </div>
+    <button type="button" class="ad-toggle-btn" id="ad-show-no" aria-pressed="true">Show Roll No.</button>   <!-- Post Address view only (address-directory.css) -->
     <button type="button" id="ad-print">Print / Save as PDF</button>
     <button type="button" class="secondary" id="ad-close">Close</button>
   </div>
@@ -451,7 +452,7 @@
     <div class="ad-pages" id="ad-pages-cards"></div>
     <div class="ad-pages" id="ad-pages-post"></div>
     <!-- Hidden: address-pages.js draws the blocks here to read their heights before it puts them on the A4 pages. -->
-    <div id="ad-measure" aria-hidden="true"><div id="ad-probe"></div><div id="ad-m-head"></div><div id="ad-m-cards"></div><div id="ad-m-post" class="ad-grid"></div></div>
+    <div id="ad-measure" aria-hidden="true"><div id="ad-probe"></div><div id="ad-probe-post"></div><div id="ad-m-head"></div><div id="ad-m-cards"></div><div id="ad-m-post" class="ad-grid"></div></div>
   </div>
 </div>
 
@@ -557,7 +558,7 @@
 <script src="invitation-word.js?v=20261216c" defer></script>
 <script src="print-report.js?v=20261231b" defer></script>
 <script src="address-pages.js?v=20261231a" defer></script>
-<script src="address-directory.js?v=20261231q" defer></script>
+<script src="address-directory.js?v=20261231s" defer></script>
 <script src="../pearlfox-mark.js?v=20261230b" defer></script>
 <script src="app.js?v=20261230a" defer></script>
 </body>

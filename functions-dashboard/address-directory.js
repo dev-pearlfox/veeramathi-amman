@@ -90,11 +90,13 @@ function adPostAddress(person) {
   return escapeHtml(part("pincode") ? `${text} - ${part("pincode")}` : text);
 }
 
-function adPostHtml(person) {
+// showNo false: the number is left out (owner option "Show Roll No." in the bar), so the line starts with the name.
+function adPostHtml(person, showNo = true) {
   const numbers = [person.mobile, person.mobile2].map(adMobileText).filter(Boolean).map(escapeHtml).join(", ");
   const label = adRollLabel(person);
+  const number = showNo ? `<span class="ad-post-no">${label === "" ? adMissing(AD_MISSING_ROLL) : `${escapeHtml(String(label))}.`}</span> ` : "";
   return `<div class="ad-post">
-      <span class="ad-post-no">${label === "" ? adMissing(AD_MISSING_ROLL) : `${escapeHtml(String(label))}.`}</span> <span class="ad-post-name">${person.name || person.name_en ? escapeHtml(person.name || person.name_en) : adMissing()}</span>
+      ${number}<span class="ad-post-name">${person.name || person.name_en ? escapeHtml(person.name || person.name_en) : adMissing()}</span>
       <p class="ad-post-address">${adPostAddress(person)}</p>
       <p class="ad-post-cell">Cell: ${numbers || adMissing()}</p>
     </div>`;
@@ -111,16 +113,25 @@ function adSetView(post) {
 
 const adIsOpen = () => $("ad-overlay").classList.contains("open");
 
-// Both views, packed onto A4 sheets: the first sheet of each carries the heading and the date.
-function adBuildViews(people) {
-  const available = $("ad-probe").offsetHeight;   // the text height of a sheet: 297 mm less the page margins (address-directory.css)
-  const view = (title, htmls, grid) => {
-    const head = `<div class="ad-head"><h1 class="ad-title">${title}</h1><p class="ad-sub">${adToday()}</p></div>`;
-    const headHeight = adMeasure("ad-m-head", [head], false)[0].height;
-    return adPagesHtml(adMeasure(grid ? "ad-m-post" : "ad-m-cards", htmls, grid), { available, headHeight, head, grid });
-  };
-  $("ad-pages-cards").innerHTML = view("Address Directory", people.map(adCardHtml), false);
-  $("ad-pages-post").innerHTML = view("Post Address", people.map(adPostHtml), true);
+let adPeople = [];    // the sorted people of the open preview; kept so the Post Address sheets can be packed again
+let adShowNo = true;  // Post Address view: the Roll No. / D-number in front of each name (the "Show Roll No." button in the bar)
+
+// One view, packed onto A4 sheets: the first sheet carries the heading and the date. The Post Address sheets have none (title ""): the room is for entries.
+function adBuildView(pagesId, title, htmls, grid) {
+  const available = $(grid ? "ad-probe-post" : "ad-probe").offsetHeight;   // the text height of a sheet: 297 mm less the page margins (address-directory.css)
+  const head = title ? `<div class="ad-head"><h1 class="ad-title">${title}</h1><p class="ad-sub">${adToday()}</p></div>` : "";
+  const headHeight = title ? adMeasure("ad-m-head", [head], false)[0].height : 0;
+  $(pagesId).innerHTML = adPagesHtml(adMeasure(grid ? "ad-m-post" : "ad-m-cards", htmls, grid), { available, headHeight, head, grid });
+}
+// Own function because the Roll No. changes how the lines wrap, so a toggle packs the Post Address sheets again.
+const adBuildPostView = () => adBuildView("ad-pages-post", "", adPeople.map((person) => adPostHtml(person, adShowNo)), true);
+function adBuildViews() {
+  adBuildView("ad-pages-cards", "Address Directory", adPeople.map(adCardHtml), false);
+  adBuildPostView();
+}
+function adSetShowNo(show) {
+  adShowNo = show;
+  $("ad-show-no").setAttribute("aria-pressed", String(show));   // white = shown, like the view buttons (address-directory.css)
 }
 
 async function openAddressDirectory() {
@@ -137,7 +148,9 @@ async function openAddressDirectory() {
   $("ad-overlay").classList.add("open");   // open first: the page heights are measured in the visible overlay
   document.body.classList.add("ad-open");
   await document.fonts.ready;
-  adBuildViews(people);
+  adPeople = people;
+  adSetShowNo(true);   // it always opens with the numbers shown
+  adBuildViews();
   adFitPages();
   adSetView(false);   // it always opens on the cards
   $("ad-close").focus();
@@ -166,6 +179,7 @@ $("ad-open").addEventListener("click", openAddressDirectory);
 $("ad-close").addEventListener("click", closeAddressDirectory);
 $("ad-view-cards").addEventListener("click", () => adSetView(false));
 $("ad-view-post").addEventListener("click", () => adSetView(true));
+$("ad-show-no").addEventListener("click", () => { adSetShowNo(!adShowNo); adBuildPostView(); });
 $("ad-print").addEventListener("click", printAddressDirectory);
 window.addEventListener("resize", () => { if (adIsOpen()) adFitPages(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && adIsOpen()) closeAddressDirectory(); });
