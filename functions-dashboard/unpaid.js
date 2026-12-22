@@ -8,18 +8,17 @@ function mobileLink(mobile) {
   return digits ? `<a href="tel:${shown.startsWith("+") ? "+" : ""}${digits}">${escapeHtml(shown)}</a>` : "";   // a foreign number keeps its +
 }
 
-function renderUnpaid(funcs) {
+// The Unpaid list for the functions `funcs` as html. `openAll`: every function's list is open (the print report; a closed <details> does not print).
+function unpaidHtml(funcs, openAll = false) {
   const sorted = funcs.filter((f) => !headTaxOff(f.id)).sort((a, b) => b.year - a.year || a.name.localeCompare(b.name));
   if (!sorted.length) {
-    $("ex-unpaid").innerHTML = `<p class="empty">${funcs.length ? "தலைக்கட்டு is switched off for the selected function." : "No functions selected."}</p>`;
-    return;
+    return `<p class="empty">${funcs.length ? "தலைக்கட்டு is switched off for the selected function." : "No functions selected."}</p>`;
   }
   const statuses = sorted.map((f) => ({ f, st: santhaStatus(f) }));
-  const open = sorted.length === 1 ? "open" : "";   // a single function shows its list straight away
+  const open = openAll || sorted.length === 1 ? "open" : "";   // a single function shows its list straight away
   const totalPending = statuses.reduce((sum, { st }) => sum + st.pending, 0);
 
-  $("ex-unpaid").innerHTML =
-    (sorted.length > 1 ? `<p class="note unpaid-total">Total pending across this selection: <strong>${money(totalPending)}</strong></p>` : "") +
+  return (sorted.length > 1 ? `<p class="note unpaid-total">Total pending across this selection: <strong>${money(totalPending)}</strong></p>` : "") +
     statuses
       .map(({ f, st }) => {
         const pct = st.eligible ? (st.paid / st.eligible) * 100 : 0;
@@ -45,3 +44,5 @@ function renderUnpaid(funcs) {
       })
       .join("");
 }
+
+const renderUnpaid = (funcs) => { $("ex-unpaid").innerHTML = unpaidHtml(funcs); };

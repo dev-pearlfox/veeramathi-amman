@@ -1,0 +1,53 @@
+/* Print report (print-report.js): the tick dialog, and the A4 sheet that is printed. */
+
+/* ---------- the dialog: the look of the invitation's "Print for" dialog (invitation.css), but over the whole page ---------- */
+.pr-choose { display: none; position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; padding: 16px; background: rgba(17, 24, 39, 0.65); }
+.pr-choose.open { display: flex; }
+.pr-choose-card { width: min(440px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 14px; background: #fff; color: #111827; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
+.pr-choose-card h2 { margin: 0; font-size: 1.15rem; }
+.pr-choose-sub { margin: 0 0 4px; font-size: 0.85rem; color: #374151; }
+.pr-tick { display: flex; flex-direction: row; align-items: flex-start; gap: 12px; font-size: 0.95rem;   /* style.css makes every label a column */ padding: 10px 14px; border-radius: 12px; border: 1px solid #a7f3d0; background: #ecfdf5; color: #064e3b; cursor: pointer; }
+.pr-tick input { flex: none; width: 20px; height: 20px; min-height: 0; padding: 0; margin: 2px 0 0; accent-color: #10b981; }   /* resets the global input rule (100% wide, 44px tall) */
+.pr-tick span { display: flex; flex-direction: column; gap: 2px; }
+.pr-tick small { font-size: 0.8rem; font-weight: 500; color: #374151; }
+
+/* ---------- the sheet: off screen, but laid out (the charts need a size); it is the whole page while printing ---------- */
+#pr-sheet { position: absolute; left: -99999px; top: 0; width: 186mm; background: #fff; color: #111; font-size: 9.5pt; pointer-events: none; }
+#pr-sheet .pr-title { margin: 0; font-size: 18pt; text-align: center; }
+#pr-sheet .pr-sub { margin: 2px 0 10px; text-align: center; color: #555; font-size: 9.5pt; }
+#pr-sheet h2 { margin: 14px 0 6px; font-size: 12pt; break-after: avoid; }
+#pr-sheet .pr-part { break-inside: auto; }
+#pr-sheet .hero-tiles { grid-template-columns: repeat(3, 1fr); gap: 8px; }   /* three across on paper whatever the screen was */
+#pr-sheet .hero-tile { display: block; padding: 8px 12px; box-shadow: none; }
+#pr-sheet .hero-tile .value { font-size: 16pt; margin-top: 0; }
+#pr-sheet .tiles { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+#pr-sheet .tile { box-shadow: none; padding: 8px 12px; break-inside: avoid; }
+#pr-sheet .tile .value { font-size: 12pt; }
+#pr-sheet .note { margin: 6px 0 0; font-size: 8.5pt; color: #555; }
+#pr-sheet .pr-chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm 6mm; }
+#pr-sheet figure { margin: 0; break-inside: avoid; }
+#pr-sheet figcaption { margin-bottom: 3px; font-weight: 700; font-size: 9pt; }
+#pr-sheet canvas { display: block; max-width: 100%; }
+#pr-sheet table { min-width: 0; width: 100%; font-size: 8.5pt; margin-top: 2px; }
+#pr-sheet th, #pr-sheet td { padding: 3px 6px; }
+#pr-sheet thead { display: table-header-group; }   /* the column names repeat on every page */
+#pr-sheet tr { break-inside: avoid; }
+#pr-sheet td.num, #pr-sheet th.num { text-align: right; }
+#pr-sheet .scoreboard .col-year { display: table-cell; }   /* style.css hides it on a phone and shows .year-inline instead; paper always gets the column */
+#pr-sheet .year-inline { display: none; }
+#pr-grand .col-year { display: none; }   /* the Grand Total row has no year; "Every function" keeps its Year column, since two functions can share a name */
+#pr-sheet tfoot td { font-weight: 800; border-top: 2px solid #111; }
+#pr-sheet .unpaid-fn { margin: 0 0 8px; break-inside: auto; }
+#pr-sheet .unpaid-fn summary { list-style: none; display: flex; justify-content: space-between; gap: 8px; font-weight: 700; break-after: avoid; }
+#pr-sheet .unpaid-fn summary::-webkit-details-marker { display: none; }
+#pr-sheet .unpaid-total { margin: 0 0 6px; font-size: 9pt; }
+#pr-sheet .swipe-hint { display: none !important; }
+#pr-sheet a { color: inherit; text-decoration: none; }
+#pr-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+@page pr { size: A4; margin: 12mm 12mm 14mm; }
+@media print {
+  body.pr-printing > *:not(#pr-sheet) { display: none !important; }
+  body.pr-printing { margin: 0; padding: 0; min-height: 0; background: #fff; }
+  body.pr-printing #pr-sheet { position: static; left: auto; width: auto; page: pr; pointer-events: auto; }
+}

@@ -128,7 +128,8 @@ function renderMaterialsChart(mats) {
 
 // ---------- Tables ----------
 
-function renderPeopleTable(entries) {
+// One row per person who has entries, in member order: { p: the person, v: { santha, total, remarks } }. Explore filters them; the print report prints them all.
+function ledgerTotals(entries) {
   const peopleMap = Object.fromEntries(people.map((p) => [p.id, p]));
   const totals = {};
   entries.forEach((e) => {
@@ -138,10 +139,21 @@ function renderPeopleTable(entries) {
     t.total += Number(e.total);
     if (e.paid) t.remarks.push(e.paid);
   });
-  let rows = Object.entries(totals).sort((a, b) => {
-    const pa = peopleMap[a[0]], pb = peopleMap[b[0]];
-    return compareMembers(pa ?? {}, pb ?? {});   // member-order.js
-  });
+  return Object.entries(totals)
+    .map(([id, v]) => ({ p: peopleMap[id], v }))
+    .sort((a, b) => compareMembers(a.p ?? {}, b.p ?? {}));   // member-order.js
+}
+
+const ledgerRowHtml = ({ p, v }) => `<tr>
+        <td>${p?.member_no ?? ""}</td>
+        <td>${escapeHtml(p?.name || p?.name_en || "?")}</td>
+        <td>${money(v.santha)}</td>
+        <td>${money(v.total)}</td>
+        <td>${escapeHtml(v.remarks.join("; "))}</td>
+      </tr>`;
+
+function renderPeopleTable(entries) {
+  let rows = ledgerTotals(entries);
 
   const snoQ = $("filter-people-sno").value.trim().toLowerCase();
   const nameQ = $("filter-people-name").value.trim().toLowerCase();
@@ -149,8 +161,7 @@ function renderPeopleTable(entries) {
   const totalQ = $("filter-people-total").value.trim();
   const paidQ = $("filter-people-paid").value.trim().toLowerCase();
 
-  rows = rows.filter(([id, v]) => {
-    const p = peopleMap[id];
+  rows = rows.filter(({ p, v }) => {
     if (snoQ && !String(p?.member_no ?? "").toLowerCase().includes(snoQ)) return false;
     if (nameQ && !(p?.name || p?.name_en || "").toLowerCase().includes(nameQ)) return false;
     if (santhaQ && !money(v.santha).includes(santhaQ)) return false;
@@ -159,30 +170,27 @@ function renderPeopleTable(entries) {
     return true;
   });
 
-  $("people-table").innerHTML = rows
-    .map(([id, v]) => {
-      const p = peopleMap[id];
-      return `<tr>
-        <td>${p?.member_no ?? ""}</td>
-        <td>${escapeHtml(p?.name || p?.name_en || "?")}</td>
-        <td>${money(v.santha)}</td>
-        <td>${money(v.total)}</td>
-        <td>${escapeHtml(v.remarks.join("; "))}</td>
-      </tr>`;
-    })
-    .join("");
+  $("people-table").innerHTML = rows.map(ledgerRowHtml).join("");
 }
 
+// The material rows, newest first, and one row of the table. The print report prints the same.
+const materialsNewestFirst = (mats) => mats.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+const materialFunctionNames = () => Object.fromEntries(functionsList.map((f) => [f.id, functionLabel(f)]));
+const materialRowHtml = (m, funcMap) => `<tr>
+        <td>${escapeHtml(funcMap[m.function_id] || "?")}</td>
+        <td>${escapeHtml(m.item_name)}</td>
+        <td>${m.quantity ?? ""} ${escapeHtml(m.unit || "")}</td>
+        <td>${money(m.cost)}</td>
+      </tr>`;
+
 function renderMaterialsTable(mats) {
-  const funcMap = Object.fromEntries(functionsList.map((f) => [f.id, functionLabel(f)]));
+  const funcMap = materialFunctionNames();
   const funcQ = $("filter-mat-function").value.trim().toLowerCase();
   const itemQ = $("filter-mat-item").value.trim().toLowerCase();
   const qtyQ = $("filter-mat-qty").value.trim().toLowerCase();
   const costQ = $("filter-mat-cost").value.trim();
 
-  const rows = mats
-    .slice()
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+  const rows = materialsNewestFirst(mats)
     .filter((m) => {
       const funcLabel = (funcMap[m.function_id] || "?").toLowerCase();
       const qtyLabel = `${m.quantity ?? ""} ${m.unit || ""}`.toLowerCase();
@@ -193,16 +201,7 @@ function renderMaterialsTable(mats) {
       return true;
     });
 
-  $("materials-table").innerHTML = rows
-    .map(
-      (m) => `<tr>
-        <td>${escapeHtml(funcMap[m.function_id] || "?")}</td>
-        <td>${escapeHtml(m.item_name)}</td>
-        <td>${m.quantity ?? ""} ${escapeHtml(m.unit || "")}</td>
-        <td>${money(m.cost)}</td>
-      </tr>`
-    )
-    .join("");
+  $("materials-table").innerHTML = rows.map((m) => materialRowHtml(m, funcMap)).join("");
 }
 
 // Column filter rows above each table: re-filter the current selection as the user types.

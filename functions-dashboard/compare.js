@@ -17,19 +17,15 @@ function deltaCell(cur, prev, higherIsBetter) {
   return `<small class="delta ${up === higherIsBetter ? "good" : "bad"}" title="${abs}"><span class="abs">${abs} </span>(${pct})</small>`;
 }
 
-function renderCompare() {
-  const names = [...new Set(functionsList.map((f) => f.name))].sort((a, b) => a.localeCompare(b));
-  if (compareName && !names.includes(compareName)) compareName = "";
-  $("cmp-pills").innerHTML = pill("name", "", "All functions", compareName === "") + names.map((n) => pill("name", n, n, compareName === n)).join("");
-
+// The table rows for the function called `name` ("" = all functions together), one per year: { html, count }. The print report prints the same rows.
+function compareRows(name) {
   const rows = sortedYears()
     .map((year) => {
-      const ids = new Set(functionsList.filter((f) => f.year === year && (!compareName || f.name === compareName)).map((f) => f.id));
+      const ids = new Set(functionsList.filter((f) => f.year === year && (!name || f.name === name)).map((f) => f.id));
       return ids.size ? { year, s: summarize(ids) } : null;
     })
     .filter(Boolean);
-
-  $("cmp-body").innerHTML = rows
+  const html = rows
     .map(({ year, s }, i) => {
       const prev = i > 0 ? rows[i - 1].s : null;
       const cell = (value, prevValue, tone, higherIsBetter) =>
@@ -42,7 +38,17 @@ function renderCompare() {
       </tr>`;
     })
     .join("");
-  $("cmp-note").textContent = rows.length < 2 ? "Needs at least two years of data to show a change." : "Change is compared with the previous year shown above it.";
+  return { html, count: rows.length };
+}
+
+function renderCompare() {
+  const names = [...new Set(functionsList.map((f) => f.name))].sort((a, b) => a.localeCompare(b));
+  if (compareName && !names.includes(compareName)) compareName = "";
+  $("cmp-pills").innerHTML = pill("name", "", "All functions", compareName === "") + names.map((n) => pill("name", n, n, compareName === n)).join("");
+
+  const { html, count } = compareRows(compareName);
+  $("cmp-body").innerHTML = html;
+  $("cmp-note").textContent = count < 2 ? "Needs at least two years of data to show a change." : "Change is compared with the previous year shown above it.";
 }
 
 $("cmp-pills").addEventListener("click", (e) => {

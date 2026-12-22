@@ -24,7 +24,7 @@
 <!-- The font stylesheet no longer blocks the page: it loads as "print" and switches to "all" when it arrives (swap shows the fallback font meanwhile). -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" /></noscript>
-<link rel="stylesheet" href="style.css?v=20261228a" />
+<link rel="stylesheet" href="style.css?v=20261228b" />
 <link rel="stylesheet" href="../pearlfox-mark.css?v=20261230h" />
 <link rel="stylesheet" href="log-history.css?v=20261218a" />
 <link rel="stylesheet" href="entrance.css?v=20261225a" />
@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="invitation-festive.css?v=20261216t" />
 <link rel="stylesheet" href="invitation-thumb.css?v=20261220o" />
 <link rel="stylesheet" href="address-directory.css?v=20261231p" />
+<link rel="stylesheet" href="print-report.css?v=20261231c" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261222j" />
 <link rel="stylesheet" href="../gate-powered.css?v=20261228a" />
 <link rel="stylesheet" href="../gate-landing.css?v=20261224a" />
@@ -79,7 +80,10 @@
 <div id="app" class="hidden">
   <header>
     <h1><img src="logo.png" alt="" class="header-logo" width="925" height="645" />Sri Veeramathi Amman Thunai Admin Page</h1>
+    <div class="header-actions">
+    <button type="button" class="header-logout header-print" id="header-print-btn" aria-haspopup="dialog" aria-label="Print a report" title="Print a report"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><g fill="none" stroke="#0d9488" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8.3 9V5.8h7.4V9"/><rect x="5.8" y="9" width="12.4" height="6.6" rx="1.3"/><rect x="8.3" y="13.2" width="7.4" height="5.2" rx="0.4" fill="#fff"/></g></svg></button>
     <button type="button" class="header-logout" id="banner-signout-btn" aria-label="Sign out of Dashboard"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><g transform="translate(4.2 4.2) scale(0.65)"><g fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></g></g></svg><span>Logout</span></button>
+    </div>
     <p>Income (வரவு), expenses (செலவு) and balance (மீதி), across years and functions.</p>
   </header>
 
@@ -451,6 +455,69 @@
   </div>
 </div>
 
+<!-- The print report (print-report.js): header button -> this dialog -> the ticked parts of the all-years Overview on A4. Outside #app on purpose
+     (style.css hides everything inside #app when printing). #pr-sheet is the page that is printed; it is filled when Print is pressed. -->
+<div class="pr-choose" id="pr-choose" role="dialog" aria-modal="true" aria-labelledby="pr-choose-title">
+  <div class="pr-choose-card">
+    <h2 id="pr-choose-title">Print a report</h2>
+    <p class="pr-choose-sub">All years and all functions, on A4 (portrait). Tick what to include.</p>
+    <label class="pr-tick"><input type="checkbox" data-part="summary" /><span><strong>Summary figures</strong><small>Income, expense, balance and the smaller tiles</small></span></label>
+    <label class="pr-tick"><input type="checkbox" data-part="charts" /><span><strong>Charts</strong><small>The four Overview charts</small></span></label>
+    <label class="pr-tick"><input type="checkbox" data-part="grand" /><span><strong>Grand Total</strong><small>The total of all functions: income, expense, balance</small></span></label>
+    <label class="pr-tick"><input type="checkbox" data-part="totals" /><span><strong>Each tab's totals</strong><small>Compare years, and every function with its totals</small></span></label>
+    <label class="pr-tick"><input type="checkbox" data-part="lists" /><span><strong>The full lists</strong><small>Unpaid தலைக்கட்டு வரி, the person-by-person ledger, material usage</small></span></label>
+    <p class="status error" id="pr-status" role="alert" aria-live="assertive"></p>
+    <button type="button" id="pr-go">Print</button>
+    <button type="button" class="secondary" id="pr-cancel">Cancel</button>
+  </div>
+</div>
+<div id="pr-sheet" aria-hidden="true">
+  <h1 class="pr-title">Sri Veeramathi Amman Thunai</h1>
+  <p class="pr-sub">All years and all functions &middot; <span id="pr-date"></span></p>
+  <section class="pr-part" id="pr-summary">
+    <h2>Summary</h2>
+    <div class="hero-tiles">
+      <div class="hero-tile income"><div class="label">வரவு &middot; Income</div><div class="value" id="pr-income"></div></div>
+      <div class="hero-tile expense"><div class="label">செலவு &middot; Expense</div><div class="value" id="pr-expense"></div></div>
+      <div class="hero-tile balance" id="pr-balance-tile"><div class="label">மீதி &middot; Balance</div><div class="value" id="pr-balance"></div></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="label">Total தலைக்கட்டு வரி</div><div class="value" id="pr-santha"></div></div>
+      <span id="pr-extra-tiles"></span>
+      <div class="tile"><div class="label">Material Cost <small>(separate)</small></div><div class="value" id="pr-material"></div></div>
+      <span id="pr-fund-tiles"></span>
+    </div>
+    <p class="note" id="pr-carry-note"></p>
+  </section>
+  <section class="pr-part" id="pr-charts">
+    <h2>Charts</h2>
+    <div class="pr-chart-grid">
+      <figure><figcaption>வரவு vs செலவு by Year</figcaption><canvas id="pr-chart-year" width="330" height="220"></canvas></figure>
+      <figure><figcaption>Cumulative வரவு and செலவு</figcaption><canvas id="pr-chart-cumulative" width="330" height="220"></canvas></figure>
+      <figure><figcaption>வரவு by Type, by Year</figcaption><canvas id="pr-chart-components" width="330" height="220"></canvas></figure>
+      <figure><figcaption>செலவு by item (top 10)</figcaption><canvas id="pr-chart-expense-cat" width="330" height="220"></canvas></figure>
+    </div>
+  </section>
+  <section class="pr-part" id="pr-grand">
+    <h2>Grand Total</h2>
+    <table><thead><tr><th>Function</th><th class="col-year"></th><th class="num">வரவு</th><th class="num">செலவு</th><th class="num">மீதி</th></tr></thead><tbody id="pr-grand-body"></tbody></table>
+  </section>
+  <section class="pr-part" id="pr-totals">
+    <h2>Compare years</h2>
+    <table class="compare"><thead><tr><th>Year</th><th class="num">வரவு</th><th class="num">செலவு</th><th class="num">மீதி</th></tr></thead><tbody id="pr-cmp-body"></tbody></table>
+    <h2>Every function</h2>
+    <table class="scoreboard"><thead><tr><th>Function</th><th class="col-year">Year</th><th class="num">வரவு</th><th class="num">செலவு</th><th class="num">மீதி</th></tr></thead><tbody id="pr-scoreboard"></tbody><tfoot id="pr-scoreboard-total"></tfoot></table>
+  </section>
+  <section class="pr-part" id="pr-lists">
+    <h2>Unpaid தலைக்கட்டு வரி</h2>
+    <div id="pr-unpaid"></div>
+    <h2>Per-Person Ledger</h2>
+    <table class="people-ledger"><thead><tr><th>S.No.</th><th>Name</th><th>தலைக்கட்டு வரி</th><th>Total</th><th>குறிப்பு</th></tr></thead><tbody id="pr-people"></tbody></table>
+    <h2>Material Usage</h2>
+    <table><thead><tr><th>Function</th><th>Item</th><th>Qty</th><th>Cost</th></tr></thead><tbody id="pr-materials"></tbody></table>
+  </section>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" defer crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" defer crossorigin="anonymous"></script>
 <script src="supabase-config.js?v=20261105s" defer></script>
@@ -468,10 +535,10 @@
 <script src="data.js?v=20261222a" defer></script>
 <script src="charts.js?v=20261212b" defer></script>
 <script src="widgets.js?v=20261227b" defer></script>
-<script src="overview.js?v=20261227a" defer></script>
-<script src="compare.js?v=20261105s" defer></script>
-<script src="explore.js?v=20261227a" defer></script>
-<script src="unpaid.js?v=20261214b" defer></script>
+<script src="overview.js?v=20261227b" defer></script>
+<script src="compare.js?v=20261105t" defer></script>
+<script src="explore.js?v=20261227b" defer></script>
+<script src="unpaid.js?v=20261214c" defer></script>
 <script src="new-function-tabs.js?v=20261220a" defer></script>
 <script src="copy-expense-lines.js?v=20261227a" defer></script>
 <script src="admin.js?v=20261227a" defer></script>
@@ -488,6 +555,7 @@
 <script src="docx-fonts.js?v=20261216c" defer></script>
 <script src="invitation-docx.js?v=20261216c" defer></script>
 <script src="invitation-word.js?v=20261216c" defer></script>
+<script src="print-report.js?v=20261231b" defer></script>
 <script src="address-pages.js?v=20261231a" defer></script>
 <script src="address-directory.js?v=20261231q" defer></script>
 <script src="../pearlfox-mark.js?v=20261230b" defer></script>

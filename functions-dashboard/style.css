@@ -77,19 +77,21 @@ header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
    other two; here it is a green pill with white text so it reads on this site's light header. It is a sibling of the h1, so
    it never moves the title; the h1's equal side padding keeps the title centred and clear of it. Under 700px: icon only. */
 header { position: relative; }
+.header-actions { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; }   /* Print and Sign out side by side */
 .header-logout {
-  position: absolute; top: 50%; right: 16px; transform: translateY(-50%);
   display: inline-flex; align-items: center; gap: 7px; min-height: 0; padding: 6px 14px 6px 8px;
   border-radius: 999px; border: 1px solid rgba(255,255,255,0.55); color: #fff; font-size: 0.85rem; font-weight: 700;
   font-family: inherit; cursor: pointer;
   background: linear-gradient(120deg, #34d399, #10b981 55%, #0d9488);
 }
 .header-logout .btn-icon { width: 24px; height: 24px; flex: none; }
-header h1 { padding: 0 130px; }
+.header-print { padding: 6px; }   /* icon only at every width: the Sign out word already takes room */
+header h1 { padding: 0 170px; }   /* room for the two buttons at the right, the same at the left so the title stays centred */
 @media (max-width: 700px) {
   .header-logout span { display: none; }
-  .header-logout { padding: 6px; right: 8px; }
-  header h1 { padding: 0 54px; }
+  .header-logout { padding: 6px; }
+  .header-actions { right: 8px; gap: 6px; }
+  header h1 { padding: 0 96px 0 54px; font-size: 1.3rem; }   /* two icon buttons on the right (about 84px), only the logo on the left; a little smaller so the title keeps its line count */
 }
 
 .page { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; display: flex; flex-direction: column; gap: 20px; }
