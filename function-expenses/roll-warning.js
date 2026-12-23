@@ -6,13 +6,17 @@
 // It reads the DOM (the roll box is in every row, shown or hidden), so it needs no state and no layout change.
 const ROLL_WARN_FIELDS = ["name", "nameEn", "phone", "amount"];
 const ROLL_LINK_HINT = "No roll number: the Overview tab cannot show this payment. Click Link and pick the person.";
+// Tabs where a line is often a lump sum under one common name, not a person (owner, 23 Dec 2026: the head collected the பௌர்ணமி / முடி காணிக்கை money
+// under one name): no red button there, a line without a Roll No. is normal.
+const ROLL_LINK_OFF_KINDS = ["pournami"];
 const rollBoxOf = (tr) => tr.querySelector('.f-income[data-field="roll"]');
 const rowHasPayment = (tr) => ROLL_WARN_FIELDS.some((f) => (tr.querySelector(`.f-income[data-field="${f}"]`)?.value ?? "").trim() !== "");
 
 function markRollWarnings() {
+  const linkOff = ROLL_LINK_OFF_KINDS.includes(incomeView);   // income.js: the key of the tab on screen
   document.querySelectorAll("#income-body tr[data-id]").forEach((tr) => {
     const roll = rollBoxOf(tr);   // a kind without a Roll No. (expenses) has no box: never marked
-    const missing = !!roll && roll.value.trim() === "" && rowHasPayment(tr);
+    const missing = !linkOff && !!roll && roll.value.trim() === "" && rowHasPayment(tr);
     tr.classList.toggle("no-roll", missing);
     const cell = tr.querySelector(".ic-name"), button = cell?.querySelector(".roll-link-btn");
     if (missing && !button) cell?.insertAdjacentHTML("beforeend", `<button type="button" class="roll-link-btn" title="${ROLL_LINK_HINT}">No roll no. &middot; Link</button>`);
