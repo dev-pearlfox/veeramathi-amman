@@ -32,11 +32,11 @@
 /* Hidden box in which address-pages.js measures the blocks: as wide as a sheet; #ad-probe is as high as the text area of a sheet. */
 #ad-measure { position: absolute; left: -99999px; top: 0; visibility: hidden; pointer-events: none; box-sizing: border-box; width: 210mm; padding: 0 12mm; }
 #ad-probe { height: 269mm; }
-/* The Post Address sheets use the paper (owner request, 22 Dec 2026): margins 6 / 6 / 10 mm instead of 12 / 12 / 16, no heading, tighter entries. #ad-m-post is wider than the
-   padded measure box by the 12 mm that the sheet's sides give back; #ad-probe-post is the text height: 297 - 6 - 10 = 281 mm. */
-#ad-probe-post { height: 281mm; }
+/* The Post Address sheets use the paper (owner request, 22 Dec 2026): margins 6 / 6 / 8 mm instead of 12 / 12 / 16, no heading, tighter entries. #ad-m-post is wider than the
+   padded measure box by the 12 mm that the sheet's sides give back; #ad-probe-post is the text height of the PRINTED sheet (296 mm, 1 mm shorter than the paper): 296 - 6 - 8 = 282 mm. */
+#ad-probe-post { height: 282mm; }
 #ad-m-post { margin: 0 -6mm; }
-#ad-pages-post .ad-page { padding: 6mm 6mm 10mm; }
+#ad-pages-post .ad-page { padding: 6mm 6mm 8mm; }
 #ad-pages-post .ad-page-no { bottom: 3.5mm; font-size: 8pt; }
 .ad-title { margin: 0; font-size: 1.3rem; text-align: center; }
 .ad-sub { margin: 4px 0 12px; font-size: 0.85rem; text-align: center; color: #444; }

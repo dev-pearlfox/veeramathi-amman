@@ -29,13 +29,15 @@ function adMeasure(boxId, htmls, asRows) {
 }
 
 const AD_PAGE_SAFETY = 4;   // px kept free at the bottom of a page, so a rounding difference never pushes a block off the sheet
+const AD_POST_SAFETY = 1;   // the Post Address sheets keep less: their probe is already the printed height, and every mm there is room for entries
 
 // Packs the blocks onto pages (the heading takes room on the first one) and returns the html of all the sheets, each with "Page n of N".
 function adPagesHtml(blocks, { available, headHeight, head, grid }) {
   const pages = [[]];
+  const safety = grid ? AD_POST_SAFETY : AD_PAGE_SAFETY;
   let used = headHeight;
   blocks.forEach((block) => {
-    if (used + block.height > available - AD_PAGE_SAFETY && pages.at(-1).length) { pages.push([]); used = 0; }
+    if (used + block.height > available - safety && pages.at(-1).length) { pages.push([]); used = 0; }
     pages.at(-1).push(block.html);
     used += block.height;
   });
