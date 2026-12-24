@@ -1,0 +1,20 @@
+/* Accounts, DESKTOP only (1025px and wider with a mouse): the text on three kinds of buttons is 15% bigger than before, and the
+   buttons keep their size (owner, 24 Dec; Heart Logic sizes only, approved). Nothing here touches a sticky, scale or collapse rule.
+     1. the function chips   (.sheet-filter-card .pill)           0.95rem -> 1.0925rem
+     2. the வரவு / செலவு tabs  (.title-actions .members-toggle)      1.1rem  -> 1.265rem  (the gear pill is one of them)
+     3. the Print / save as PDF button, Accounts and Members: the SAME text size and padding as those tabs, so it is the same capsule
+        height and text size on screen (owner, 24 Dec). Its width follows its text. members.html loads this file too.
+     4. the two list pills on the Members page (தலைக்கட்டு / Donors, .members-filter-card .pill): the same size on screen as the tabs.
+   Bigger text would make each button wider and taller, so the side padding is cut by about what the text gained, and the up/down
+   padding by what the taller line gained. The line height (1.5) is not touched. Phones and tablets are not in this file's media query,
+   so they keep their own sizes from style.css. Loaded after style.css. */
+@media (min-width: 1025px) and (pointer: fine) {
+  .card.sheet-filter-card .pill { font-size: 1.0925rem; padding: 5.3px 5px; }
+  .title-actions .members-toggle { font-size: 1.265rem; padding: 7px 11px; }
+  .sheet-title-inner .print-btn { font-size: 1.265rem; padding: 7px 11px; }
+  /* The Members page is drawn at scale(0.72) (members.js SCALE), the Accounts page at 0.7, so these numbers are the Accounts ones x 0.7 / 0.72: the
+     same size on screen. */
+  .members-filter-card .print-btn { font-size: 1.23rem; padding: 6.75px 10.7px; }
+  .members-filter-card.card .pill { font-size: 1.23rem; padding: 6.75px 10.7px; }   /* the same .card .pill selector as style.css, so this later rule wins */
+  .title-actions .settings-pill { padding: 6.3px 14px 6.3px 8px; }
+}

@@ -54,6 +54,7 @@ functions-dashboard/      Dashboard + Invitation, supabase/schema.sql
 | `absent.js` | The "Ab." (absent) box on the sheet and the Overview |
 | `tab-manage.js/.css`, `tab-slide.js`, `tabs-menu.js/.css` | Which வரவு tabs a function has; the slide between tabs; the one dropdown that replaces the pills on a phone |
 | `line-filters.js/.css`, `name-suggest.js/.css`, `name-en-filter.css`, `roll-warning.js/.css` | Filter row of every line tab; name suggestions on donation tabs; the "no roll no." warning button (not shown on the tabs in `ROLL_LINK_OFF_KINDS`, now `pournami`) |
+| `button-text-desktop.css` | Desktop only (1025px and wider, mouse): 15% bigger text on the function chips, the வரவு/செலவு tabs and the gear pill, and the Print button and Members list pills at the tabs' on-screen size; padding trimmed so buttons keep their size. Loaded by `index.html` and `members.html` (owner, 24 Dec) |
 | `money-guard.js`, `money-rules.js`, `digits-only.js`, `enter-commit.js` | Asks before money that exists is changed; the money rules; digits-only receipt numbers; Enter finishes a cell |
 | `function-lock.js/.css` | A completed function is read-only (also hides the delete cross) |
 | `ledger-pin.css`, `income-pin.css`, `pin-layer.css`, `hbar.js/.css`, `touch-scroll.js/.css`, `scroll-calm.js` | Phone layout: only the Tamil name pinned, the pinned name kept above sliding boxes, the draggable sideways scrollbar in the footer, a swipe on a text box scrolls the table |
