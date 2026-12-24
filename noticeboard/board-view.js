@@ -71,7 +71,8 @@ function chipsHtml() {
 // Redraws what depends on the function, the language or the search text. The search box itself is never redrawn (it would lose the cursor).
 function drawBoard() {
   const fn = boardData.functions.find((f) => f.id === shownFunctionId);
-  $("nb-chips").innerHTML = chipsHtml();
+  $("nb-chips").innerHTML = chipsHtml();   // the chips (computer) and the dropdown (phone) are the same choice; board.css shows one of them
+  $("nb-fn-select").innerHTML = boardData.functions.map((f) => `<option value="${f.id}"${f.id === shownFunctionId ? " selected" : ""}>${esc(functionTitle(f))}</option>`).join("");
   $("nb-gallery").textContent = t("gallery");
   $("nb-search").placeholder = t("search");
   $("nb-logout").textContent = t("logout");
@@ -95,5 +96,6 @@ function showBoard(data) {
 }
 
 $("nb-chips").addEventListener("click", (e) => { const b = e.target.closest("[data-fn]"); if (b) { shownFunctionId = b.dataset.fn; drawBoard(); } });
+$("nb-fn-select").addEventListener("change", (e) => { shownFunctionId = e.target.value; drawBoard(); });
 $("nb-search").addEventListener("input", (e) => { searchText = e.target.value; if (boardData) drawBoard(); });
 document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { setBoardLang(b.dataset.lang); if (boardData) drawBoard(); applyGateText(); }));
