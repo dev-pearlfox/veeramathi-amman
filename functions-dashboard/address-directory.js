@@ -90,7 +90,7 @@ function adPostAddress(person) {
   return escapeHtml(part("pincode") ? `${text} - ${part("pincode")}` : text);
 }
 
-// showNo false: the number is left out (owner option "Show Roll No." in the bar), so the line starts with the name.
+// showNo false: the number is left out (owner option "Hide Roll No." in the Options menu of the bar), so the line starts with the name.
 function adPostHtml(person, showNo = true) {
   const numbers = [person.mobile, person.mobile2].map(adMobileText).filter(Boolean).map(escapeHtml).join(", ");
   const label = adRollLabel(person);
@@ -114,7 +114,7 @@ function adSetView(post) {
 const adIsOpen = () => $("ad-overlay").classList.contains("open");
 
 let adPeople = [];    // the sorted people of the open preview; kept so the Post Address sheets can be packed again
-let adShowNo = true;  // Post Address view: the Roll No. / D-number in front of each name (the "Show Roll No." button in the bar)
+let adShowNo = true;  // Post Address view: the Roll No. / D-number in front of each name (unless "Hide Roll No." is ticked in the Options menu)
 
 // One view, packed onto A4 sheets: the first sheet carries the heading and the date. The Post Address sheets have none (title ""): the room is for entries.
 function adBuildView(pagesId, title, htmls, grid) {
@@ -129,9 +129,22 @@ function adBuildViews() {
   adBuildView("ad-pages-cards", "Address Directory", adPeople.map(adCardHtml), false);
   adBuildPostView();
 }
-function adSetShowNo(show) {
-  adShowNo = show;
-  $("ad-show-no").setAttribute("aria-pressed", String(show));   // white = shown, like the view buttons (address-directory.css)
+// The Options menu (Post Address view only). Hide Roll No. changes how the lines wrap, so it packs the sheets again; Hide lines only makes the entry borders
+// see-through (a class on the overlay, address-directory.css), so nothing moves and the sheets stay as they are. Both are ticked off whenever the preview opens.
+function adSetOptionsOpen(open) {
+  const menu = $("ad-options-menu");
+  menu.hidden = !open;
+  menu.classList.remove("ad-menu-right");
+  if (open && menu.getBoundingClientRect().right > document.documentElement.clientWidth - 8) menu.classList.add("ad-menu-right");   // would run off the right edge: line it up with the button's right side instead
+  $("ad-options-btn").setAttribute("aria-expanded", String(open));
+  $("ad-options-btn").setAttribute("aria-pressed", String(open));   // white while the menu is open, like the view buttons
+}
+function adResetOptions() {
+  $("ad-opt-hide-no").checked = false;
+  $("ad-opt-hide-lines").checked = false;
+  adShowNo = true;
+  $("ad-overlay").classList.remove("ad-no-lines");
+  adSetOptionsOpen(false);
 }
 
 async function openAddressDirectory() {
@@ -149,7 +162,7 @@ async function openAddressDirectory() {
   document.body.classList.add("ad-open");
   await document.fonts.ready;
   adPeople = people;
-  adSetShowNo(true);   // it always opens with the numbers shown
+  adResetOptions();   // it always opens with the numbers and the lines shown
   adBuildViews();
   adFitPages();
   adSetView(false);   // it always opens on the cards
@@ -179,7 +192,14 @@ $("ad-open").addEventListener("click", openAddressDirectory);
 $("ad-close").addEventListener("click", closeAddressDirectory);
 $("ad-view-cards").addEventListener("click", () => adSetView(false));
 $("ad-view-post").addEventListener("click", () => adSetView(true));
-$("ad-show-no").addEventListener("click", () => { adSetShowNo(!adShowNo); adBuildPostView(); });
+$("ad-options-btn").addEventListener("click", () => adSetOptionsOpen($("ad-options-menu").hidden));
+$("ad-opt-hide-no").addEventListener("change", (e) => { adShowNo = !e.target.checked; adBuildPostView(); });
+$("ad-opt-hide-lines").addEventListener("change", (e) => $("ad-overlay").classList.toggle("ad-no-lines", e.target.checked));
+document.addEventListener("click", (e) => { if (!e.target.closest("#ad-options")) adSetOptionsOpen(false); });   // a click anywhere else closes the menu
 $("ad-print").addEventListener("click", printAddressDirectory);
 window.addEventListener("resize", () => { if (adIsOpen()) adFitPages(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && adIsOpen()) closeAddressDirectory(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !adIsOpen()) return;
+  if (!$("ad-options-menu").hidden) { adSetOptionsOpen(false); $("ad-options-btn").focus(); return; }   // Escape first closes the menu, then the preview
+  closeAddressDirectory();
+});
