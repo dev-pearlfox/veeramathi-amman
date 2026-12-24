@@ -226,3 +226,27 @@ Every item above that changes a CSS/JS file needs the `?v=` bump on every page t
 3. Should the fixes from 2026-11-16 be committed and pushed?
 
 (Answered: 82 members now.)
+
+## 8. Pre-launch audit (2026-12-23, read-only)
+
+Scope: the whole repo and the live database, before the demo and the go-live in the first week of January. I changed no data; the owner ran the SQL files (`audit-database.sql`, `check-receipt-numbers.sql`) and sent the results.
+
+**Fine**
+- No secrets in the repo; the Supabase key is the publishable kind.
+- 96 commits scanned: no address file, phone number or private PDF was ever pushed. The repo is public, so this must stay true (`Invitation and address final source/`, `backups/` and private PDFs stay untracked).
+- Every JS file passes the syntax check; all 5 pages load clean at 360 and 1280 px (simulation).
+- Libraries are pinned with integrity hashes; pages are `noindex`; the live site is HTTPS.
+- Database: RLS on for all 57 public tables; the 12 policies are for signed-in users only; only the two expected logins exist; money checks clean (totals match the lines).
+- Receipts: counter says next = 184, highest used 900; the 651 to 900 numbers are real, with no duplicates, in the locked 2026 function.
+
+**Open (nothing is blocking the demo)**
+1. 5 functions are runnable by `anon`: `block_locked_function_edit`, `block_locked_function_rows`, `function_is_locked`, `log_change`, `rls_auto_enable`. Low risk (the table policies still need a login). `fix-anon-functions.sql` and its undo are written and NOT run; run them with the January clean-up, then check that a save in an open function works and an edit in locked 2026 is still refused.
+2. 48+ `backup_*` tables hold real data (RLS on). Drop them after the go-live review with `drop-backup-tables.sql` (add the newer ones, see MEMORY.md section 5i).
+3. The 2027 function is a test function (not completed, not locked, 13 head-tax rows; receipt 256 and one hundi line are test leftovers). Delete it with a FRESH script before the real 2027 function is created and its start number is set.
+4. Supabase Authentication still to confirm by the owner: sign-ups OFF, anonymous sign-ins OFF, email provider ON, exactly 2 users, strong passwords. Fresh CSV exports of `people`, `functions`, `ledger_entries`, `income_entries`, `expense_entries`, `fund_collections` kept off GitHub.
+5. Not tested on real devices: Print button, Address Directory (both views), receipt and WhatsApp PDF, iPhone keyboard, S23 Ultra row overlap (known, deferred). Offline mode needs a design talk first.
+
+**Calculation audit of 2026 (same day, `audit-2026-calculations.sql`)**: all rules OK (head tax, lines, Roll No.s, receipt numbers, totals, Overview = all lines). Income 4,26,228 and closing 89,228 match the printed booklet. One bug found and fixed: page 12 of the app's booklet added the Iyer, cleaners and abhishekam costs on top of expense lines that already contain them (4,73,740 and -47,512 instead of 3,37,000 and 89,228). Re-run the script after any data change.
+
+**Data clean-up the same day (owner ran; details in MEMORY.md section 5i)**: all but one 2026 நன்கொடை / திருப்பணி line now carry a Roll No. (the one பௌர்ணமி line stays, by choice). 101 new donors were added to Others with no address or phone. The 2026 function was unlocked for this: it must be locked again and an edit tried to confirm it is refused.
+

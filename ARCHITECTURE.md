@@ -53,7 +53,7 @@ functions-dashboard/      Dashboard + Invitation, supabase/schema.sql
 | `all-view.js/.css`, `all-controls.js`, `all-payments.js`, `all-sums.js` | The Overview tab (code name `ALL_VIEW`): one table of every person, the head-tax tick and the other payment ticks, the red footer sums |
 | `absent.js` | The "Ab." (absent) box on the sheet and the Overview |
 | `tab-manage.js/.css`, `tab-slide.js`, `tabs-menu.js/.css` | Which வரவு tabs a function has; the slide between tabs; the one dropdown that replaces the pills on a phone |
-| `line-filters.js/.css`, `name-suggest.js/.css`, `name-en-filter.css`, `roll-warning.js/.css` | Filter row of every line tab; name suggestions on donation tabs; the "no roll no." warning button |
+| `line-filters.js/.css`, `name-suggest.js/.css`, `name-en-filter.css`, `roll-warning.js/.css` | Filter row of every line tab; name suggestions on donation tabs; the "no roll no." warning button (not shown on the tabs in `ROLL_LINK_OFF_KINDS`, now `pournami`) |
 | `money-guard.js`, `money-rules.js`, `digits-only.js`, `enter-commit.js` | Asks before money that exists is changed; the money rules; digits-only receipt numbers; Enter finishes a cell |
 | `function-lock.js/.css` | A completed function is read-only (also hides the delete cross) |
 | `ledger-pin.css`, `income-pin.css`, `pin-layer.css`, `hbar.js/.css`, `touch-scroll.js/.css`, `scroll-calm.js` | Phone layout: only the Tamil name pinned, the pinned name kept above sliding boxes, the draggable sideways scrollbar in the footer, a swipe on a text box scrolls the table |

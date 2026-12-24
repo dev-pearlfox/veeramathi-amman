@@ -66,6 +66,7 @@ Last updated 29 Dec 2026, after commit `2384bb7` plus the uncommitted work liste
 - **Do not guess when an attachment is missing.** Ask for typed numbers.
 - **Process**: killing leftover servers and Chrome processes after tests avoids port clashes; use a unique debug port
   per run; load screenshots in a separate step from the one that creates them.
+- **SQL for the owner (23 Dec 2026)**: `income_entries.receipt_no` is TEXT (compare with `'680'`, not `680`); every `id` is a UUID, so `min(id)` fails (use `min(id::text)`); `people.name` is unique. Run each script as one transaction so an error changes nothing. A syntax checker (sqlglot) cannot catch type errors, so say "not run on a database".
 
 ## 4. Repo state
 
@@ -73,6 +74,9 @@ Latest commits on `main` (newest first; dates are the committer's clock, the doc
 
 | Commit | What |
 |---|---|
+| `4dc84cc` | Rename "தலைக்கட்டு விவரம்" to "உறுப்பினர் விவரம்" (footer button and Members heading, text only) |
+| `a551627` | No red "No roll no. · Link" button on the பௌர்ணமி / முடி காணிக்கை tab (`ROLL_LINK_OFF_KINDS`) |
+| `487b93e` | Post Address sheets: 8 mm bottom margin and a smaller safety gap (more rows per sheet) |
 | `2384bb7` | Login pages: Accounts softer orange, Admin card the same size as Accounts (keeps green), compact height; delete-2027 SQL (other session) |
 | `64cff73` | Receipts: carousel, smooth slide, the new picture (temple lines, amount in words, orange banner, "/-", Powered by capsule) |
 | `9c7630e` | Overview first, rupee sign everywhere (`formatRupees`), donor dash, Explore cards, copied expense lines |
@@ -109,8 +113,9 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   outlined curves, so it was read from page renders and typed in by hand. Receipt books are the source of truth for spellings.
 - Every decision (page 12 amounts, thirupani sort = amount then name, 23 donor and 7 head-tax name changes, the designer credit line, page 10 spellings)
   is in `backups/invitation-2026-final/make-doubts-pdf.py` (it builds the review PDF from the CSVs and SQL, nothing typed twice).
-- Page 12 temple costs (Iyer 65,000, cleaners 26,000, abhishekam 45,740) are typed per year in `INV_TEXT.templeCosts` (invitation-text.js). No database field
-  by the owner's choice. They add to the database expenses: total 3,37,000, closing balance 89,228 (2026).
+- Page 12 temple costs (Iyer 65,000, cleaners 26,000, abhishekam 45,740) are typed per year in `INV_TEXT.templeCosts` (invitation-text.js). **Changed 23 Dec 2026:**
+  these three are ALSO expense lines in the database now (the 2026 expense list totals 3,37,000), so page 12 shows them on their own rows, takes them OUT of the festival
+  row (200,260) and does not add them again (total 3,37,000, closing balance 89,228). Before, it added them on top and the app's page 12 read 4,73,740 and -47,512.
 - ₹ format: `invRupee` in invitation-pages.js (the rupee sign, a dot, no space) is used on pages 3, 11 and 12 only. Expense rows keep numbers and the sign is added
   at print time (a sum must never read a printed string back).
 - Donor order (owner, 12 Dec: "match the proof"): amount, then receipt number (numeric). Thirupani stays amount then name (D2); fund collections
@@ -280,3 +285,18 @@ stayed at 0), so a state check there is fine but animation is not. Drive Chrome 
 - Built from the data, not the tabs (a hidden tab cannot size a chart). The tabs and the print share builders: `overviewChartDefs`, `scoreboardRowHtml`, `compareRows`, `unpaidHtml`, `ledgerTotals`, `materialRowHtml`.
 - Lessons: `style.css` makes every `label` a column and every `input` 100% wide and 44px tall, so a new dialog must reset both. `style.css` hides `.col-year` on a phone, so the print sheet forces it back (two functions can share a name). The Unpaid list prints "?" for a person with no Tamil name; that is the screen's own behaviour.
 - Tested in simulation only (fake people, 3 fake functions). Not tested: a real phone, the real print dialog, the real 228 people.
+
+## 5i. Pre-launch audit, data cleanup and small changes (23 Dec 2026)
+Demo was the next day; go-live is the first week of January. Nothing below touched the real database except SQL the owner ran (I only write files: backup plus undo, syntax-checked, never run by me). The SQL files are in the git-ignored `Invitation and address final source/`.
+- **Audit (read-only)**: no secrets (the Supabase key is the publishable kind); 96 commits scanned, no address or phone file pushed; all JS passes the syntax check; all 5 pages load at 360 and 1280; libraries are pinned with integrity hashes; pages are noindex; HTTPS. Database (owner ran `audit-database.sql`): RLS on for all 57 public tables, 12 policies all for signed-in users only, only the two expected logins, money checks clean. See AUDIT_REPORT.md section 8.
+- **Open from the audit**: 5 functions are runnable by `anon` (`block_locked_function_edit`, `block_locked_function_rows`, `function_is_locked`, `log_change`, `rls_auto_enable`; low risk). `fix-anon-functions.sql` (+ undo) is written and NOT run. 48+ `backup_*` tables hold real data (RLS on); drop them after the go-live review (`drop-backup-tables.sql`; add `backup_district_fill`, `backup_1059_d12` and today's `backup_link_two_lines`, `backup_link_three_lines`, `backup_donor_lines`, `backup_new_donors`).
+- **Receipts**: counter says next = 184, highest used 900; the 651 to 900 numbers are real with no duplicates in the locked 2026 function. The 2027 function is a TEST function (13 head-tax rows; receipt 256 and a hundi test line are leftovers). The real 2027 function is created in January and the owner sets the start number then. Delete the test function with a FRESH script (the old `delete-function-thai-thiruvizha-2027.sql` cannot be reused: its `backup_fn2027_*` tables exist).
+- **Post Address sheets**: bottom margin 10 to 8 mm, `#ad-probe-post` 282 mm, `AD_POST_SAFETY = 1` px (Post view only; Directory unchanged). About 1.8 mm gained per sheet; 9 sheets on screen and in the PDF with fake people, tightest footer gap 3 mm. Smaller text (0.78 rem) is the next option if the gap stays large on real data. Printer clipping at 8 mm / 6 mm untested.
+- **"No roll no. · Link" button** (`roll-warning.js`): a reminder only, nothing is blocked. Owner decision: hidden only on the பௌர்ணமி / முடி காணிக்கை tab (a lump sum under one common name), in every function: `ROLL_LINK_OFF_KINDS = ["pournami"]`. Tested on a stand-in page (simulation), not a real phone.
+- **Rename**: "தலைக்கட்டு விவரம்" is now "உறுப்பினர் விவரம்" (footer button and Members heading; text only; narrower, 86.6 vs 92.1 px at 13.6 px).
+- **Data changes the owner ran (23 Dec 2026, 2026 function unlocked for it, then to be locked again)**: (1) added one outside donor to Others (D152; ids go "highest + 1", so gaps are normal); (2) `link-two-thirupani-lines.sql`: the two unlinked திருப்பணி lines linked (one to an existing donor, one to the new D152); (3) `link-three-donation-lines.sql`: three நன்கொடை lines linked after the owner checked the invitation; (4) `add-donors-for-donation-lines.sql`: the remaining 101 named நன்கொடை lines each got a new donor in Others (name exactly as typed, place left inside the name; no address, mobile or Roll No.; a repeated name gives one donor). Result `new_donors = 101, lines_seen = 101, lines_linked = 101`. Donors count on the Members page is now 251. Only the one பௌர்ணமி line stays without a Roll No. (owner's choice). Backups: `backup_link_two_lines`, `backup_link_three_lines`, `backup_donor_lines`, `backup_new_donors`; each script has an undo file and needs 2026 unlocked.
+- **People count**: 235 at the audit (149 others and 86 thalaikattu), not 228 as older notes say; now 86 thalaikattu plus 251 donors after today's additions.
+- **Follow-ups**: tidy the 101 donor names (move the place into its own column); families' addresses and phones for them; the gap list of 71 people still waits for the families (pincodes, districts); Step 1 CSV exports and Step 2 Supabase Authentication (sign-ups off, anonymous sign-ins off, exactly 2 users, strong passwords) were advised but the owner has not confirmed them.
+- **Lessons**: two scripts had type errors (text vs number: caught by me before it was run; `min(uuid)`: failed in the database and rolled back cleanly because of the single transaction). A first-word name match gives many false hits (shared first names), so every link needs the owner's check against the invitation.
+- **Not verified**: real phone, real printer, the live pages after the deploy, and whether 2026 was locked again (the owner must do it in Admin, then try an edit and see it refused).
+- **2026 calculation audit (23 Dec 2026, `audit-2026-calculations.sql`, owner ran it)**: every rule OK. Head tax 1,03,200 (ticked rows x price); income 4,26,228 (Dashboard way = page 12 = printed booklet); Overview people + lump lines 3,23,028 = all lines; expense lines 3,37,000; Dashboard closing 89,228 = printed closing. The only fault was page 12 counting the temple costs twice (fixed, see section 5a; `?v=20261223a`). The lump lines with no Roll No. are carry-forward 64,722, hundi 15,660 and pournami 64,800 (by design). The script is re-runnable: run it after any data change and read every LOOK.
