@@ -40,6 +40,7 @@ Fonts come from Google Fonts.
   CNAME, .github/workflows/pages.yml, scripts/backup-to-csv.mjs
 function-expenses/        Accounts + Members
 functions-dashboard/      Dashboard + Invitation, supabase/schema.sql
+noticeboard/              public read-only board (mobile-number login) + Gallery
 ```
 
 ### 2.1 function-expenses (Accounts)
@@ -115,6 +116,21 @@ Script load order on `index.html` (it matters), after the Supabase script: `supa
 | `invitation-festive.css` | The Rich festive look, all inside `@media print` |
 | `invitation/` | Ornaments and cover pictures |
 | `supabase/schema.sql` | The whole database in one file; `migrate-receipt-no.sql` is a one-time change |
+
+### 2.3 noticeboard (public, read-only)
+
+veeramathi.pearlfox.io/noticeboard/. A visitor types a mobile number; the database function `noticeboard_board` answers only for a number on the list.
+It returns the person's own rows plus every name and payment of the newest function and the one before, and never a phone number. The page can only READ.
+The login is "number only" (no SMS, no PIN): anyone who knows a valid number sees the whole board, and the Gallery is public. This was accepted by the owner.
+
+| File | Role |
+|---|---|
+| `noticeboard-setup.sql`, `noticeboard-undo.sql` | Run once in the Supabase SQL Editor: the two functions (`noticeboard_phone_key`, `noticeboard_board`) and their rights; undo drops them |
+| `index.html`, `board.css` | The sign-in card and the board (own card first, function chips, search, table with Roll No. pinned) |
+| `board-text.js` | Every word, Tamil and English (`t("key")`); the Tamil/English choice is kept on the device |
+| `board-data.js` | The one call to the database, and the Overview rules (columns, rows, order) using the shared `function-rules.js`, `member-order.js`, `income-categories.js` |
+| `board-view.js`, `board-login.js` | Drawing the board; the number gate and "remember this device" |
+| `gallery.html`, `gallery.js`, `gallery-photos.js`, `photos/` | The photo grid; to add a photo put the file in `photos/`, add one line to `gallery-photos.js`, push |
 
 ## 3. Data model (Supabase)
 

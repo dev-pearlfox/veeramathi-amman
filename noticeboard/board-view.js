@@ -1,0 +1,99 @@
+// Draws the noticeboard: the function chips, the visitor's own card(s) in big letters, then the search box and the table.
+// board-login.js owns the sign-in and calls showBoard(); nothing here writes anywhere (the page can only read).
+
+let boardData = null, shownFunctionId = null, searchText = "";
+const $ = (id) => document.getElementById(id);
+
+const money = (n) => `<span class="nb-amt">${formatRupees(n)}</span>`;
+const dash = '<span class="nb-none">–</span>';
+
+// One head-tax cell. `big` is the visitor's own card (words), else the table (the amount, or a dash).
+function headTaxHtml(h, big) {
+  if (h.state === "paid") return big ? `<span class="nb-ok">${t("paid")}</span> ${money(h.amount)}` : money(h.amount);
+  if (h.state === "absent") return `<span class="nb-away">${t("absent")}</span>`;
+  if (h.state === "unpaid") return big ? `<span class="nb-no">${t("notPaid")}</span>` : dash;
+  return big ? `<span class="nb-none">${t("noTax")}</span>` : dash;
+}
+const payHtml = (amount, big) => (amount > 0 ? (big ? `<span class="nb-ok">${t("paid")}</span> ${money(amount)}` : money(amount)) : big ? `<span class="nb-no">${t("notPaid")}</span>` : dash);
+
+// The money cells of one row as [label, html] pairs, in column order (shared by the table row and the big card, so they cannot disagree).
+function cellsOf(row, cols, big) {
+  const showHeadTax = cols.headTax && !(big && row.headTax.state === "none");   // a donor's big card has no head-tax box at all
+  const cells = showHeadTax ? [[t("headTax"), headTaxHtml(row.headTax, big)]] : [];
+  cols.kinds.forEach((k, i) => cells.push([kindLabel(k), payHtml(row.pays[i], big)]));
+  return cells;
+}
+
+const matchesSearch = (row) => {
+  const q = searchText.trim().toLowerCase();
+  return !q || [row.roll, row.person.name, row.person.name_en].some((v) => String(v ?? "").toLowerCase().includes(q));
+};
+
+function ownCardsHtml(rows, cols) {
+  const mine = rows.filter((r) => r.mine);
+  if (!mine.length) return "";
+  return `<section class="nb-mine" aria-label="${esc(t("mine"))}"><h2>${t("mine")}</h2>${mine.map((r) => `
+    <article class="nb-mine-card"><div class="nb-mine-who"><span class="nb-mine-roll">${esc(r.roll)}</span><span class="nb-mine-name">${esc(nbName(r.person))}</span></div>
+      <dl class="nb-mine-grid">${cellsOf(r, cols, true).map(([label, html]) => `<div><dt>${esc(label)}</dt><dd>${html}</dd></div>`).join("")}</dl></article>`).join("")}</section>`;
+}
+
+function rowHtml(r, cols) {
+  return `<tr class="${r.mine ? "nb-me" : ""}"><td class="nb-roll">${esc(r.roll)}</td><td class="nb-name">${esc(nbName(r.person))}</td>${cellsOf(r, cols, false).map(([, html]) => `<td class="nb-pay">${html}</td>`).join("")}</tr>`;
+}
+const barHtml = (text, span) => `<tr class="nb-bar"><td colspan="${span}"><span>${esc(text)}</span></td></tr>`;
+
+// Rows in Overview order with a bar over each family table and over the donors. A bar whose rows are all filtered out disappears with them.
+function tableBodyHtml(rows, cols) {
+  const span = 2 + cols.kinds.length + (cols.headTax ? 1 : 0), shown = rows.filter(matchesSearch);
+  if (!shown.length) return `<tr><td colspan="${span}" class="nb-empty">${t("noRows")}</td></tr>`;
+  let html = "", lastGroup = null;
+  shown.forEach((r) => {
+    const group = r.isHead ? `f${r.person.family_group ?? 0}` : "donors";
+    if (group !== lastGroup) {
+      const size = shown.filter((x) => (x.isHead ? `f${x.person.family_group ?? 0}` : "donors") === group).length;
+      html += barHtml(r.isHead ? `${t("family")} ${r.person.family_group ?? ""} - ${size} ${t("people")}` : `${t("donors")} - ${size}`, span);
+      lastGroup = group;
+    }
+    html += rowHtml(r, cols);
+  });
+  return html;
+}
+
+function tableHeadHtml(cols) {
+  return `<tr><th class="nb-roll">${t("roll")}</th><th class="nb-name">${t("name")}</th>${cols.headTax ? `<th class="nb-pay">${t("headTax")}</th>` : ""}${cols.kinds.map((k) => `<th class="nb-pay">${esc(kindLabel(k))}</th>`).join("")}</tr>`;
+}
+
+const functionTitle = (fn) => `${fn.name} ${fn.year}`;
+function chipsHtml() {
+  return boardData.functions.map((fn) => `<button type="button" class="nb-chip${fn.id === shownFunctionId ? " active" : ""}" data-fn="${fn.id}">${esc(functionTitle(fn))}</button>`).join("");
+}
+
+// Redraws what depends on the function, the language or the search text. The search box itself is never redrawn (it would lose the cursor).
+function drawBoard() {
+  const fn = boardData.functions.find((f) => f.id === shownFunctionId);
+  $("nb-chips").innerHTML = chipsHtml();
+  $("nb-gallery").textContent = t("gallery");
+  $("nb-search").placeholder = t("search");
+  $("nb-logout").textContent = t("logout");
+  $("nb-title").textContent = t("title");
+  $("nb-sub").textContent = t("subtitle");
+  document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("active", b.dataset.lang === boardLang));
+  if (!fn) { $("nb-mine").innerHTML = ""; $("nb-thead").innerHTML = ""; $("nb-tbody").innerHTML = `<tr><td class="nb-empty">${t("noFunction")}</td></tr>`; return; }
+  const { cols, rows } = boardFor(boardData, fn);
+  $("nb-mine").innerHTML = ownCardsHtml(rows, cols);
+  $("nb-thead").innerHTML = tableHeadHtml(cols);
+  $("nb-tbody").innerHTML = tableBodyHtml(rows, cols);
+  $("nb-table").style.setProperty("--nb-pay-cols", cols.kinds.length + (cols.headTax ? 1 : 0));
+}
+
+function showBoard(data) {
+  boardData = data;
+  shownFunctionId = data.functions[0]?.id ?? null;   // the newest function first (the database sends them newest year first)
+  $("nb-gate").hidden = true;
+  $("nb-board").hidden = false;
+  drawBoard();
+}
+
+$("nb-chips").addEventListener("click", (e) => { const b = e.target.closest("[data-fn]"); if (b) { shownFunctionId = b.dataset.fn; drawBoard(); } });
+$("nb-search").addEventListener("input", (e) => { searchText = e.target.value; if (boardData) drawBoard(); });
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { setBoardLang(b.dataset.lang); if (boardData) drawBoard(); applyGateText(); }));

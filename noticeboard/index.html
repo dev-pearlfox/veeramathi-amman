@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<title>வரவு அறிவிப்புப் பலகை - ஸ்ரீ வீரமாத்தி அம்மன் துணை</title>
+<link rel="icon" href="../favicon-48.png?v=20261116a" type="image/png" sizes="48x48" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="board.css?v=20261231c" />
+<link rel="stylesheet" href="../pearlfox-mark.css?v=20261230h" />
+</head>
+<body>
+<noscript>This page needs JavaScript. Please enable it and reload.</noscript>
+
+<!-- The public noticeboard: a visitor types a mobile number, the database function noticeboard_board (noticeboard-setup.sql) answers only for a
+     number on the list, and the page shows the same names and payments as the Accounts Overview. It can only READ. -->
+<main id="nb-gate" class="nb-gate" hidden>
+  <form id="nb-gate-form" class="nb-gate-card" autocomplete="on">
+    <img class="nb-gate-logo" src="../logo-gate.webp" alt="" width="120" height="162" />
+    <h1 id="nb-gate-title"></h1>
+    <p id="nb-gate-head" class="nb-gate-head"></p>
+    <input id="nb-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" aria-label="Mobile number" required />
+    <button id="nb-enter" type="submit" class="nb-btn"></button>
+    <p id="nb-gate-msg" class="nb-msg" role="status" aria-live="polite"></p>
+    <p id="nb-gate-hint" class="nb-hint"></p>
+    <div class="nb-lang nb-lang-gate"><button type="button" data-lang="ta">தமிழ்</button><button type="button" data-lang="en">English</button></div>
+  </form>
+</main>
+
+<div id="nb-board" class="nb-page" hidden data-pf-foot>
+  <header class="nb-header">
+    <img class="nb-header-logo" src="../logo-gate.webp" alt="" width="120" height="162" />
+    <div class="nb-header-text"><h1 id="nb-title"></h1><p id="nb-sub"></p></div>
+    <button type="button" id="nb-logout" class="nb-link-btn"></button>
+  </header>
+
+  <div class="nb-bar-row">
+    <div id="nb-chips" class="nb-chips"></div>
+    <a id="nb-gallery" class="nb-chip nb-chip-gallery" href="gallery.html"></a>
+    <div class="nb-lang"><button type="button" data-lang="ta">தமிழ்</button><button type="button" data-lang="en">English</button></div>
+  </div>
+
+  <div id="nb-mine"></div>
+
+  <div class="nb-search-row"><input id="nb-search" type="search" autocomplete="off" aria-label="Search" /></div>
+  <div class="nb-table-wrap">
+    <table id="nb-table" class="nb-table"><thead id="nb-thead"></thead><tbody id="nb-tbody"></tbody></table>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" crossorigin="anonymous"></script>
+<script src="../function-expenses/supabase-config.js?v=20261105t"></script>
+<script src="../member-order.js?v=20261122a"></script>
+<script src="../function-rules.js?v=20261220c"></script>
+<script src="../income-categories.js?v=20261221a"></script>
+<script src="../money-format.js?v=20261227b"></script>
+<script src="../pearlfox-mark.js"></script>
+<script src="board-text.js?v=20261231a"></script>
+<script src="board-data.js?v=20261231a"></script>
+<script src="board-view.js?v=20261231a"></script>
+<script src="board-login.js?v=20261231a"></script>
+</body>
+</html>
