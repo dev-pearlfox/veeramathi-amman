@@ -267,7 +267,10 @@ function invSummaryPage(no, f) {   // page 12
   ];
   const totalIncome = incomeRows.reduce((t, r) => t + (Number(r[1]) || 0), 0);
   const { iyer = 0, cleaners = 0, abhishekam = 0 } = INV_TEXT.templeCosts[f.year] ?? {};
-  const totalExpense = s.expense + iyer + cleaners + abhishekam;   // the festival's expenses plus the temple's running costs
+  // The three temple costs are expense lines in the database already (found in the 23 Dec 2026 audit: the lines are inside `s.expense`), so they
+  // are shown on their own rows and taken OUT of the festival row; the total is the expense list as it is. Adding them again counted them twice.
+  const templeCosts = iyer + cleaners + abhishekam;
+  const totalExpense = s.expense;
   const tr = (label, amount, cls = "") => `<tr class="${cls}"><td class="name">${label}</td><td class="amt">${invAmount(amount)}</td></tr>`;
   const table = (rows, cls = "") => `<table class="inv-sum ${cls}"><colgroup><col><col style="width:1.45in"></colgroup><tbody>${rows}</tbody></table>`;
   const requests = INV_TEXT.requests.map(([n, text]) => `<p><span>${n}</span>${text}</p>`).join("");
@@ -276,7 +279,7 @@ function invSummaryPage(no, f) {   // page 12
     ${invTitle(`${y} மொத்த வரவுகள் விபரம்`, "inv-title-low")}
     ${table(incomeRows.map(([l, a]) => tr(l, a)).join("") + tr("மொத்த வரவுகள்", totalIncome, "ctr"))}
     <h3 class="inv-title inv-sub">${y} மொத்த செலவுகள் விபரம்</h3>
-    ${table(tr(`${y} ${escapeHtml(f.name)} செலவினங்கள்`, s.expense) + tr("ஐயர் சம்பளம் + போனஸ் உட்பட", iyer) + tr("தூய்மை பணியாளர் சம்பளம் + போனஸ் உட்பட", cleaners) +
+    ${table(tr(`${y} ${escapeHtml(f.name)} செலவினங்கள்`, s.expense - templeCosts) + tr("ஐயர் சம்பளம் + போனஸ் உட்பட", iyer) + tr("தூய்மை பணியாளர் சம்பளம் + போனஸ் உட்பட", cleaners) +
       tr("அபிஷேக பொருட்கள் + பராமரிப்பு செலவுகள் மாலைகள் மற்றும் பூக்கள் + அன்னதானம்", abhishekam) + tr("மொத்த செலவுகள்", totalExpense, "ctr"))}
     <h3 class="inv-title inv-sub">${y} டிசம்பர் மாத மொத்த கையிருப்பு</h3>
     ${table(tr(`${y} ${escapeHtml(f.name)} தலைக்கட்டு வரி, நன்கொடை மற்றும் முடி காணிக்கை, பௌர்ணமி பூஜை, கோவில் பராமரிப்பு மொத்த வரவுகள்`, totalIncome) +

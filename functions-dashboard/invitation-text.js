@@ -106,6 +106,8 @@ const INV_TEXT = {
   // Page 12: the temple's running costs, typed per accounts year (there is no database field for them, by the owner's
   // decision). They are added on top of the festival expenses from the database: the "மொத்த செலவுகள்" row, the total expenses and
   // the closing balance all include them. A year with no entry prints "-" for all three and the totals are the festival expenses.
+  // These three amounts are ALSO expense lines in the database (so the Dashboard balance matches the printed booklet). Page 12 shows them on their
+  // own rows and takes them out of the festival row; it does not add them again. A year that is not listed here just prints its expense list.
   templeCosts: {
     2026: { iyer: 65000, cleaners: 26000, abhishekam: 45740 },   // Iyer salary + bonus, cleaners' salary + bonus, abhishekam items + upkeep + garlands + annadhanam
   },
