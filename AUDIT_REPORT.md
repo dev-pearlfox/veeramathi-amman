@@ -229,11 +229,13 @@ Every item above that changes a CSS/JS file needs the `?v=` bump on every page t
 
 ## 8. Pre-launch audit (2026-12-23, read-only)
 
+*Status update 2026-12-25: items 2, 3 (partly) and 4 below were dealt with in the hardening round; see section 9.*
+
 Scope: the whole repo and the live database, before the demo and the go-live in the first week of January. I changed no data; the owner ran the SQL files (`audit-database.sql`, `check-receipt-numbers.sql`) and sent the results.
 
 **Fine**
 - No secrets in the repo; the Supabase key is the publishable kind.
-- 96 commits scanned: no address file, phone number or private PDF was ever pushed. The repo is public, so this must stay true (`Invitation and address final source/`, `backups/` and private PDFs stay untracked).
+- 96 commits scanned: no address file, phone number or private PDF was ever pushed. **Correction (2026-12-25): a deeper scan later found one member's contact details in old one-off SQL files; the history was cleaned (section 9).** The repo is public, so this must stay true (`Invitation and address final source/`, `backups/` and private PDFs stay untracked).
 - Every JS file passes the syntax check; all 5 pages load clean at 360 and 1280 px (simulation).
 - Libraries are pinned with integrity hashes; pages are `noindex`; the live site is HTTPS.
 - Database: RLS on for all 57 public tables; the 12 policies are for signed-in users only; only the two expected logins exist; money checks clean (totals match the lines).
@@ -250,3 +252,31 @@ Scope: the whole repo and the live database, before the demo and the go-live in 
 
 **Data clean-up the same day (owner ran; details in MEMORY.md section 5i)**: all but one 2026 நன்கொடை / திருப்பணி line now carry a Roll No. (the one பௌர்ணமி line stays, by choice). 101 new donors were added to Others with no address or phone. The 2026 function was unlocked for this: it must be locked again and an edit tried to confirm it is refused.
 
+## 9. Hardening round (2026-12-25)
+
+What changed since section 8. Anything still open is tracked privately by the owner (this repo is public).
+
+**Database moved to a new Supabase account.** Data was copied into a new project (Mumbai region) with the same structure and rules. It was proven by a fingerprint run in both projects: row counts, money totals, the receipt counter and a per-table checksum all matched. Sign-ups and anonymous sign-ins are off, and no table can be read without a login. The old project was paused and will be deleted before go-live.
+- The two logins were renamed to match the committee's words: `accounts@` is the Accounts page, `admin@` is the Dashboard.
+- Section 8 item 2 (the `backup_*` tables) no longer applies: only the 9 real tables were copied.
+- Section 8 item 4 (Authentication settings) was confirmed on the new project.
+
+**The free plan has no backups and can pause when unused, so two scheduled jobs were added** (`.github/workflows/`):
+- `keep-alive.yml`: a harmless read every 3 days so the project never auto-pauses.
+- `backup.yml`: every night it exports all 9 tables, checks that the row counts match, **encrypts** the file (age, public-key encryption; the private key is held only by the owner) and stores it in the owner's Koofr folder. Nothing readable is stored on GitHub. A failed run emails the owner. `RESTORE.md` explains how to restore, and a backup was restored and opened as a test.
+- Lesson: a database password containing `@` broke the connection string, and the tool's error message quoted part of it into a public log. The log was deleted, the password changed, and the workflow now hides that tool's error text.
+
+**Git history cleaned.** The repo stays public. Six one-off SQL files that named a real member were removed from all 115 commits and the history was force-pushed (no forks or stars existed). The files remain on the owner's computer only and are ignored by Git.
+
+**Password rule fixed (Dashboard, Admin).** The password box allows exactly 10 characters (it draws one big cell per character), and Supabase requires at least 10 with letters and digits, so the only valid length is exactly 10. The hint and the check used to say "6 to 10", which was wrong; both now say exactly 10, with letters and digits (one shared constant, `PW_MAX` in `password-toggle.js`).
+
+**One-off SQL archived.** 24 already-run, unreferenced SQL files moved to `functions-dashboard/supabase/archive/`. The `migrate-*.sql` files stay in place because on-screen messages and docs name them; `schema.sql` is the current design.
+
+### The "created date" rule (how people appear in a year's Overview)
+
+A person belongs to a function only if `people.created_at` is **on or before the end of 16 January of that function's year** (Indian time). The rule lives in one place, `function-rules.js` (`FUNCTION_DAY`, `startedBy`, `joinedPeople`, `eligiblePeople`), and both the Accounts page and the Dashboard use it.
+- **Effect:** someone added **after 16 January** is not in that year's function. They will not show in that year's Overview or lists, and they count from the next year's function. A person with no `created_at` is in every function.
+- **Money is never hidden:** anyone who already has an entry in a function stays visible in it, even if they were created later.
+- **`created_at` is set by the database** (default `now()`) when the person is inserted, and is not edited in the page. The Members page shows it in the "Created" column.
+- **Watch out:** when a member is added late for an earlier year and should appear in it, the Created date is the thing to check first. Changing it changes who is counted in that year's totals, so do it deliberately.
+- Restoring from a backup keeps `created_at` (the data is copied row for row).
