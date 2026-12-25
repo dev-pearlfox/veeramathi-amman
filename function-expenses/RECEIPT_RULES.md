@@ -84,6 +84,7 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
 6. Rounded table, four rows only: தேதி, பெயர், முகவரி, விழா. (The address label is just முகவரி, owner request 25 Dec; it was வீட்டு முகவரி.) (The receipt number is NOT a row.)
    - The left labels have NO colon (owner decision 26 Dec: "no need colon"; it was tried and removed).
    - The amount ends with a thin space and `/-`: `₹5,000 /-` (`AMOUNT_END`, owner request 26 Dec). The design lock was re-saved for both on 26 Dec.
+   - The விழா row shows the function as name, dash, year: `தை திருவிழா - 2027`, no brackets (owner request 26 Dec). One helper makes it everywhere: `functionLabel` in `function-rules.js`; `withoutRepeatedYear` (receipt-image.js) strips a year the name already holds. The design lock was re-saved for it on 26 Dec.
 7. Orange box: name and amount, same size and weight (36). It is the LAST ROW of the table (owner request 25 Dec): it touches the last row (no gap), is as wide as the table, square on top and round at the bottom, inside the one table outline. Its colour and height (`BOX_H` 72, `BOX_H_TWO` 122) are unchanged. Its top is always the table's bottom.
 8. Amount in words under the box (English, 26, centred).
 9. The fixed "Powered by PearlFox" capsule (rule 0), bottom right, edge in line with the box's right edge.
