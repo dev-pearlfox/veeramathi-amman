@@ -1,0 +1,112 @@
+name: Backup database to Koofr
+
+# Every night: export all 9 tables, check the export is complete, ENCRYPT it, upload it to Koofr.
+# The repo is public, so the data is encrypted on the runner before it goes anywhere. Only the owner's
+# private key (kept in the owner's password manager, never here) can open the file.
+# If anything fails, the run FAILS and GitHub emails the repo owner.
+#
+# Secrets (Settings -> Secrets and variables -> Actions): SUPABASE_DB_URL (session pooler string),
+# KOOFR_EMAIL, KOOFR_APP_PASSWORD. The encryption PUBLIC key is scripts/backup-public-key.txt (public on purpose).
+# Restoring: see RESTORE.md.
+
+on:
+  schedule:
+    - cron: "30 20 * * *"   # 20:30 UTC = 02:00 India time, every day
+  workflow_dispatch:         # lets the owner run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+env:
+  AGE_VERSION: v1.4.0
+  AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd   # age-v1.4.0-linux-amd64.tar.gz
+  KOOFR_FOLDER: Veeramathi-Backups
+  PGSSLMODE: require
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install age (pinned version, checksum verified)
+        run: |
+          curl -fsSL -o /tmp/age.tgz "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/age-${AGE_VERSION}-linux-amd64.tar.gz"
+          echo "${AGE_SHA256}  /tmp/age.tgz" | sha256sum -c -
+          tar -xzf /tmp/age.tgz -C /tmp
+          sudo install /tmp/age/age /usr/local/bin/age
+          age --version
+
+      - name: Check we can reach Koofr before doing anything else
+        env:
+          KOOFR_EMAIL: ${{ secrets.KOOFR_EMAIL }}
+          KOOFR_APP_PASSWORD: ${{ secrets.KOOFR_APP_PASSWORD }}
+        run: |
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 --retry 3 --retry-delay 10 \
+            --user "$KOOFR_EMAIL:$KOOFR_APP_PASSWORD" --request PROPFIND --header "Depth: 0" \
+            "https://app.koofr.net/dav/Koofr/${KOOFR_FOLDER}/")
+          echo "Koofr folder check: HTTP $CODE"
+          case "$CODE" in
+            207) echo "Koofr login and folder are fine." ;;
+            401|403) echo "::error::Koofr refused the login (HTTP $CODE). Check the KOOFR_EMAIL and KOOFR_APP_PASSWORD secrets."; exit 1 ;;
+            404) echo "::error::The Koofr folder '${KOOFR_FOLDER}' was not found. Create it in Koofr (exact name, in the main 'Koofr' storage)."; exit 1 ;;
+            *) echo "::error::Unexpected answer from Koofr (HTTP $CODE)."; exit 1 ;;
+          esac
+
+      - name: Export every table from Supabase
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client; }
+          psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -f scripts/backup-export.sql -o /tmp/backup.json
+          echo "Export written: $(wc -c < /tmp/backup.json | tr -d ' ') bytes"
+
+      - name: Check the export is complete (counts must match the rows)
+        run: |
+          python3 - <<'EOF'
+          import json
+          d = json.load(open("/tmp/backup.json", encoding="utf-8"))
+          counts = d["counts"]
+          assert len(counts) == 9, f"expected 9 tables, got {len(counts)}"
+          for table, n in counts.items():
+              got = len(d[table])
+              assert got == n, f"{table}: counted {n} but exported {got}"
+          assert counts["people"] > 0 and counts["functions"] > 0, "people/functions are empty: refusing to back up an empty database"
+          print("Export complete:", ", ".join(f"{t}={n}" for t, n in sorted(counts.items())))
+          EOF
+
+      - name: Encrypt (only the owner's private key can open it)
+        run: |
+          NAME="veeramathi-$(date -u +%Y-%m-%d_%H%M)-UTC.json.age"
+          echo "BACKUP_NAME=$NAME" >> "$GITHUB_ENV"
+          age -R scripts/backup-public-key.txt -o "/tmp/$NAME" /tmp/backup.json
+          rm -f /tmp/backup.json
+          head -c 22 "/tmp/$NAME"; echo
+          echo "Encrypted file: $(wc -c < "/tmp/$NAME" | tr -d ' ') bytes"
+
+      - name: Upload to Koofr and check it arrived
+        env:
+          KOOFR_EMAIL: ${{ secrets.KOOFR_EMAIL }}
+          KOOFR_APP_PASSWORD: ${{ secrets.KOOFR_APP_PASSWORD }}
+        run: |
+          URL="https://app.koofr.net/dav/Koofr/${KOOFR_FOLDER}/${BACKUP_NAME}"
+          LOCAL="/tmp/${BACKUP_NAME}"
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 300 --retry 3 --retry-delay 15 \
+            --user "$KOOFR_EMAIL:$KOOFR_APP_PASSWORD" --upload-file "$LOCAL" "$URL")
+          echo "Upload: HTTP $CODE"
+          case "$CODE" in 200|201|204) ;; *) echo "::error::Koofr upload failed (HTTP $CODE)."; exit 1 ;; esac
+          # ask Koofr how big the stored file is and compare
+          REMOTE=$(curl -s --max-time 60 --user "$KOOFR_EMAIL:$KOOFR_APP_PASSWORD" --request PROPFIND --header "Depth: 0" "$URL" \
+            | grep -io '<[a-z:]*getcontentlength>[0-9]*<' | grep -o '[0-9]*' | head -n 1)
+          LOCAL_SIZE=$(wc -c < "$LOCAL" | tr -d ' ')
+          echo "Size here: $LOCAL_SIZE bytes, size in Koofr: ${REMOTE:-unknown} bytes"
+          if [ "$REMOTE" != "$LOCAL_SIZE" ]; then
+            echo "::error::The file in Koofr is not the same size as the one we sent."
+            exit 1
+          fi
+          echo "Backup stored in Koofr: ${KOOFR_FOLDER}/${BACKUP_NAME}"
