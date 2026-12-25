@@ -16,8 +16,8 @@ password; the email is fixed in each `supabase-config.js`.
 
 | Site | Account (email) |
 |---|---|
-| Accounts | `admin@veeramathi.local` |
-| Dashboard | `dashboard@veeramathi.local` |
+| Accounts | `accounts@veeramathi.local` |
+| Dashboard | `admin@veeramathi.local` |
 
 - Create both in Supabase: **Authentication, Users, Add user, Create new user** (tick **Auto Confirm User**).
 - The two sites keep separate sessions, so signing in to one does not sign in to the other.

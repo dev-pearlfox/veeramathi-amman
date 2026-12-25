@@ -78,7 +78,7 @@ noticeboard/              public read-only board (mobile-number login) + Gallery
 | `receipt-set.js` | Which receipts a person has in the open function (head tax first, then every paid line) |
 | `receipt-carousel.js/.css` | The arrows, "2 / 4", the faded neighbours and the slide between receipts |
 | `receipt-fit.js` | On a phone: makes the preview picture as tall as the room left in the box, so the buttons need little or no scrolling |
-| `receipt-image.js`, `receipt-art.js`, `receipt-gods.js` (Ganesha and Murugan beside the Amma, 25 Dec), `amount-words.js` | Draws the receipt as one 1080 x 1618 PNG on a canvas; the Amma photo as a data URL (`receipt-art.js` is loaded after the page, not from `index.html`); the amount in Tamil words |
+| `receipt-image.js` (rules in `RECEIPT_RULES.md`), `receipt-art.js`, `receipt-gods.js` (Ganesha and Murugan beside the Amma, 25 Dec), `amount-words.js` | Draws the receipt as one 1080 x 1618 PNG on a canvas; the Amma photo as a data URL (`receipt-art.js` is loaded after the page, not from `index.html`); the amount in Tamil words |
 | `receipt-pick.js`, `receipt-duplicate.js` | Which number to send to when a person has two; the "number already used" warning |
 | `receipt-settings.js`, `receipt-folder.js` | The shared receipt counter, the settings pill and dialog; the chosen receipt folder (File System Access API, handle kept in IndexedDB) |
 
@@ -153,8 +153,8 @@ Deleting a function cascades to its lines.
 
 ## 4. Auth and access
 
-- Supabase Auth, email + password. Two accounts: Accounts (`admin@veeramathi.local`) and Dashboard
-  (`dashboard@veeramathi.local`). People type only the password.
+- Supabase Auth, email + password. Two accounts: Accounts (`accounts@veeramathi.local`) and Dashboard
+  (`admin@veeramathi.local`). People type only the password.
 - The two sites use different session storage keys, so signing in to one never signs in to the other.
 - Row Level Security is on for every table. Policy: any **signed-in** user can read and write (the public key alone
   gets nothing). The two accounts are equal to the database; the separation is in the pages. The Dashboard is
