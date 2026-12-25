@@ -12,13 +12,13 @@ let fundCollections = []; // the fund drives the admin made inside a function (t
 // The columns the Dashboard actually reads, per table. Selecting only these keeps each load small (the people table's
 // `address` JSON, for one, is never shown here). If a screen ever needs another column, add it HERE or it will show blank.
 const COLUMNS = {
-  people: "id,name,name_en,member_no,member_group,family_group,mobile,avoid,place,created_at",
+  people: "id,name,name_en,member_no,roll_number,donor_no,member_group,family_group,mobile,avoid,place,created_at",
   functions: "id,name,year,santha_amount",
   ledger_entries: "id,function_id,person_id,receipt_no,santha,santha_checked,total,paid",
   materials: "id,function_id,item_name,quantity,unit,cost,created_at",
   expense_entries: "id,function_id,name,amount,created_at",
   fund_collections: "id,function_id,title,created_at",
-  income_entries: "id,function_id,kind,amount,name,name_en,receipt_no",   // name + name_en + receipt_no: the printed invitation booklet (invitation-pages.js)
+  income_entries: "id,function_id,kind,amount,name,name_en,receipt_no,roll_no",   // name + name_en + receipt_no: the printed invitation booklet (invitation-pages.js); roll_no: whose line it is (person-income.js)
 };
 
 // Supabase returns at most 1000 rows per request, so a plain select would SILENTLY drop rows once a table grows
@@ -116,7 +116,6 @@ async function loadAll() {
 
 // தலைக்கட்டு switched off for a function (new-function-tabs.js, stored by admin.js): its ledger money is not counted anywhere.
 const headTaxOff = (functionId) => (functionsList.find((f) => f.id === functionId)?.[HIDDEN_KINDS_COLUMN] ?? []).includes(HEAD_TAX_KEY);
-const functionLabel = (f) => `${f.name} (${f.year})`;
 const allFunctionIds = () => new Set(functionsList.map((f) => f.id));
 const functionIdsForYear = (year) => new Set(functionsList.filter((f) => f.year === year).map((f) => f.id));
 const sortedYears = () => [...new Set(functionsList.map((f) => f.year))].sort((a, b) => a - b);

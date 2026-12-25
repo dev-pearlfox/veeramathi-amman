@@ -8,7 +8,7 @@ await page.route("**/function-expenses/static-test.html", (r) => r.fulfill({ con
 await page.goto("http://localhost:8099/function-expenses/static-test.html", { waitUntil: "load" });
 
 export const cases = [
-  { name: "சோதனை நபர்", place: "Test Street 3, Testcity", amount: 1200, receipt: "1004", festival: "Thai Thiruvizha (2027)", date: "03/01/2027", title: "" },
-  { name: "Test Person Longname Fourthson and Test Person Longname Fifthson", place: "Test Apartments Block 12 Flat 304, Test Long Street Name Extension, Testcity Testdistrict", amount: 12345678, receipt: "1004", festival: "Thai Thiruvizha (2027)", date: "03/01/2027", title: "திருப்பணி நன்கொடை தனிப்பட்ட பெயர்" },
+  { name: "சோதனை நபர்", place: "Test Street 3, Testcity", amount: 1200, receipt: "1004", festival: "Thai Thiruvizha - 2027", date: "03/01/2027", title: "" },
+  { name: "Test Person Longname Fourthson and Test Person Longname Fifthson", place: "Test Apartments Block 12 Flat 304, Test Long Street Name Extension, Testcity Testdistrict", amount: 12345678, receipt: "1004", festival: "Thai Thiruvizha - 2027", date: "03/01/2027", title: "திருப்பணி நன்கொடை தனிப்பட்ட பெயர்" },
   { name: "Test Person", place: "Test Street 3", amount: 500, receipt: "", festival: "Pournami & Paramaripu 2027", date: "03/01/2027", title: "" },
 ];

@@ -260,7 +260,7 @@ const PASSWORD_CARDS = [
   { key: "acc", name: "Accounts", email: ACCOUNTS_EMAIL, title: "Change Accounts page password",
     about: "Signs you in to the Accounts page (members, வரவு, செலவு). You need the current Accounts password to change it." },
   { key: "dash", name: "Dashboard", email: DASHBOARD_EMAIL, title: "Change Dashboard password",
-    about: "Signs you in to this Dashboard (Overview, Explore, Admin). The Accounts page has its own password." },
+    about: "Signs you in to this Dashboard (Overview, Individual, Compare, Admin). The Accounts page has its own password." },
 ];
 
 // Verifies the current password and sets the new one for `email`, using a throwaway client that keeps nothing in

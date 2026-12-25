@@ -2,7 +2,7 @@
 // Draws receipts with different names, places, events and dates (all one-line, so the same height) and compares the label column pixel by pixel.
 import { browser, page } from "./receipt-samples.mjs";
 let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); c ? pass++ : fail++; };
-const base = { date: "03/01/2027", festival: "Thai Thiruvizha (2027)", title: "" };
+const base = { date: "03/01/2027", festival: "Thai Thiruvizha - 2027", title: "" };
 const variants = [
   { ...base, name: "சோதனை நபர்", place: "Test Street 3, Testcity", amount: 1200, receipt: "1004" },
   { ...base, name: "மனோஜ் குமார் ரவி", place: "Sample Nagar", amount: 25000, receipt: "2371", date: "17/05/2028", festival: "Pournami & Paramaripu", title: "உண்டியல்" },

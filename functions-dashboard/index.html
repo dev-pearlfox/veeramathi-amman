@@ -24,7 +24,7 @@
 <!-- The font stylesheet no longer blocks the page: it loads as "print" and switches to "all" when it arrives (swap shows the fallback font meanwhile). -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" /></noscript>
-<link rel="stylesheet" href="style.css?v=20261228b" />
+<link rel="stylesheet" href="style.css?v=20261225q" />
 <link rel="stylesheet" href="../pearlfox-mark.css?v=20261230h" />
 <link rel="stylesheet" href="log-history.css?v=20261218a" />
 <link rel="stylesheet" href="entrance.css?v=20261225a" />
@@ -91,7 +91,8 @@
   <nav class="tabs" aria-label="Dashboard sections">
     <div class="tabs-inner" role="tablist">
       <button type="button" class="tab" role="tab" id="tab-overview" data-section="overview" aria-controls="section-overview" aria-selected="true">Overview</button>
-      <button type="button" class="tab" role="tab" id="tab-explore" data-section="explore" aria-controls="section-explore" aria-selected="false">Explore</button>
+      <button type="button" class="tab" role="tab" id="tab-explore" data-section="explore" aria-controls="section-explore" aria-selected="false">Individual</button>
+      <button type="button" class="tab" role="tab" id="tab-compare" data-section="compare" aria-controls="section-compare" aria-selected="false">Compare</button>
       <button type="button" class="tab" role="tab" id="tab-admin" data-section="admin" aria-controls="section-admin" aria-selected="false">Admin</button>
     </div>
   </nav>
@@ -152,7 +153,7 @@
       </div>
 
       <div class="card">
-        <h2>Every function <small class="hint">Click a row to open it in Explore</small></h2>
+        <h2>Every function <small class="hint">Click a row to open it in Individual</small></h2>
         <p class="swipe-hint hidden">Swipe sideways to see all columns &rarr;</p>
         <div class="table-wrap">
           <table class="scoreboard">
@@ -164,7 +165,7 @@
       </div>
     </section>
 
-    <!-- ===== Section 2: Explore (same numbers, filtered by year and function) ===== -->
+    <!-- ===== Section 2: Individual, tab id "explore" (same numbers, filtered by year and function) ===== -->
     <section id="section-explore" class="section hidden" role="tabpanel" aria-labelledby="tab-explore">
       <div class="card filter-card">
         <div class="pill-row"><span class="pill-label">Year</span><div class="pills" id="ex-year-pills"></div></div>
@@ -203,6 +204,11 @@
       </div>
 
       <div class="card">
+        <h2>வரவு by receipt series <small class="hint">100 receipts in each block</small></h2>
+        <div id="ex-receipt-series"></div>
+      </div>
+
+      <div class="card">
         <h2>Unpaid தலைக்கட்டு வரி <small class="hint">Tap a function to see who has not paid</small></h2>
         <div id="ex-unpaid"></div>
       </div>
@@ -222,15 +228,14 @@
         <h2>Per-Person Ledger</h2>
         <p class="swipe-hint hidden">Swipe sideways to see all columns &rarr;</p>
         <div class="table-wrap">
-        <table class="people-ledger">
+        <table class="people-ledger ledger-live">
           <thead>
-            <tr><th>S.No.</th><th>Name</th><th>தலைக்கட்டு வரி</th><th>Total</th><th>குறிப்பு</th></tr>
+            <tr><th>S.No.</th><th>Name</th><th>தலைக்கட்டு வரி</th><th>Total</th></tr>
             <tr class="filter-row">
               <td><label for="filter-people-sno" class="sr-only">Filter by S.No</label><input type="text" id="filter-people-sno" class="filter-input" placeholder="Filter" /></td>
               <td><label for="filter-people-name" class="sr-only">Filter by Name</label><input type="text" id="filter-people-name" class="filter-input" placeholder="Filter" /></td>
               <td><label for="filter-people-santha" class="sr-only">Filter by head tax</label><input type="text" id="filter-people-santha" class="filter-input" placeholder="Filter" /></td>
               <td><label for="filter-people-total" class="sr-only">Filter by Total</label><input type="text" id="filter-people-total" class="filter-input" placeholder="Filter" /></td>
-              <td><label for="filter-people-paid" class="sr-only">Filter by குறிப்பு (note)</label><input type="text" id="filter-people-paid" class="filter-input" placeholder="Filter" /></td>
             </tr>
           </thead>
           <tbody id="people-table"></tbody>
@@ -259,12 +264,59 @@
     </section>
 
     <!-- ===== Section 3: Admin ===== -->
+    <section id="section-compare" class="section hidden" role="tabpanel" aria-labelledby="tab-compare">
+      <div class="card filter-card">
+        <div class="fc-pickers">
+          <label><span><span class="fc-dot fc-dot-a"></span>First function</span><select id="fc-a"></select></label>
+          <button type="button" class="secondary fc-swap" id="fc-swap" aria-label="Swap the two functions" title="Swap">&#8644;</button>
+          <label><span><span class="fc-dot fc-dot-b"></span>Second function</span><select id="fc-b"></select></label>
+        </div>
+        <p class="note" id="fc-note"></p>
+      </div>
+
+      <div class="fc-visual hidden" id="fc-visual">
+        <div class="card">
+          <h2>வரவு &middot; செலவு &middot; மீதி</h2>
+          <div class="chart-wrap"><canvas id="fc-chart-summary" role="img" aria-label="Bar chart of income, expense and balance for the two functions side by side."></canvas></div>
+        </div>
+        <div class="card">
+          <h2>வரவு by source</h2>
+          <div class="two-col">
+            <div>
+              <h3 class="fc-pie-title"><span class="fc-dot fc-dot-a"></span><span id="fc-pie-a-title"></span></h3>
+              <div class="chart-wrap fc-pie-wrap"><canvas id="fc-chart-pie-a" role="img" aria-label="Doughnut chart of the first function's income by source."></canvas></div>
+            </div>
+            <div>
+              <h3 class="fc-pie-title"><span class="fc-dot fc-dot-b"></span><span id="fc-pie-b-title"></span></h3>
+              <div class="chart-wrap fc-pie-wrap"><canvas id="fc-chart-pie-b" role="img" aria-label="Doughnut chart of the second function's income by source."></canvas></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="fc-expense-chart-card">
+          <h2>செலவு by item <small class="hint">the biggest items of the two functions</small></h2>
+          <div class="chart-wrap" id="fc-expense-chart-wrap"><canvas id="fc-chart-expense" role="img" aria-label="Bar chart of the biggest expense items for the two functions side by side."></canvas></div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="fc-table-card">
+        <h2>Compare two functions</h2>
+        <p class="swipe-hint hidden">Swipe sideways to see all columns &rarr;</p>
+        <div class="table-wrap">
+          <table class="fc-table">
+            <thead id="fc-head"></thead>
+            <tbody id="fc-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <section id="section-admin" class="section hidden" role="tabpanel" aria-labelledby="tab-admin">
       <div class="two-col admin-grid">
         <div class="admin-stack">   <!-- left column: Add New Function, then Add fund collection (the same width) -->
         <div class="card">
           <h2>Add New Function</h2>
           <form id="function-form">
+            <div class="form-row name-year">
             <label>Function name
               <input type="text" id="function-name" list="function-name-options" required autocomplete="off" placeholder="Pick a function or type a new name" />
               <datalist id="function-name-options"></datalist>   <!-- suggestions filled from FUNCTION_NAMES by admin.js -->
@@ -273,12 +325,15 @@
               <input type="text" id="function-year" list="function-year-options" required autocomplete="off" inputmode="numeric" pattern="20[0-9]{2}" title="A year between 2000 and 2099" placeholder="Pick or type a year" />
               <datalist id="function-year-options"></datalist>   <!-- this year and next, filled by admin.js -->
             </label>
+            </div>
+            <div class="form-row">
             <label>தலைக்கட்டு வரி Amount (fixed price)
               <input type="text" inputmode="numeric" id="function-santha-amount" required value="1200" />
             </label>
             <label>முடி காணிக்கை Amount (fixed price)
               <input type="text" inputmode="numeric" id="function-mudi-amount" required value="201" />
             </label>
+            </div>
             <button type="submit">Add Function</button>
             <p class="status" id="function-status" role="status" aria-live="polite"></p>
           </form>
@@ -289,12 +344,14 @@
             <h2>Add fund collection</h2>
             <p class="note">A fund collection (for example Land Purchase) becomes a new tab inside the function you pick, on the Accounts page, with the same table as நன்கொடை. Its money is kept apart: it is not added to that function's வரவு or balance.</p>
             <form id="fund-form">
-              <label>Function
-                <select id="fund-function" required></select>
-              </label>
-              <label>Fund name
-                <input type="text" id="fund-title" required maxlength="80" autocomplete="off" placeholder="e.g. Land Purchase" />
-              </label>
+              <div class="form-row">
+                <label>Function
+                  <select id="fund-function" required></select>
+                </label>
+                <label>Fund name
+                  <input type="text" id="fund-title" required maxlength="80" autocomplete="off" placeholder="e.g. Land Purchase" />
+                </label>
+              </div>
               <button type="submit">Add Fund Collection</button>
               <p class="status" id="fund-status" role="status" aria-live="polite"></p>
             </form>
@@ -364,6 +421,9 @@
         </div>
       </div>
 
+      <!-- Password cards (admin.js fills them): above the Log History (owner, 25 Dec). -->
+      <div class="two-col admin-grid" id="password-cards"></div>
+
       <!-- Log History (log-history.js): what was added, changed or deleted in the last 10 days. The rows come from supabase/migrate-log-history.sql. -->
       <div class="card" id="log-card">
         <h2>Log History</h2>
@@ -381,9 +441,6 @@
         <button type="button" class="secondary hidden" id="log-more">Show more</button>
         <p class="status" id="log-status" role="status" aria-live="polite"></p>
       </div>
-
-      <!-- Password cards (admin.js fills them): last on the page, they are used rarely. -->
-      <div class="two-col admin-grid" id="password-cards"></div>
     </section>
 
   </div>
@@ -564,7 +621,7 @@
 <script src="../button-zoom.js?v=20261225a" defer></script>
 <script src="../expense-lines.js?v=20261114a" defer></script>
 <script src="../income-categories.js?v=20261221a" defer></script>
-<script src="../function-rules.js?v=20261220c" defer></script>
+<script src="../function-rules.js?v=20270103a" defer></script>
 <script src="../money-format.js?v=20261227b" defer></script>
 <script src="../member-order.js?v=20261122a" defer></script>
 <script src="../password-toggle.js?v=20261225a" defer></script>
@@ -572,16 +629,20 @@
 <script src="../filter-clear.js?v=20261213a" defer></script>
 <script src="../confirm-dialog.js?v=20261213b" defer></script>
 <script src="core.js?v=20261227a" defer></script>
-<script src="data.js?v=20261222a" defer></script>
+<script src="data.js?v=20270103a" defer></script>
 <script src="charts.js?v=20261212b" defer></script>
 <script src="widgets.js?v=20261227b" defer></script>
-<script src="overview.js?v=20261227b" defer></script>
-<script src="compare.js?v=20261105t" defer></script>
-<script src="explore.js?v=20261227b" defer></script>
+<script src="overview.js?v=20261227c" defer></script>
+<script src="compare.js?v=20261225b" defer></script>
+<script src="receipt-series.js?v=20261225a" defer></script>
+<script src="person-income.js?v=20261225a" defer></script>
+<script src="functions-compare-charts.js?v=20261225a" defer></script>
+<script src="functions-compare.js?v=20261225b" defer></script>
+<script src="explore.js?v=20261225c" defer></script>
 <script src="unpaid.js?v=20261214c" defer></script>
 <script src="new-function-tabs.js?v=20261220a" defer></script>
 <script src="copy-expense-lines.js?v=20261227a" defer></script>
-<script src="admin.js?v=20261227c" defer></script>
+<script src="admin.js?v=20261227d" defer></script>
 <script src="completed.js?v=20261217b" defer></script>
 <script src="log-history.js?v=20261227a" defer></script>
 <script src="funds.js?v=20261217b" defer></script>
@@ -589,7 +650,7 @@
 <script src="invitation-pages.js?v=20261223a" defer></script>
 <script src="invitation-cover.js?v=20261216a" defer></script>
 <script src="invitation-thumb.js?v=20261220o" defer></script>
-<script src="invitation.js?v=20261220o" defer></script>
+<script src="invitation.js?v=20270103a" defer></script>
 <script src="docx-zip.js?v=20261216c" defer></script>
 <script src="docx-pictures.js?v=20261216c" defer></script>
 <script src="docx-fonts.js?v=20261216c" defer></script>
@@ -598,8 +659,8 @@
 <script src="print-report.js?v=20261231b" defer></script>
 <script src="address-pages.js?v=20261231b" defer></script>
 <script src="address-directory.js?v=20261231u" defer></script>
-<script src="receipt-view.js?v=20270102g" defer></script>
+<script src="receipt-view.js?v=20270103a" defer></script>
 <script src="../pearlfox-mark.js?v=20261230b" defer></script>
-<script src="app.js?v=20261230a" defer></script>
+<script src="app.js?v=20261225a" defer></script>
 </body>
 </html>

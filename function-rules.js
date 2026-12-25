@@ -5,6 +5,9 @@
 // still be typed). Add more Tamil names here as the society needs them.
 const FUNCTION_NAMES = ["தை திருவிழா"];
 
+// How a function is named everywhere (buttons, tables, receipts): the name, a dash, the year. No brackets (owner request 26 Dec): தை திருவிழா - 2027.
+const functionLabel = (f) => `${f.name} - ${f.year}`;
+
 // A person belongs to a function if they were created on or before the function's day: 16 January of its year, to the end of that day,
 // Indian time (people.created_at, the "Created" column of the Members page). Someone added later is NOT in the older functions; a
 // person with no created_at (an old database) is in every function.

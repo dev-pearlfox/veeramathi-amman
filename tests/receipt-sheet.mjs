@@ -9,7 +9,7 @@ await page.route("**/function-expenses/static-box.html", (r) => r.fulfill({ cont
 <link rel=stylesheet href="style.css"><link rel=stylesheet href="receipt.css"><link rel=stylesheet href="receipt-carousel.css"><link rel=stylesheet href="receipt-sheet.css">
 <div id=print-sheet></div><div id=rows></div>
 <script>var functionsList=[{id:1,name:"Thai Thiruvizha",year:2027}], selectedFunctionId=1; var checkReceiptDuplicate=()=>{}; var memberForName=()=>null; var incomeReceiptDetails=()=>({});</script>
-${S("../money-format.js")}${S("amount-words.js")}${S("receipt-image.js", "20270101v")}${S("receipt-folder.js")}${S("receipt-pick.js")}${S("receipt-all.js")}${S("receipt.js", "20270101a")}${S("receipt-sheet.js", "20270101a")}` }));
+${S("../function-rules.js")}${S("../money-format.js")}${S("amount-words.js")}${S("receipt-image.js", "20270101v")}${S("receipt-folder.js")}${S("receipt-pick.js")}${S("receipt-all.js")}${S("receipt.js", "20270101a")}${S("receipt-sheet.js", "20270101a")}` }));
 await page.goto("http://localhost:8099/function-expenses/static-box.html", { waitUntil: "load" });
 await page.evaluate(() => {
   window.mk = (name, no, amt) => { const tr = document.createElement("tr");

@@ -128,8 +128,8 @@ client.auth.onAuthStateChange((event) => {
 
 // ---------- Sections ----------
 
-const SECTIONS = ["overview", "explore", "admin"];
-const RENDERERS = { overview: renderOverview, explore: renderExplore, admin: renderAdmin };
+const SECTIONS = ["overview", "explore", "compare", "admin"];
+const RENDERERS = { overview: renderOverview, explore: renderExplore, compare: renderFunctionCompare, admin: renderAdmin };
 let currentSection = "overview";
 let dataLoaded = false;
 

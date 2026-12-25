@@ -135,6 +135,10 @@ button.secondary { background: transparent; border: 1px solid var(--border); col
 table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 0.88rem; margin-top: 4px; }
 table.people-ledger { min-width: 530px; }
 table.people-ledger th:nth-child(2), table.people-ledger td:nth-child(2) { min-width: 190px; }
+table.ledger-live th, table.ledger-live td { white-space: nowrap; }   /* the amounts and headings of the extra வரவு columns stay on one line; the table scrolls sideways */
+/* S.No. column (owner, 25 Dec: more compact): only as wide as "S.No." / "D12" (width 1% = shrink to the content). Its filter box is small enough for the word "Filter". */
+table.ledger-live th:first-child, table.ledger-live td:first-child { width: 1%; min-width: 46px; padding-left: 3px; padding-right: 3px; }
+table.ledger-live td:first-child .filter-input { width: 100%; min-width: 0; font-size: 12px; padding: 4px 3px; min-height: 0; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
 th { color: var(--muted); font-weight: 600; }
 .amt-credit { color: var(--credit); font-weight: 600; }
@@ -314,6 +318,33 @@ table.fund-table .fund-title-input { min-width: 90px; width: 100%; }
 table.fund-table td small { display: block; }   /* "(1 donation)" under the amount */
 table.fn-prices .price-locked { display: inline-block; padding: 0 8px; font-weight: 600; color: var(--muted); }   /* a fixed price: the amount only, no box, no Save */
 table.fn-prices .santha-amount-input, table.fn-prices .mudi-amount-input { width: 64px; }
+/* Admin cards, compact (owner request, 25 Dec). Scoped to .admin-grid so the password cards and Log History are untouched. Less padding and gap; an EMPTY status line takes no room
+   (a message still shows); Function name + Year and the two Amounts share a row; each Open button sits beside its text; Preview sits with the function pills. */
+.admin-grid .card { padding: 14px 16px; }
+.admin-grid .card h2 { margin-bottom: 10px; }
+.admin-grid .note { margin-top: 6px; }
+.admin-grid .note + form { margin-top: 10px; }   /* air between a card's text and its form */
+.admin-grid .status { min-height: 0; margin: 6px 0 0; }
+.admin-grid .status:empty { display: none; }
+.admin-grid #inv-hint { margin: 0; }
+.admin-grid form { gap: 8px; }
+.admin-grid label { gap: 2px; }
+#function-form input, #fund-form input, #fund-form select { min-height: 40px; padding: 8px 12px; }
+.admin-grid form > button, #inv-preview, #ad-open, #rv-open { min-height: 40px; padding: 8px 16px; }
+.admin-grid .pill { min-height: 34px; padding: 6px 14px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.form-row.name-year { grid-template-columns: 2fr 1fr; }   /* the name needs the room; a year is four digits */
+.form-row > label { min-width: 0; }
+#invitation-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }   /* heading on its own row, then the pills with Preview next to them */
+#invitation-card h2, #invitation-card .status { flex: 0 0 100%; margin: 0; }
+#invitation-card .inv-actions { margin: 0; }
+#address-card, #receipt-view-card { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center; }   /* the text, with its Open button beside it */
+#address-card h2, #receipt-view-card h2, #address-card .status, #receipt-view-card .status { grid-column: 1 / -1; margin: 0; }
+#address-card .note, #receipt-view-card .note, #address-card .ad-actions, #receipt-view-card .ad-actions { margin: 0; }
+@media (max-width: 640px) {
+  .form-row, .form-row.name-year { grid-template-columns: 1fr; }
+  #address-card, #receipt-view-card { grid-template-columns: 1fr; }
+}
 @media (max-width: 640px) { .admin-grid { grid-template-columns: minmax(0, 1fr); } }   /* minmax(0,..): a wide table scrolls inside its card instead of widening the page */
 
 /* ---------- Extras: compare years, unpaid list, swipe hint, phone dropdown ---------- */
@@ -354,8 +385,47 @@ a[href^="tel:"] { color: var(--accent-2); font-weight: 600; text-decoration: non
   @page { margin: 14mm; }
 }
 
-/* Password cards: a little air between the "which page is this for" line and the first field */
-.pw-about { margin: -4px 0 14px; }
+/* Compare tab (functions-compare.js): two pickers with a swap button, and one table of numbers. */
+.fc-pickers { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: end; }
+.fc-swap { min-height: 44px; padding: 0 16px; font-size: 1.2rem; }
+.fc-visual { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.fc-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: baseline; }   /* the function's colour in the charts */
+.fc-dot-a { background: var(--series-3); }
+.fc-dot-b { background: var(--series-2); }
+.fc-pie-title { margin: 0 0 8px; font-size: 0.95rem; font-weight: 700; }
+.fc-pie-wrap { height: 300px; }
+.fc-table th.num { white-space: nowrap; }
+.fc-table td:first-child { min-width: 180px; }
+.fc-table tr.fc-head td { background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.03em; text-transform: uppercase; }
+.fc-table tr.fc-strong td { font-weight: 800; font-size: 1rem; }
+.fc-table tr.fc-sub td:first-child { padding-left: 22px; }
+@media (max-width: 640px) {
+  .fc-pickers { grid-template-columns: 1fr; }
+  .fc-swap { min-height: 38px; }
+  /* All four columns must fit a phone (the point is to see the two functions side by side): no minimum width, tight cells, headings may wrap. */
+  .fc-table { min-width: 0; font-size: 0.8rem; }   /* the global table min-width (480px) is wider than a phone card */
+  .fc-table th, .fc-table td { padding: 8px 4px; }
+  .fc-table th.num { white-space: normal; line-height: 1.25; }
+  .fc-table td:first-child { min-width: 0; }
+  .fc-table tr.fc-sub td:first-child { padding-left: 10px; }
+  .fc-table tr.fc-strong td { font-size: 0.85rem; }
+  .fc-table .delta { font-size: 0.7rem; }
+}
+
+/* Password cards: compact in height (owner, 25 Dec). Scoped to #password-cards so the login box and every other card keep their size.
+   Smaller card padding, tighter gaps, 36px boxes with smaller characters (--pw-size), a slimmer button. */
+#password-cards { align-items: stretch; }   /* both cards the same height (the notes differ in length) */
+#password-cards .card { padding: 12px 14px; }
+#password-cards .card h2 { margin: 0 0 2px; font-size: 0.95rem; }
+#password-cards .pw-about { margin: 0 0 8px; font-size: 0.76rem; line-height: 1.3; }
+#password-cards form { gap: 6px; }
+#password-cards label { font-size: 0.78rem; gap: 2px; }
+#password-cards input { min-height: 36px; padding-top: 5px; padding-bottom: 5px; }
+#password-cards .pw-field { --pw-size: 1.1rem; --pw-pad: 10px; }
+#password-cards .pw-field .pw-toggle { width: 30px; height: 30px; }
+#password-cards .pw-hint { margin-top: 2px; font-size: 0.72rem; }
+#password-cards button[type="submit"] { min-height: 36px; padding: 6px 14px; }
+#password-cards .status { min-height: 0; margin: 0; }
 
 /* Reduced motion: the "Saved" label just appears, and the Save button's press effect stays (it is tiny and instant). */
 @media (prefers-reduced-motion: reduce) {

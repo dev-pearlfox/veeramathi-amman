@@ -14,7 +14,7 @@ let invTextFitted = false;   // the titles and list names of the booklet in #inv
 
 // The invitation is for the festival the year AFTER the accounts year (2026 accounts -> the January 2027 festival), so the
 // card names each function by that festival year. The data itself (f.year) stays the accounts year.
-const invFunctionLabel = (f) => `${f.name} (${f.year + 1})`;
+const invFunctionLabel = (f) => functionLabel({ ...f, year: f.year + 1 });
 const invOrderedFunctions = () => [...functionsList].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));   // oldest year first, like the Accounts pills
 const invPickedFunction = () => functionsList.find((f) => f.id === invFunctionId);
 

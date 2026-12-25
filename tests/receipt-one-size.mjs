@@ -8,7 +8,7 @@ import { browser, page, cases } from "./receipt-samples.mjs";
 let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); c ? pass++ : fail++; };
 const info = await page.evaluate(async (list) => {
   const size = async (d) => { const b = await createImageBitmap(await renderReceiptBlob(d)); return [b.width, b.height]; };
-  const base = { name: "சோதனை நபர்", place: "Test Street 3", amount: 1200, receipt: "1004", festival: "Thai Thiruvizha (2027)", date: "03/01/2027", title: "" };
+  const base = { name: "சோதனை நபர்", place: "Test Street 3", amount: 1200, receipt: "1004", festival: "Thai Thiruvizha - 2027", date: "03/01/2027", title: "" };
   return { params: renderReceiptBlob.length, plain: await size(base), kovil: await size({ ...base, copyLabel: "கோவில் நிர்வாகம் நகல்" }), member: await size({ ...base, copyLabel: "உறுப்பினர் நகல்" }), nonumber: await size({ ...base, receipt: "" }), all: await Promise.all(list.map(size)) };
 }, cases);
 ok(info.params === 1, "the picture function takes only the details: no size or scale can be passed to it");

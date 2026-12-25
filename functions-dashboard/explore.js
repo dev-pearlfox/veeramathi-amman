@@ -11,7 +11,7 @@ function openExplore(functionId) {
   const f = functionsList.find((x) => x.id === functionId);
   exploreYear = f ? String(f.year) : "";
   exploreFn = f ? f.id : "";
-  showSection("explore");   // app.js; renders Explore
+  showSection("explore");   // app.js; renders the Individual tab
 }
 
 function visibleFunctions() {
@@ -60,6 +60,7 @@ function renderExplore() {
     s.income.total,
     "credit"
   );
+  renderReceiptSeries(ids, s.entries);   // receipt-series.js: the same வரவு in blocks of receipt numbers
   $("ex-carry-note").textContent = s.income.carryNotCounted > 0
     ? `முந்தைய இருப்பு ${money(s.income.carryNotCounted)} of a later year is not counted here: it is last year's money, already counted. Pick that year alone to include it.`
     : "";
@@ -153,24 +154,26 @@ const ledgerRowHtml = ({ p, v }) => `<tr>
       </tr>`;
 
 function renderPeopleTable(entries) {
-  let rows = ledgerTotals(entries);
+  let rows = personLedgerRows(entries, exploreFunctionIds());   // person-income.js: the ledger rows + each person's other வரவு
 
   const snoQ = $("filter-people-sno").value.trim().toLowerCase();
   const nameQ = $("filter-people-name").value.trim().toLowerCase();
   const santhaQ = $("filter-people-santha").value.trim();
   const totalQ = $("filter-people-total").value.trim();
-  const paidQ = $("filter-people-paid").value.trim().toLowerCase();
 
-  rows = rows.filter(({ p, v }) => {
-    if (snoQ && !String(p?.member_no ?? "").toLowerCase().includes(snoQ)) return false;
+  const kindFilters = personKindFilters();
+  const allRows = rows;   // the columns are chosen from every row, so typing a filter never makes a column vanish
+  rows = rows.filter(({ p, v, kinds }) => {
+    if (snoQ && !personSno(p).toLowerCase().includes(snoQ)) return false;
     if (nameQ && !(p?.name || p?.name_en || "").toLowerCase().includes(nameQ)) return false;
     if (santhaQ && !money(v.santha).includes(santhaQ)) return false;
     if (totalQ && !money(v.total).includes(totalQ)) return false;
-    if (paidQ && !v.remarks.join("; ").toLowerCase().includes(paidQ)) return false;
-    return true;
+    return kindFilters.every((f) => money(kinds[f.key] || 0).includes(f.text) && kinds[f.key] > 0);
   });
 
-  $("people-table").innerHTML = rows.map(ledgerRowHtml).join("");
+  const shown = shownKinds(allRows);   // a kind nobody has money in is not a column
+  showPersonKindColumns(shown);
+  $("people-table").innerHTML = rows.map((row) => personRowHtml(row, shown)).join("");
 }
 
 // The material rows, newest first, and one row of the table. The print report prints the same.
@@ -205,9 +208,10 @@ function renderMaterialsTable(mats) {
 }
 
 // Column filter rows above each table: re-filter the current selection as the user types.
-["filter-people-sno", "filter-people-name", "filter-people-santha", "filter-people-total", "filter-people-paid"].forEach((id) =>
+["filter-people-sno", "filter-people-name", "filter-people-santha", "filter-people-total"].forEach((id) =>
   $(id).addEventListener("input", () => renderPeopleTable(exploreEntries))
 );
+addPersonKindColumns(() => renderPeopleTable(exploreEntries));   // person-income.js
 ["filter-mat-function", "filter-mat-item", "filter-mat-qty", "filter-mat-cost"].forEach((id) =>
   $(id).addEventListener("input", () => renderMaterialsTable(exploreMaterials))
 );

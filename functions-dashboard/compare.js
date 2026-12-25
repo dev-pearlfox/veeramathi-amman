@@ -5,16 +5,17 @@
 let compareName = "";   // "" = all functions together, otherwise an exact function name
 
 // Change from `prev` to `cur`, coloured good/bad. `higherIsBetter` is true for வரவு and மீதி, false for செலவு
-// (spending more is the "bad" direction). prev === null means there is no earlier year to compare with.
-function deltaCell(cur, prev, higherIsBetter) {
+// (spending more is the "bad" direction); null = neither is better (no colour). `fmt` writes the difference (money, or a count: functions-compare.js).
+// prev === null means there is no earlier year to compare with.
+function deltaCell(cur, prev, higherIsBetter, fmt = money) {
   if (prev === null) return `<small class="delta">&mdash;</small>`;
   const diff = cur - prev;
   if (diff === 0) return `<small class="delta">no change</small>`;
   const up = diff > 0;
-  const sign = up ? "+" : "";
-  const pct = prev === 0 ? "new" : `${sign}${((diff / Math.abs(prev)) * 100).toFixed(0)}%`;
-  const abs = `${sign}${money(diff)}`;
-  return `<small class="delta ${up === higherIsBetter ? "good" : "bad"}" title="${abs}"><span class="abs">${abs} </span>(${pct})</small>`;
+  const sign = up ? "+" : "-";   // the sign goes before the ₹ (-₹ 250), as + does
+  const pct = prev === 0 ? "new" : `${sign}${((Math.abs(diff) / Math.abs(prev)) * 100).toFixed(0)}%`;
+  const abs = `${sign}${fmt(Math.abs(diff))}`;
+  return `<small class="delta ${higherIsBetter === null ? "" : up === higherIsBetter ? "good" : "bad"}" title="${abs}"><span class="abs">${abs} </span>(${pct})</small>`;
 }
 
 // The table rows for the function called `name` ("" = all functions together), one per year: { html, count }. The print report prints the same rows.

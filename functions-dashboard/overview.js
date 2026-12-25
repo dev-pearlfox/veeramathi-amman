@@ -83,7 +83,7 @@ function renderOverviewCharts(all) {
 }
 
 // One scoreboard row, and the totals row. `clickable` rows open the function in Explore; the print report prints the same rows without that.
-const scoreboardRowHtml = ({ f, s }, clickable = true) => `<tr${clickable ? ` class="clickable" data-function="${f.id}" tabindex="0" title="Open in Explore"` : ""}>
+const scoreboardRowHtml = ({ f, s }, clickable = true) => `<tr${clickable ? ` class="clickable" data-function="${f.id}" tabindex="0" title="Open in Individual"` : ""}>
             <td>${escapeHtml(f.name)}<span class="year-inline"> &middot; ${f.year}</span></td>
             <td class="col-year">${f.year}</td>
             <td class="num">${money(s.income.total)}</td>
@@ -98,7 +98,7 @@ const scoreboardTotalHtml = (all) => `<tr>
       <td class="num ${all.balance < 0 ? "amt-expense" : "amt-credit"}">${money(all.balance)}</td>
     </tr>`;
 
-// One row per function (newest year first), then a totals row. Row click -> Explore on that function.
+// One row per function (newest year first), then a totals row. Row click -> the Individual tab (id "explore") on that function.
 function renderScoreboard(all) {
   const rows = functionRows(allFunctionIds());
   $("ov-scoreboard").innerHTML = rows.length

@@ -22,7 +22,6 @@ let rvPumping = false, rvObserver = null, rvBigUrl = null;
 
 const rvIsOpen = () => $("rv-overlay").classList.contains("open");
 const rvFunction = () => functionsList.find((f) => f.id === rvFunctionId);
-const rvFunctionLabel = (f) => `${f.name} (${f.year})`;   // the same words as the Accounts page's buttons and the receipt's விழா line
 
 // ---------- loading ----------
 let rvScriptsReady = null;
@@ -66,7 +65,7 @@ function rvReceiptsByPerson(fn, ledger, payments) {
 
 // What renderReceiptBlob reads (the same fields as receipt.js receiptDetails). title "" = the default தலைக்கட்டு வரி.
 const rvDetailOf = (p, fn, r) => ({ name: p.name || p.name_en || "", place: p.place || "", amount: r.amount, receipt: String(r.receipt ?? "").trim(),
-  festival: rvFunctionLabel(fn), date: r.date, title: r.title === RV_HEAD_TITLE ? "" : r.title });
+  festival: functionLabel(fn), date: r.date, title: r.title === RV_HEAD_TITLE ? "" : r.title });
 
 // ---------- drawing the table ----------
 function rvSlideHtml(r, i, count) {
@@ -205,7 +204,7 @@ function rvCloseBig() {
 // ---------- the function buttons, opening, closing ----------
 function rvRenderFunctionButtons() {
   $("rv-fns").innerHTML = invOrderedFunctions()   // oldest year first, like the Accounts buttons (invitation.js)
-    .map((f) => `<button type="button" class="ad-toggle-btn" data-fn="${f.id}" aria-pressed="${f.id === rvFunctionId}">${escapeHtml(rvFunctionLabel(f))}</button>`).join("");
+    .map((f) => `<button type="button" class="ad-toggle-btn" data-fn="${f.id}" aria-pressed="${f.id === rvFunctionId}">${escapeHtml(functionLabel(f))}</button>`).join("");
   const row = $("rv-fns"), on = row.querySelector('[aria-pressed="true"]');   // on a phone the row swipes sideways: bring the one on screen into view
   if (on) row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - 12;
 }
