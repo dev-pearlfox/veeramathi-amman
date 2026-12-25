@@ -27,25 +27,40 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
 ## 0. The brand capsule is FIXED (owner decision 25 Dec)
 - The "Powered by PearlFox" capsule has its own settings, `POWERED_BY` in `receipt-image.js`: text 22px, weight 500, capsule 42px high,
   logo 30px high, 20px side padding, 10px gap, centre 54px above the bottom edge, right edge level with the orange box.
-- **Nothing else on the receipt may change it.** Not `TEXT_BIG`, `TEXT_NORMAL`, `TEXT_WEIGHT`, not the height of the orange box,
+- **Nothing else on the receipt may change it.** Not `RECEIPT_SIZES`, `TEXT_WEIGHT`, not the height of the orange box,
   the words, the table or any other layout. It only changes when the owner asks for the capsule itself, and then `POWERED_BY`,
   this book and `tests/receipt-sizes.mjs` change together.
 - The test draws three different receipts and fails unless the capsule is identical in all of them.
 
-## 1. Tamil text: fixed sizes (the orange-box name is the one text that may change)
-- **THE REAL-FONT RULE (owner request 25 Dec: "fix the font size"):** the sizes below are what is DRAWN, measured with the real fonts (rule 1c), never with a fallback font. Every
-  fixed text is drawn by `drawFixed` at exactly its size and is never shrunk. `tests/receipt-fixed-sizes.mjs` reads the size of every drawn text and fails if one differs,
-  or if a fixed text no longer fits its room.
-- **Fixed texts and sizes (decided 25 Dec; widths are at that size, in the real Noto Sans Tamil):** அருள்மிகு 30 (168 wide); the temple name **36** (698 of 720; at 46 it needs 892, it cannot fit);
-  the temple address 30 (702 of 704); the two community lines **26** (746 of 770; at 30 line 1 needs 861, it cannot fit); the tagline 30 (733 of 770); the title 46; the four table labels 30 (முகவரி 121 of 122);
-  the row values 30; the amount in words 30; "Powered by" 22 (rule 0). To change one: the owner decides, the number changes in `receipt-image.js` AND `FIXED` in `tests/receipt-fixed-sizes.mjs`, the design lock is re-saved.
-- **BIG = 46px** (`TEXT_BIG`): the temple name in the header, the title (இரசீது எண் - 1004), the orange box name and its amount.
-- **NORMAL = 30px** (`TEXT_NORMAL`): all other Tamil: அருள்மிகு, the address line, the two temple lines, the tagline,
-  the table labels and values, and the amount in words.
-- No third Tamil size, ever. New text must pick BIG or NORMAL. **The one exception (owner decision 25 Dec): the income name in the orange box.** It keeps BIG (the amount's size) whenever it fits; only when it is too long for the room before the ₹ is it reduced, a pixel at a time, just as far as needed, never below NORMAL (30). Rule 5b.
-- **Tamil never shrinks** (the only exception: a long orange-box title is reduced just enough to fit, never below 30, rule 5b). A long value wraps up to its row's lines; what does not fit is not printed. Never use `fitText` shrinking on Tamil.
-- Not Tamil, so not bound by rule 1: the amount number in the orange box (it may shrink in the very rare crore case so it
-  never touches the name) and the English "Powered by PearlFox" capsule (rule 0).
+## 1. EVERY FONT SIZE IS A CONSTANT (a Heart Rule; owner decision 25 Dec: "fix this font size as constant, it should not change on any type of receipt")
+- All sizes live in ONE frozen table, `RECEIPT_SIZES` at the top of `receipt-image.js`. No other number in the file is a font size. Every text is drawn by `drawFixed` at exactly its size,
+  the same on EVERY receipt (any name, place, event, amount, income type, year, or screen: WhatsApp, Save, Print, A4 sheet, Receipt View).
+- The sizes are what is DRAWN, measured with the real fonts (rule 1c), never a fallback font.
+
+  | Text | `RECEIPT_SIZES` key | px |
+  |---|---|---|
+  | அருள்மிகு | `bannerTop` | 26 |
+  | ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில் | `templeName` | 36 |
+  | பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம். | `templeAddress` | 26 |
+  | The two community lines | `community` | 26 |
+  | குலதெய்வ வழிபாடு ! குலத்திற்கே மேம்பாடு !! | `tagline` | 26 |
+  | இரசீது எண் - 1004 | `title` | 36 |
+  | The four labels தேதி, பெயர், முகவரி, விழா | `tableLabel` | 26 |
+  | The row values (date, name, address, function) | `tableValue` | 26 |
+  | Orange box: the income name | `boxName` | 36 (may shrink, see below) |
+  | Orange box: the amount | `amount` | 36 |
+  | The amount in English words | `words` | 26 |
+  | A4 sheet copy label (receipt-sheet.js only) | `copyLabel` | 30 |
+  | "Powered by PearlFox" | `POWERED_BY.px` (rule 0) | 22 |
+
+- **THE ONLY THREE THINGS THAT MAY GO SMALLER (owner decision 25 Dec, each answered by him):**
+  1. A **long income name in the orange box** is reduced one pixel at a time, just as far as needed to fit before the ₹, never below `boxNameMin` (30); if it is still too wide at 30 the last words are not printed.
+  2. A **crore-size amount** (for example ₹1,00,00,000) shrinks its digits so it does not touch the name.
+  3. The **English words** (`Rupees ... Only`) stay on ONE line, so for a big amount they shrink to fit: 26 up to about ₹60,000, then 24 at ₹99,999, 21 at ₹1,23,456, 16 at ₹1,23,45,678 (the owner chose this over two lines or hiding the words).
+  A long name, address or event in the table never gets smaller: it wraps up to its row's lines and what does not fit is not printed (rule 5b).
+- Widths in the real font (so you know why a size cannot just be raised): the temple name needs 892px at 46 and has 720px; community line 1 needs 861px at 30 and has 770px.
+- **To change a size:** only when the owner says so. Change the number in `RECEIPT_SIZES`, change the separate copy `DECIDED` in `tests/receipt-fixed-sizes.mjs` (and `FIXED` there),
+  re-save the design lock (`tests/receipt-design-lock.mjs --accept`), and change this table, all together. `tests/receipt-fixed-sizes.mjs` fails if the table, the drawn sizes or the fit change.
 
 ## 1c. Fonts: the project's own files, never Google (owner request 25 Dec)
 - The receipt is drawn with `function-expenses/receipt-fonts.js` + `receipt-fonts/*.woff2` (Noto Sans Tamil 500 and Poppins 500, 6 files, 83 KB, SIL Open Font License), registered under the private names
@@ -60,15 +75,15 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
 - The receipt's fonts are weight 500 only (rule 1c). The pages' own Google link still loads Noto Sans Tamil 500 and Poppins 500 for the page text.
 
 ## 2. Layout, top to bottom
-1. Orange header band, centred, 3 rows: அருள்மிகு (NORMAL), ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில் (BIG),
-   பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம். (NORMAL, cream).
-2. Two temple lines (NORMAL): `சேலம் கன்னங்குறிச்சி 24 மனை தெலுங்கு செட்டியார்,` and `மும்முடியர் குல தெய்வம்`.
+1. Orange header band, centred, 3 rows: அருள்மிகு (26), ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில் (36),
+   பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம். (26, cream).
+2. Two temple lines (26): `சேலம் கன்னங்குறிச்சி 24 மனை தெலுங்கு செட்டியார்,` and `மும்முடியர் குல தெய்வம்`.
 3. Amma in the middle, Ganesha and Murugan beside her.
-4. Tagline under the three gods (NORMAL, orange-red).
-5. Title: `இரசீது எண் - <number>` (BIG), with an orange underline as wide as the title. No number: just `இரசீது எண்`.
+4. Tagline under the three gods (26, orange-red).
+5. Title: `இரசீது எண் - <number>` (36), with an orange underline as wide as the title. No number: just `இரசீது எண்`.
 6. Rounded table, four rows only: தேதி, பெயர், முகவரி, விழா. (The address label is just முகவரி, owner request 25 Dec; it was வீட்டு முகவரி.) (The receipt number is NOT a row.)
-7. Orange box: name and amount, same size and weight (BIG). It is the LAST ROW of the table (owner request 25 Dec): it touches the last row (no gap), is as wide as the table, square on top and round at the bottom, inside the one table outline. Its colour and height (`BOX_H` 72, `BOX_H_TWO` 122) are unchanged. Its top is always the table's bottom.
-8. Amount in words under the box (English, NORMAL, centred).
+7. Orange box: name and amount, same size and weight (36). It is the LAST ROW of the table (owner request 25 Dec): it touches the last row (no gap), is as wide as the table, square on top and round at the bottom, inside the one table outline. Its colour and height (`BOX_H` 72, `BOX_H_TWO` 122) are unchanged. Its top is always the table's bottom.
+8. Amount in words under the box (English, 26, centred).
 9. The fixed "Powered by PearlFox" capsule (rule 0), bottom right, edge in line with the box's right edge.
 
 ## 3. The table
@@ -119,7 +134,7 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
 Receipts are drawn by ONE file, `receipt-image.js`, for every place (Accounts page, WhatsApp, save, print, Admin Receipt View). One change shows up everywhere.
 
 **A. Our own code (changes the design for everybody). The design lock catches all of these.**
-- `receipt-image.js`: any number (sizes, heights, spacing, radius, colours), `TEXT_WEIGHT`, `TEXT_BIG`, `TEXT_NORMAL`, `POWERED_BY`, `FUNCTION_WORDS_TA`, the receipt-title wording.
+- `receipt-image.js`: any number (sizes, heights, spacing, radius, colours), `TEXT_WEIGHT`, `RECEIPT_SIZES`, `POWERED_BY`, `FUNCTION_WORDS_TA`, the receipt-title wording.
 - `receipt-art.js` (the temple picture), `receipt-gods.js` (the side gods), the PearlFox logo picture file.
 - `amount-words.js` (the English "Rupees ... Only" wording) and `money-format.js` (commas and the rupee sign).
 - The font files in `function-expenses/receipt-fonts/` and the list in `receipt-fonts.js` (rule 1c). The Google `<link>` lines in the pages no longer change the receipt.
@@ -147,7 +162,7 @@ Receipts are drawn by ONE file, `receipt-image.js`, for every place (Accounts pa
   Kept tight on purpose (owner requests): gods to the tagline 6px (`TAGLINE_BASELINE` 27, `TAGLINE_H` 37), underline to table 8px, orange box to the English words 7px. Fixed by rule 0: the capsule and the space under it.
   Measure the gaps with the empty-space scan idea (rows of the picture that are all cream) after any layout change.
 - **Label colour** `muted` = `#7d6250`, contrast 4.9 to 1 on the tinted label column (it was 4.1 to 1).
-- White text on the orange is large text (30px and 46px), which needs 3 to 1; it has 3.6 to 1 on the lighter end of the orange.
+- White text on the orange is large text (26px to 36px, bold-looking at weight 500), which needs 3 to 1; it has 3.6 to 1 on the lighter end of the orange.
 
 ## 14. The A4 sheet and the copy label (owner request 25 Dec)
 
