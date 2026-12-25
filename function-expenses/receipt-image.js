@@ -46,7 +46,6 @@ const ART_TRIM = 30;   // how far the Amma picture and everything under it is pu
 // about 8px lower); WORDS_H is what the line adds to the height of a receipt that has one.
 const AMOUNT_GAP = 30;   // the least space between the name and the amount in the box
 const AMOUNT_END = "\u2009/-";   // after the amount in the box, as on the printed receipt book, with a thin space (a half space) before the slash: ₹5,000 /- (owner request 26 Dec; TASKS 16b)
-const LABEL_COLON = " :";   // after each left label of the table: தேதி :, பெயர் :, முகவரி :, விழா : (owner request 26 Dec; TASKS 16c). Drawn only; the label itself (ROW_SLOTS key) is unchanged.
 const W_INNER = RECEIPT_W - 2 * 60;   // the width of the amount box (and of the table): BOX_SIDE in from each side
 const BOX_SIDE = 60;   // the amount box (and the capsule under it) sit 60px in from each side of the picture
 // Where the title, its underline and the first row's baseline sit, before TEMPLE_H is added (tightened 25 Dec: they were 840 and 934).
@@ -287,7 +286,7 @@ function drawReceipt(ctx, d, art, gods, mark, rows, words, height) {
     const { ascent, descent } = rowInk(ctx, row);
     const baseline = rowTop + (h - (ascent + descent)) / 2 + ascent;   // the same space above the text as below it (owner request 25 Dec): the label always sits here, so it never moves
     const firstLine = baseline - (lines.length - 1) * ROW_EXTRA_LINE_H / 2;   // the value (one line, or two) is centred round the same middle
-    ctx.fillStyle = C.muted; fitText(ctx, label + LABEL_COLON, TABLE_X + ROW_INSET, baseline, LABEL_COL_END - TABLE_X - ROW_INSET - 16, TEXT_WEIGHT, LABEL_PX);
+    ctx.fillStyle = C.muted; fitText(ctx, label, TABLE_X + ROW_INSET, baseline, LABEL_COL_END - TABLE_X - ROW_INSET - 16, TEXT_WEIGHT, LABEL_PX);
     ctx.fillStyle = C.ink;
     lines.forEach((line, n) => fitText(ctx, line, VALUE_X, firstLine + n * ROW_EXTRA_LINE_H, VALUE_W, TEXT_WEIGHT, px));
     rowTop += h;
