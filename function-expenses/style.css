@@ -10,6 +10,13 @@
   --accent-2: #dc2626;
   --accent-soft: #ffe8d4;
   --accent-text: #ffffff;
+  /* Banner colours (owner, 25 Dec: LIGHT orange; 26 Dec: "change to a different orange", he chose option A, a soft apricot peach). The banners carry DARK brown text (--banner-text: contrast 5.6 to 11.6 on these oranges), never white. */
+  --banner-bg: linear-gradient(120deg, #ffe6d0, #ffd3ad 55%, #f8b17f);        /* the header, and the bottom banner's lower row */
+  --banner-bg-deep: linear-gradient(120deg, #ffd3ad, #f8b17f 55%, #f09a5f);   /* the bottom banner's upper rows (one step deeper) */
+  --banner-shadow: rgba(248, 177, 127, 0.45);
+  --banner-text: #3b1a08;
+  --banner-line: rgba(59, 26, 8, 0.25);        /* the thin dividers inside a banner */
+  --banner-pill: rgba(255, 255, 255, 0.55);    /* the Logout / Members / Admin pills */
   --credit: #15803d;
   --expense: #b91c1c;
   --radius: 16px;
@@ -51,8 +58,8 @@ header {
   padding: 30px 16px;
   text-align: center;
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(120deg, #ea580c, #c2410c 55%, #b91c1c);
-  box-shadow: 0 6px 20px -8px rgba(234, 88, 12, 0.55);
+  background: var(--banner-bg);
+  box-shadow: 0 6px 20px -8px var(--banner-shadow);
   transition: padding 0.2s ease;
   /* Without this, the browser's scroll anchoring "compensates" for this
      element shrinking by silently reducing scrollY to match — which drops
@@ -109,9 +116,9 @@ header h1 {
   font-family: 'Noto Sans Tamil', 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 2.3rem;
   font-weight: 800;
-  color: #fff;
+  color: #c2410c;   /* the same rust orange as the function title below it (#sheet-title) (owner request 26 Dec); colour only, no size or transform */
   letter-spacing: -0.01em;
-  text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.35);
   transform-origin: top center;
   transition: transform 0.2s ease, margin-bottom 0.2s ease;
   display: flex;
@@ -188,7 +195,7 @@ header h1 {
   display: inline-block;
 }
 
-header p { margin: 0; color: rgba(255,255,255,0.85); font-size: 0.9rem; }
+header p { margin: 0; color: var(--banner-text); font-size: 0.9rem; }
 
 .header-link-btn {
   position: absolute;
@@ -199,15 +206,15 @@ header p { margin: 0; color: rgba(255,255,255,0.85); font-size: 0.9rem; }
   font-weight: 700;
   padding: 8px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  color: #fff;
+  background: var(--banner-pill);
+  border: 1px solid var(--banner-line);
+  color: var(--banner-text);
   text-decoration: none;
   white-space: nowrap;
   transition: background 0.15s ease;
 }
 
-.header-link-btn:hover { background: rgba(255, 255, 255, 0.3); }
+.header-link-btn:hover { background: rgba(255, 255, 255, 0.8); }
 
 @media (max-width: 600px) {
   .header-link-btn { position: static; display: inline-block; transform: none; margin-bottom: 10px; }
@@ -230,8 +237,8 @@ main {
   bottom: 0;
   z-index: 25;
   height: 46px;
-  background: linear-gradient(120deg, #ea580c, #c2410c 55%, #b91c1c);
-  box-shadow: 0 -6px 20px -8px rgba(234, 88, 12, 0.55);
+  background: var(--banner-bg);
+  box-shadow: 0 -6px 20px -8px var(--banner-shadow);
 }
 
 /* Moved out of <header> — the banner's own columns (see .totals-track) only
@@ -260,6 +267,9 @@ main {
   transform: none;
   margin: 0;
 }
+/* The two footer buttons (உறுப்பினர் விவரம், Admin) get a dark orange outline (owner request 26 Dec). --accent is the dark orange used for the buttons and tabs.
+   The Logout pill in the header is not in this group, so it is untouched. */
+.totals-banner .banner-left-group .header-link-btn { border: 2px solid var(--accent); }
 
 /* Buttons inherit their look from .header-link-btn; .logout-btn only needs
    the extras a real <button> (vs an <a>) needs to look/feel like the link
@@ -342,11 +352,11 @@ body.master-locked #new-member-row select {
   top: 8px;
   bottom: 8px;
   width: 1px;
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--banner-line);
 }
 
-.totals-value { color: #fff; font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.totals-grand { color: #ffe8d4; }
+.totals-value { color: var(--banner-text); font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.totals-grand { color: var(--banner-text); }
 
 .totals-shine {
   display: inline-block;
@@ -359,7 +369,6 @@ body.master-locked #new-member-row select {
     transform: scale(1);
   }
   65% {
-    color: #fff;
     text-shadow: 0 0 8px #fff, 0 0 20px #ffe8d4, 0 0 34px #ffe8d4;
     transform: scale(1.08);
   }
@@ -571,7 +580,7 @@ th { color: var(--muted); font-weight: 600; }
      the Login button ends in a warm orange instead of red (white text on it stays readable); the society name is orange-brown, not red.
      --accent-2 is set only inside #gate, so the buttons on the rest of the page are untouched. The red error blink stays red. */
   --accent-2: #d4570a;
-  background: linear-gradient(160deg, #f97316, #ea580c 50%, #c2410c);
+  background: linear-gradient(160deg, #ffe6d0, #ffd3ad 50%, #f8b17f);   /* soft apricot peach (owner, 26 Dec; was light orange 25 Dec); the text is all on the white card */
 }
 
 #gate .card { container-type: inline-size; width: 100%; max-width: 460px; text-align: center; }
@@ -1554,6 +1563,10 @@ header:has(.logout-btn) h1 { padding: 0 130px; }
   .totals-banner-two .header-link-btn, .totals-banner-simple .header-link-btn { gap: 4px; padding-left: 5px; }
   .totals-banner-two .btn-icon, .totals-banner-simple .btn-icon { width: 18px; height: 18px; }
 }
+
+/* Accounts and Members bottom banner: the "Powered by PearlFox" words are dark like the rest of the banner (pearlfox-mark.css is shared with the Dashboard, which keeps white). */
+body .totals-banner .banner-left-group > .pf-mark { color: var(--banner-text); }   /* body + class beats pearlfox-mark.css's white (it loads after this file on the Members page); Accounts AND Members (owner request 26 Dec) */
+body .totals-banner .banner-left-group > .pf-mark img { filter: drop-shadow(0 0 0.6px rgba(59, 26, 8, 0.85)) drop-shadow(0 0 0.6px rgba(59, 26, 8, 0.6)); }   /* the logo is orange and cream: a hair-thin dark edge keeps "Fox" and the fox readable on light orange */
 
 /* Reduced motion: only the decorative effects are switched off. The save flash keeps its colour (held steady while the class
    is on, see blinkRow()) so the user still sees "saved" or "error"; the sticky/shrink transitions are NOT touched (Heart Logic). */

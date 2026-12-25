@@ -28,7 +28,7 @@ phoneSums.addEventListener("change", () => { if (incomeView === ALL_VIEW) update
 function renderAllSums(columns) {
   const sums = allColumnSums(columns);
   document.getElementById("all-grand-total").textContent = formatRupees([...sums.values()].reduce((a, b) => a + b, 0));   // everything collected: head tax + every payment column
-  const pinnedCount = columns[2][0] === "absent" ? 4 : 3;   // the columns up to and including the name (all-view.css, .all-pin4)
+  const pinnedCount = columns[1][0] === "absent" ? 4 : 3;   // the columns up to and including the name (all-view.css, .all-pin4)
   // Desktop pins all of them; on a phone only the name is pinned (all-view.css), and the ones before it scroll away. Their width goes into the track as an
   // empty lead, so every sum still lines up with its column: the pin box is then just the name's width, and the sums slide under its right edge.
   const lead = phoneSums.matches ? columns.slice(0, pinnedCount - 1) : [];

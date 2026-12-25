@@ -40,7 +40,7 @@ body.view-income .totals-col-line { display: flex; }
 .totals-banner-two .totals-track {
   position: absolute; left: 0; right: 0; top: 0; width: auto; height: var(--row-top);
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(120deg, #c2410c, #9a3412 55%, #7f1d1d);
+  background: var(--banner-bg-deep);
 }
 .totals-banner-two .totals-col { position: static; height: auto; padding: 0; justify-content: center; }
 .totals-banner-two .totals-col::before { display: none; }

@@ -23,7 +23,7 @@ const ALL_VIEW = "all";
 // Between தலைக்கட்டு வரி and குறிப்பு come the payment columns, one per person tab (all-payments.js allPayCols: they change with the
 // function's tabs and funds), so the columns are a function, not a constant.
 const ALL_COLS_BEFORE_PAY = [
-  ["sno", "S.No", 46], ["roll", "Roll No.", 60], ["absent", "Ab.", 44], ["name", "பெயர்", 220], ["nameEn", "English Name", 190],   // Ab. = absent for this function (absent.js), before the name
+  ["sno", "S.No", 46], ["absent", "Ab.", 44], ["roll", "Roll No.", 60], ["name", "பெயர்", 220], ["nameEn", "English Name", 190],   // Ab. = absent for this function (absent.js), between S.No and Roll No. (owner, 26 Dec)
   ["place", "Home Address", 150], ["postal", "Postal Address", 130], ["mobile", "மொபைல் எண்", 140],
   ["santha", "தலைக்கட்டு வரி", 130],
 ];
@@ -68,8 +68,8 @@ function allRowHtml(p, e) {
   return `<tr data-person="${p.id}" class="all-row${p.avoid ? " row-avoided" : ""}${absentRowClass(e)}">
     <td><span>${p.member_no ?? ""}</span><input type="hidden" class="f-receipt" value="${escapeHtml(e.receipt_no || "")}" />
       <input type="hidden" class="f-name" /><input type="hidden" class="f-place" /><input type="hidden" class="f-mobile" /></td>
-    <td><span>${escapeHtml(String(rollText(p)))}</span></td>
     ${noHeadTax ? "" : thal ? absentCellHtml(e, who) : '<td class="absent-cell"></td>'}   <!-- absent.js: only a தலைக்கட்டு person has the box; no column at all when the function has no head tax -->
+    <td><span>${escapeHtml(String(rollText(p)))}</span></td>
     ${allCell(p, "name", p.name ?? "")}
     ${allCell(p, "name_en", p.name_en ?? "")}
     ${allCell(p, "place", p.place ?? "", `title="${escapeHtml(p.place ?? "")}"`)}
@@ -174,7 +174,7 @@ function renderAllView() {
   document.body.style.setProperty("--all-pin-1", `${widths[0]}px`);   // where the pinned columns stick (all-view.css): S.No, Roll No., பெயர்
   document.body.style.setProperty("--all-pin-2", `${widths[0] + widths[1]}px`);
   document.body.style.setProperty("--all-pin-3", `${widths[0] + widths[1] + widths[2]}px`);   // the name, when Ab. sits before it
-  document.body.classList.toggle("all-pin4", columns[2][0] === "absent");   // four pinned columns instead of three (all-view.css)
+  document.body.classList.toggle("all-pin4", columns[1][0] === "absent");   // four pinned columns instead of three (all-view.css)
   const head = document.getElementById("income-head");
   const signature = columns.map((c) => c[0]).join(",");
   if (!head.querySelector(".all-filter-row") || head.dataset.cols !== signature) {   // built once per visit (redrawing it on every keystroke would drop the cursor), and again when the columns change

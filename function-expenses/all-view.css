@@ -34,9 +34,9 @@ table.sheet.income-table tbody tr.all-banner > td { height: 34px; font-size: 0.9
 .income-table tr.all-row td .cell-flex { min-width: 0; }
 /* Roll No. is a compact column (60px, owner 14 Dec). Its value is a bare span, so it needs its own left room: 1001 must not touch the cell's edge. The filter box gets thin
    padding (like S.No's) so the word "Filter" still fits, and the header may wrap onto two lines. */
-.income-table tr.all-row > td:nth-child(2) { padding-left: 8px; }
-.all-filter-row > td:nth-child(2) .filter-input { padding-left: 3px; padding-right: 3px; }
-.all-filter-row > td:nth-child(2) .filter-clear { display: none; }   /* no room for the round x over 4 digits: the highlighted border shows the filter is on, Backspace clears it */
+body:not(.all-pin4) .income-table tr.all-row > td:nth-child(2), body.all-pin4 .income-table tr.all-row > td:nth-child(3) { padding-left: 8px; }   /* Roll No.: 3rd with the Ab. column (S.No, Ab., Roll No.), 2nd without it (owner, 26 Dec) */
+body:not(.all-pin4) .all-filter-row > td:nth-child(2) .filter-input, body.all-pin4 .all-filter-row > td:nth-child(3) .filter-input { padding-left: 3px; padding-right: 3px; }
+body:not(.all-pin4) .all-filter-row > td:nth-child(2) .filter-clear, body.all-pin4 .all-filter-row > td:nth-child(3) .filter-clear { display: none; }   /* no room for the round x over 4 digits: the highlighted border shows the filter is on, Backspace clears it */
 
 
 /* The payment columns (all-payments.js): what the person paid in each of the other tabs. Right-aligned money, bold once there is some. */
@@ -114,7 +114,7 @@ body.view-all .totals-col-sums { display: flex; position: absolute; top: 0; bott
 body.view-all .totals-banner-two .totals-col-sums { position: absolute; }
 body.view-all .totals-col-line { display: none; }
 .all-sums-pin { flex: none; }   /* the width of the pinned columns, so the sums start after them */
-.all-sums-word { color: #ffe8d4; }
+.all-sums-word { color: var(--banner-text); }   /* the word மொத்தம் in the Overview footer: dark like the sums beside it (owner request 26 Dec: "change this to black"); it was cream, made for the old dark orange banner */
 .all-sums-scroll { flex: 1; min-width: 0; overflow: hidden; }
 .all-sums-track { display: flex; will-change: transform; }
 .all-sum { flex: none; box-sizing: border-box; text-align: center; white-space: nowrap; }
@@ -125,7 +125,11 @@ body.view-all .totals-col-line { display: none; }
 body.view-all .totals-banner.totals-banner-two { --row-grand: 26px; height: calc(var(--row-top) + var(--row-grand) + var(--row-bottom)); }
 body.view-all .all-grand {
   display: flex; position: absolute; left: 0; right: 0; top: var(--row-top); height: var(--row-grand); align-items: center; justify-content: center;
-  background: linear-gradient(120deg, #c2410c, #9a3412 55%, #7f1d1d); border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--banner-bg-deep); border-top: 1px solid var(--banner-line);
 }
 body.view-all main { padding-bottom: 122px; }
 body.view-all #save-failed { bottom: 102px; }
+
+/* Overview text is the normal dark text (owner request 26 Dec: "make the font as black as usual for better visible"). Every Overview box is read-only, so the grey that
+   marks a LOCKED box on the Members page (style.css: .cell-input:read-only, .postal-town) said nothing here, and it was only 4.2 to 1 on the cream rows (--text is 15 to 1). Overview only. */
+body.view-all .cell-input:read-only, body.view-all .postal-town { color: var(--text); }
