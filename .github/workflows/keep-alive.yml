@@ -1,0 +1,54 @@
+name: Keep Supabase awake
+
+# A free Supabase project pauses after about a week with no activity.
+# This asks the database one harmless question every 3 days (the same public lookup the
+# noticeboard uses, with a made-up number: it returns {"ok": false} and changes nothing).
+# If the project does not answer, the run FAILS and GitHub emails the repo owner.
+#
+# No secrets: the URL and the public (publishable) key are read from the site's own config file,
+# so there is one place to change them if the project ever moves again.
+#
+# Note: GitHub switches off scheduled workflows after 60 days with no activity in the repo
+# (it emails a warning first). Any push, or the "Enable workflow" button in the Actions tab, turns it back on.
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"   # 06:17 UTC every 3rd day of the month (off the busy :00 mark)
+  workflow_dispatch:          # lets the owner run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ask the database one harmless question
+        run: |
+          CONFIG=function-expenses/supabase-config.js
+          URL=$(sed -n 's/^const SUPABASE_URL = "\([^"]*\)".*/\1/p' "$CONFIG")
+          KEY=$(sed -n 's/^const SUPABASE_ANON_KEY = "\([^"]*\)".*/\1/p' "$CONFIG")
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error::Could not read SUPABASE_URL / SUPABASE_ANON_KEY from $CONFIG"
+            exit 1
+          fi
+
+          BODY=$(curl --silent --show-error --max-time 30 --retry 3 --retry-delay 10 --retry-all-errors \
+            --write-out '\n%{http_code}' \
+            --request POST "$URL/rest/v1/rpc/noticeboard_board" \
+            --header "apikey: $KEY" \
+            --header "Authorization: Bearer $KEY" \
+            --header "Content-Type: application/json" \
+            --data '{"p_phone":"0000000000"}')
+          CODE=$(printf '%s' "$BODY" | tail -n 1)
+          REPLY=$(printf '%s' "$BODY" | sed '$d')
+
+          echo "Project: $URL"
+          echo "HTTP $CODE, reply: $REPLY"
+          if [ "$CODE" != "200" ] || ! printf '%s' "$REPLY" | grep -q '"ok"'; then
+            echo "::error::Supabase did not answer as expected (HTTP $CODE). The project may be paused: open the Supabase dashboard and click Restore."
+            exit 1
+          fi
