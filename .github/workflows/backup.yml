@@ -63,7 +63,12 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client; }
-          psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -f scripts/backup-export.sql -o /tmp/backup.json
+          # psql's own error messages can quote parts of the connection string, and this repo's logs are public:
+          # so its messages are swallowed and only a generic hint is shown.
+          if ! psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -f scripts/backup-export.sql -o /tmp/backup.json 2>/dev/null; then
+            echo "::error::The database export failed (details hidden on purpose). Check the SUPABASE_DB_URL secret: session pooler string, real password, letters and digits only."
+            exit 1
+          fi
           echo "Export written: $(wc -c < /tmp/backup.json | tr -d ' ') bytes"
 
       - name: Check the export is complete (counts must match the rows)
