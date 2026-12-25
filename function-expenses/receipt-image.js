@@ -6,15 +6,21 @@ const RECEIPT_W = 1080, RECEIPT_MIN_H = 1480;   // 1080 wide is WhatsApp's sweet
 // The order, top to bottom (owner decision 26 Dec): the banner, the four temple lines, the Amma, then the title and the rows. (The first layout had the Amma
 // right under the banner and the lines below her.)
 const TEMPLE_TOP = 290, ART_TOP = 460, ART_H = 490;   // the first temple line's baseline, and the Amma's top edge and height
+// Ganesha (left) and Murugan (right) stand beside the Amma like on the invitation's cover (owner request 25 Dec): GOD_H tall, their feet GOD_FEET_GAP above
+// the Amma's feet, GOD_SIDE_GAP of cream between them and her.
+// The tagline (குலதெய்வ வழிபாடு...) is the line under the three gods since 25 Dec (owner request); it was the second line of the orange banner. TAGLINE_BASELINE is
+// how far its baseline is below the Amma's picture; TAGLINE_H is the room it adds (everything under it moves down by that much, through TEMPLE_H).
+const TAGLINE = "குலதெய்வ வழிபாடு ! குலத்திற்கே மேம்பாடு !!", TAGLINE_BASELINE = 52, TAGLINE_H = 64;
+const GOD_H = 270, GOD_FEET_GAP = 6, GOD_SIDE_GAP = 8;
 const ART_TRIM = 30;   // how far the Amma picture and everything under it is pulled up towards the banner (owner request 26 Dec; was a 46px gap, now 16px)
-// Room for the temple lines under the Amma picture; for the amount in words above the amount box (compacted 26 Dec: it was 70); and from the top of the amount
-// box down to the bottom of the picture (the box, then the Powered by capsule, then the border; it was 256).
-// The words sit WORDS_GAP above the box (their baseline; the tails of the p and y hang about 8px below it, so they nearly touch the box, owner request 26 Dec).
-// WORDS_H is what the line adds to the height: 14px is the usual space under the last row's line to the words' baseline, less the 36px every receipt has there.
+// Room for the temple lines under the Amma picture; and from the top of the amount box down to the bottom of the picture (the box, then the Powered by capsule,
+// then the border; it was 256). The amount in words used to sit above the box; since 25 Dec (owner request) it is the line UNDER the box, centred, between the
+// box and the capsule (they would collide on one line). WORDS_BASELINE is how far its baseline is below the box's bottom edge (the tails of the p and y hang
+// about 8px lower); WORDS_H is what the line adds to the height of a receipt that has one.
 const AMOUNT_GAP = 30;   // the least space between the name and the amount in the box
 const AMOUNT_END = "/-";   // after the amount in the box, as on the printed receipt book: ₹5,000/- (owner request 26 Dec)
 const BOX_SIDE = 70;   // the amount box (and the capsule under it) sit 70px in from each side of the picture
-const WORDS_GAP = 12, TEMPLE_H = 190, WORDS_H = 14 + WORDS_GAP, BOX_TO_BOTTOM = 240;
+const WORDS_BASELINE = 50, TEMPLE_H = 190 + TAGLINE_H, WORDS_H = 68, BOX_TO_BOTTOM = 240;
 const ROW_H = 66, ROW_EXTRA_LINE_H = 42;   // one detail row, and what a second line of a long value adds
 const RECEIPT_FONT = '"Noto Sans Tamil", Poppins, sans-serif';
 const RECEIPT_COLOURS = { cream: "#fff8f1", ink: "#2a1a10", capsule: "#3b2515", muted: "#8a6f5c", line: "#f2ddc7", orange: "#ea580c", red: "#dc2626",
@@ -25,32 +31,42 @@ const RECEIPT_COLOURS = { cream: "#fff8f1", ink: "#2a1a10", capsule: "#3b2515", 
 // receipt is made, whichever comes first. The version number is the same one index.html used to carry: change it here if the photo changes.
 // It is found next to THIS file, not next to the page, so the Admin page's Receipt View (functions-dashboard/receipt-view.js) can draw receipts too.
 const RECEIPT_ART_SRC = new URL("receipt-art.js?v=20261117a", document.currentScript.src).href;
-let receiptArtScript = null;
-function loadReceiptArtScript() {
-  receiptArtScript ??= new Promise((resolve, reject) => {
+const RECEIPT_GODS_SRC = new URL("receipt-gods.js?v=20261225a", document.currentScript.src).href;   // Ganesha and Murugan (owner request 25 Dec), the same way
+const scriptsLoading = {};
+function loadScriptOnce(src, what) {
+  scriptsLoading[src] ??= new Promise((resolve, reject) => {
     const tag = document.createElement("script");
-    tag.src = RECEIPT_ART_SRC;
+    tag.src = src;
     tag.onload = resolve;
-    tag.onerror = () => { receiptArtScript = null; tag.remove(); reject(new Error("Could not load the Amma picture.")); };
+    tag.onerror = () => { delete scriptsLoading[src]; tag.remove(); reject(new Error(`Could not load the ${what}.`)); };
     document.head.appendChild(tag);
   });
-  return receiptArtScript;
+  return scriptsLoading[src];
 }
 window.addEventListener("load", () => {
-  const warmUp = () => loadReceiptArtScript().catch(() => {});   // a failure here is silent; making a receipt tries again and says so
+  const warmUp = () => Promise.all([loadScriptOnce(RECEIPT_ART_SRC, "Amma picture"), loadScriptOnce(RECEIPT_GODS_SRC, "pictures of Ganesha and Murugan")]).catch(() => {});   // a failure here is silent; making a receipt tries again and says so
   if (window.requestIdleCallback) requestIdleCallback(warmUp, { timeout: 4000 });
   else setTimeout(warmUp, 1500);
 });
 
-let receiptArtPromise = null;
+const loadDataImage = (dataUrl, what) => new Promise((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = () => reject(new Error(`Could not load the ${what}.`));
+  img.src = dataUrl;
+});
+let receiptArtPromise = null, receiptGodsPromise = null;
 function loadReceiptArt() {
-  receiptArtPromise ??= loadReceiptArtScript().then(() => new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Could not load the Amma picture."));
-    img.src = RECEIPT_ART_DATA_URL;   // receipt-art.js
-  })).catch((error) => { receiptArtPromise = null; throw error; });
+  receiptArtPromise ??= loadScriptOnce(RECEIPT_ART_SRC, "Amma picture").then(() => loadDataImage(RECEIPT_ART_DATA_URL, "Amma picture"))   // receipt-art.js
+    .catch((error) => { receiptArtPromise = null; throw error; });
   return receiptArtPromise;
+}
+// [Ganesha, Murugan] (receipt-gods.js)
+function loadReceiptGods() {
+  receiptGodsPromise ??= loadScriptOnce(RECEIPT_GODS_SRC, "pictures of Ganesha and Murugan")
+    .then(() => Promise.all([loadDataImage(RECEIPT_GODS_DATA_URLS.ganesha, "picture of Ganesha"), loadDataImage(RECEIPT_GODS_DATA_URLS.murugan, "picture of Murugan")]))
+    .catch((error) => { receiptGodsPromise = null; throw error; });
+  return receiptGodsPromise;
 }
 
 // The PearlFox name for the foot of the picture (owner request 26 Dec): the same approved wordmark file the login gate shows (the version with the thin
@@ -118,7 +134,7 @@ function drawAmountLabel(ctx, text, x, boxY) {
   return x + Math.min(LABEL_COL_W, Math.max(...lines.map(width)));   // where the name ends, so the amount can keep clear of it
 }
 
-function drawReceipt(ctx, d, art, mark, rows, words, height) {
+function drawReceipt(ctx, d, art, gods, mark, rows, words, height) {
   const C = RECEIPT_COLOURS, W = RECEIPT_W;
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, W, height);
@@ -134,9 +150,7 @@ function drawReceipt(ctx, d, art, mark, rows, words, height) {
   ctx.fillStyle = band; ctx.fillRect(0, 0, W, 220);
   ctx.restore();
   ctx.textAlign = "center"; ctx.fillStyle = "#fff";
-  fitText(ctx, "ஸ்ரீ வீரமாத்தி அம்மன் துணை", W / 2, 120, W - 120, 800, 66);
-  ctx.fillStyle = "#ffe8d4";
-  fitText(ctx, "குலதெய்வ வழிபாடு ! குலத்திற்கே மேம்பாடு !!", W / 2, 172, W - 140, 700, 32);
+  fitText(ctx, "ஸ்ரீ வீரமாத்தி அம்மன் துணை", W / 2, 140, W - 120, 800, 66);   // alone in the band now, so in the middle of it
 
   ctx.save(); ctx.translate(0, -ART_TRIM);   // the Amma, the temple lines, the title and the rows move up together (restored before the amount box)
 
@@ -147,6 +161,9 @@ function drawReceipt(ctx, d, art, mark, rows, words, height) {
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
   ctx.drawImage(art, (W - artW) / 2, ART_TOP, artW, ART_H);
+  const [ganesha, murugan] = gods, godY = ART_TOP + ART_H - GOD_FEET_GAP - GOD_H, godW = (img) => GOD_H * (img.naturalWidth / img.naturalHeight);
+  ctx.drawImage(ganesha, (W - artW) / 2 - GOD_SIDE_GAP - godW(ganesha), godY, godW(ganesha), GOD_H);   // the same "multiply": their white melts into the cream
+  ctx.drawImage(murugan, (W + artW) / 2 + GOD_SIDE_GAP, godY, godW(murugan), GOD_H);
   ctx.restore();
 
   // the temple, as the printed receipt book has it (owner request 26 Dec): the community, the temple's name, the address
@@ -157,6 +174,9 @@ function drawReceipt(ctx, d, art, mark, rows, words, height) {
   fitText(ctx, "அருள்மிகு ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில்", W / 2, TEMPLE_TOP + 102, W - 120, 800, 46);
   ctx.fillStyle = C.muted;
   fitText(ctx, "பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம்.", W / 2, TEMPLE_TOP + 148, W - 160, 700, 32);
+
+  ctx.fillStyle = C.bandEnd;
+  fitText(ctx, TAGLINE, W / 2, ART_TOP + ART_H + TAGLINE_BASELINE, W - 160, 700, 36);
 
   // title and the rows
   ctx.fillStyle = C.ink;
@@ -178,11 +198,7 @@ function drawReceipt(ctx, d, art, mark, rows, words, height) {
   ctx.restore();
 
   // the amount, under the last row (and never higher than the usual spot)
-  const boxY = height - BOX_TO_BOTTOM, boxH = 120;
-  if (words) {   // the amount in words, centred between the rows and the box
-    ctx.fillStyle = C.ink; ctx.textAlign = "center";
-    fitText(ctx, words, W / 2, boxY - WORDS_GAP, W - 180, 700, 36);
-  }
+  const boxY = height - BOX_TO_BOTTOM - (words ? WORDS_H : 0), boxH = 120;
   ctx.fillStyle = band; roundRect(ctx, BOX_SIDE, boxY, W - 2 * BOX_SIDE, boxH, 28); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.textAlign = "left";
   const labelEnd = drawAmountLabel(ctx, d.title || "தலைக்கட்டு வரி", 110, boxY);   // the tab's name for a donation
@@ -190,6 +206,10 @@ function drawReceipt(ctx, d, art, mark, rows, words, height) {
   // full size unless it would come within AMOUNT_GAP of the name (a crore with a long name); then it shrinks to fit
   fitText(ctx, formatRupees(d.amount) + AMOUNT_END, W - 110, boxY + 82, W - 110 - labelEnd - AMOUNT_GAP, 800, 62, "Poppins, sans-serif");
 
+  if (words) {   // the amount in words, centred under the box
+    ctx.fillStyle = C.ink; ctx.textAlign = "center";
+    fitText(ctx, words, W / 2, boxY + boxH + WORDS_BASELINE, W - 180, 700, 36);
+  }
   drawPoweredBy(ctx, mark, height);
 }
 
@@ -213,16 +233,16 @@ function drawPoweredBy(ctx, mark, height) {
 
 // d: the details from receipt.js (name, place, festival, amount, receipt, date). Resolves to a PNG Blob.
 async function renderReceiptBlob(d) {
-  const [art, mark] = await Promise.all([loadReceiptArt(), loadPearlfoxMark(), loadReceiptFonts()]);
+  const [art, gods, mark] = await Promise.all([loadReceiptArt(), loadReceiptGods(), loadPearlfoxMark(), loadReceiptFonts()]);
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
-  const rows = [["இரசீது எண்", d.receipt], ["தேதி", d.date], ["பெயர்", d.name], ["Home Address", d.place], ["விழா", d.festival]]
+  const rows = [["இரசீது எண்", d.receipt], ["தேதி", d.date], ["பெயர்", d.name], ["வீட்டு முகவரி", d.place], ["விழா", d.festival]]
     .filter(([, value]) => value)
     .map(([label, value]) => ({ label, ...valueLines(ctx, value, RECEIPT_W - 390 - 90) }));
   const words = amountInWords(d.amount);   // amount-words.js; "" when there is nothing sensible to say
   const rowsEnd = 934 + TEMPLE_H - ART_TRIM - ROW_H + 24 + rows.reduce((sum, r) => sum + ROW_H + (r.lines.length - 1) * ROW_EXTRA_LINE_H, 0);
-  const height = Math.max(RECEIPT_MIN_H, rowsEnd + 36 + (words ? WORDS_H : 0) + BOX_TO_BOTTOM);   // rows, a gap, the words, the amount box and the Powered by line
+  const height = Math.max(RECEIPT_MIN_H, rowsEnd + 36 + (words ? WORDS_H : 0) + BOX_TO_BOTTOM);   // rows, a gap, the amount box, the words under it and the Powered by line
   canvas.width = RECEIPT_W; canvas.height = height;   // (resizing clears the canvas, so draw after it)
-  drawReceipt(ctx, d, art, mark, rows, words, height);
+  drawReceipt(ctx, d, art, gods, mark, rows, words, height);
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not draw the receipt."))), "image/png"));
 }

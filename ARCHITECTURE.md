@@ -78,7 +78,7 @@ noticeboard/              public read-only board (mobile-number login) + Gallery
 | `receipt-set.js` | Which receipts a person has in the open function (head tax first, then every paid line) |
 | `receipt-carousel.js/.css` | The arrows, "2 / 4", the faded neighbours and the slide between receipts |
 | `receipt-fit.js` | On a phone: makes the preview picture as tall as the room left in the box, so the buttons need little or no scrolling |
-| `receipt-image.js`, `receipt-art.js`, `amount-words.js` | Draws the receipt as one 1080 x 1618 PNG on a canvas; the Amma photo as a data URL (`receipt-art.js` is loaded after the page, not from `index.html`); the amount in Tamil words |
+| `receipt-image.js`, `receipt-art.js`, `receipt-gods.js` (Ganesha and Murugan beside the Amma, 25 Dec), `amount-words.js` | Draws the receipt as one 1080 x 1618 PNG on a canvas; the Amma photo as a data URL (`receipt-art.js` is loaded after the page, not from `index.html`); the amount in Tamil words |
 | `receipt-pick.js`, `receipt-duplicate.js` | Which number to send to when a person has two; the "number already used" warning |
 | `receipt-settings.js`, `receipt-folder.js` | The shared receipt counter, the settings pill and dialog; the chosen receipt folder (File System Access API, handle kept in IndexedDB) |
 
