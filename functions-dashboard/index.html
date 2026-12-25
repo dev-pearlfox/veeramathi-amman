@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="invitation-festive.css?v=20261216t" />
 <link rel="stylesheet" href="invitation-thumb.css?v=20261220o" />
 <link rel="stylesheet" href="address-directory.css?v=20261231w" />
+<link rel="stylesheet" href="receipt-view.css?v=20261231e" />
 <link rel="stylesheet" href="print-report.css?v=20261231c" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261222j" />
 <link rel="stylesheet" href="../gate-powered.css?v=20261228a" />
@@ -326,6 +327,16 @@
           <p class="status" id="ad-status" role="status" aria-live="polite"></p>
         </div>
 
+        <!-- Receipt View (receipt-view.js): every person with the receipts they have in one function, as small pictures to swipe through. Only looking. -->
+        <div class="card" id="receipt-view-card">
+          <h2>Receipt View</h2>
+          <p class="note">One table for every person: the Roll No., the Tamil and English name, and the receipts they have in one function, as pictures you can swipe through. Tap a receipt to see it full size.</p>
+          <div class="ad-actions">
+            <button type="button" id="rv-open">Open</button>
+          </div>
+          <p class="status" id="rv-status" role="status" aria-live="polite"></p>
+        </div>
+
         <div class="card">
         <h2>Modify the fixed money</h2>
         <p class="note">A price can be changed until 15 January of the function's year. After that the function is completed and locked, and its price is fixed until you unlock it under Completed functions.</p>
@@ -463,6 +474,27 @@
   </div>
 </div>
 
+<!-- The receipt view (receipt-view.js). Outside #app on purpose, like the address directory above. -->
+<div id="rv-overlay" role="dialog" aria-modal="true" aria-label="Receipt View">
+  <div class="ad-bar">
+    <span class="ad-bar-title">Receipt View</span>
+    <span class="ad-bar-count" id="rv-summary"></span>
+    <div class="rv-fns" id="rv-fns" role="group" aria-label="Function"></div>
+    <button type="button" class="secondary" id="rv-close">Close</button>
+  </div>
+  <div class="rv-scroll">
+    <table class="rv-table">
+      <thead><tr><th>Roll No.</th><th>பெயர்</th><th>English Name</th><th>Receipts</th></tr></thead>
+      <tbody id="rv-body"></tbody>
+    </table>
+  </div>
+  <div id="rv-big" hidden>
+    <button type="button" class="rv-big-close" aria-label="Close the receipt">&times;</button>
+    <p class="rv-big-wait">Drawing the receipt...</p>
+    <img alt="Receipt, full size" />
+  </div>
+</div>
+
 <!-- The print report (print-report.js): header button -> this dialog -> the ticked parts of the all-years Overview on A4. Outside #app on purpose
      (style.css hides everything inside #app when printing). #pr-sheet is the page that is printed; it is filled when Print is pressed. -->
 <div class="pr-choose" id="pr-choose" role="dialog" aria-modal="true" aria-labelledby="pr-choose-title">
@@ -566,6 +598,7 @@
 <script src="print-report.js?v=20261231b" defer></script>
 <script src="address-pages.js?v=20261231b" defer></script>
 <script src="address-directory.js?v=20261231u" defer></script>
+<script src="receipt-view.js?v=20261231d" defer></script>
 <script src="../pearlfox-mark.js?v=20261230b" defer></script>
 <script src="app.js?v=20261230a" defer></script>
 </body>

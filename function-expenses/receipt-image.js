@@ -23,7 +23,8 @@ const RECEIPT_COLOURS = { cream: "#fff8f1", ink: "#2a1a10", capsule: "#3b2515", 
 // receipt-art.js (the Amma photo as a data: URL, 165 KB) is NOT in index.html any more: as a normal script it made the whole app wait for it
 // at start. It loads here instead, once, in the quiet time after the page is ready (so the first receipt is still quick), or when the first
 // receipt is made, whichever comes first. The version number is the same one index.html used to carry: change it here if the photo changes.
-const RECEIPT_ART_SRC = "receipt-art.js?v=20261117a";
+// It is found next to THIS file, not next to the page, so the Admin page's Receipt View (functions-dashboard/receipt-view.js) can draw receipts too.
+const RECEIPT_ART_SRC = new URL("receipt-art.js?v=20261117a", document.currentScript.src).href;
 let receiptArtScript = null;
 function loadReceiptArtScript() {
   receiptArtScript ??= new Promise((resolve, reject) => {
