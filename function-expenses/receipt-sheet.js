@@ -10,7 +10,7 @@
 // and renderReceiptBlob (receipt-image.js). Styles and the A4 page: receipt-sheet.css.
 
 const SHEET_MAX = 2;   // receipts per sheet: two rows, each row the Kovil copy and the member copy
-const SHEET_LABELS = ["கோவில் நிர்வாகம் நகல்", "உறுப்பினர் நகல்"];
+const COPY_LABELS = ["கோவில் நிர்வாகம் நகல்", "உறுப்பினர் நகல்"];
 const sheetTray = [];   // [{ row, data }]: the receipts waiting; data is a copy of the details as they were when added
 
 const sheetEl = (id) => receiptBox.querySelector(`#${id}`);
@@ -52,7 +52,7 @@ async function addToSheet() {
 async function printSheet() {
   const jobs = sheetTray.map((it) => it.data), urls = [];
   try {
-    for (const data of jobs) for (const copyLabel of SHEET_LABELS) urls.push(URL.createObjectURL(await renderReceiptBlob({ ...data, copyLabel })));
+    for (const data of jobs) for (const copyLabel of COPY_LABELS) urls.push(URL.createObjectURL(await renderReceiptBlob({ ...data, copyLabel })));
   } catch (err) { urls.forEach((u) => URL.revokeObjectURL(u)); setReceiptStatus(err.message, true); return; }
   const sheet = document.getElementById("print-sheet");
   sheet.innerHTML = `<div class="print-a4">${urls.map((u) => `<div class="print-cell"><img src="${u}" alt="Receipt copy" /></div>`).join("")}</div>`;

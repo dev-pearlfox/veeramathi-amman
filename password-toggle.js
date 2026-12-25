@@ -4,10 +4,10 @@
 // It adds itself to every <input type="password"> on the page, now and later (the Dashboard builds its change-password
 // cards with JS after load), so no page has to remember to ask for it.
 
-// Every password is at most PW_MAX characters (owner, 22 Dec). The box is made just wide enough for that many BIG characters; the
+// Every password is PW_MIN to PW_MAX characters, letters and digits (owner, 22 Dec: at most 10; 25 Dec: 10 to 15). The box is made just wide enough for that many BIG characters; the
 // typed characters are drawn by this file (one fixed-width cell each, so each new one can slide up into its cell) and the real
 // <input> underneath keeps doing the typing, the limit, the caret keys and the password manager.
-const PW_MAX = 10;
+const PW_MIN = 10, PW_MAX = 15;   // Supabase needs at least 10; admin.js checks both
 
 (function () {
   const EYE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -25,6 +25,7 @@ const PW_MAX = 10;
   // and selection, because the input's own text is transparent. `slideIdx` = the cell that just got a typed character.
   function addSlideText(input, wrap) {
     input.maxLength = PW_MAX;
+    wrap.style.setProperty("--pw-max", PW_MAX);   // the CSS sizes the box from this, so the number lives only here
     const cells = document.createElement("span");
     cells.className = "pw-cells";
     cells.setAttribute("aria-hidden", "true");
@@ -58,8 +59,8 @@ const PW_MAX = 10;
     input.addEventListener("pointerup", (e) => setTimeout(() => {
       if (input.selectionStart !== input.selectionEnd) return;   // a dragged selection is left alone
       const style = getComputedStyle(input);
-      const cell = parseFloat(style.fontSize) * 0.8;
-      const at = Math.min(input.value.length, Math.max(0, Math.round((e.clientX - input.getBoundingClientRect().left - parseFloat(style.paddingLeft)) / cell)));
+      const pad = parseFloat(style.paddingLeft), cell = (wrap.getBoundingClientRect().width - pad - parseFloat(style.paddingRight)) / PW_MAX;   // one cell's width (it shrinks on a narrow phone)
+      const at = Math.min(input.value.length, Math.max(0, Math.round((e.clientX - input.getBoundingClientRect().left - pad) / cell)));
       input.setSelectionRange(at, at);
       draw();
     }));

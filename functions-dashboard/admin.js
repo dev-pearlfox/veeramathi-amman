@@ -286,11 +286,11 @@ $("password-cards").innerHTML = PASSWORD_CARDS.map((c) => `
         <input type="password" id="pw-${c.key}-old" required autocomplete="current-password" />
       </label>
       <label>New ${c.name} password
-        <input type="password" id="pw-${c.key}-new" required minlength="6" autocomplete="new-password" />
-        <small class="pw-hint">Use 6 to 10 characters. Only 10 are allowed.</small>
+        <input type="password" id="pw-${c.key}-new" required minlength="${PW_MIN}" maxlength="${PW_MAX}" autocomplete="new-password" />
+        <small class="pw-hint">Use ${PW_MIN} to ${PW_MAX} characters, with letters and digits.</small>
       </label>
       <label>Confirm new ${c.name} password
-        <input type="password" id="pw-${c.key}-confirm" required minlength="6" autocomplete="new-password" />
+        <input type="password" id="pw-${c.key}-confirm" required minlength="${PW_MIN}" maxlength="${PW_MAX}" autocomplete="new-password" />
       </label>
       <button type="submit">${c.title}</button>
       <p class="status" id="pw-${c.key}-status" role="status" aria-live="polite"></p>
@@ -303,8 +303,10 @@ PASSWORD_CARDS.forEach((c) => {
     e.preventDefault();
     const submitBtn = e.submitter || $(`pw-${c.key}-form`).querySelector('button[type="submit"]');
     const newPassword = $(`pw-${c.key}-new`).value;
-    if (newPassword.length < 6 || newPassword.length > 10) {   // the box stops at 10 already; this is for a pasted or scripted value
-      status("The new password must be 6 to 10 characters.", true);
+    // PW_MIN and PW_MAX come from password-toggle.js (the box stops at PW_MAX). Supabase needs at least PW_MIN, with letters and digits.
+    // This check gives a clear message for a pasted or scripted value.
+    if (newPassword.length < PW_MIN || newPassword.length > PW_MAX || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+      status(`The new password must be ${PW_MIN} to ${PW_MAX} characters, with letters and digits.`, true);
       return;
     }
     if (newPassword !== $(`pw-${c.key}-confirm`).value) {
