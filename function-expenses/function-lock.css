@@ -8,7 +8,7 @@ body.fn-locked :is(#sheet-body, #income-body) button:disabled[data-fn-lock] { op
    their widths and lines, but the cell is empty (owner request 22 Dec). visibility, not display: the button still takes its room, so no row changes height. */
 body.fn-completed #income-body button.income-del { visibility: hidden; }
 #income-add:disabled[data-fn-lock] { opacity: 0.4; cursor: default; }
-.fn-lock-badge { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; padding: 4px 14px; border-radius: 999px; background: #fff7e6; color: #b45309; border: 2px solid #f5c26b; font-weight: 700; font-size: 1.1rem; line-height: 1.3; vertical-align: middle; white-space: nowrap; }
-.fn-lock-badge svg { width: 18px; height: 18px; }   /* bigger badge (owner request 26 Dec: "locked and its container need visible size"); was 0.8rem text, 13px icon */
+.fn-lock-badge { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; padding: 1px 14px; border-radius: 999px; background: #fff7e6; color: #b45309; border: 2px solid #f5c26b; font-weight: 700; font-size: 1.1rem; line-height: 1.15; vertical-align: middle; white-space: nowrap; }
+.fn-lock-badge svg { width: 18px; height: 18px; }   /* thinner badge (owner request 25 Dec: compact the height: less vertical padding and line-height, same text and icon size); bigger badge (owner request 26 Dec: "locked and its container need visible size"); was 0.8rem text, 13px icon */
 
 #receipt-no[readonly] { background: #f6f8f7; cursor: default; }   /* the receipt number of a locked function: shown, not typed in */

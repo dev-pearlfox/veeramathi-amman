@@ -34,7 +34,7 @@ function printSheet() {
   const f = functionsList.find((fn) => fn.id === selectedFunctionId);
   if (!f) return;
   const { label, ...table } = printSource();
-  printTable({ ...table, heading: `${f.name} (${f.year}) \u00b7 ${label}`, fileTitle: `Sri Veeramathi Amman Thunai - ${f.name} (${f.year}) - ${label}` });
+  printTable({ ...table, heading: `${functionLabel(f)} \u00b7 ${label}`, fileTitle: `Sri Veeramathi Amman Thunai - ${functionLabel(f)} - ${label}` });
 }
 
 document.getElementById("sheet-title").addEventListener("click", (e) => {

@@ -344,11 +344,11 @@ function drawPoweredBy(ctx, mark, height) {
 const receiptTitle = (number) => (String(number || "").trim() ? `இரசீது எண் - ${String(number).trim()}` : "இரசீது எண்");
 
 // The விழா row is always in Tamil (owner request 25 Dec), even when the function was named in English in Admin: each English word of the name is swapped for its
-// Tamil one. A word that is not here stays as typed, so a name already typed in Tamil is never touched, and the year "(2027)" stays. Add a word here when a new
+// Tamil one. A word that is not here stays as typed, so a name already typed in Tamil is never touched, and the year "- 2027" stays. Add a word here when a new
 // kind of function appears.
 const FUNCTION_WORDS_TA = { thai: "தை", aadi: "ஆடி", thiruvizha: "திருவிழா", thiruvila: "திருவிழா", pournami: "பௌர்ணமி", paramaripu: "பராமரிப்பு" };
-// The callers send "name (year)". When the name already ends with that year ("Pournami & Paramaripu 2027 (2027)") the bracket is dropped, so the year prints once.
-const withoutRepeatedYear = (text) => text.replace(/^(.*\b(\d{4})) \(\2\)$/, "$1");
+// The callers send "name - year" (functionLabel in function-rules.js). When the name already ends with that year ("Pournami & Paramaripu 2027 - 2027") the dash and year are dropped, so the year prints once.
+const withoutRepeatedYear = (text) => text.replace(/^(.*\b(\d{4})) - \2$/, "$1");
 const tamilFunctionName = (name) => withoutRepeatedYear(String(name || "")).split(" ").map((w) => FUNCTION_WORDS_TA[w.toLowerCase()] || w).join(" ");
 
 // d: the details from receipt.js (name, place, festival, amount, receipt, date). Resolves to a PNG Blob.

@@ -418,7 +418,8 @@ body.master-locked #new-member-row select {
   font-size: 1.75rem;
   font-weight: 800;
   color: #c2410c;
-  padding: 4px 0 4px 5px;
+  padding: 2px 0 2px 5px;   /* compact the height (owner request 25 Dec): was 4px 0 4px 5px; line-height was the page's 1.5 */
+  line-height: 1.25;
   margin: 12px auto 0;
   width: var(--sheet-w);
   max-width: 100%;
@@ -438,7 +439,7 @@ body.is-compact #sheet-title {
 .sheet-title-inner {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;   /* row gap 6px (was 12px: owner request 25 Dec, compact the height), column gap unchanged */
   flex-wrap: wrap;
   /* top left, not top center — unlike header h1/.sheet-filter-card, this
      title is left-aligned, not centered; scaling from center would shift

@@ -18,14 +18,14 @@
 function receiptDetails(tr) {
   const f = functionsList.find((fn) => fn.id === selectedFunctionId);
   const today = new Date().toLocaleDateString("en-GB");   // 16/11/2026
-  if (tr.dataset.id) return { festival: f ? `${f.name} (${f.year})` : "", date: today, ...incomeReceiptDetails(tr) };   // a donation row (receipt-icon.js)
+  if (tr.dataset.id) return { festival: f ? functionLabel(f) : "", date: today, ...incomeReceiptDetails(tr) };   // a donation row (receipt-icon.js)
   return {
     name: tr.querySelector(".f-name").value,
     place: tr.querySelector(".f-place").value,
     mobile: tr.querySelector(".f-mobile").value.replace(/\s+/g, ""),
     amount: Number(tr.querySelector(".f-santha-check").dataset.amount),
     receipt: tr.querySelector(".f-receipt").value.trim(),
-    festival: f ? `${f.name} (${f.year})` : "",
+    festival: f ? functionLabel(f) : "",
     date: today,
   };
 }

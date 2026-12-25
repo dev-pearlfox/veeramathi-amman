@@ -325,7 +325,6 @@ async function loadFunctions() {
 // the function together. (The database hands them back newest first, so they are sorted here.)
 // The function the Accounts page opens on. Change the year here when the society moves on.
 const DEFAULT_FUNCTION = { name: "தை திருவிழா", year: 2027 };
-const functionPillLabel = (f) => `${f.name} (${f.year})`;
 const pillOrder = () => [...functionsList].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
 
 // Which function is open: the one already picked, else (nothing valid picked yet) தை திருவிழா 2027 (DEFAULT_FUNCTION). If it is not in
@@ -343,14 +342,14 @@ function renderFunctionPills() {
   const funcs = pillOrder();
   selectedFunctionId = pickFunctionId(functionsList, selectedFunctionId);
   $("function-pills").innerHTML = funcs
-    .map((f) => `<button type="button" class="pill ${f.id === selectedFunctionId ? "active" : ""}" data-function="${f.id}">${escapeHtml(functionPillLabel(f))}</button>`)
+    .map((f) => `<button type="button" class="pill ${f.id === selectedFunctionId ? "active" : ""}" data-function="${f.id}">${escapeHtml(functionLabel(f))}</button>`)
     .join("");
   updateSheetTitle();
 }
 
 function updateSheetTitle() {
   const f = functionsList.find((f) => f.id === selectedFunctionId);
-  const title = f ? `${f.name} (${f.year})` : "Ledger Sheet";
+  const title = f ? functionLabel(f) : "Ledger Sheet";
   // Sets .sheet-title-inner's content, not #sheet-title's own — #sheet-
   // title itself is a fixed, permanent outer box (style.css) that always
   // exactly matches the spreadsheet's width, so its left edge never
