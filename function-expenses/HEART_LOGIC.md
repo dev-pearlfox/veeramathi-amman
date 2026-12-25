@@ -558,7 +558,9 @@ a function's money; no ledger write happens). `.note-btn` stays in `FN_LOCK_STAY
 
 ## 23. The receipt picture follows its own rule book (owner request 25 Dec: "keep this as heart rule for receipt")
 `function-expenses/RECEIPT_RULES.md` is the rule book for `receipt-image.js`. The first rule: Tamil text on the receipt has only TWO sizes,
-BIG 46px and NORMAL 30px, and Tamil is never shrunk (long values wrap). `tests/receipt-sizes.mjs` fails if any Tamil text is another size.
+BIG 46px and NORMAL 30px, and Tamil is never shrunk (long values wrap). The ONE exception (owner decision 25 Dec): the income name in the orange box keeps 46px whenever it fits before the ₹ (with padding); only when too long is it reduced just enough, never below 30px. `tests/receipt-sizes.mjs` fails if any Tamil text is another size.
 Rule 00: the WHOLE receipt design is LOCKED by `tests/receipt-design-lock.mjs`; run it after any receipt change (list in RECEIPT_RULES.md section 12).
+Rule 000: ONE SIZE, ALWAYS 840 x 1173; nothing may make it taller or wider (owner decision 25 Dec). Every receipt picture (WhatsApp, Save, Print, A4 sheet, Admin Receipt View) is that same picture from the one function `renderReceiptBlob(d)`; it takes no size or scale. Fixed rows: name 2 lines, address 1, event 1, box title 1 (30px if long), words 1; too long is cut or drawn smaller, never taller. `tests/receipt-one-size.mjs` and `tests/receipt-limits.mjs` check it.
+Rule 15 (labels): the four labels and the narrow first column (ends at 200px) never move or change; `tests/receipt-labels-fixed.mjs` checks it (owner request 25 Dec).
 Rule 0: the "Powered by PearlFox" capsule is FIXED (`POWERED_BY` in `receipt-image.js`); no other receipt change may alter it (owner decision 25 Dec). The same test checks it.
 Change a rule only when the owner says so, and then change the book, the code and the test together.

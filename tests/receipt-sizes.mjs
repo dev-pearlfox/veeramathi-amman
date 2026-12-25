@@ -19,8 +19,10 @@ const result = await page.evaluate(async (cases) => {
 }, cases);
 const sizes = Object.keys(result.seen).sort();
 console.log(JSON.stringify(result.seen));
-const good = sizes.every((p) => p === "46" || p === "30");
-console.log((good ? "PASS" : "FAIL") + " Tamil text uses only 46px and 30px: " + sizes.join(", "));
+// The one exception (RECEIPT_RULES.md rule 1): the orange-box name may be any size from 30 to 46, and only that text.
+const titles = cases.map((c) => (c.title || "தலைக்கட்டு வரி").slice(0, 18));
+const good = sizes.every((p) => p === "46" || p === "30" || (+p > 30 && +p < 46 && result.seen[p].every((t) => titles.includes(t))));
+console.log((good ? "PASS" : "FAIL") + " Tamil text uses only 46px and 30px (the orange-box name may be in between): " + sizes.join(", "));
 // Rule 0: the Powered by capsule is fixed, the same in every receipt (the text, its place from the bottom, the logo height and right edge).
 const unique = [...new Set(result.capsule)];
 const capOk = result.capsule.length === cases.length * 2 && unique.length === 2 && unique.some((u) => /^text 500 22px Poppins.* fromBottom 54$/.test(u)) && unique.includes("logo height 30 rightEdge 760");

@@ -1,0 +1,15 @@
+/* The A4 sheet (receipt-sheet.js): the waiting-tray row in the receipt box, and the printed page. */
+.receipt-sheet { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.receipt-sheet-note { flex: 1 1 100%; font-size: 0.8rem; color: var(--muted); }
+.receipt-sheet-note:empty { display: none; }
+.receipt-sheet button { flex: 1 1 auto; min-height: 42px; padding: 8px 14px; }
+.receipt-sheet button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Four pictures on one A4 page: two columns, one receipt per row (its two copies). Every receipt is the same size (840 x 1173, RECEIPT_RULES.md rule 000), 100 x 140mm
+   on paper, in a fixed 100 x 142mm box; two rows (284mm) fit the 287mm the 5mm margins leave. object-fit contain is only a safety. The dashed line is the cut line. */
+@media print {
+  @page sheet { size: A4 portrait; margin: 5mm; }
+  #print-sheet .print-a4 { page: sheet; display: grid; grid-template-columns: 100mm 100mm; grid-auto-rows: 142mm; justify-content: center; }
+  #print-sheet .print-cell { width: 100mm; height: 142mm; box-sizing: border-box; outline: 0.2mm dashed #777; }
+  #print-sheet .print-cell img { display: block; width: 100%; height: 100%; object-fit: contain; }
+}
