@@ -32,7 +32,13 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
   this book and `tests/receipt-sizes.mjs` change together.
 - The test draws three different receipts and fails unless the capsule is identical in all of them.
 
-## 1. Tamil text: two sizes (the orange-box name is the one exception)
+## 1. Tamil text: fixed sizes (the orange-box name is the one text that may change)
+- **THE REAL-FONT RULE (owner request 25 Dec: "fix the font size"):** the sizes below are what is DRAWN, measured with the real fonts (rule 1c), never with a fallback font. Every
+  fixed text is drawn by `drawFixed` at exactly its size and is never shrunk. `tests/receipt-fixed-sizes.mjs` reads the size of every drawn text and fails if one differs,
+  or if a fixed text no longer fits its room.
+- **Fixed texts and sizes (decided 25 Dec; widths are at that size, in the real Noto Sans Tamil):** அருள்மிகு 30 (168 wide); the temple name **36** (698 of 720; at 46 it needs 892, it cannot fit);
+  the temple address 30 (702 of 704); the two community lines **26** (746 of 770; at 30 line 1 needs 861, it cannot fit); the tagline 30 (733 of 770); the title 46; the four table labels 30 (முகவரி 121 of 122);
+  the row values 30; the amount in words 30; "Powered by" 22 (rule 0). To change one: the owner decides, the number changes in `receipt-image.js` AND `FIXED` in `tests/receipt-fixed-sizes.mjs`, the design lock is re-saved.
 - **BIG = 46px** (`TEXT_BIG`): the temple name in the header, the title (இரசீது எண் - 1004), the orange box name and its amount.
 - **NORMAL = 30px** (`TEXT_NORMAL`): all other Tamil: அருள்மிகு, the address line, the two temple lines, the tagline,
   the table labels and values, and the amount in words.
@@ -41,10 +47,17 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
 - Not Tamil, so not bound by rule 1: the amount number in the orange box (it may shrink in the very rare crore case so it
   never touches the name) and the English "Powered by PearlFox" capsule (rule 0).
 
+## 1c. Fonts: the project's own files, never Google (owner request 25 Dec)
+- The receipt is drawn with `function-expenses/receipt-fonts.js` + `receipt-fonts/*.woff2` (Noto Sans Tamil 500 and Poppins 500, 6 files, 83 KB, SIL Open Font License), registered under the private names
+  "Receipt Tamil" and "Receipt Poppins" (`RECEIPT_FONT`, `RECEIPT_POPPINS`). The Google Fonts link in the pages is NOT used by the receipt: a slow or offline phone must draw the same receipt.
+- A receipt is not made if the files cannot load (it says "Could not load the receipt fonts."); a receipt in a fallback font must never be sent.
+- Tests block Google on purpose (`tests/receipt-samples.mjs`). Never measure or test a receipt with a fallback font: the first sizes in this book were wrong for that reason.
+- To replace a font file, give the new file a NEW name and update the list in `receipt-fonts.js` and its `?v=` in `receipt-image.js`.
+
 ## 1b. One weight: nothing is bold
 - Every text on the receipt (Tamil, digits, the amount, the capsule text) is **medium, weight 500** (`TEXT_WEIGHT`; owner request 25 Dec: "remove all bold").
   Use `TEXT_WEIGHT` for every `ctx.font` and every measure, so drawing and measuring always agree. No 600, 700 or 800.
-- Both pages must load the weight: Noto Sans Tamil 500 and Poppins 500 (`function-expenses/index.html`, `functions-dashboard/index.html`).
+- The receipt's fonts are weight 500 only (rule 1c). The pages' own Google link still loads Noto Sans Tamil 500 and Poppins 500 for the page text.
 
 ## 2. Layout, top to bottom
 1. Orange header band, centred, 3 rows: அருள்மிகு (NORMAL), ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில் (BIG),
@@ -60,7 +73,7 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
 
 ## 3. The table
 - Rounded corners, thin lines between rows and between the two columns, tinted label column, no line under the last row.
-- The first (label) column is as narrow as its longest label: it ends at 200px (`LABEL_COL_END`), the labels start 22px in, முகவரி is 93px wide, 22px free after it (owner request 25 Dec: "compact the first column"; it was 268px). The values got that room.
+- The first (label) column is as narrow as its longest label: it ends at 220px (`LABEL_COL_END`), the labels start 22px in, முகவரி is 121px wide at 30px in the real font (at 200 it was shrunk to 24, the owner saw it), 16px free after it (owner request 25 Dec: "compact the first column"; it was 268px). The values got that room.
 - Every row has equal space above and below its text (measured from the label and ONE fixed sample of value text, `VALUE_REF`, never the person's own text; see rule 15).
 - Rows are a fixed height (rule 5b); no value makes a row taller.
 
@@ -74,7 +87,7 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
 - 840px wide and 1173px tall, always (rule 000). No big empty gaps: when the owner says "compact", close gaps
   first, never shrink the 46 / 30 text.
 - **840 is the narrowest width that keeps every Tamil line on one row** (owner decision 25 Dec). The widest lines: the temple name 714px at 46px
-  (room 720px) and the first temple line 703px at 30px. Narrower than 840 means splitting those lines onto two rows, or smaller Tamil sizes.
+  (room 720px) and the first temple line 703px at 30px. (These are fallback-font numbers. In the real font the temple name needs 892px at 46 and the community line 861px at 30, so they are 36 and 26, rule 1.) Narrower than 840 means splitting those lines onto two rows, or smaller Tamil sizes.
 - Phones show it through `receipt-fit.js` / `receipt-compact.css`; the Receipt View aspect ratio is in `receipt-view.css`.
 
 ## 5b. Fixed rows (owner request 25 Dec; the size never grows, rule 000)
@@ -96,7 +109,7 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
 - Test: `tests/receipt-limits.mjs`.
 
 ## 6. After every change
-- Run `tests/receipt-sizes.mjs` (it draws three receipts and fails if any Tamil text is not 46 or 30px).
+- Run `tests/receipt-sizes.mjs` (it draws three receipts and fails if any Tamil text is not one of the allowed sizes), and `tests/receipt-fixed-sizes.mjs` (the exact size of every fixed text, with the real fonts and no Google).
 - Run `tests/receipt-one-size.mjs` and `tests/receipt-limits.mjs` (the size, and the 2-row / 1-row cuts), and `tests/receipt-labels-fixed.mjs` (the labels do not move).
 - Also run the Receipt View suite and look at a normal, a Tamil-name, a no-number and a very long (crore + long address) sample.
 - Bump the `?v=` of `receipt-image.js` everywhere it is loaded (`function-expenses/index.html`, `RV_SCRIPTS` in `receipt-view.js`)
@@ -109,7 +122,7 @@ Receipts are drawn by ONE file, `receipt-image.js`, for every place (Accounts pa
 - `receipt-image.js`: any number (sizes, heights, spacing, radius, colours), `TEXT_WEIGHT`, `TEXT_BIG`, `TEXT_NORMAL`, `POWERED_BY`, `FUNCTION_WORDS_TA`, the receipt-title wording.
 - `receipt-art.js` (the temple picture), `receipt-gods.js` (the side gods), the PearlFox logo picture file.
 - `amount-words.js` (the English "Rupees ... Only" wording) and `money-format.js` (commas and the rupee sign).
-- The fonts in the `<link>` lines of `function-expenses/index.html` and `functions-dashboard/index.html`: removing a weight (Noto Sans Tamil 500, Poppins 500) makes text fall back to a different look.
+- The font files in `function-expenses/receipt-fonts/` and the list in `receipt-fonts.js` (rule 1c). The Google `<link>` lines in the pages no longer change the receipt.
 
 **B. The details of one receipt (the design AND the size stay; long text is cut or drawn smaller).**
 - A long name wraps onto its second row; past 2 rows (name) or 1 row (address, event) the rest is not printed. The receipt never gets taller (rule 5b).

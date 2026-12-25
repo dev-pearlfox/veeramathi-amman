@@ -1,7 +1,7 @@
-// RULE BOOK: function-expenses/RECEIPT_RULES.md (a Heart Rule). Tamil text is 46px (TEXT_BIG) or 30px (TEXT_NORMAL), nothing else, and is never shrunk.
+// RULE BOOK: function-expenses/RECEIPT_RULES.md (a Heart Rule). Tamil text is 46px (TEXT_BIG) or 30px (TEXT_NORMAL), except the three fixed sizes below (temple name 36, community lines 26), and is never shrunk.
 // Draws the receipt as ONE picture (a PNG). The same picture is shown in the Send box, shared to WhatsApp, saved, and printed,
 // so what is printed is exactly what the member receives. Used by receipt.js; needs formatMoney (money-format.js).
-// Drawn on a <canvas> with the site fonts (Noto Sans Tamil / Poppins from the Google Fonts link in index.html).
+// Drawn on a <canvas> with the fonts kept in the project (receipt-fonts.js: Noto Sans Tamil and Poppins, weight 500), NOT the Google Fonts link in index.html, so the look never depends on the network.
 
 // Only two text sizes on the whole receipt (owner request 25 Dec; the one exception is the orange-box name, see amountBox): TEXT_BIG for the temple name, the title and the amount box, TEXT_NORMAL for everything else
 // (the small Powered by capsule is a badge, not receipt text, and keeps its own size). A value that is too long wraps onto another line (up to ROW_SLOTS, the rest is cut); it is not made smaller.
@@ -10,6 +10,10 @@ const TEXT_WEIGHT = 500;   // ONE weight for every text on the receipt: medium, 
 // nothing else on the receipt (TEXT_BIG, TEXT_NORMAL, TEXT_WEIGHT, the layout above it) may change. Change it only when the owner asks for the capsule itself.
 const POWERED_BY = Object.freeze({ px: 22, weight: 500, gap: 10, markH: 30, capH: 42, padX: 20, fromBottom: 54 });
 const TEXT_BIG = 46, TEXT_NORMAL = 30;   // (normal was 34; owner chose 30 on 25 Dec)
+// The words that never change (temple name, address, community lines, tagline) are drawn at ONE fixed size and are never shrunk (owner request 25 Dec: "fix the font
+// size"). With the real fonts the temple name does not fit at TEXT_BIG (892px of 720px) nor the community line at TEXT_NORMAL (861px of 770px), so these three sizes
+// are the biggest that fit; tests/receipt-fixed-sizes.mjs fails if any of these texts stops fitting.
+const TEMPLE_NAME_PX = 36, TEMPLE_ADDRESS_PX = TEXT_NORMAL, COMMUNITY_PX = 26;
 const RECEIPT_W = 840, RECEIPT_MIN_H = 1100;   // compact (owner requests 25 Dec; it was 1080 x 1480, then 920 x 1300, WhatsApp's sweet spot and close to an A5 page). The size never changes (RECEIPT_RULES.md rule 000).
 // The order, top to bottom (owner decision 26 Dec; changed 25 Dec): the banner (the temple's name and address, in white), the two community lines, the Amma
 // with Ganesha and Murugan, the tagline, then the title and the rows. (The first layout had the Amma right under the banner and the lines below her.)
@@ -41,9 +45,10 @@ const rowHeight = (r) => ROW_H + (ROW_SLOTS[r.label] - 1) * ROW_EXTRA_LINE_H;
 // VALUE_X and VALUE_W are where the values start and how wide they may be.
 // The rows sit in a table with four rounded corners (owner request 25 Dec): TABLE_X in from each side, the label column ends at LABEL_COL_END (a thin line, a pale tint behind the labels).
 const ROW_INSET = 22;   // how far in from the table's edge every row's text starts (the labels, and the orange row's name and amount)
-// The first column is as narrow as its longest label needs (முகவரி is 93px wide at 30px): ROW_INSET each side of it (owner request 25 Dec: "compact the first column").
-const TABLE_X = 60, TABLE_RADIUS = 26, LABEL_COL_END = 200, VALUE_X = LABEL_COL_END + 24, VALUE_W = RECEIPT_W - VALUE_X - TABLE_X - 24;   // 60 in = the same edges as the amount box (BOX_SIDE)
-const RECEIPT_FONT = '"Noto Sans Tamil", Poppins, sans-serif';
+// The first column is as narrow as its longest label needs (முகவரி is 121px wide at 30px in the real Noto Sans Tamil; 200 made it shrink to 24): ROW_INSET each side of it (owner request 25 Dec: "compact the first column").
+const TABLE_X = 60, TABLE_RADIUS = 26, LABEL_COL_END = 220, VALUE_X = LABEL_COL_END + 24, VALUE_W = RECEIPT_W - VALUE_X - TABLE_X - 24;   // 60 in = the same edges as the amount box (BOX_SIDE)
+const RECEIPT_FONT = '"Receipt Tamil", "Receipt Poppins", sans-serif', RECEIPT_POPPINS = '"Receipt Poppins", sans-serif';   // the private names from receipt-fonts.js
+const RECEIPT_FONTS_SRC = new URL("receipt-fonts.js?v=20270102a", document.currentScript.src).href;
 const RECEIPT_COLOURS = { cream: "#fff8f1", ink: "#2a1a10", capsule: "#3b2515", muted: "#7d6250", tableLine: "#e9c7a6", orange: "#ea580c",
   bandEnd: "#d9480f" };   // the far end of the banner and amount box gradient: a deep orange, not red (owner chose option D, 26 Dec)
 
@@ -101,16 +106,18 @@ const loadPearlfoxMark = () => (pearlfoxMarkPromise ??= new Promise((resolve) =>
   img.src = PEARLFOX_MARK_SRC;
 }));
 
-// Canvas text needs the web fonts to be loaded already, or it silently draws in a fallback font.
-const loadReceiptFonts = () => Promise.all([
-  document.fonts.load(`${TEXT_WEIGHT} 40px ${RECEIPT_FONT}`, "ஸ்ரீ வீரமாத்தி இரசீது எண் - 1004"),
-  document.fonts.load(`${TEXT_WEIGHT} 40px Poppins`, "₹ 0123456789"),
-  document.fonts.load(`${POWERED_BY.weight} 40px Poppins`, "Powered by"),
-]);
+// Canvas text needs the fonts to be loaded already, or it silently draws in a fallback font. They are the project's own files (receipt-fonts.js), loaded once.
+const loadReceiptFonts = async () => { await loadScriptOnce(RECEIPT_FONTS_SRC, "receipt fonts"); await registerReceiptFonts(); };
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
+}
+
+// Draws `text` at (x, y) at EXACTLY `px`: no shrinking, so the size is the same on every receipt.
+function drawFixed(ctx, text, x, y, px, weight = TEXT_WEIGHT, family = RECEIPT_FONT) {
+  ctx.font = `${weight} ${px}px ${family}`;
+  ctx.fillText(text, x, y);
 }
 
 // Draws `text` at (x, y); shrinks the font until it fits in maxW, so a long name never runs off the picture.
@@ -160,7 +167,7 @@ function valueLines(ctx, text, maxW, maxLines) {
 const AMOUNT_PX = TEXT_BIG, BOX_H = 72, NAME_MIN_ROOM = 400;   // the name always gets at least 400px: a huge amount (a crore) shrinks its digits instead of the name losing words
 const labelWidth = (ctx, t, px = AMOUNT_PX) => { ctx.font = `${TEXT_WEIGHT} ${px}px ${RECEIPT_FONT}`; return ctx.measureText(t).width; };
 const amountText = (d) => formatRupees(d.amount) + AMOUNT_END;
-const amountWidth = (ctx, d) => { ctx.font = `${TEXT_WEIGHT} ${AMOUNT_PX}px Poppins, sans-serif`; return ctx.measureText(amountText(d)).width; };
+const amountWidth = (ctx, d) => { ctx.font = `${TEXT_WEIGHT} ${AMOUNT_PX}px ${RECEIPT_POPPINS}`; return ctx.measureText(amountText(d)).width; };
 function amountBox(ctx, d) {   // the name drawn in the box, its size, and the box's height (always BOX_H)
   const text = d.title || "தலைக்கட்டு வரி", room = Math.max(NAME_MIN_ROOM, RECEIPT_W - 2 * (TABLE_X + ROW_INSET) - amountWidth(ctx, d) - AMOUNT_GAP);
   let px = AMOUNT_PX;
@@ -211,10 +218,10 @@ function drawReceipt(ctx, d, art, gods, mark, rows, words, height) {
   // The banner holds the temple's name and its address (owner request 25 Dec; the name was a red line under the community lines, and the banner's own
   // "ஸ்ரீ வீரமாத்தி அம்மன் துணை" is gone). White on the orange; the address in the pale cream the tagline used to have.
   // Three rows (owner request 25 Dec): "அருள்மிகு" alone and smaller, then the name, then the address.
-  fitText(ctx, "அருள்மிகு", W / 2, 62, W - 120, TEXT_WEIGHT, TEXT_NORMAL);
-  fitText(ctx, "ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில்", W / 2, 110, W - 120, TEXT_WEIGHT, TEXT_BIG);
+  drawFixed(ctx, "அருள்மிகு", W / 2, 62, TEXT_NORMAL);
+  drawFixed(ctx, "ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில்", W / 2, 110, TEMPLE_NAME_PX);
   ctx.fillStyle = "#ffe8d4";
-  fitText(ctx, "பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம்.", W / 2, 152, W - 140, TEXT_WEIGHT, TEXT_NORMAL);
+  drawFixed(ctx, "பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம்.", W / 2, 152, TEMPLE_ADDRESS_PX);
 
   ctx.save(); ctx.translate(0, -ART_TRIM);   // the Amma, the temple lines, the title and the rows move up together (restored before the amount box)
 
@@ -232,11 +239,11 @@ function drawReceipt(ctx, d, art, gods, mark, rows, words, height) {
 
   // the temple, as the printed receipt book has it (owner request 26 Dec): the community, the temple's name, the address
   ctx.fillStyle = C.ink;
-  fitText(ctx, "சேலம் கன்னங்குறிச்சி 24 மனை தெலுங்கு செட்டியார்,", W / 2, TEMPLE_TOP, W - 70, TEXT_WEIGHT, TEXT_NORMAL);
-  fitText(ctx, "மும்முடியர் குல தெய்வம்", W / 2, TEMPLE_TOP + TEMPLE_LINE_H, W - 70, TEXT_WEIGHT, TEXT_NORMAL);
+  drawFixed(ctx, "சேலம் கன்னங்குறிச்சி 24 மனை தெலுங்கு செட்டியார்,", W / 2, TEMPLE_TOP, COMMUNITY_PX);
+  drawFixed(ctx, "மும்முடியர் குல தெய்வம்", W / 2, TEMPLE_TOP + TEMPLE_LINE_H, COMMUNITY_PX);
 
   ctx.fillStyle = C.bandEnd;
-  fitText(ctx, TAGLINE, W / 2, ART_TOP + ART_H + TAGLINE_BASELINE, W - 70, TEXT_WEIGHT, TEXT_NORMAL);
+  drawFixed(ctx, TAGLINE, W / 2, ART_TOP + ART_H + TAGLINE_BASELINE, TEXT_NORMAL);
 
   // title (owner request 25 Dec: "இரசீது எண் - 1004", the receipt number is in the title and no longer a table row; it was இரசீது / Receipt) and the rows
   ctx.fillStyle = C.ink;
@@ -281,7 +288,7 @@ function drawReceipt(ctx, d, art, gods, mark, rows, words, height) {
   const labelEnd = drawAmountLabel(ctx, labelLines, TABLE_X + ROW_INSET, boxY, boxH, labelPx);
   ctx.textAlign = "right";
   // full size unless it would come within AMOUNT_GAP of the name (a crore with a long name); then it (digits, not Tamil) shrinks to fit
-  fitText(ctx, amountText(d), W - TABLE_X - ROW_INSET, boxY + boxH / 2 + 16, W - TABLE_X - ROW_INSET - labelEnd - AMOUNT_GAP, TEXT_WEIGHT, AMOUNT_PX, "Poppins, sans-serif");
+  fitText(ctx, amountText(d), W - TABLE_X - ROW_INSET, boxY + boxH / 2 + 16, W - TABLE_X - ROW_INSET - labelEnd - AMOUNT_GAP, TEXT_WEIGHT, AMOUNT_PX, RECEIPT_POPPINS);
 
   ctx.fillStyle = C.ink; ctx.textAlign = "center";   // the amount in words (one or two lines), centred under the box
   const wordsPx = Math.floor(WORDS_PX * Math.min(1, W_INNER / Math.max(1, ...words.map((l) => textWidth(ctx, l, WORDS_PX)))));   // one size for both lines
@@ -304,7 +311,7 @@ function drawCopyLabel(ctx, label, height) {
 function drawPoweredBy(ctx, mark, height) {
   const { px, weight, gap, markH, capH, padX, fromBottom } = POWERED_BY, label = "Powered by", midY = height - fromBottom;
   const name = " PearlFox";   // the text stand-in, used only when the wordmark picture did not load
-  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = `${weight} ${px}px Poppins, sans-serif`;
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = `${weight} ${px}px ${RECEIPT_POPPINS}`;
   const labelW = ctx.measureText(label).width;
   const endW = mark ? gap + markH * (mark.naturalWidth / mark.naturalHeight) : ctx.measureText(name).width;
   const capW = padX * 2 + labelW + endW, capX = RECEIPT_W - BOX_SIDE - capW, x = capX + padX;   // its right edge is the amount box's right edge
