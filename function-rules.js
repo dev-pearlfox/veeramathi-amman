@@ -29,9 +29,9 @@ function eligiblePeople(allPeople, fn, entriesForFunction) {
   return joinedPeople(allPeople, fn, entriesForFunction).filter((p) => !p.avoid || hasEntry.has(p.id));
 }
 
-// Who OWES the head tax (தலைக்கட்டு வரி). A தலைக்கட்டு member should pay. An Others member pays only if they wish to, so they are on
-// the Ledger Sheet (to record a payment) but never count as unpaid: they count only once they have paid (`paid` = their head-tax box
-// is ticked). isThalaikattu is in member-order.js.
+// Who OWES the head tax (தலைக்கட்டு வரி). A தலைக்கட்டு member should pay. An Others member (a donor) is NOT on the head-tax sheet and cannot be
+// ticked there (owner, 12 Dec; owner again: donors may not pay it), so they never count as unpaid. The `|| paid` only keeps a payment that is
+// already stored (a member who paid and was later moved to Donors): that money stays counted. isThalaikattu is in member-order.js.
 const owesSantha = (p, paid) => isThalaikattu(p) || paid;
 
 // "Ab." (absent): a person ticked absent for ONE function is away for that function only (ledger_entries.absent) and comes to the next ones.

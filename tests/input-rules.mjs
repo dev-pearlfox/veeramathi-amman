@@ -43,6 +43,32 @@ await page.evaluate(() => { seen.length = 0; });
 await page.fill("#filter-sno", ""); await page.focus("#filter-sno"); await page.keyboard.type("a");
 ok((await page.evaluate(() => seen.every((v) => v === ""))), "a listener on the document reads the cleaned value (nothing typed shows as empty)");
 
+// ---------- 1b. A money box (money-format.js: whole rupees only) with REAL keystrokes ----------
+// Owner audit: typing "1500.50" used to give 150050 (the cut point vanished and the paise were glued on as rupees).
+await page.route("**/function-expenses/money-fixture.html", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><meta charset=utf-8>
+<input id="m1"><input id="m2">
+<script src="../money-format.js"></script>
+<script>document.addEventListener("input", (e) => filterWholeNumber(e.target));</script>` }));
+await page.goto("http://localhost:8099/function-expenses/money-fixture.html");
+const money = async (text, id = "#m1") => { await page.fill(id, ""); await page.focus(id); await page.keyboard.type(text); return page.inputValue(id); };
+ok((await money("1500.50")) === "1500", 'money box: typed "1500.50" is 1500, never 150050');
+ok((await money("12.9")) === "12", 'money box: typed "12.9" is 12, never 129');
+ok((await money("99.")) === "99", 'money box: typed "99." is 99');
+ok((await money("1500")) === "1500" && (await money("0")) === "0" && (await money("007")) === "007", "money box: plain whole rupees are untouched");
+ok((await money("ab-5")) === "5", "money box: letters and a minus are refused");
+await page.fill("#m1", ""); await page.focus("#m1"); await page.keyboard.insertText("1500.50");
+ok((await page.inputValue("#m1")) === "1500", 'money box: pasted "1500.50" is 1500 (typed and pasted agree)');
+await money("1500.50"); await page.keyboard.press("Backspace");
+await page.keyboard.type("7");
+ok((await page.inputValue("#m1")) === "1507" || (await page.inputValue("#m1")) === "157", "money box: after a delete the typist can type digits again (" + (await page.inputValue("#m1")) + ")");
+await money("500."); await page.focus("#m2"); await page.focus("#m1"); await page.keyboard.press("End"); await page.keyboard.type("5");
+ok((await page.inputValue("#m1")) === "5005", 'money box: leaving the box and coming back clears the memory ("500." then "5" is 5005)');
+await money("500."); await page.keyboard.press("Enter"); await page.keyboard.type("5");
+ok((await page.inputValue("#m1")) === "5005", "money box: Enter clears the memory too");
+await money("300.25"); await money("40");
+ok((await page.inputValue("#m1")) === "40", "money box: a box that is cleared and retyped starts afresh");
+ok((await page.evaluate(() => [formatMoney("abc"), formatMoney(undefined), formatMoney(null), formatMoney(""), formatMoney("1500"), formatMoney(1234567.5)])).join("|") === "0|0|0|0|1,500|12,34,567.5", "formatMoney: text that is not a number shows 0 (never NaN); real amounts unchanged");
+
 // ---------- 2. The real pages ----------
 // value + a real "input" event on the real markup: works even where a login screen hides the box.
 async function realBoxes(url, cases) {
