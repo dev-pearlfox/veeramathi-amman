@@ -576,7 +576,7 @@ th { color: var(--muted); font-weight: 600; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px;   /* the login card never comes closer than this to any edge of the page (owner, 26 Dec; was 20px; same on the Dashboard and Noticeboard) */
+  padding: 32px;   /* the login card never comes closer than this to any edge of the page (owner, 26 Dec; same on the Dashboard and Noticeboard) */
   /* Softer, more orange login (owner request 28 Dec): the page fades from bright orange to a deep orange, no dark red-brown at the end;
      the Login button ends in a warm orange instead of red (white text on it stays readable); the society name is orange-brown, not red.
      --accent-2 is set only inside #gate, so the buttons on the rest of the page are untouched. The red error blink stays red. */
@@ -584,6 +584,8 @@ th { color: var(--muted); font-weight: 600; }
   background: linear-gradient(160deg, #ffe6d0, #ffd3ad 50%, #f8b17f);   /* soft apricot peach (owner, 26 Dec; was light orange 25 Dec); the text is all on the white card */
 }
 
+/* Tablet view only (owner, 26 Dec; same on the Dashboard and Noticeboard): no gap above the login card, it sits at the top of the page. Phones and desktop keep the card centred. */
+@media (min-width: 601px) and (max-width: 1024px) { #gate { align-items: flex-start; padding-top: 0; } }
 #gate .card { container-type: inline-size; width: 100%; max-width: 460px; text-align: center; }
 /* The photo is portrait (385x520), so it is capped by height: the password box stays on screen on a phone. */
 .gate-name { margin: 0 0 10px; font-family: 'Noto Sans Tamil', 'Poppins', sans-serif; font-size: 1.1rem; font-size: min(1.7rem, 5.6cqw); font-weight: 800; line-height: 1.3; white-space: nowrap; color: #c2410c; }   /* the society name above the gate photo: ONE row, its size follows the card width (cqw, see the .card rule below) */
