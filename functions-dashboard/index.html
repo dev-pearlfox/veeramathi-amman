@@ -24,7 +24,7 @@
 <!-- The font stylesheet no longer blocks the page: it loads as "print" and switches to "all" when it arrives (swap shows the fallback font meanwhile). -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" /></noscript>
-<link rel="stylesheet" href="style.css?v=20261226c" />
+<link rel="stylesheet" href="style.css?v=20261226e" />
 <link rel="stylesheet" href="../pearlfox-mark.css?v=20261230h" />
 <link rel="stylesheet" href="log-history.css?v=20261218a" />
 <link rel="stylesheet" href="entrance.css?v=20261225a" />
@@ -191,21 +191,20 @@
         <span id="ex-fund-tiles"></span>
       </div>
 
-      <div class="two-col">
-        <div class="card">
+      <div class="two-col ex-type-cards">
+        <div class="card ex-income-card">
           <h2>வரவு by type</h2>
           <div id="ex-income-list"></div>
         </div>
-        <div class="card">
+        <div class="card ex-expense-card">
           <h2>செலவு by item</h2>
           <div id="ex-expense-list"></div>
           <p class="note" id="ex-carry-note"></p>
         </div>
-      </div>
-
-      <div class="card">
-        <h2>வரவு by receipt series <small class="hint">100 receipts in each block</small></h2>
-        <div id="ex-receipt-series"></div>
+        <div class="card ex-series-card">
+          <h2>வரவு by receipt series <small class="hint">100 receipts in each block</small></h2>
+          <div id="ex-receipt-series"></div>
+        </div>
       </div>
 
       <div class="card">

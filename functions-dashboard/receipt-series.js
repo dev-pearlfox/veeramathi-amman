@@ -39,7 +39,7 @@ function receiptSeriesItems(ids, entries) {
   ];
 }
 
-// Fills #ex-receipt-series (its own card, under the by-type and by-item cards). Its percentages are of the money listed here, not of s.income.total (carry-over is not in this list).
+// Fills #ex-receipt-series (its own card: left column, under the by-type card; the by-item card is on the right, see .ex-type-cards in style.css). Its percentages are of the money listed here, not of s.income.total (carry-over is not in this list).
 function renderReceiptSeries(ids, entries) {
   const items = receiptSeriesItems(ids, entries);
   $("ex-receipt-series").innerHTML = barList(items, items.reduce((sum, i) => sum + i.amount, 0), "credit");

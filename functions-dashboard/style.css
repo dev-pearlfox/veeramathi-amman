@@ -210,6 +210,15 @@ th { color: var(--muted); font-weight: 600; }
 
 .chart-wrap { position: relative; height: 280px; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.ex-type-cards { align-items: start; }   /* வரவு by type + செலவு by item (owner, 26 Dec): each card is as tall as its own lines, not stretched to the taller neighbour */
+/* Left column: வரவு by type, then வரவு by receipt series right under it (owner, 26 Dec). Right column: செலவு by item, as tall as its own lines. The series card is the 3rd
+   child, so on a phone (one column, @media below) the order stays: type, item, series. Row 2 is the 1fr one, so the tall expense card never pushes the two left cards apart. */
+@media (min-width: 641px) {
+  .ex-type-cards { grid-template-rows: auto 1fr; }
+  .ex-income-card { grid-column: 1; grid-row: 1; }
+  .ex-series-card { grid-column: 1; grid-row: 2; }
+  .ex-expense-card { grid-column: 2; grid-row: 1 / span 2; }
+}
 
 @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } .chart-wrap { height: 240px; } }
 
