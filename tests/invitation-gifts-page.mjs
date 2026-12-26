@@ -26,12 +26,14 @@ ok(files.every((f) => requests.some((u) => u.endsWith("/gifts/" + f))), "the bro
 const layout = await page.evaluate(() => {
   const pageBox = document.querySelector(".inv-page").getBoundingClientRect(), box = document.querySelector(".inv-gifts-box").getBoundingClientRect(), last = [...document.querySelectorAll(".inv-gifts tr")].reduce((m, t) => Math.max(m, t.getBoundingClientRect().bottom), 0);
   const title = document.querySelector(".inv-title").getBoundingClientRect();
-  return { right: box.right, boxWidth: box.width / 96, bottomOnPage: (last - pageBox.top) / 96, titleTop: (title.top - pageBox.top) / 96, titleLeft: (title.left - pageBox.left) / 96, titleRight: (title.right - pageBox.left) / 96, firstCardTop: (box.top - pageBox.top) / 96 };
+  return { right: box.right, boxWidth: box.width / 96, bottomOnPage: (last - pageBox.top) / 96, titleTop: (title.top - pageBox.top) / 96, titleLeft: (title.left - pageBox.left) / 96, titleRight: (title.right - pageBox.left) / 96, firstCardTop: (box.top - pageBox.top) / 96, leftGap: (Math.min(...[...document.querySelectorAll(".inv-gifts tr")].map((t) => t.getBoundingClientRect().left)) - pageBox.left) / 96 - 0.27, rightGap: 8.72 - (Math.max(...[...document.querySelectorAll(".inv-gifts tr")].map((t) => t.getBoundingClientRect().right)) - pageBox.left) / 96 };
 });
 ok(rows.every((r) => r.right <= layout.right + 1), "no card runs out of the right edge (no third column)");
 ok(layout.bottomOnPage <= 11.0, `the last card ends at ${layout.bottomOnPage.toFixed(2)} in from the top of the page: clear of the bottom frame and corner scrolls (limit 11.0 in)`);
 ok(layout.titleTop < 0.7 && layout.titleTop > 0.35, `the title sits at the top of the frame (${layout.titleTop.toFixed(2)} in down)`);
 ok(layout.titleLeft > 1.9 && layout.titleRight < 7.1, `...between the two top corner flowers (${layout.titleLeft.toFixed(2)} to ${layout.titleRight.toFixed(2)} in across)`);
+ok(layout.leftGap > 0.05 && layout.leftGap < 0.2 && layout.rightGap > 0.05 && layout.rightGap < 0.2, `a small gap to the gold border line (left ${layout.leftGap.toFixed(2)} in, right ${layout.rightGap.toFixed(2)} in; the line's inner edge is at 0.27 and 8.72 in)`);
+ok(layout.firstCardTop > 1.1, `the first cards start below the top corner scrolls (${layout.firstCardTop.toFixed(2)} in)`);
 const widths = rows.map((r) => r.width);
 ok(Math.max(...widths) - Math.min(...widths) < 0.02 && widths[0] < layout.boxWidth / 2, `every card has the same width (${Math.min(...widths).toFixed(2)} to ${Math.max(...widths).toFixed(2)} in), two columns`);
 ok(!rows.some((r) => r.width > layout.boxWidth - 0.1), "no full-width card");

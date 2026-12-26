@@ -3,7 +3,7 @@
 @media print {
   /* the title pill moves up to the top of the frame (between the two top corner flowers): the cards follow it, and the room it frees (and the room of no full-width cards) is used for bigger pictures */
   body.inv-trend #inv-share .inv-page .inv-body:has(.inv-gifts-box) .inv-title-wrap { margin-top: -0.5in; }
-  body.inv-trend #inv-share .inv-page .inv-gifts-box { height: auto; margin-top: 0.06in; }   /* no fixed height: the browser balances the two columns best when it finds the height itself */
+  body.inv-trend #inv-share .inv-page .inv-gifts-box { height: auto; margin: 0.12in -0.41in 0;   /* wider than the body: the cards stop about 0.12in short of the gold border line (the line's inner edge is at 0.27in and 8.72in across the 9in page) */ }   /* no fixed height: the browser balances the two columns best when it finds the height itself */
   body.inv-trend #inv-share .inv-page .inv-gifts {
     display: block; height: auto; font-size: 7.9pt; line-height: 1.2;
     --g-maroon: #7a1020; --g-gold: #c8961e; --g-card: #fffaf0;
