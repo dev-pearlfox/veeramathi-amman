@@ -149,6 +149,7 @@ Receipts are drawn by ONE file, `receipt-image.js`, for every place (Accounts pa
 - No receipt number: the title is only "இரசீது எண்" (no dash, no number).
 - A new function kind: any word not in `FUNCTION_WORDS_TA` shows in English in the விழா row. Add the Tamil word there.
 - The address row shows the person's `place` field. Whatever is saved there is what is printed.
+- A donation receipt (நன்கொடை, திருப்பணி ...) prints the same `place`, found through the line's Roll No. (or the All tab's person); a line with no Roll No. prints an empty address (27 Dec).
 
 **C. Where it is drawn (same design, but the picture can look wrong).**
 - The fonts did not load (offline, slow, blocked): the browser draws with another font, the widths change and lines may wrap differently. `loadReceiptFonts` waits for them, but a blocked font cannot be fixed by code.

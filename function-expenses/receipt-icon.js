@@ -26,12 +26,21 @@ function syncReceiptIcon(tr) {
   setReceiptIcon(button, on);
 }
 
+// The address a donation receipt prints (owner request 27 Dec, "Warning: Heart Logic" given): the place of the person the line belongs to, as the head-tax
+// receipt prints it. A donation line has no address of its own (income_entries has none); it is linked to its person by the Roll No. (1001, D3 ...), and the
+// All tab's payment row (all-payments.js payReceiptRow) names its person itself (data-person). No Roll No. or no such person: empty, as before.
+function incomePlaceOf(tr, rollTyped) {
+  const roll = rollTyped || incomeRows.find((row) => row.id === tr.dataset.id)?.roll || "";
+  const person = tr.dataset.person ? people.find((p) => p.id === tr.dataset.person) : roll ? people.find((p) => payRollKey(rollText(p)) === payRollKey(roll)) : null;   // the same match the All tab uses (all-payments.js)
+  return person?.place ?? "";
+}
+
 // The receipt's details for a donation row (a head-tax row is read by receipt.js itself). The name is the Tamil one, else the English one.
 function incomeReceiptDetails(tr) {
   const value = (field) => tr.querySelector(`.f-income[data-field="${field}"]`)?.value.trim() ?? "";
   const [y, m, d] = value("date").split("-");
   const details = {
-    name: value("name") || value("nameEn"), place: "", mobile: value("phone").replace(/\s+/g, ""),
+    name: value("name") || value("nameEn"), place: incomePlaceOf(tr, value("roll")), mobile: value("phone").replace(/\s+/g, ""),
     amount: incomeAmountOf(tr), receipt: value("receipt"), title: (tr.dataset.payKind ? lineKinds().find((k) => k.key === tr.dataset.payKind) : incomeKind())?.label ?? "",   // an All tab payment row (all-payments.js) names its own tab
   };
   if (y && m && d) details.date = `${d}/${m}/${y}`;   // the date typed in the row; otherwise receipt.js uses today
