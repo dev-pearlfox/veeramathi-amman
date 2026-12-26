@@ -5,6 +5,7 @@ import fs from "fs";
 import { launch, openGiftsPage } from "./invitation-render.mjs";
 let pass = 0, fail = 0;
 const ok = (good, text) => { console.log((good ? "PASS " : "FAIL ") + text); good ? pass++ : fail++; };
+const PLACES = ["சேலம்", "ஈரோடு", "குகை", "திண்டுக்கல்", "கன்னங்குறிச்சி", "க.குறிச்சி", "மாமாங்கம்", "ஓசூர்", "வாழப்பாடி", "பொள்ளாச்சி", "திருச்சி", "உடுமலைப்பேட்டை", "மேட்டூர்", "சென்னை", "சின்னமுனியப்பன்"];   // every place typed in the 2026 text
 const browser = await launch();
 
 // the picture each of the 24 items of 2026 must get, in the order of INV_TEXT.gifts[2026]
@@ -34,6 +35,11 @@ ok(layout.titleTop < 0.7 && layout.titleTop > 0.35, `the title sits at the top o
 ok(layout.titleLeft > 1.9 && layout.titleRight < 7.1, `...between the two top corner flowers (${layout.titleLeft.toFixed(2)} to ${layout.titleRight.toFixed(2)} in across)`);
 ok(layout.leftGap > 0.05 && layout.leftGap < 0.2 && layout.rightGap > 0.05 && layout.rightGap < 0.2, `a small gap to the gold border line (left ${layout.leftGap.toFixed(2)} in, right ${layout.rightGap.toFixed(2)} in; the line's inner edge is at 0.27 and 8.72 in)`);
 ok(layout.firstCardTop > 1.1, `the first cards start below the top corner scrolls (${layout.firstCardTop.toFixed(2)} in)`);
+const shown = await page.evaluate(() => document.querySelector(".inv-gifts").innerText);   // innerText leaves out what the print CSS hides
+ok(!/(^|\s)திரு(மதி)?\./.test(shown), "Rich Festive: no Thiru. / Thirumathi. on the cards");
+const leaked = PLACES.filter((w) => shown.includes(w));
+ok(leaked.length === 0, `Rich Festive: no place names on the cards ${leaked.join(", ")}`);
+ok(shown.includes("Aqua Sailem") && shown.includes("குடும்பத்தினர்") && shown.includes("பர்னிச்சர்"), "...but the business names and 'family' words stay");
 const widths = rows.map((r) => r.width);
 ok(Math.max(...widths) - Math.min(...widths) < 0.02 && widths[0] < layout.boxWidth / 2, `every card has the same width (${Math.min(...widths).toFixed(2)} to ${Math.max(...widths).toFixed(2)} in), two columns`);
 ok(!rows.some((r) => r.width > layout.boxWidth - 0.1), "no full-width card");
@@ -45,6 +51,9 @@ const plain = await openGiftsPage(browser, { year: 2026, trend: false });
 const t = await plain.page.evaluate(() => ({ table: getComputedStyle(document.querySelector(".inv-gifts")).display, tr: getComputedStyle(document.querySelector(".inv-gifts tr")).display, box: document.querySelector(".inv-gifts-box").getBoundingClientRect().height / 96, cols: getComputedStyle(document.querySelector(".inv-gifts tbody")).columnCount }));
 ok(t.table === "table" && t.tr === "table-row" && t.cols === "auto", `the booklet / plain WhatsApp print keeps the boxed table (${t.table}, ${t.tr})`);
 ok(Math.abs(t.box - 8.6) < 0.05, `...at its old height (${t.box.toFixed(2)} in)`);
+const plainText = await plain.page.evaluate(() => document.querySelector(".inv-gifts").innerText);
+ok(/திரு\./.test(plainText) && /திருமதி\./.test(plainText) && PLACES.every((w) => plainText.includes(w)), "...and still shows every Thiru. / Thirumathi. and every place");
+ok(!/[{}]/.test(plainText), "...with no stray { } marks");
 ok(!plain.requests.some((u) => u.includes("/invitation/gifts/")), "...and loads no gift picture at all");
 await plain.page.close();
 

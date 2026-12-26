@@ -250,7 +250,11 @@ function invDonorsPage(no, f) {   // page 3
 // printed booklet), and a year with none prints a blank table to type into (the pages can be edited in the preview).
 function invGiftsPage(no, f) {
   const title = `${invYearText(f)} ${escapeHtml(f.name)}விற்கு<br>அன்பளிப்பு வழங்கியவர்கள்`;   // two lines: a compact box
-  const cell = (text) => escapeHtml(text).replace(/\*([^*]+)\*/g, "<b>$1</b>").replace(/\n/g, "<br>") || "&nbsp;";   // *name* = bold
+  const cell = (text) => escapeHtml(text)
+    .replace(/\*([^*]+)\*/g, "<b>$1</b>")   // *name* = bold
+    .replace(/\{([^}]*)\}/g, '<span class="loc">$1</span>')   // {place}: the Rich Festive print hides it (invitation-gifts.css)
+    .replace(/(^|\s)(திருமதி|திரு)\.[ \t]*/g, '$1<span class="hon">$2. </span>')   // Thiru. / Thirumathi.: hidden the same way
+    .replace(/\n/g, "<br>") || "&nbsp;";
   const itemCell = (text) => cell(text).replace(/<br>/g, " <br>");   // (a space before each break: the Rich Festive cards hide the breaks and run the item name on)
   const gifts = INV_TEXT.gifts[f.year] ?? Array(22).fill(["", ""]);
   // --pic: the item's picture, used ONLY by the Rich Festive print (invitation-gifts.css); a blank row of a year still to be typed gets none
