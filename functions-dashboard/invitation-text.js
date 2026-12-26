@@ -23,14 +23,14 @@ const INV_TEXT = {
 
   // The WhatsApp thumbnail sheet (invitation-thumb.js): the FIRST page of the Rich Festive PDF, a 12 x 3.65 in banner. WhatsApp shows only a wide strip (about 3.3 to 1) from the top of
   // page 1 as the picture of the file (seen on the owner's WhatsApp, 20 Dec), so the sheet IS that strip: nothing on it is cropped. The wording is taken from the cover verse above.
-  // The badge under the invitation line is "{festival name} {year}" (e.g. தை திருவிழா 2027).
+  // The badge under the invitation line is "{festival name} - {year}" (e.g. தை திருவிழா - 2027), the dash like the receipt (owner, 26 Dec).
   thumb: {
     mark: "உ",
     title: "ஸ்ரீ வீரமாத்தி அம்மன் துணை",   // on ONE line
     invite: "அழைப்பிதழ்",   // just the one word; the festival badge sits above it
   },
   // The default file name of the Rich Festive PDF (the print dialog's "Save as"; WhatsApp shows it under the picture). {festival} = the function's name, {year} = the festival year.
-  shareFileName: "ஸ்ரீ வீரமாத்தி அம்மன் அழைப்பிதழ் - {festival} {year}",
+  shareFileName: "ஸ்ரீ வீரமாத்தி அம்மன் அழைப்பிதழ் - {festival} - {year}",
 
   // Page 2: the invitation letter. `{tamilYear}` and `{date}` are filled in from the year (invFestival()).
   letterGreeting: "அன்புடையீர், வணக்கம்",

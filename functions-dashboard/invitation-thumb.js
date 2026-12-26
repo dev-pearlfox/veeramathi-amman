@@ -20,11 +20,11 @@ function invThumbPage(f) {
       <div class="inv-th-mark">${escapeHtml(t.mark)}</div>
       <h1 class="inv-th-title">${escapeHtml(t.title)}</h1>
       ${INV_THUMB_ORNAMENT}
-      <div class="inv-th-badge">${escapeHtml(`${f.name} ${invFestival(f).year}`)}</div>
+      <div class="inv-th-badge">${escapeHtml(`${f.name} - ${invFestival(f).year}`)}</div>
       <h2 class="inv-th-invite">${escapeHtml(t.invite)}</h2>
     </div>`;
   return sheet;
 }
 
-// The PDF's file name: "ஸ்ரீ வீரமாத்தி அம்மன் அழைப்பிதழ் - தை திருவிழா 2027".
+// The PDF's file name: "ஸ்ரீ வீரமாத்தி அம்மன் அழைப்பிதழ் - தை திருவிழா - 2027" (the function label with a dash, like the receipt: owner, 26 Dec).
 const invShareFileName = (f) => INV_TEXT.shareFileName.replace("{festival}", f.name).replace("{year}", invFestival(f).year);
