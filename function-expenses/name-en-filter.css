@@ -1,8 +1,8 @@
-/* The English Name filter box has a mild colour of its own (owner request 27 Dec), so it is not mistaken for the Tamil name box next to it: a very pale
-   blue instead of the cream the other filter boxes have. It stays that colour when something is typed in it (filter-clear.css would turn it white).
+/* The English Name filter box has a mild colour of its own (owner request 27 Dec), so it is not mistaken for the Tamil name box next to it: the theme's
+   apricot peach (26 Dec, owner request; it was a very pale blue, #eef5fb) instead of the cream the other filter boxes have, on the Accounts tabs AND the Members page. It stays that colour when something is typed in it (filter-clear.css would turn it white).
    One rule for every place the box exists: the தலைக்கட்டு sheet and the Members page (#filter-name-en), the Overview (data-filter) and the donation
    tabs (data-lf). The box's border, focus ring and x button are untouched. */
-:root { --filter-name-en-bg: #eef5fb; }
+:root { --filter-name-en-bg: #ffe6d0; }
 
 #filter-name-en,
 .filter-input[data-filter="nameEn"],

@@ -11,6 +11,3 @@ body.is-compact table.sheet thead tr.filter-row .filter-input { display: block; 
   body.is-compact table.sheet thead tr.filter-row .filter-input { font-size: 0.95rem; }   /* phones keep 16px: a smaller size makes an iPhone zoom into the box (style.css) */
   body.is-compact table.sheet thead tr.filter-row .filter-input::placeholder { font-size: 0.9rem; }
 }
-/* The English Name filter box on the Accounts tabs is the theme's peach (owner request 26 Dec), not the pale blue name-en-filter.css gives it. Only the colour variable
-   is set here, so every rule of that file (also the typed-in state) still applies. The Members page does not load this file and keeps its blue. */
-:root { --filter-name-en-bg: #ffe6d0; }
