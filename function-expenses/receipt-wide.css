@@ -1,0 +1,51 @@
+/* The receipt box on a wide screen: TWO COLUMNS (owner request 26 Dec: "the receipt needs a big preview", first receipt on the right and the options on the left; the same day swapped: receipt on the LEFT, options and details on the RIGHT).
+   Right = a soft panel with who it is for, the receipt number, the warnings and the buttons. Left = the receipt picture, as tall as the screen allows.
+   Only the `.receipt-main` card (receipt.js) and only screens 601px wide and 520px tall or more (desktop and tablet, owner request 26 Dec): a phone (600px and below) and a short landscape phone keep the
+   stacked box of receipt.css / receipt-phone.css / receipt-compact.css untouched. Nothing is added to or taken out of the box: the same elements are only placed
+   differently (a grid), so receipt.js, receipt-carousel.js, receipt-sheet.js and receipt-fit.js work as before. Load AFTER receipt-compact.css (same selectors, later wins).
+   Rows of the grid: 1-9 the side-panel items one under the other (heading ... tray), 10-11 the buttons, pushed to the bottom; the picture spans 1-10 and its arrows are row 11. */
+@media (min-width: 601px) and (min-height: 520px) {
+  /* --side-w: the options panel, 340px on a desktop, narrower on a tablet so the receipt gets the room (240px at 601px wide). It lives on the box so the height limits below can use it. */
+  .receipt-box { --side-w: clamp(240px, 32vw, 340px); padding: 16px; }
+  /* ONE variable for the picture's height (HEART_LOGIC 13h): the least of (a) the screen's height less the card's own padding, the arrows and the frame, (b) 820px, and
+     (c) what the width leaves: screen - box padding (32) - card padding (40) - side panel - gap (28) - frame (18), divided by the receipt's shape 0.7164 (840 / 1173) */
+  .receipt-box { --receipt-img-h: min(calc(100vh - 130px), 820px, calc((100vw - 118px - var(--side-w)) / 0.7164)); }
+  /* with several receipts the picture frame is wider (the neighbours peek in: 1.4 times the picture + 24px + 18px), so the width limit is stricter */
+  .receipt-box:has(.receipt-preview.multi) { --receipt-img-h: min(calc(100vh - 130px), 820px, calc((100vw - 100px - var(--side-w) - 42px) / 1.0024)); }
+  .receipt-main {
+    display: grid; grid-template-columns: auto var(--side-w); grid-template-rows: repeat(9, auto) 1fr auto; column-gap: 28px; align-content: start;
+    width: auto; padding: 18px 20px;
+    /* the soft side panel is only a background, drawn from the right edge: the card's right padding + the panel column + 14px, then a 1px divider (a pseudo-element would be a grid item and take cells) */
+    background: linear-gradient(270deg, var(--surface-2) 0 calc(var(--side-w) + 34px), var(--border) 0 calc(var(--side-w) + 35px), var(--surface) 0);
+  }
+  .receipt-main > * { grid-column: 2; }
+  .receipt-main h3 { font-size: 1.3rem; line-height: 1.3; }
+  .receipt-main .receipt-sub { margin: 4px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  .receipt-main .receipt-field { display: block; margin-bottom: 10px; white-space: normal; font-size: 0.85rem; }
+  .receipt-main .receipt-field input { width: 100%; margin-top: 6px; min-height: 48px; padding: 8px 12px; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.04em; }
+  .receipt-main .receipt-status { font-size: 0.85rem; }
+  .receipt-main .receipt-folder { font-size: 0.78rem; }
+  .receipt-main .receipt-sheet { margin: 4px 0 0; }
+  .receipt-main .receipt-sheet button { min-height: 40px; }
+  /* the buttons: WhatsApp and Print full width, Save and close with Cancel side by side, at the foot of the panel */
+  .receipt-main .receipt-actions {
+    grid-row: 10 / 12; align-self: end; position: static; margin: 14px 0 0; padding: 0; background: transparent;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .receipt-main .receipt-actions button { min-height: 46px; font-size: 0.95rem; }
+  .receipt-main .receipt-actions .receipt-wa, .receipt-main .receipt-actions #receipt-print { grid-column: 1 / -1; min-height: 50px; font-size: 1rem; }
+  /* the picture: the left column, from the top to the arrows */
+  .receipt-main .receipt-preview { grid-column: 1; grid-row: 1 / 11; align-self: start; margin: 0; padding: 8px; }
+  .receipt-main .receipt-preview img { aspect-ratio: 840 / 1173; box-shadow: 0 6px 22px -8px rgba(120, 53, 15, 0.35); }   /* the receipt is always this shape (RECEIPT_RULES rule 000): the width is known before the picture has loaded */
+  .receipt-main .receipt-preview.multi { width: calc(var(--receipt-img-h) * 1.0024 + 42px); }   /* the middle receipt + a fifth of each neighbour (receipt-carousel.css: 1.4, 24px, 8px paddings) */
+  .receipt-main .receipt-preview.multi #receipt-img { aspect-ratio: auto; }
+  /* the arrows inside the frame: round, white, at the middle of the left and right edge, over the faded neighbours (never over the middle receipt) */
+  .receipt-main .receipt-preview.multi .rc-side {
+    display: block; position: absolute; top: 50%; z-index: 3; width: 44px; height: 44px; transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.94); box-shadow: 0 3px 10px rgba(120, 53, 15, 0.3);
+  }
+  .receipt-main .receipt-preview.multi .rc-side-left { left: 12px; }
+  .receipt-main .receipt-preview.multi .rc-side-right { right: 12px; }
+  .receipt-main .receipt-preview.multi .rc-side:disabled { opacity: 0.3; box-shadow: none; }
+  .receipt-main .rc-nav { grid-column: 1; grid-row: 11; margin: 8px 0 0; }
+}

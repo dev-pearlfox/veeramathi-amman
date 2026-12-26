@@ -22,8 +22,14 @@ function rcBuild() {
     <span class="rc-count" role="status" aria-live="polite"></span>
     <button type="button" class="rc-arrow rc-right" aria-label="Next receipt">&#8250;</button>
   </div>`);
+  // The same two arrows again INSIDE the picture frame, at its left and right edge (owner request 26 Dec; shown on desktop and tablet only, receipt-wide.css).
+  preview.insertAdjacentHTML("beforeend", `<button type="button" class="rc-arrow rc-side rc-side-left" aria-label="Previous receipt">&#8249;</button>
+    <button type="button" class="rc-arrow rc-side rc-side-right" aria-label="Next receipt">&#8250;</button>`);
   const nav = receiptBox.querySelector(".rc-nav");
   rcParts = { preview, prev: preview.querySelector(".rc-prev"), next: preview.querySelector(".rc-next"), nav, left: nav.querySelector(".rc-left"), right: nav.querySelector(".rc-right"), count: nav.querySelector(".rc-count") };
+  rcParts.sideLeft = preview.querySelector(".rc-side-left"); rcParts.sideRight = preview.querySelector(".rc-side-right");
+  rcParts.sideLeft.addEventListener("click", () => rcGo(-1));
+  rcParts.sideRight.addEventListener("click", () => rcGo(1));
   rcParts.left.addEventListener("click", () => rcGo(-1));
   rcParts.right.addEventListener("click", () => rcGo(1));
   rcParts.prev.addEventListener("click", () => rcGo(-1));
@@ -77,6 +83,7 @@ function rcPaint() {
   rcParts.count.textContent = `${index + 1} / ${items.length}`;
   rcParts.left.disabled = index === 0;
   rcParts.right.disabled = index === items.length - 1;
+  rcParts.sideLeft.disabled = rcParts.left.disabled; rcParts.sideRight.disabled = rcParts.right.disabled;
   rcPeek("prev", items[index - 1]);
   rcPeek("next", items[index + 1]);
 }

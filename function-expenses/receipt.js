@@ -163,7 +163,7 @@ function buildReceiptBox() {
   receiptBox = document.createElement("div");
   receiptBox.className = "receipt-box hidden";
   receiptBox.innerHTML = `
-    <div class="receipt-card" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+    <div class="receipt-card receipt-main" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
       <h3 id="receipt-title"></h3>
       <p class="receipt-sub" id="receipt-sub"></p>
       <div class="receipt-preview"><img id="receipt-img" alt="Receipt preview" /></div>

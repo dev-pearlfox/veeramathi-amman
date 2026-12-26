@@ -11,6 +11,7 @@
   opacity: var(--rc-peek-opacity); cursor: pointer;
 }
 .rc-peek[hidden] { display: none; }
+.rc-side { display: none; }   /* the arrows inside the picture frame: only desktop and tablet show them (receipt-wide.css) */
 /* left: 0 and a move of 80% of its own width to the left leaves the last fifth of the previous receipt at the left edge; the next one mirrors it */
 .receipt-preview.multi .rc-prev { left: 0; transform: translate(-80%, -50%); }
 .receipt-preview.multi .rc-next { right: 0; transform: translate(80%, -50%); }
