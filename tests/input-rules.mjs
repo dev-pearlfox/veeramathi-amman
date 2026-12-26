@@ -56,6 +56,8 @@ ok((await money("12.9")) === "12", 'money box: typed "12.9" is 12, never 129');
 ok((await money("99.")) === "99", 'money box: typed "99." is 99');
 ok((await money("1500")) === "1500" && (await money("0")) === "0" && (await money("007")) === "007", "money box: plain whole rupees are untouched");
 ok((await money("ab-5")) === "5", "money box: letters and a minus are refused");
+await page.fill("#m2", ""); await page.focus("#m2"); await page.keyboard.type("."); await page.keyboard.type("900");
+ok((await page.inputValue("#m2")) === "900", 'money box: a "." typed in an EMPTY box is dropped and the digits after it still go in (they used to be swallowed until the box was left)');
 await page.fill("#m1", ""); await page.focus("#m1"); await page.keyboard.insertText("1500.50");
 ok((await page.inputValue("#m1")) === "1500", 'money box: pasted "1500.50" is 1500 (typed and pasted agree)');
 await money("1500.50"); await page.keyboard.press("Backspace");

@@ -21,7 +21,7 @@ function filterWholeNumber(el) {
   if (kept !== undefined && raw.length > kept.length && raw.startsWith(kept)) { el.value = kept; return; }   // a digit typed after the cut point: ignored
   delete el.dataset.pointCut;   // anything else (a delete, a replaced text, a new paste) starts afresh
   const cleaned = raw.replace(/\..*$/, "").replace(/\D/g, "");
-  if (raw.includes(".")) el.dataset.pointCut = cleaned;
+  if (raw.includes(".") && cleaned) el.dataset.pointCut = cleaned;   // only after digits: a point in an EMPTY box is just dropped (an empty memory would swallow every later digit, and Backspace has nothing to delete to clear it)
   if (cleaned !== raw) el.value = cleaned;
 }
 if (typeof document !== "undefined") {   // the box is done with: the next visit (or the next line) starts afresh
