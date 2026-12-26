@@ -5,6 +5,7 @@
   padding: 12px; background: rgba(41, 21, 8, 0.45);
 }
 .receipt-box.hidden { display: none; }
+.receipt-card:focus { outline: none; }   /* tabindex=-1 (receipt.js): a click on plain text in the card puts the focus ON the card, so the arrow keys and PageDown scroll the card, never the page behind (all-view.css) */
 .receipt-card {
   width: 460px; max-width: 100%; max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 18px 18px 14px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);

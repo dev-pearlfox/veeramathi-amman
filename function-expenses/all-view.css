@@ -133,3 +133,10 @@ body.view-all #save-failed { bottom: 102px; }
 /* Overview text is the normal dark text (owner request 26 Dec: "make the font as black as usual for better visible"). Every Overview box is read-only, so the grey that
    marks a LOCKED box on the Members page (style.css: .cell-input:read-only, .postal-town) said nothing here, and it was only 4.2 to 1 on the cream rows (--text is 15 to 1). Overview only. */
 body.view-all .cell-input:read-only, body.view-all .postal-town { color: var(--text); }
+
+/* The receipt popup (receipt.js, .receipt-box) is open over the Overview: the table behind it cannot scroll (owner request 26 Dec: "dont allow to scroll the behind
+   table on all view"). The popup is a scroll container that does not pass scrolling on (overscroll-behavior: contain), so a wheel, a swipe, PageDown, Space or the
+   arrow keys never reach the page behind it; its own card still scrolls on a short phone. Pure CSS: nothing to unlock, the box is display:none when closed.
+   Deliberately NOT overflow:hidden on <body>: that removes the page's scrollbar and the table would jump 15px wider on a PC. The page's own overflow is not touched,
+   so the sticky headers (HEART LOGIC) are not affected. Overview only: the other tabs scroll as before. Needs Safari 16+ / iOS 16+ (older ones ignore it). */
+body.view-all .receipt-box { overflow: hidden; overscroll-behavior: contain; }
