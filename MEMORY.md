@@ -203,8 +203,9 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
 ## 5e. Page 10 (gifts in kind) as picture cards, Rich Festive only (26 Dec 2026)
 - Owner asked for an "ultra design" page 10 like his WhatsApp poster; frame, background and title stay. The same table rows are drawn as cards by
   `invitation-gifts.css` (`body.inv-trend` only; booklet and plain WhatsApp keep the boxed table, and load no picture): number badge, picture,
-  maroon ribbon with the item, donors under it; two columns read down the left then the right. A row with 3+ donor lines or 170+ characters gets
-  `class="wide"` and spans the full width (`column-span: all`).
+  maroon ribbon with the item, donors under it; two columns of the SAME width (owner's rule: no full-width cards; if room is short, change the
+  height, not the width), 1-12 down the left then 13-24 down the right. The title pill is pulled up to the top of the frame (`margin-top:-0.5in`, between the
+  two top flowers); pictures are 0.58 in. (An earlier version had `tr.wide` full-width cards for long donor lists; the owner rejected it.)
 - Pictures: 30 JPEGs in `functions-dashboard/invitation/gifts/` (24 for the 2026 items + 6 spares), made by `scripts/cut-gift-pictures.py` from five
   ChatGPT sheets the owner generated (sheets stay on his Desktop, NOT in the repo). Which picture an item gets: `INV_TEXT.giftPictures` (first matching
   word wins, no match = the gift box). A new gift = one line there (and a new picture if needed).
@@ -212,7 +213,7 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   cream (`--g-card` #fffaf0, `CARD` in the script; change both together). Page 10 is about 550 KB in the PDF (the plain table page was 360 KB).
   (2) Multi-column with a FIXED height balances badly (a card fell into a 3rd column although room was free): the box height is `auto` for this print.
   (3) An absolutely placed number badge left stray copies at the column bottoms: the badge is a grid item now.
-  (4) Content ends about 10.9 in down the page; `tests/invitation-gifts-page.mjs` fails above 11.0 in, so a longer future year is caught.
+  (4) Content ends about 10.6 in down the page; `tests/invitation-gifts-page.mjs` fails above 11.0 in, so a longer future year is caught.
 
 ## 5c. "Ab." (absent) column (19 Dec 2026, committed in `0fb5de7`)
 

@@ -12,7 +12,7 @@ const EXPECTED = ["crown", "breakfast", "invitation", "eb-bill", "sugarcane", "p
   "pongal", "ghee", "puliyodharai", "lemon", "pooja-set", "panchamirtham", "flowers", "banana", "focus-light", "coconut-stand", "bucket", "stool"];
 
 const { page, errors, requests } = await openGiftsPage(browser, { year: 2026, trend: true });
-const rows = await page.evaluate(() => [...document.querySelectorAll(".inv-gifts tr")].map((t) => ({ pic: t.style.getPropertyValue("--pic"), wide: t.classList.contains("wide"), lines: t.querySelector(".who").innerHTML.split("<br>").length, width: t.getBoundingClientRect().width / 96, right: t.getBoundingClientRect().right, item: t.querySelector(".item").textContent.slice(0, 30) })));
+const rows = await page.evaluate(() => [...document.querySelectorAll(".inv-gifts tr")].map((t) => ({ pic: t.style.getPropertyValue("--pic"), width: t.getBoundingClientRect().width / 96, right: t.getBoundingClientRect().right, item: t.querySelector(".item").textContent.slice(0, 30) })));
 ok(rows.length === EXPECTED.length, `24 gift cards (${rows.length})`);
 const wrong = rows.map((r, i) => [i + 1, r.pic.match(/gifts\/([\w-]+)\.jpg/)?.[1], EXPECTED[i], r.item]).filter(([, got, want]) => got !== want);
 ok(wrong.length === 0, `every item gets its picture ${wrong.map((w) => `[#${w[0]} ${w[3]}: ${w[1]} not ${w[2]}]`).join(" ")}`);
@@ -32,9 +32,9 @@ ok(rows.every((r) => r.right <= layout.right + 1), "no card runs out of the righ
 ok(layout.bottomOnPage <= 11.0, `the last card ends at ${layout.bottomOnPage.toFixed(2)} in from the top of the page: clear of the bottom frame and corner scrolls (limit 11.0 in)`);
 ok(layout.titleTop < 0.7 && layout.titleTop > 0.35, `the title sits at the top of the frame (${layout.titleTop.toFixed(2)} in down)`);
 ok(layout.titleLeft > 1.9 && layout.titleRight < 7.1, `...between the two top corner flowers (${layout.titleLeft.toFixed(2)} to ${layout.titleRight.toFixed(2)} in across)`);
-const wides = rows.filter((r) => r.wide), narrows = rows.filter((r) => !r.wide);
-ok(wides.length >= 1 && wides.every((r) => r.lines >= 3 || r.width > layout.boxWidth - 0.1) && wides.every((r) => r.width > layout.boxWidth - 0.1), `long donor lists take the full width (${wides.length} cards)`);
-ok(narrows.every((r) => r.width < layout.boxWidth / 2), "the other cards sit in two columns");
+const widths = rows.map((r) => r.width);
+ok(Math.max(...widths) - Math.min(...widths) < 0.02 && widths[0] < layout.boxWidth / 2, `every card has the same width (${Math.min(...widths).toFixed(2)} to ${Math.max(...widths).toFixed(2)} in), two columns`);
+ok(!rows.some((r) => r.width > layout.boxWidth - 0.1), "no full-width card");
 ok(errors.filter((e) => !e.includes("supabase")).length === 0, "no script errors");
 await page.close();
 
