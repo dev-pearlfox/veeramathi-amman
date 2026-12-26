@@ -22,7 +22,7 @@
                 border: 0.012in solid var(--g-gold); font-weight: 800; font-size: 7pt; line-height: 0.2in; text-align: center; }
     td { display: block; border: 0 !important; padding: 0; background: none !important; }
     /* the item: a maroon ribbon with gold letters; the donors under it */
-    td.item { grid-column: 2; margin: 0 0 0.025in; padding: 0.0225in 0.08in 0.0015in;   /* top-heavy on purpose: measured, the Tamil lettering sits high in its line, so this gives about 0.02in of maroon above and below it (same total height as 0.012in + 0.012in) */
+    td.item { grid-column: 2; margin: 0 0 0.025in; padding: 0.0325in 0.08in 0.0115in;   /* top-heavy on purpose: measured, the Tamil lettering sits high in its line, so this gives about 0.03in of maroon above and below it */
       border-radius: 0.07in; background: var(--g-maroon) !important; color: #ffe9a8; font-weight: 800; text-align: center; }
     td.item br { display: none; }   /* the item's typed line breaks: one line of lettering, it wraps by itself */
     td.who { grid-column: 2; align-self: start; color: #3a0c12; }
