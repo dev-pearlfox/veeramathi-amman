@@ -24,7 +24,7 @@ function buildSheetRow() {
     <button type="button" id="sheet-print" class="secondary">Print A4 sheet</button>
   </div>`);
   sheetEl("sheet-add").addEventListener("click", addToSheet);
-  sheetEl("sheet-print").addEventListener("click", printSheet);
+  sheetEl("sheet-print").addEventListener("click", printReceiptSheet);
 }
 
 function syncReceiptSheet() {
@@ -49,7 +49,7 @@ async function addToSheet() {
 }
 
 // Each receipt twice (Kovil copy, member copy), one receipt per row. The pictures go in the print-only block; the browser's dialog also has "Save as PDF".
-async function printSheet() {
+async function printReceiptSheet() {
   const jobs = sheetTray.map((it) => it.data), urls = [];
   try {
     for (const data of jobs) for (const copyLabel of COPY_LABELS) urls.push(URL.createObjectURL(await renderReceiptBlob({ ...data, copyLabel })));

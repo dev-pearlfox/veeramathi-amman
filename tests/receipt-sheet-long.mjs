@@ -24,7 +24,7 @@ await page.evaluate(() => {
   sheetTray.push({ row: null, data: { ...base, receipt: "1012", amount: 12345678, name: "Test Person Longname Fourthson and Test Person Longname Fifthson", place: "Test Street 3", festival: "Pournami & Paramaripu Special Abishekam Festival 2027 - 2027", title: "மொத்த நன்கொடை மற்றும் சிறப்பு உண்டியல்" } });
   window.print = () => { window.printedHtml = 1; };
 });
-await page.evaluate(() => printSheet()); await page.waitForFunction(() => window.printedHtml);
+await page.evaluate(() => printReceiptSheet()); await page.waitForFunction(() => window.printedHtml);
 await page.emulateMedia({ media: "print" });
 const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
 fs.writeFileSync("/tmp/sheet-long.pdf", pdf);
