@@ -123,6 +123,7 @@ create table if not exists ledger_entries (
   santha         numeric not null default 0,       -- "santha" = தலைக்கட்டு வரி (head tax)
   santha_checked boolean not null default false,   -- ticked = paid; counts as the function's santha_amount
   absent         boolean not null default false,   -- Ab.: away for THIS function only, gives no head tax and is left out of its counts (migrate-absent.sql)
+  paid_on        date,                             -- the day the head tax was ticked (printed on its receipt); null = unknown, the receipt prints today (migrate-paid-date.sql)
   donation       numeric not null default 0,       -- நன்கொடை
   total          numeric not null default 0,       -- santha + donation
   paid           text not null default '',         -- the remark text

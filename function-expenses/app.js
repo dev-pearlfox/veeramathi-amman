@@ -421,7 +421,7 @@ async function loadLedgerEntries() {
     $("sheet-body").innerHTML = "";
     return;
   }
-  const [{ data, error }] = await Promise.all([takeEarly(`ledger|${funcId}`) ?? ledgerQuery(funcId), absentColumnExists()]);   // early-reads.js   // absent.js: asked once
+  const [{ data, error }] = await Promise.all([takeEarly(`ledger|${funcId}`) ?? ledgerQuery(funcId), absentColumnExists(), paidDateColumnExists()]);   // early-reads.js   // absent.js, paid-date.js: asked once
   if (funcId !== selectedFunctionId) return;   // the user clicked another pill while this was loading: that load wins
   if (error) {
     setStatus("sheet-status", "Error loading sheet: " + error.message, true);
@@ -636,6 +636,8 @@ async function saveRow(personId, tr, funcId) {
     total,
     paid: v.paid,
   };
+  const paidOn = paidOnForSave(personId, funcId, v.santhaChecked);   // paid-date.js: the day the tick was made; undefined = not sent
+  if (paidOn !== undefined) payload.paid_on = paidOn;
   if (absentSupported && v.absent !== undefined) payload.absent = v.absent;   // never sent before migrate-absent.sql has run: the unknown column would fail the whole save
   let error;
   try {
@@ -688,6 +690,7 @@ async function santhaTicked(checkbox) {
   const tr = checkbox.closest("tr");
   tr.querySelector(".santha-amount").classList.toggle("faded", !checkbox.checked);
   syncAbsentRow(tr);   // absent.js: a paid head tax switches the Ab. box off
+  notePaidTick(tr.dataset.person, checkbox.checked);   // paid-date.js: a tick is a new payment (today); an untick clears the day
   const receiptInput = tr.querySelector(".f-receipt");
   if (!checkbox.checked && receiptInput.value.trim()) { giveBackReceiptNumber(receiptInput.value.trim()); receiptInput.value = ""; }   // money removed: its receipt number goes too (money-rules.js)
   const receiptBefore = receiptInput.value.trim(), tbodyId = tr.closest("tbody")?.id;

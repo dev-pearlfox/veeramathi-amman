@@ -26,7 +26,7 @@ function receiptDetails(tr) {
     amount: Number(tr.querySelector(".f-santha-check").dataset.amount),
     receipt: tr.querySelector(".f-receipt").value.trim(),
     festival: f ? functionLabel(f) : "",
-    date: today,
+    date: paidDateText(tr.dataset.person) || today,   // the day the box was ticked (paid-date.js); no saved day (an old payment): today
   };
 }
 

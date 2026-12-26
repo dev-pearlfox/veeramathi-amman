@@ -54,7 +54,7 @@ function rvReceiptsByPerson(fn, ledger, payments) {
     const head = ledgerOf.get(p.id);
     if (head?.santha_checked) {   // the amount is stored when it is ticked; an old row without it takes the function's price
       list.push({ id: `${p.id}|head`, title: RV_HEAD_TITLE, amount: Number(head.santha) || Number(fn.santha_amount) || 0, receipt: head.receipt_no,
-        date: head.created_at ? new Date(head.created_at).toLocaleDateString("en-GB") : "" });
+        date: head.paid_on ? head.paid_on.split("-").reverse().join("/") : head.created_at ? new Date(head.created_at).toLocaleDateString("en-GB") : "" });   // the day it was ticked; an old row without one: the day the row was made
     }
     (linesOf.get(rvRollKey(p)) ?? [])
       .sort((a, b) => rank.get(a.kind) - rank.get(b.kind) || String(a.received_on ?? "").localeCompare(String(b.received_on ?? "")))
@@ -239,13 +239,22 @@ async function rvShow(functionId) {
   $("rv-summary").textContent = "";
   $("rv-body").innerHTML = '<tr><td colspan="4" class="rv-wait">Loading the receipts...</td></tr>';
   const [ledger, payments] = await Promise.all([
-    fetchAll("ledger_entries", (q) => q.eq("function_id", functionId).order("id"), "id,person_id,santha,santha_checked,receipt_no,created_at"),
+    rvLedger(functionId),
     fetchAll("income_entries", (q) => q.eq("function_id", functionId).neq("roll_no", "").order("id"), "id,kind,roll_no,amount,receipt_no,received_on"),
   ]);
   if (run !== rvRun) return;   // another function was picked, or the view was closed
   const error = ledger.error || payments.error;
   if (error) { $("rv-body").innerHTML = `<tr><td colspan="4" class="rv-wait rv-error">Could not load the receipts: ${escapeHtml(error.message)}</td></tr>`; return; }
   rvRender(fn, rvReceiptsByPerson(fn, ledger.data, payments.data));
+}
+
+// The head-tax rows of a function. paid_on (the day the box was ticked, supabase/migrate-paid-date.sql) is asked for first; a database without it answers with an
+// error, and the rows are read again without it, so the view never stops working because the SQL has not been run yet.
+async function rvLedger(functionId) {
+  const read = (columns) => fetchAll("ledger_entries", (q) => q.eq("function_id", functionId).order("id"), columns);
+  const columns = "id,person_id,santha,santha_checked,receipt_no,created_at";
+  const withDay = await read(columns + ",paid_on");
+  return withDay.error ? read(columns) : withDay;
 }
 
 async function openReceiptView() {
