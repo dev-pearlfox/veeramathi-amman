@@ -2,7 +2,7 @@
 // board-login.js owns the sign-in and calls showBoard(); nothing here writes anywhere (the page can only read).
 
 let boardData = null, shownFunctionId = null, searchText = "";
-let showRoll = false;   // the Roll No. column / pill is hidden when the page opens (owner, 27 Dec); the button at the top shows it. Not remembered: every visit starts hidden.
+let showRoll = false;   // the Roll No. column / pill (and the pill on the visitor's own card, owner 8 Jan) is hidden when the page opens (owner, 27 Dec); the button at the top shows it. Not remembered: every visit starts hidden.
 const $ = (id) => document.getElementById(id);
 
 const money = (n) => `<span class="nb-amt">${formatRupees(n)}</span>`;
@@ -34,7 +34,7 @@ function ownCardsHtml(rows, cols) {
   const mine = rows.filter((r) => r.mine);
   if (!mine.length) return "";
   return `<section class="nb-mine" aria-label="${esc(t("mine"))}"><h2>${t("mine")}</h2>${mine.map((r) => `
-    <article class="nb-mine-card"><div class="nb-mine-who"><span class="nb-mine-roll">${esc(r.roll)}</span><span class="nb-mine-name">${esc(nbName(r.person))}</span></div>
+    <article class="nb-mine-card"><div class="nb-mine-who">${showRoll ? `<span class="nb-mine-roll">${esc(r.roll)}</span>` : ""}<span class="nb-mine-name">${esc(nbName(r.person))}</span></div>
       <dl class="nb-mine-grid">${cellsOf(r, cols, true).map(([label, html]) => `<div><dt>${esc(label)}</dt><dd>${html}</dd></div>`).join("")}</dl></article>`).join("")}</section>`;
 }
 
