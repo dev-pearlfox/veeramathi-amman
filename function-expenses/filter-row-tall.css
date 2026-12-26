@@ -1,0 +1,16 @@
+/* The filter row of the Accounts tabs (Ledger, Overview, income and expense lines): taller, with each filter box filling its whole cell (owner request 26 Dec:
+   "increase the height of the filter row; the box inside each cell makes the text small, make that box touch the border of the cell").
+   Before, the cell had 1-2px of padding top and bottom and 6px at the sides, and the box inside was only 14px tall with 0.72rem text. Now the cell has no padding
+   and the box is as big as the cell, so the row is taller and the typed text can be bigger. The sideways padding INSIDE the box is left to the other files
+   (all-view.css keeps the narrow Roll No. and S.No. boxes tight). The Members page does not load this file, so it is unchanged.
+   Load AFTER style.css and all-view.css (same selectors, later wins). */
+body.is-compact table.sheet thead tr.filter-row th,
+body.is-compact table.sheet thead tr.filter-row td { padding: 0; }
+body.is-compact table.sheet thead tr.filter-row .filter-input { display: block; box-sizing: border-box; width: 100%; min-height: 32px; padding-top: 3px; padding-bottom: 3px; }
+@media (min-width: 601px) {
+  body.is-compact table.sheet thead tr.filter-row .filter-input { font-size: 0.95rem; }   /* phones keep 16px: a smaller size makes an iPhone zoom into the box (style.css) */
+  body.is-compact table.sheet thead tr.filter-row .filter-input::placeholder { font-size: 0.9rem; }
+}
+/* The English Name filter box on the Accounts tabs is the theme's peach (owner request 26 Dec), not the pale blue name-en-filter.css gives it. Only the colour variable
+   is set here, so every rule of that file (also the typed-in state) still applies. The Members page does not load this file and keeps its blue. */
+:root { --filter-name-en-bg: #ffe6d0; }
