@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="invitation-festive.css?v=20261216t" />
 <link rel="stylesheet" href="invitation-thumb.css?v=20261220o" />
 <link rel="stylesheet" href="address-directory.css?v=20261231w" />
-<link rel="stylesheet" href="receipt-view.css?v=20261231p" />
+<link rel="stylesheet" href="receipt-view.css?v=20261231q" />
 <link rel="stylesheet" href="print-report.css?v=20261231c" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261225a" />
 <link rel="stylesheet" href="../gate-powered.css?v=20261228a" />
@@ -541,9 +541,18 @@
   </div>
   <div class="rv-scroll">
     <table class="rv-table">
-      <thead><tr><th>Roll No.</th><th>பெயர்</th><th>English Name</th><th>Receipts</th></tr></thead>
+      <thead>
+        <tr><th>Roll No.</th><th>பெயர்</th><th>English Name</th><th>Receipts</th></tr>
+        <tr class="rv-filter">   <!-- receipt-view.js rvApplyFilter: Roll No. matches from the start, both name boxes search the Tamil and English name -->
+          <th><input type="text" id="rv-f-roll" class="rv-f" placeholder="Roll No." aria-label="Find by Roll No." autocomplete="off" /></th>
+          <th><input type="text" id="rv-f-name" class="rv-f" placeholder="Name / பெயர்" aria-label="Find by name, in Tamil or English" autocomplete="off" /></th>
+          <th><input type="text" id="rv-f-name-en" class="rv-f" placeholder="Name / பெயர்" aria-label="Find by name, in Tamil or English (narrows further)" autocomplete="off" /></th>
+          <th></th>
+        </tr>
+      </thead>
       <tbody id="rv-body"></tbody>
     </table>
+    <p class="rv-wait" id="rv-nomatch" hidden>Nobody matches.</p>
   </div>
   <div id="rv-big" hidden>
     <button type="button" class="rv-big-close" aria-label="Close the receipt">&times;</button>
@@ -659,7 +668,7 @@
 <script src="print-report.js?v=20261231b" defer></script>
 <script src="address-pages.js?v=20261231b" defer></script>
 <script src="address-directory.js?v=20261231u" defer></script>
-<script src="receipt-view.js?v=20270103a" defer></script>
+<script src="receipt-view.js?v=20270103c" defer></script>
 <script src="../pearlfox-mark.js?v=20261230b" defer></script>
 <script src="app.js?v=20261225a" defer></script>
 </body>

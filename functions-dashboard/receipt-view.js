@@ -86,7 +86,8 @@ function rvCarouselHtml(list) {
 }
 function rvRowHtml(p, list) {
   const roll = adRollLabel(p);
-  return `<tr>
+  // data-*: what the filter row (rvApplyFilter) looks at, lower-cased once here; data-count: this person's receipts
+  return `<tr data-roll="${escapeHtml(adNorm(roll))}" data-names="${escapeHtml(adNorm(p.name) + " " + adNorm(p.name_en))}" data-count="${list.length}">
     <td class="rv-roll" data-label="Roll No.">${roll === "" ? "&mdash;" : escapeHtml(String(roll))}</td>
     <td class="rv-name" data-label="பெயர்">${escapeHtml(p.name || "")}</td>
     <td class="rv-name-en" data-label="English Name">${escapeHtml(p.name_en || "")}</td>
@@ -104,12 +105,35 @@ function rvRender(fn, receipts) {
     list.forEach((r) => rvDetails.set(r.id, rvDetailOf(p, fn, r)));
     return rvRowHtml(p, list);
   }).join("");
-  $("rv-summary").textContent = `${rows.length} people, ${total} receipts`;
   rvObserver?.disconnect();
   rvSeen.clear();
   rvQueue.length = 0;
   document.querySelectorAll("#rv-body .rv-car").forEach((car) => rvObserver.observe(car));
+  rvApplyFilter();   // keeps what was typed when another function is picked, and writes the count
 }
+
+// ---------- the filter row under the header: Roll No. matches from the start (12 finds 12, 120...), the names (Tamil or English) anywhere in them ----------
+// Both name boxes look at the Tamil AND the English name together (data-names), so either box takes either language; two boxes let you narrow with two words.
+const RV_FILTERS = [["rv-f-roll", "roll", true], ["rv-f-name", "names", false], ["rv-f-name-en", "names", false]];   // [input id, row data key, from the start only]
+function rvApplyFilter() {
+  const wanted = RV_FILTERS.map(([id, key, start]) => ({ key, start, text: adNorm($(id).value) })).filter((f) => f.text);
+  let people = 0, shown = 0, receipts = 0;
+  document.querySelectorAll("#rv-body tr[data-count]").forEach((row) => {
+    people++;
+    const match = wanted.every((f) => f.start ? row.dataset[f.key].startsWith(f.text) : row.dataset[f.key].includes(f.text));
+    row.hidden = !match;
+    if (match) { shown++; receipts += Number(row.dataset.count); }
+  });
+  $("rv-nomatch").hidden = !people || shown > 0;
+  if (people) $("rv-summary").textContent = wanted.length ? `${shown} of ${people} people, ${receipts} receipts` : `${people} people, ${receipts} receipts`;
+}
+document.querySelector("#rv-overlay .rv-filter").addEventListener("input", rvApplyFilter);
+document.querySelector("#rv-overlay .rv-filter").addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !e.target.value) return;
+  e.target.value = "";   // Escape in a filled box empties it; the view itself closes on the next Escape
+  rvApplyFilter();
+  e.stopPropagation();
+});
 
 // ---------- small pictures, drawn one at a time, only for rows on screen ----------
 async function rvThumb(blob) {
@@ -257,6 +281,8 @@ function closeReceiptView() {
   rvSeen.clear();
   rvDetails.clear();
   $("rv-body").innerHTML = "";
+  document.querySelectorAll("#rv-overlay .rv-f").forEach((box) => { box.value = ""; });
+  $("rv-nomatch").hidden = true;
   rvUrls.forEach((url) => URL.revokeObjectURL(url));
   rvUrls.clear();
   rvPeople = [];
