@@ -22,7 +22,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" />
-<link rel="stylesheet" href="style.css?v=20270103e" />
+<link rel="stylesheet" href="style.css?v=20270106b" />
+<link rel="stylesheet" href="members-narrow-cols.css?v=20270106a" />
+<link rel="stylesheet" href="members-t-column.css?v=20270106a" />   <!-- the T (table number) column, shown while editing (27 Dec) -->   <!-- the first three columns, as narrow as their contents (27 Dec) -->
 <link rel="stylesheet" href="button-text-desktop.css?v=20261224c" />   <!-- desktop only: Print button and list pills the size of the Accounts tabs -->
 <link rel="stylesheet" href="../pearlfox-mark.css?v=20261230i" />
 <link rel="stylesheet" href="name-en-filter.css?v=20270104a" />
@@ -59,10 +61,11 @@
     <div class="members-thead-wrap" id="members-thead-wrap">
       <table class="sheet wide members-table">
         <thead>
-          <tr><th>S.No</th><th>Roll No.</th><th>Created</th><th>பெயர்</th><th>English Name</th><th>Home Address</th><th>Postal Address</th><th>Mobile Number</th><th>பிறந்த தேதி</th><th>Avoid</th></tr>
+          <tr><th>S.No</th><th>Roll No.</th><th class="col-t print-skip" title="Table number: pick another table to move the member there">T</th><th>Created</th><th>பெயர்</th><th>English Name</th><th>Home Address</th><th>Postal Address</th><th>Mobile Number</th><th>பிறந்த தேதி</th><th>Avoid</th></tr>
           <tr class="filter-row">
             <td><label for="filter-sno" class="sr-only">Filter by S.No</label><input type="text" id="filter-sno" class="filter-input" placeholder="Filter" inputmode="numeric" pattern="[0-9]*" /></td>
             <td><label for="filter-roll" class="sr-only">Filter by Roll No.</label><input type="text" id="filter-roll" class="filter-input" placeholder="Filter" /></td>
+            <td class="col-t print-skip" aria-hidden="true"></td>
             <td><label for="filter-created" class="sr-only">Filter by the date created</label><input type="text" id="filter-created" class="filter-input" placeholder="dd-mm-yyyy" /></td>
             <td><label for="filter-name" class="sr-only">Filter by பெயர்</label><input type="text" id="filter-name" class="filter-input" placeholder="Filter" /></td>
             <td><label for="filter-name-en" class="sr-only">Filter by English Name</label><input type="text" id="filter-name-en" class="filter-input" placeholder="Filter" /></td>
@@ -90,8 +93,9 @@
           <tr id="new-member-row">
             <td id="new-m-sno" class="new-member-num"></td>
             <td id="new-m-roll" class="new-member-num"></td>
+            <td class="col-t print-skip"></td>   <!-- T: the add row sits IN a table, so it has nothing to pick -->
             <td class="new-member-auto">Auto</td>   <!-- the date is filled in by the database when the member is saved (people.created_at) -->
-            <td><label for="new-m-name" class="sr-only">New member's பெயர்</label><input type="text" id="new-m-name" placeholder="புதிய பெயரை உள்ளிடவும்..." /></td>
+            <td class="new-member-name"><label for="new-m-name" class="sr-only">New member's பெயர்</label><input type="text" id="new-m-name" placeholder="புதிய பெயரை உள்ளிடவும்..." /></td>
             <td><label for="new-m-name-en" class="sr-only">New member's English Name</label><input type="text" id="new-m-name-en" placeholder="English Name" disabled /></td>
             <td><label for="new-m-place" class="sr-only">New member's Home Address</label><input type="text" id="new-m-place" placeholder="Home Address" disabled /></td>
             <td><div class="cell-flex"><button type="button" id="new-m-postal-btn" class="addr-btn" data-addr="postal_address" title="Postal Address" aria-label="New member's Postal Address" disabled><!-- envelope icon drawn by members.js --></button><input type="text" id="new-m-postal-town" class="postal-town" tabindex="-1" readonly placeholder="Postal Address" aria-label="New member's Postal Address town" /></div></td>
@@ -135,9 +139,10 @@
 <script src="member-address.js?v=20261225b" defer></script>
 <script src="country-picker.js?v=20261214a" defer></script>
 <script src="created-date.js?v=20261220a" defer></script>
-<script src="members.js?v=20270105a" defer></script>
+<script src="member-table-move.js?v=20270106a" defer></script>   <!-- before members.js: it only defines functions that members.js calls -->
+<script src="members.js?v=20270106b" defer></script>
 <script src="../pearlfox-mark.js?v=20261230b" defer></script>
-<script src="print-table.js?v=20261230a" defer></script>
+<script src="print-table.js?v=20270106a" defer></script>
 <script src="members-print.js?v=20261220a" defer></script>
 <script src="scroll-calm.js?v=20261124a" defer></script>
 </body>

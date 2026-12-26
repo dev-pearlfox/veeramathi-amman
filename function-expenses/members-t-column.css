@@ -1,0 +1,24 @@
+/* The T column of the Members page (27 Dec, owner request): the table number of every தலைக்கட்டு member (T1, T2 ...) as a dropdown, only while the page
+   is unlocked for editing. Picking another table moves the member there (member-table-move.js). It is the 3rd cell of every row, hidden with
+   display:none when locked and on Donors, which have no tables. The cells are always in the markup: nth-child counts hidden cells too, so every other
+   column keeps the position style.css gives it, and the locked page is exactly as it was before T existed. */
+
+table.members-table .col-t { display: none; }
+body.editing:not(.group-others) table.members-table .col-t { display: table-cell; }
+
+/* While editing, the table, its header frame, the pill row and the page are 46px wider (the T column), the same sums as style.css: 1620 + 46,
+   frames + 2px border, page = frame + 2 x 16px (HEART_LOGIC #6/#7: the frame and the page stay EQUAL). */
+body.editing:not(.group-others) table.members-table { width: 1666px; }
+body.editing:not(.group-others) .members-thead-wrap,
+body.editing:not(.group-others) .members-filter-card { width: 1669px; }
+body.page-members.editing:not(.group-others) main,
+body.page-members.editing:not(.group-others) .sticky-top-inner { max-width: 1701px; }
+
+/* The dropdown: like the other editable cells (soft orange, dark text), the table number centred, a small caret on the right. */
+table.members-table td.col-t { text-align: center; padding: 0 2px; }
+table.members-table td.col-t .t-select {
+  width: 100%; min-height: 0; padding: 4px 11px 4px 3px; font-size: 0.85rem; font-weight: 600; text-align: center; text-align-last: center;
+  color: var(--text); background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23bb3f0b'/%3E%3C/svg%3E") no-repeat right 3px center;
+  border: 1px solid transparent; border-radius: 6px; -webkit-appearance: none; appearance: none; cursor: pointer;
+}
+table.members-table td.col-t .t-select:disabled { opacity: 0.55; cursor: progress; }   /* while a move is saving */

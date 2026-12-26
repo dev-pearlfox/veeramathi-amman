@@ -300,15 +300,11 @@ body.editing #home-btn { display: none; }
 
 /* master-locked = read-only page mode. Cell inputs are set to readonly
    (see setCellsLocked in members.js) so no typing is possible; Avoid
-   checkboxes and the new-member row also visibly disable so the
-   read-only intent is obvious to the user at a glance. */
+   checkboxes also visibly disable so the read-only intent is obvious
+   to the user at a glance. (The new-member row is not drawn at all while locked.) */
 body.master-locked #members-body .avoid-check {
   pointer-events: none;
   opacity: 0.45;
-}
-body.master-locked #new-member-row input,
-body.master-locked #new-member-row select {
-  opacity: 0.6;
 }
 
 @media (max-width: 600px) {
@@ -1128,22 +1124,22 @@ table.sheet thead tr.filter-row td {
 }
 
 /* ---------- Members page table widths — HEART LOGIC, do not change without asking ----------
-   S.No. 70px / Roll No. 76px / Created 110px / பெயர் 440px / English Name 210px / Home Address 190px / Postal Address 190px /
+   S.No. 42px / Roll No. 66px / Created 92px / பெயர் 440px / English Name 210px / Home Address 190px / Postal Address 190px /
    Mobile Number 170px / பிறந்த தேதி 140px / Avoid 80px
-   (= 1676px, drawn 1677px wide because of the collapsed outer border. The header frame (.members-thead-wrap) and the
-   pill row (.members-filter-card) are 1679px = that + 2px frame border, so the table fills the frame with no gap and no
+   (= 1620px, drawn 1621px wide because of the collapsed outer border. The header frame (.members-thead-wrap) and the
+   pill row (.members-filter-card) are 1623px = that + 2px frame border, so the table fills the frame with no gap and no
    1px sideways scroll.)
    Literal fixed pixel widths, identical on desktop/tablet/mobile — the table
    does NOT stretch to fill its card (unlike table.sheet's default). On a
    screen narrower than the table's total width, it scrolls horizontally
    within its own card (table-wrap already supports this), same technique
    used for the main Ledger Sheet on phones — nothing else on the page moves. */
-table.members-table { width: 1676px; margin-top: 0; }
+table.members-table { width: 1620px; margin-top: 0; }
 /* The Members page is wider than the 1320px container <main> and .sticky-top-inner use everywhere else, so on a wide screen the
-   whole table shows without sideways scrolling: 1679px frame + 2 x 16px padding = 1711px. The two stay EQUAL (HEART LOGIC #6:
+   whole table shows without sideways scrolling: 1623px frame + 2 x 16px padding = 1655px. The two stay EQUAL (HEART LOGIC #6:
    one shared container mechanism). On a narrower screen the frame shrinks to fit and the table scrolls sideways as before. */
 body.page-members main,
-body.page-members .sticky-top-inner { max-width: 1711px; }
+body.page-members .sticky-top-inner { max-width: 1655px; }
 
 /* The header (column titles + filter inputs) is a separate mini table from
    the data rows, pinned via position:sticky on this WRAPPING div rather than
@@ -1205,7 +1201,7 @@ body.page-members .sticky-top-inner { max-width: 1711px; }
   box-shadow: var(--shadow); /* same shadow every .card on the page uses — box-shadow paints outside the border-box, unaffected by this element's own overflow:hidden */
   contain: layout;
   overflow-anchor: none;
-  width: 1679px; /* 1677px drawn table (1676 + collapsed border) + 2px frame border (1px each side) so the table fits exactly, without the border clipping it */
+  width: 1623px; /* 1621px drawn table (1620 + collapsed border) + 2px frame border (1px each side) so the table fits exactly, without the border clipping it */
   max-width: 100%;
   margin: 22px auto 0; /* top value is breathing room from the pills bar above; closes to 0 once scrolled, just like the pills bar's own margin does */
   transition: margin-top 0.2s ease;
@@ -1262,7 +1258,7 @@ body.is-compact .members-thead-wrap { margin-top: 0; }
    padding:16px 20px (the .card.compact defaults) to go back to the boxed
    look. */
 .members-filter-card {
-  width: 1679px; /* always matches .members-thead-wrap's own width exactly, so the pill row's outer edges line up with the spreadsheet below it — the pill-row itself scrolls internally (see below) if its content doesn't fit at this width, rather than the card growing/shrinking to match content */
+  width: 1623px; /* always matches .members-thead-wrap's own width exactly, so the pill row's outer edges line up with the spreadsheet below it — the pill-row itself scrolls internally (see below) if its content doesn't fit at this width, rather than the card growing/shrinking to match content */
   max-width: 100%; /* of .sticky-top-inner's already-padded content box (see above) */
   margin: 28px auto 0; /* top value replicates <main>'s old header→pills gap, now that this card lives in .sticky-top-stack instead of <main> */
   background: none;
@@ -1295,45 +1291,50 @@ body.is-compact .members-filter-card {
   margin-top: 0;
   margin-bottom: var(--pills-card-margin-collapse, 0px);
 }
-/* Ten columns, 1676px: S.No 70 + Roll 76 + Created 110 + பெயர் 440 + English Name 210 + Home Address 190 + Postal Address 190 + Mobile 170
+/* Ten columns, 1620px: S.No 42 + Roll 66 + Created 92 + பெயர் 440 + English Name 210 + Home Address 190 + Postal Address 190 + Mobile 170
    + பிறந்த தேதி 140 + Avoid 80. பெயர் holds the whole family name ("husband - wife"). The English Name column was once removed
    (its width went to பெயர்) and is back with the owner's permission, plus the new Postal Address column; Home Address is the
-   old ஊர் column renamed. */
-table.members-table th:nth-child(1), table.members-table td:nth-child(1) { width: 70px; }
-table.members-table th:nth-child(2), table.members-table td:nth-child(2) { width: 76px; }
-table.members-table th:nth-child(3), table.members-table td:nth-child(3) { width: 110px; }   /* Created (dd-mm-yyyy) */
-table.members-table th:nth-child(4), table.members-table td:nth-child(4) { width: 440px; }
-table.members-table th:nth-child(5), table.members-table td:nth-child(5) { width: 210px; }
-table.members-table th:nth-child(6), table.members-table td:nth-child(6) { width: 190px; }
+   old ஊர் column renamed. The first three columns were made 56px narrower (were 70 / 76 / 110) on 27 Dec, owner request "as compact
+   as possible": see members-narrow-cols.css for their tighter padding.
+   27 Dec, owner request: an 11th column T (table number, a dropdown to move a member to another table) sits after Roll No. It is drawn only while
+   editing the தலைக்கட்டு list, so the page as it is locked is exactly as before; because it is the 3rd cell, every rule below that counts columns
+   (nth-child) was moved one to the right from the old 3rd column on. See members-t-column.css and member-table-move.js. */
+table.members-table th:nth-child(1), table.members-table td:nth-child(1) { width: 42px; }
+table.members-table th:nth-child(2), table.members-table td:nth-child(2) { width: 66px; }
+table.members-table th:nth-child(3), table.members-table td:nth-child(3) { width: 46px; }   /* T (table number): only drawn while editing the தலைக்கட்டு list, members-t-column.css */
+table.members-table th:nth-child(4), table.members-table td:nth-child(4) { width: 92px; }   /* Created (dd-mm-yyyy) */
+table.members-table th:nth-child(5), table.members-table td:nth-child(5) { width: 440px; }
+table.members-table th:nth-child(6), table.members-table td:nth-child(6) { width: 210px; }
 table.members-table th:nth-child(7), table.members-table td:nth-child(7) { width: 190px; }
-table.members-table th:nth-child(8), table.members-table td:nth-child(8) { width: 170px; }
-table.members-table th:nth-child(9), table.members-table td:nth-child(9) { width: 140px; }
-table.members-table th:nth-child(10), table.members-table td:nth-child(10) { width: 80px; }
-table.members-table td:nth-child(2), table.members-table td:nth-child(3) { text-align: center; }
-.created-cell { white-space: nowrap; color: var(--muted); }   /* read-only: the database sets it */
+table.members-table th:nth-child(8), table.members-table td:nth-child(8) { width: 190px; }
+table.members-table th:nth-child(9), table.members-table td:nth-child(9) { width: 170px; }
+table.members-table th:nth-child(10), table.members-table td:nth-child(10) { width: 140px; }
+table.members-table th:nth-child(11), table.members-table td:nth-child(11) { width: 80px; }
+table.members-table td:nth-child(2), table.members-table td:nth-child(3), table.members-table td:nth-child(4) { text-align: center; }
+.created-cell { white-space: nowrap; color: var(--muted); font-size: 0.8rem; }   /* 12.8px, the size of the column titles: the date fits the 92px column (members-narrow-cols.css) */   /* read-only: the database sets it */
 .new-member-auto { text-align: center; color: var(--muted); font-size: 0.85rem; }
 /* Donors (Others) tab only (members.js puts body.group-others): no பிறந்த தேதி (9th) or Avoid (10th) column, so their 140 + 80px go
-   and the table, its header frame and the pill row are all 220px narrower (1676 -> 1456, frames 1679 -> 1459, page max-width
-   1711 -> 1491, still frame + 2 x 16px). (The Roll No. (2nd) column is shown on both lists again since 21 Dec; it was hidden from 20 to 21 Dec, and on Donors before 22 Nov). nth-child counts the hidden cells, so every other column keeps its own fixed width. */
-body.group-others table.members-table :is(th, td):is(:nth-child(9), :nth-child(10)) { display: none; }
-body.group-others table.members-table { width: 1456px; }
+   and the table, its header frame and the pill row are all 220px narrower (1620 -> 1400, frames 1623 -> 1403, page max-width
+   1655 -> 1435, still frame + 2 x 16px). (The Roll No. (2nd) column is shown on both lists again since 21 Dec; it was hidden from 20 to 21 Dec, and on Donors before 22 Nov). nth-child counts the hidden cells, so every other column keeps its own fixed width. */
+body.group-others table.members-table :is(th, td):is(:nth-child(10), :nth-child(11)) { display: none; }
+body.group-others table.members-table { width: 1400px; }
 body.group-others .members-thead-wrap,
-body.group-others .members-filter-card { width: 1459px; }
+body.group-others .members-filter-card { width: 1403px; }
 body.page-members.group-others main,
-body.page-members.group-others .sticky-top-inner { max-width: 1491px; }
-table.members-table td:nth-child(10) { text-align: center; }
+body.page-members.group-others .sticky-top-inner { max-width: 1435px; }
+table.members-table td:nth-child(11) { text-align: center; }
 /* Text columns are left-aligned like the names (inputs are right-aligned by default): English Name (5th), Home Address (6th),
    Postal Address (7th), பிறந்த தேதி (9th, a date box). Also covers their filter and add-row boxes. */
-table.members-table td:nth-child(5) input, table.members-table td:nth-child(6) input,
-table.members-table td:nth-child(7) input, table.members-table td:nth-child(9) input { text-align: left; }
+table.members-table td:nth-child(6) input, table.members-table td:nth-child(7) input,
+table.members-table td:nth-child(8) input, table.members-table td:nth-child(10) input { text-align: left; }
 /* Postal Address cell: its town text is display-only (the form in the icon's popup edits it), so it reads like a locked cell. */
 .postal-town { cursor: default; color: var(--muted); background: transparent; border-color: transparent; }   /* same grey as a locked .cell-input */
 .postal-town:focus { outline: none; box-shadow: none; }
 /* Mobile column (8th): in the member rows and the add row a country-code button (country-picker.js, country-picker.css) sits in front of the
    number; its "+91" is India, whose number is stored as the plain 10 digits. In the filter row (the header's second row) a fixed "+91" stays
    as a label. Widths are untouched (HEART LOGIC: literal px columns). */
-table.members-table thead td:nth-child(8) { position: relative; }
-table.members-table thead td:nth-child(8)::before {
+table.members-table thead td:nth-child(9) { position: relative; }
+table.members-table thead td:nth-child(9)::before {
   content: "+91";
   position: absolute;
   left: 14px;
@@ -1344,9 +1345,9 @@ table.members-table thead td:nth-child(8)::before {
   pointer-events: none;
 }
 /* Inputs are right-aligned by default; left-align so the digits sit right after the code. */
-table.members-table td:nth-child(8) input { text-align: left; padding-left: 6px; padding-right: 4px; }   /* the code button takes 46px of the fixed column; this keeps all 10 digits visible */
-table.members-table thead td:nth-child(8) input { padding-left: 49px; }   /* room for the fixed +91 label of the filter box */
-table.members-table thead th:nth-child(4) { font-weight: 800; }
+table.members-table td:nth-child(9) input { text-align: left; padding-left: 6px; padding-right: 4px; }   /* the code button takes 46px of the fixed column; this keeps all 10 digits visible */
+table.members-table thead td:nth-child(9) input { padding-left: 49px; }   /* room for the fixed +91 label of the filter box */
+table.members-table thead th:nth-child(5) { font-weight: 800; }
 table.members-table thead th { padding: 4px 3px; }
 
 table.members-table tr.row-avoided { opacity: 0.45; }
@@ -1417,7 +1418,10 @@ table.members-table tfoot td select:disabled { background: transparent; color: v
 #members-body tr.new-member-ghost td :is(input, select, button) { pointer-events: none; }   /* a click lands on the row, which opens it */
 #members-body tr.new-member-ghost:is(:hover, :focus-visible) > td { background: linear-gradient(rgba(21, 128, 61, 0.2), rgba(21, 128, 61, 0.2)), var(--surface); }
 #members-body tr.new-member-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-body.master-locked #members-body tr.new-member-ghost { opacity: 0.6; cursor: not-allowed; }
+/* 27 Dec, owner request: while the page is locked (not editing) there is no add row to show: not the real one (the tbody one or the Donors one
+   in the tfoot), not the look-alikes, not the orange "New table N" bar above the last one. They all come back with Edit. */
+body.master-locked #new-member-row,
+body.master-locked #members-body :is(tr.new-member-ghost, tr.new-table-strip) { display: none; }
 /* The bar above the empty row that starts a NEW table: the orange strip look of the others, quieter because that table does not exist yet. */
 #members-body tr.new-table-strip > td { opacity: 0.6; }
 
@@ -1465,7 +1469,8 @@ table.members-table thead th:nth-child(6),
 table.members-table thead th:nth-child(7),
 table.members-table thead th:nth-child(8),
 table.members-table thead th:nth-child(9),
-table.members-table thead th:nth-child(10) {
+table.members-table thead th:nth-child(10),
+table.members-table thead th:nth-child(11) {
   font-size: 1.05rem;
 }
 
@@ -1485,7 +1490,8 @@ body.is-compact table.members-table thead th:nth-child(6),
 body.is-compact table.members-table thead th:nth-child(7),
 body.is-compact table.members-table thead th:nth-child(8),
 body.is-compact table.members-table thead th:nth-child(9),
-body.is-compact table.members-table thead th:nth-child(10) {
+body.is-compact table.members-table thead th:nth-child(10),
+body.is-compact table.members-table thead th:nth-child(11) {
   font-size: 0.8rem;
 }
 body.is-compact table.sheet thead tr.filter-row th,

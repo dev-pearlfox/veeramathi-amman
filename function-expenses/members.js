@@ -59,7 +59,7 @@ function ghostAddRow(family) {
   tr.querySelectorAll("label").forEach((l) => l.remove());
   tr.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));   // the real row owns every id
   tr.removeAttribute("id");
-  const nameCell = tr.children[3];
+  const nameCell = tr.querySelector(".new-member-name");
   tr.querySelectorAll("input, select, button").forEach((el) => {
     el.tabIndex = -1;
     el.readOnly = true;
@@ -73,7 +73,7 @@ function ghostAddRow(family) {
   tr.setAttribute("aria-label", `Add a member to table ${family}`);
   tr.children[0].textContent = computeNextMemberNo(allPeople, "thalaikattu", family);
   tr.children[1].textContent = nextRollNumber();
-  tr.children[2].textContent = "";   // the date is the database's job: a look-alike row shows none
+  tr.querySelector(".new-member-auto").textContent = "";   // the date is the database's job: a look-alike row shows none
   return tr;
 }
 
@@ -96,7 +96,7 @@ function renderAddRows() {
   if (endShowing) {
     const strip = document.createElement("tr");
     strip.className = "new-table-strip";
-    strip.innerHTML = `<td colspan="10">New table ${fresh}</td>`;
+    strip.innerHTML = `<td colspan="${tableColumns()}">New table ${fresh}</td>`;
     body.lastElementChild.after(strip);
     place(fresh, strip);
   }
@@ -106,11 +106,7 @@ function renderAddRows() {
 // cannot be saved the error is showing and the row stays where it is.
 let movingAddRow = false;
 async function activateAddRow(family) {
-  if (document.body.classList.contains("master-locked")) {
-    setStatus("Press Edit (bottom left) to unlock, then add a member.", false);
-    return;
-  }
-  if (movingAddRow) return;
+  if (movingAddRow) return;   // (a ghost is not drawn while the page is locked, so only an unlocked page gets here)
   movingAddRow = true;
   try {
     if (!(await addNewMember())) return;
@@ -285,12 +281,13 @@ function renderRows() {
   // row (class family-strip) above its first row. Both are judged on the rows that are showing, so a filter that hides a whole
   // table leaves no stray bar, and the count is of the members showing in that table. A strip has no data-person, so nothing that
   // works on member rows touches it.
+  const tables = familyNumbers();   // the T column's dropdown lists every table that exists
   const showing = {};
   visible.forEach((p) => { showing[p.family_group] = (showing[p.family_group] || 0) + 1; });
   const bannerText = (n) => `Table ${n} - ${showing[n]} member${showing[n] === 1 ? "" : "s"}`;
   const strip = (p, i) => {
     if (i === 0 || p.family_group === visible[i - 1].family_group || p.family_group == null) return "";
-    return `<tr class="family-strip" data-family="${p.family_group}"><td colspan="10">${bannerText(p.family_group)}</td></tr>`;
+    return `<tr class="family-strip" data-family="${p.family_group}"><td colspan="${tableColumns()}">${bannerText(p.family_group)}</td></tr>`;
   };
   const firstFamily = visible[0]?.family_group ?? null;   // Others have no table: no bar
   $("members-caption").dataset.family = firstFamily ?? "";
@@ -302,6 +299,7 @@ function renderRows() {
       (p, i) => `${strip(p, i)}<tr data-person="${p.id}" data-family="${p.family_group ?? ""}" class="${p.avoid ? "row-avoided" : ""}">
         <td>${p.member_no ?? ""}</td>
         <td>${rollText(p)}</td>
+        ${tCell(p, tables)}
         ${createdCell(p)}
         ${cell(p, "name", p.name ?? "")}
         ${cell(p, "name_en", p.name_en ?? "")}
@@ -473,6 +471,7 @@ let editSnapshot = null;
 const pendingCommits = new Set();   // saves in flight (see commitCell), so cancel can wait for them
 
 function takeEditSnapshot() {
+  resetMoveLog();   // member-table-move.js
   editSnapshot = new Map(allPeople.map((p) => [p.id, Object.fromEntries(EDITABLE_FIELDS.map((f) => [f, p[f] ?? null]))]));
 }
 
@@ -494,8 +493,9 @@ function changesSinceUnlock() {
 async function cancelEditing() {
   await Promise.allSettled([...pendingCommits]);   // clicking this button blurs the cell, which starts a save
   const changes = changesSinceUnlock();
-  if (changes.length) {
-    const n = changes.length;
+  const touched = new Set([...changes.map(({ person }) => person.id), ...movedMemberIds()]);   // a member moved to another table (the T column) counts too
+  if (touched.size) {
+    const n = touched.size;
     if (!window.confirm(`Undo your changes to ${n} member${n === 1 ? "" : "s"} and lock the page?`)) return;
   }
   const errors = (await Promise.all(changes.map(async ({ person, revert }) => {
@@ -503,6 +503,8 @@ async function cancelEditing() {
     if (!error) Object.assign(person, revert);
     return error;
   }))).filter(Boolean);
+  const moveError = await undoTableMoves();   // member-table-move.js: back to their old table and S.No.
+  if (moveError) errors.push(moveError);
   renderRows();   // redraws from allPeople, which also drops anything typed but not saved
   if (errors.length) {
     setStatus(`Could not undo ${errors.length} change${errors.length === 1 ? "" : "s"}: ${errors[0].message}`, true);
@@ -512,7 +514,7 @@ async function cancelEditing() {
   setCcButton($("new-m-cc"), DEFAULT_DIAL);
   clearNewMemberPostal();
   setMasterLocked(true);
-  setStatus(changes.length ? "Changes undone." : "Cancelled.", false);
+  setStatus(touched.size ? "Changes undone." : "Cancelled.", false);
 }
 
 $("master-cancel-btn").addEventListener("click", cancelEditing);
@@ -552,6 +554,7 @@ function setMasterLocked(locked) {
   btn.setAttribute("aria-pressed", locked ? "false" : "true");
   setCellsLocked(locked);
   updateNewMemberLock();
+  syncStripSpans();   // member-table-move.js: the orange table bars span 11 columns while T is drawn, else 10
 }
 
 $("master-lock-btn").addEventListener("click", () => {
@@ -865,4 +868,5 @@ registerLeaveSaver(() => {
   if (focused?.classList?.contains("cell-input") && !focused.readOnly) commitCell(focused);
 });
 
+attachTableMove();   // member-table-move.js
 loadMembers();
