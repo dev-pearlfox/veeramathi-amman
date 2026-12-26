@@ -65,6 +65,9 @@ header h1 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 800; color: #047857
 }
 .banner-btn { padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.55); color: #fff; font-size: 0.88rem; font-weight: 700; text-decoration: none; }
 .banner-btn:hover { background: rgba(255,255,255,0.34); }
+/* Noticeboard button (owner, 26 Dec): the Noticeboard's own blue (--accent #3a6bb8 to --accent-2 #5b8fd9 in noticeboard/board.css), so it reads as that page. */
+.banner-btn-board { background: linear-gradient(135deg, #3a6bb8, #5b8fd9); border-color: rgba(255,255,255,0.7); }
+.banner-btn-board:hover { background: linear-gradient(135deg, #2f5aa0, #4d80cc); }
 button.banner-btn { font-family: inherit; cursor: pointer; }   /* the Logout button: same look as the <a> next to it */
 @media (max-width: 600px) { .banner-btn { font-size: 0.75rem; padding: 6px 12px; } }
 .header-logo { height: 2.2em; width: auto; flex-shrink: 0; margin: -0.45em 0; }
