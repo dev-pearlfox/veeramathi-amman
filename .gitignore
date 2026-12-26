@@ -5,7 +5,8 @@ people_rows.csv
 
 # Private: real names, phone numbers and addresses. Public repo, so never push these.
 Invitation and address final source/
-Invitation-softcopy/*_Final.pdf
+# Every invitation PDF holds real people's details: never on the public repo.
+Invitation-softcopy/*.pdf
 functions-dashboard/supabase/link-by-*.sql
 functions-dashboard/supabase/link-trusted-*.sql
 functions-dashboard/supabase/link-yuvaraj-*.sql
