@@ -3,6 +3,9 @@
 @media print {
   /* the title pill moves up to the top of the frame (between the two top corner flowers): the cards follow it, and the room it frees (and the room of no full-width cards) is used for bigger pictures */
   body.inv-trend #inv-share .inv-page .inv-body:has(.inv-gifts-box) .inv-title-wrap { margin-top: -0.5in; }
+  /* a taller title pill with the text centred in it: measured on the real picture, the Tamil letters sat 0.042in below the top edge and 0.062in above the bottom edge with equal padding,
+     so the top padding is bigger; both gaps are 0.073in now. (The title band keeps its fixed height, so the cards below do not move.) */
+  body.inv-trend #inv-share .inv-page .inv-body:has(.inv-gifts-box) .inv-title { padding-top: 0.0733in; padding-bottom: 0.053in; }
   body.inv-trend #inv-share .inv-page .inv-gifts-box { height: auto; margin: 0.12in -0.41in 0;   /* wider than the body: the cards stop about 0.12in short of the gold border line (the line's inner edge is at 0.27in and 8.72in across the 9in page) */ }   /* no fixed height: the browser balances the two columns best when it finds the height itself */
   body.inv-trend #inv-share .inv-page .inv-gifts {
     display: block; height: auto; font-size: 7.9pt; line-height: 1.2;
