@@ -493,7 +493,7 @@ Files: `tabs-menu.js/css`, `hbar.js/css`, `ledger-pin.css`, `income-pin.css`, `a
   receipt icon (it sits in `.cell-flex`; a phone hands a tap near a button to the button, so a tap at the edge of the amount was lost when tried), dates,
   ticks, and the Members page. `overflow: hidden` on the box does NOT stop the sliding (tried). Do not move the focus to `pointerup`: iPhones may not open
   the keyboard from it (not tested here).
-- **Known, not fixed:** on the line tabs the bottom total label (for example "மொத்த நன்கொடை") sits under the Roll No. column; when that column scrolls away
+- **Known, mostly gone (28 Dec: every income tab's total label is now just "மொத்தம்", `income-categories.js`, `tests/income-total-label.mjs`; it was "மொத்த நன்கொடை" and "மொத்த திருப்பணி நன்கொடை"):** on the line tabs the bottom total label sits under the Roll No. column; when that column scrolls away
   on a phone the label shows cut off over the pinned name. Not seen with long real Tamil names (the test data had only "Member N").
 - **Verified only in headless Chrome (a simulation, not a real phone or finger),** with fake data (6 people, 1 function, no payments). The case of a
   function with the head tax off (no Ab. column) was not tested on a phone.

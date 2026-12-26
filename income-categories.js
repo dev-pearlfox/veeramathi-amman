@@ -51,11 +51,11 @@ const INCOME_KINDS = [
     ] },
   { key: "thirupani", label: "திருப்பணி நன்கொடை",   // temple repair / painting donations
     colWidths: PERSON_COL_WIDTHS,
-    totalLabel: "மொத்த திருப்பணி நன்கொடை",
+    totalLabel: "மொத்தம்",   // just மொத்தம் like every other income tab (owner, 28 Dec); the long wording spilled over the pinned name column
     columns: PERSON_COLUMNS },
   { key: "donation", label: "நன்கொடை",   // festival gifts from people outside the house-head list
     colWidths: PERSON_COL_WIDTHS,
-    totalLabel: "மொத்த நன்கொடை",
+    totalLabel: "மொத்தம்",
     columns: PERSON_COLUMNS },
   { key: "pournami", label: "பௌர்ணமி / முடி காணிக்கை",   // full-moon puja, upkeep, hair offering
     colWidths: PERSON_COL_WIDTHS,   // the same table as நன்கொடை: who gave, their mobile, the receipt (older rows keep their wording in the பெயர் column)
