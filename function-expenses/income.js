@@ -297,7 +297,6 @@ document.getElementById("income-body").addEventListener("input", (e) => {
   const input = e.target.closest(".f-income");
   const row = input && incomeRows.find((r) => r.id === input.closest("tr").dataset.id);
   if (!row || !selectedFunctionId) return;
-  if (input.dataset.field === "phone") filterMobileInput(input);   // shared.js: digits and "+" only
   if (input.dataset.field === "amount") filterWholeNumber(input);   // whole rupees only
   const hadMoney = row.amount > 0;
   row[input.dataset.field] = FIELD_TYPES[input.dataset.field].read(input.value);

@@ -62,12 +62,6 @@ function formatMobile(value) {
   return dial ? `${dial} ${groupNational(dial, national)}` : national;
 }
 
-// Mobile number fields only accept digits and "+" as the user types.
-function filterMobileInput(el) {
-  const cleaned = el.value.replace(/[^\d+]/g, "");
-  if (cleaned !== el.value) el.value = cleaned;
-}
-
 // A saved member mobile must be exactly 10 digits for India (blank is allowed: the number is optional); a number with another
 // country's code ("+971...") needs a code from the list and 4 or more digits, 15 at most with the code (the international limit).
 // Returns null when OK, otherwise the message to show the user.
@@ -93,12 +87,6 @@ function mobileError(value) {
 // numbers. editMoneyBox on focus, showMoneyBox on leaving; formatMoney / parseMoney live in ../money-format.js.
 function editMoneyBox(el) { el.value = el.value.replace(/,/g, ""); }
 function showMoneyBox(el) { if (el.value.trim() !== "") el.value = formatMoney(parseMoney(el.value)); }
-
-// Number-only fields (S.No, Roll No, etc.) only accept digits as the user types.
-function filterDigitsInput(el) {
-  const cleaned = el.value.replace(/[^\d]/g, "");
-  if (cleaned !== el.value) el.value = cleaned;
-}
 
 // HEART LOGIC — do not change without asking (transform, not font-size, for
 // the title's shrink — see members.html's HEART LOGIC index, point 3, for

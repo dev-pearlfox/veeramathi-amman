@@ -19,7 +19,7 @@ function setStatus(id, message, isError) {
   el.className = "status " + (isError ? "error" : "ok");
 }
 
-// escapeHtml, formatMobile, filterMobileInput, syncHeaderTitleCollapse live
+// escapeHtml, formatMobile, syncHeaderTitleCollapse live
 // in shared.js (loaded before this file) — kept as one copy with members.js.
 
 // ---------- Login gate (Supabase Auth) ----------

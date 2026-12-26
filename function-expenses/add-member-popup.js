@@ -61,7 +61,6 @@ function buildAddMemberPop() {
   amPop.querySelector(".am-x").addEventListener("click", closeAddMemberPopup);
   amPop.querySelector(".am-cancel").addEventListener("click", closeAddMemberPopup);
   amPop.addEventListener("input", (e) => {
-    if (e.target.matches("#new-m-mobile, #new-m-mobile2")) filterMobileInput(e.target);   // shared.js: digits and "+" only
     amError("");
   });
   // The spaces in a number are for reading only (like the Members page): plain digits while the box is being edited, the spacing back once it is left.

@@ -627,7 +627,6 @@ async function addNewMember() {
 $("new-m-postal-btn").innerHTML = POST_ICON_SVG;
 $("new-m-name").addEventListener("input", updateNewMemberLock);
 $("new-m-name-en").addEventListener("input", updateNewMemberLock);
-$("new-m-mobile").addEventListener("input", () => filterMobileInput($("new-m-mobile")));
 
 // Row stays unsaved while typing. Enter (owner request, 27 Dec) moves to the NEXT box of the row (a box that is switched off is skipped), so a name can be
 // followed by its English name, address, mobile and birth date without the cursor leaving; Enter in the LAST box saves, and so does clicking/tabbing away
@@ -673,14 +672,8 @@ async function requestRenderRows() {
 }
 const debouncedRequestRenderRows = debounce(requestRenderRows, FILTER_DEBOUNCE_MS);
 
-// S.No/Roll No./Mobile hold numbers, so their filter boxes only accept the
-// kind of input those columns can actually contain — matches how the
-// corresponding table cells themselves are already restricted (e.g. new-m-mobile).
-// Registered before the render-triggering listeners below so the value is
-// already sanitized by the time renderRows() reads it.
-$("filter-sno").addEventListener("input", () => filterDigitsInput($("filter-sno")));
-$("filter-roll").addEventListener("input", () => filterDigitsInput($("filter-roll")));
-$("filter-mobile").addEventListener("input", () => filterMobileInput($("filter-mobile")));
+// S.No., Roll No., Mobile and the date filters only take the characters their column can hold: ../input-rules.js (one table for every page) cleans the
+// box BEFORE the listeners below read it.
 
 ["filter-sno", "filter-roll", "filter-created", "filter-name", "filter-name-en", "filter-place", "filter-postal", "filter-dob", "filter-mobile"].forEach((id) => {
   $(id).addEventListener("input", debouncedRequestRenderRows);
@@ -786,11 +779,6 @@ document.addEventListener("cc-change", (e) => {
   if (!input) return;
   if (input.dataset.field) commitCell(input);   // a member's row (the add row has no data-field: it only waits)
   input.focus();
-});
-
-$("members-body").addEventListener("input", (e) => {
-  if (!e.target.classList.contains("cell-input") || !["mobile", "mobile2"].includes(e.target.dataset.field)) return;
-  filterMobileInput(e.target);
 });
 
 // The spaces in a mobile number are for reading only: while a cell is being edited it shows the plain digits, and
