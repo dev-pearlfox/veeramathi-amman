@@ -36,6 +36,20 @@ postal_address jsonb,                    -- Postal Address, same shape, from the
 create unique index if not exists people_name_en_unique on people ((lower(btrim(name_en)))) where coalesce(btrim(name), '') = '' and coalesce(btrim(name_en), '') <> '';
 -- S.No. (member_no) restarts at 1 inside each family table, so it is unique only inside one (an Others member has no table: 0).
 create unique index if not exists people_family_no_unique on people (member_group, coalesce(family_group, 0), member_no);
+-- A Roll No. (and a donor's D number) never changes once given (26 Dec 2026; the file to run on an existing database: lock-roll-numbers.sql).
+-- A deliberate renumbering must switch this trigger off inside its own transaction (HEART_LOGIC 9b).
+create or replace function keep_roll_numbers() returns trigger language plpgsql set search_path = public as $$
+begin
+  if old.roll_number is not null and new.roll_number is distinct from old.roll_number then
+    raise exception 'A Roll No. never changes (Heart Logic). Roll % stays as it is.', old.roll_number;
+  end if;
+  if old.donor_no is not null and new.donor_no is distinct from old.donor_no then
+    raise exception 'A donor''s Roll No. never changes (Heart Logic). D% stays as it is.', old.donor_no;
+  end if;
+  return new;
+end $$;
+drop trigger if exists keep_roll_numbers on people;
+create trigger keep_roll_numbers before update on people for each row execute function keep_roll_numbers();
 
 -- ---------------------------------------------------------------- functions (the events)
 create table if not exists functions (

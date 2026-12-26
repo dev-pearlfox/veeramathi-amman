@@ -13,10 +13,17 @@ begin
   end if;
 end $$;
 
+-- lock-roll-numbers.sql (if run) refuses any roll change: switched off for these two updates only, on again below
+do $$ begin
+  if exists (select 1 from pg_trigger where tgname = 'keep_roll_numbers') then alter table people disable trigger keep_roll_numbers; end if;
+end $$;
 update people p set roll_number = b.roll_number + 10000
   from backup_people_before_roll b where p.id = b.id and p.roll_number is distinct from b.roll_number;
 update people p set roll_number = b.roll_number
   from backup_people_before_roll b where p.id = b.id and p.roll_number >= 10000;
+do $$ begin
+  if exists (select 1 from pg_trigger where tgname = 'keep_roll_numbers') then alter table people enable trigger keep_roll_numbers; end if;
+end $$;
 
 alter table income_entries disable trigger lock_income_entries;
 update income_entries e set roll_no = b.roll_no
@@ -37,4 +44,5 @@ commit;
 select
   (select count(*) from people p join backup_people_before_roll b on b.id = p.id where p.roll_number is distinct from b.roll_number) as people_differ,
   (select count(*) from income_entries e join backup_income_before_roll b on b.id = e.id where e.roll_no is distinct from b.roll_no) as lines_differ,
-  (select tgenabled = 'O' from pg_trigger where tgname = 'lock_income_entries') as lock_trigger_on;
+  (select tgenabled = 'O' from pg_trigger where tgname = 'lock_income_entries') as lock_trigger_on,
+  (select coalesce(bool_and(tgenabled = 'O'), true) from pg_trigger where tgname = 'keep_roll_numbers') as roll_guard_on;
