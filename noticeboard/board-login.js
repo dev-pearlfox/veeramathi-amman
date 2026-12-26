@@ -21,6 +21,7 @@ async function signIn(phone, remember) {
   $("nb-enter").disabled = true; gateMsg(t("checking"));
   try {
     const data = await fetchBoard(phone);
+    if (data?.locked) { gateMsg(t("locked")); return false; }   // too many wrong tries (noticeboard-setup.sql): the remembered number is kept, it was not judged wrong
     if (!data?.ok) { gateMsg(t("notFound")); localStorage.removeItem(PHONE_KEY); return false; }
     if (remember) localStorage.setItem(PHONE_KEY, phone);
     gateMsg(""); showBoard(data); return true;

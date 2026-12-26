@@ -125,7 +125,8 @@ table; a swipe on a name or note box scrolls the table instead of the text, a ta
 
 - Public and read-only. A visitor types a mobile number; only a number on the list gets in. It shows the person's own rows first, then every name and payment of the
   newest function and the one before, never a phone number, in Tamil or English, and a photo Gallery (open to all). No SMS and no PIN: anyone who knows a valid number sees
-  the whole board (accepted by the owner).
+  the whole board (accepted by the owner). Guessing is limited (27 Dec): 5 wrong numbers from one internet address in 15 minutes, or 60 from anyone in an hour, lock the board
+  for everyone who tries until the count falls (`noticeboard_wrong_tries`, `noticeboard-setup.sql`).
 
 ## 6. Business rules
 
