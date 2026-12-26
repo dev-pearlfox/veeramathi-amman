@@ -1,7 +1,7 @@
 // A filter row under the column titles of every line tab: திருப்பணி, நன்கொடை, பௌர்ணமி, Land purchase, முந்தைய இருப்பு, உண்டியல், செலவு (the same
 // look as the தலைக்கட்டு and Overview filter boxes; the x button comes from ../filter-clear.js, which adds itself to every `.filter-input`).
 // It reads and hides the DOM only: income.js draws the table as before, saves as before and knows nothing about this file.
-//  - One box per column. A row stays when its cell CONTAINS the typed text (case and commas ignored; a date matches 2026-12-25 and 25-12-2026).
+//  - One box per column. A row stays when its cell CONTAINS the typed text (the two name boxes each look in both name cells) (case and commas ignored; a date matches 2026-12-25 and 25-12-2026).
 //  - Boxes of one tab are remembered per function while the page is open: leave the tab and come back, they are still filled.
 //  - A completely blank row (the one to type into, or a new one) is never hidden.
 //  - A filter is applied when it is TYPED or when the table is drawn, never while a cell is being edited: the row you are typing in does not vanish.
@@ -21,6 +21,9 @@ function lineCellText(tr, field) {
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   return iso ? `${value} ${iso[3]}-${iso[2]}-${iso[1]}` : value;
 }
+
+// The two name boxes each search BOTH name cells (Tamil and English), like the other tabs (shared.js nameFilterHits). A newline joins them, so typed text never matches across the two.
+const lineFilterText = (tr, field) => (field === "name" || field === "nameEn" ? `${lineCellText(tr, "name")}\n${lineCellText(tr, "nameEn")}` : lineCellText(tr, field));
 
 const lineRowIsBlank = (tr) => [...tr.querySelectorAll(".f-income")].every((box) => box.value.trim() === "");
 
@@ -43,7 +46,7 @@ function applyLineFilters() {
   let zebra = 0, shown = 0, total = 0;
   lineBody.querySelectorAll("tr[data-id]").forEach((tr) => {
     const blank = lineRowIsBlank(tr);
-    const keep = blank || active.every(([field, text]) => lineText(lineCellText(tr, field)).includes(lineText(text).trim()));
+    const keep = blank || active.every(([field, text]) => lineText(lineFilterText(tr, field)).includes(lineText(text).trim()));
     tr.classList.toggle("line-hidden", !keep);
     if (!blank) total++;
     if (keep) { tr.dataset.lfZebra = zebra++ % 2 ? "even" : "odd"; if (!blank) shown++; } else delete tr.dataset.lfZebra;

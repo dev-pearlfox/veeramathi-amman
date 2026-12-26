@@ -271,8 +271,7 @@ function renderRows() {
   const visible = peopleOfGroup(activeGroup).filter((p) => {
     if (snoQ && !String(p.member_no ?? "").toLowerCase().includes(snoQ)) return false;
     if (rollQ && !String(rollText(p)).toLowerCase().includes(rollQ)) return false;
-    if (nameQ && !(p.name || "").toLowerCase().includes(nameQ)) return false;
-    if (nameEnQ && !(p.name_en || "").toLowerCase().includes(nameEnQ)) return false;
+    if (!nameFilterHits(nameQ, p.name, p.name_en) || !nameFilterHits(nameEnQ, p.name, p.name_en)) return false;   // either box finds the Tamil or the English name (shared.js)
     if (placeQ && !(p.place || "").toLowerCase().includes(placeQ)) return false;
     if (postalQ && !Object.values(p.postal_address ?? {}).join(" ").toLowerCase().includes(postalQ)) return false;   // any part: town, district, pincode...
     if (createdQ && !createdDateText(p).includes(createdQ)) return false;   // matches the dd-mm-yyyy shown

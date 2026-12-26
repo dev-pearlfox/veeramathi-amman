@@ -124,7 +124,8 @@ const allSquash = (s) => allText(s).replace(/\s+/g, "");           // mobile num
 function allRowMatches(p, e) {
   const f = allFilters, thal = isThalaikattu(p), noSantha = headTaxOff(selectedFunctionId);   // the hidden column's old filter must not hide rows
   const has = (key, text, clean = allText) => !f[key] || clean(text).includes(clean(f[key]).trim());
-  return has("sno", p.member_no) && has("roll", rollText(p)) && has("name", p.name) && has("nameEn", p.name_en) &&
+  // the two name boxes each find the Tamil or the English name (shared.js)
+  return has("sno", p.member_no) && has("roll", rollText(p)) && nameFilterHits(f.name, p.name, p.name_en) && nameFilterHits(f.nameEn, p.name, p.name_en) &&
     has("place", p.place) && has("postal", Object.values(p.postal_address ?? {}).join(" ")) && has("mobile", formatMobile(p.mobile), allSquash) &&
     allPayCols().every(([key]) => { const kind = key.slice(PAY_COL_PREFIX.length), total = paymentTotal(p, kind); return isFixedKind(kind) ? payTickMatches(f[key], total) : has(key, total || ""); }) &&
     (noSantha || f.santha !== "paid" || !!e.santha_checked) && (noSantha || f.santha !== "unpaid" || (thal && !e.santha_checked && !e.absent));   // an absent person is not expected to pay

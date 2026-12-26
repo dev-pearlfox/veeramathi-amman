@@ -287,3 +287,11 @@ window.addEventListener("beforeunload", (e) => {
   e.preventDefault();
   e.returnValue = "";   // the browser shows its generic "Leave site?" message
 });
+
+// The two name filter boxes (பெயர் and English Name) each search BOTH names, so a name can be found by typing it in Tamil or in English in either box (owner request
+// 26 Dec). Used by the தலைக்கட்டு sheet, the Overview and Members; the line tabs do the same in line-filters.js (their rows are cells, not people).
+// An empty box passes everybody. When both boxes have text, a person must match both.
+function nameFilterHits(query, ...names) {
+  const q = String(query ?? "").trim().toLowerCase();
+  return !q || names.some((n) => String(n ?? "").toLowerCase().includes(q));
+}

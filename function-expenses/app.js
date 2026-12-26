@@ -502,8 +502,7 @@ function renderSheet() {
 
   const visible = rows.filter(({ p, seq, e }) => {
     if (snoQ && !String(seq).includes(snoQ)) return false;
-    if (nameQ && !displayName(p).toLowerCase().includes(nameQ)) return false;
-    if (nameEnQ && !(p.name_en || "").toLowerCase().includes(nameEnQ)) return false;
+    if (!nameFilterHits(nameQ, displayName(p), p.name_en, p.name) || !nameFilterHits(nameEnQ, displayName(p), p.name_en, p.name)) return false;   // either box finds the Tamil or the English name (shared.js)
     if (placeQ && (p.place || "").trim() !== placeQ) return false;
     if (mobileQ && !String(p.mobile ?? "").replace(/\s+/g, "").includes(mobileQ)) return false;
     if (receiptQ && !String(e.receipt_no || "").toLowerCase().includes(receiptQ)) return false;
