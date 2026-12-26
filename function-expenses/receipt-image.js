@@ -17,7 +17,7 @@ const POWERED_BY = Object.freeze({ px: 22, weight: 500, gap: 10, markH: 30, capH
 const RECEIPT_SIZES = Object.freeze({
   bannerTop: 26,     // அருள்மிகு
   templeName: 36,    // ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில்
-  templeAddress: 26, // பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம்.
+  templeAddress: 22, // the two address lines under the temple's name (the first starts பங்களா தோட்டம், காமராஜர் நகர்)
   community: 26,     // the two community lines
   tagline: 26,       // குலதெய்வ வழிபாடு ! குலத்திற்கே மேம்பாடு !!
   title: 36,         // இரசீது எண் - 1004
@@ -33,7 +33,10 @@ const { bannerTop: BANNER_TOP_PX, templeName: TEMPLE_NAME_PX, templeAddress: TEM
 const RECEIPT_W = 840, RECEIPT_MIN_H = 1100;   // compact (owner requests 25 Dec; it was 1080 x 1480, then 920 x 1300, WhatsApp's sweet spot and close to an A5 page). The size never changes (RECEIPT_RULES.md rule 000).
 // The order, top to bottom (owner decision 26 Dec; changed 25 Dec): the banner (the temple's name and address, in white), the two community lines, the Amma
 // with Ganesha and Murugan, the tagline, then the title and the rows. (The first layout had the Amma right under the banner and the lines below her.)
-const TEMPLE_TOP = 242, TEMPLE_LINE_H = 40, ART_TOP = 302, ART_H = 352;   // the first temple line's baseline, and the Amma's top edge and height
+// The banner is BANNER_EXTRA taller since the address has two lines (owner request 27 Dec); the Amma gives the same room back, so the receipt stays 840 x 1173 (rule 000).
+const BANNER_EXTRA = 28, BANNER_H = 150 + BANNER_EXTRA;
+const TEMPLE_ADDRESS_LINES = ["பங்களா தோட்டம், காமராஜர் நகர், கோட்டமேட்டுப்பட்டி,", "ஒமலூர், சேலம் மாவட்டம் - 636455."];
+const TEMPLE_TOP = 242 + BANNER_EXTRA, TEMPLE_LINE_H = 40, ART_TOP = 302 + BANNER_EXTRA, ART_H = 352 - BANNER_EXTRA;   // the first temple line's baseline, and the Amma's top edge and height
 // Ganesha (left) and Murugan (right) stand beside the Amma like on the invitation's cover (owner request 25 Dec): GOD_H tall, their feet GOD_FEET_GAP above
 // the Amma's feet, GOD_SIDE_GAP of cream between them and her.
 // The tagline (குலதெய்வ வழிபாடு...) is the line under the three gods since 25 Dec (owner request); it was the second line of the orange banner. TAGLINE_BASELINE is
@@ -227,8 +230,8 @@ function drawReceipt(ctx, d, art, gods, mark, rows, words, height) {
   const band = ctx.createLinearGradient(0, 0, W, 0);
   band.addColorStop(0, C.orange); band.addColorStop(1, C.bandEnd);
   ctx.save();
-  roundRect(ctx, 23, 23, W - 46, 150, [33, 33, 0, 0]); ctx.clip();
-  ctx.fillStyle = band; ctx.fillRect(0, 0, W, 200);
+  roundRect(ctx, 23, 23, W - 46, BANNER_H, [33, 33, 0, 0]); ctx.clip();
+  ctx.fillStyle = band; ctx.fillRect(0, 0, W, 200 + BANNER_EXTRA);
   ctx.restore();
   ctx.textAlign = "center"; ctx.fillStyle = "#fff";
   // The banner holds the temple's name and its address (owner request 25 Dec; the name was a red line under the community lines, and the banner's own
@@ -237,7 +240,7 @@ function drawReceipt(ctx, d, art, gods, mark, rows, words, height) {
   drawFixed(ctx, "அருள்மிகு", W / 2, 62, BANNER_TOP_PX);
   drawFixed(ctx, "ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில்", W / 2, 110, TEMPLE_NAME_PX);
   ctx.fillStyle = "#ffe8d4";
-  drawFixed(ctx, "பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம்.", W / 2, 152, TEMPLE_ADDRESS_PX);
+  TEMPLE_ADDRESS_LINES.forEach((line, i) => drawFixed(ctx, line, W / 2, 148 + i * 28, TEMPLE_ADDRESS_PX));
 
   ctx.save(); ctx.translate(0, -ART_TRIM);   // the Amma, the temple lines, the title and the rows move up together (restored before the amount box)
 

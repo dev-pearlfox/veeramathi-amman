@@ -8,7 +8,8 @@ const ok = (good, text) => { console.log((good ? "PASS " : "FAIL ") + text); goo
 const FIXED = [   // [what, the exact text, decided px, room in px]
   ["அருள்மிகு", "அருள்மிகு", 26, 720],
   ["temple name", "ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில்", 36, 720],
-  ["temple address", "பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம்.", 26, 704],
+  ["temple address line 1", "பங்களா தோட்டம், காமராஜர் நகர், கோட்டமேட்டுப்பட்டி,", 22, 744],   // two lines since 27 Dec (owner request), 22px
+  ["temple address line 2", "ஒமலூர், சேலம் மாவட்டம் - 636455.", 22, 744],
   ["community line 1", "சேலம் கன்னங்குறிச்சி 24 மனை தெலுங்கு செட்டியார்,", 26, 770],
   ["community line 2", "மும்முடியர் குல தெய்வம்", 26, 770],
   ["tagline", "குலதெய்வ வழிபாடு ! குலத்திற்கே மேம்பாடு !!", 26, 770],
@@ -28,7 +29,7 @@ const r = await page.evaluate(async (cases) => {
 
 // THE CONSTANT TABLE (Heart Rule, owner decision 25 Dec): a separate copy of every size. If RECEIPT_SIZES in receipt-image.js is edited, this fails until the owner has decided
 // and this copy is changed on purpose.
-const DECIDED = { bannerTop: 26, templeName: 36, templeAddress: 26, community: 26, tagline: 26, title: 36, tableLabel: 26, tableValue: 26, boxName: 36, boxNameMin: 30, amount: 36, words: 26, copyLabel: 30 };
+const DECIDED = { bannerTop: 26, templeName: 36, templeAddress: 22, community: 26, tagline: 26, title: 36, tableLabel: 26, tableValue: 26, boxName: 36, boxNameMin: 30, amount: 36, words: 26, copyLabel: 30 };
 ok(JSON.stringify(r.table) === JSON.stringify(DECIDED), `RECEIPT_SIZES is exactly the decided table (${JSON.stringify(r.table)})`);
 ok(r.frozen, "RECEIPT_SIZES is frozen (nothing can change a size while the page runs)");
 ok(r.poweredBy === 22, `Powered by is 22px (POWERED_BY.px = ${r.poweredBy})`);

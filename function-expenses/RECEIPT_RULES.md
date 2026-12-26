@@ -41,7 +41,7 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
   |---|---|---|
   | அருள்மிகு | `bannerTop` | 26 |
   | ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில் | `templeName` | 36 |
-  | பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம். | `templeAddress` | 26 |
+  | The two address lines (பங்களா தோட்டம், காமராஜர் நகர், கோட்டமேட்டுப்பட்டி, / ஒமலூர், சேலம் மாவட்டம் - 636455.) | `templeAddress` | 22 |
   | The two community lines | `community` | 26 |
   | குலதெய்வ வழிபாடு ! குலத்திற்கே மேம்பாடு !! | `tagline` | 26 |
   | இரசீது எண் - 1004 | `title` | 36 |
@@ -75,8 +75,9 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
 - The receipt's fonts are weight 500 only (rule 1c). The pages' own Google link still loads Noto Sans Tamil 500 and Poppins 500 for the page text.
 
 ## 2. Layout, top to bottom
-1. Orange header band, centred, 3 rows: அருள்மிகு (26), ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில் (36),
-   பங்களா தோட்டம், ஒமலூர், சேலம் மாவட்டம். (26, cream).
+1. Orange header band, centred, 4 rows: அருள்மிகு (26), ஸ்ரீ வீரமாத்தி அம்மன் திருக்கோவில் (36), then the address on TWO lines (22, cream; owner request 27 Dec, picture approved):
+   `பங்களா தோட்டம், காமராஜர் நகர், கோட்டமேட்டுப்பட்டி,` and `ஒமலூர், சேலம் மாவட்டம் - 636455.` (`TEMPLE_ADDRESS_LINES`). The second line makes the band `BANNER_EXTRA` (28px) taller;
+   the temple lines and the Amma start 28px lower and the Amma picture is 28px shorter (`ART_H` 352 to 324), so the receipt stays 840 x 1173 (rule 000).
 2. Two temple lines (26): `சேலம் கன்னங்குறிச்சி 24 மனை தெலுங்கு செட்டியார்,` and `மும்முடியர் குல தெய்வம்`.
 3. Amma in the middle, Ganesha and Murugan beside her.
 4. Tagline under the three gods (26, orange-red).
@@ -122,7 +123,7 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
   | Amount (digits) | 1 line | shrinks in the very rare crore case |
   | A row with nothing in it (no address) | still drawn, empty | |
 
-- To pay for the two-line name row (+42px) the other rows were tightened (`ROW_H` 54 to 48, 3 rows = 18px) and the Amma picture is 18px shorter (`ART_H` 370 to 352).
+- To pay for the two-line name row (+42px) the other rows were tightened (`ROW_H` 54 to 48, 3 rows = 18px) and the Amma picture is 18px shorter (`ART_H` 370 to 352); on 27 Dec the two-line banner address took another 28px from her (`ART_H` is now `352 - BANNER_EXTRA` = 324).
 - Real data check (228 members, 25 Dec, first column 200px wide): 177 names fit 1 line, 51 need 2 lines, every place fits 1 line. No real name needs a third line.
 - Test: `tests/receipt-limits.mjs`.
 

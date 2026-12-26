@@ -8,7 +8,7 @@
 // in the order of the Accounts tabs (INCOME_KINDS, then the function's fund collections). Rows are in the Address Directory's order (address-directory.js adCompare,
 // adRollLabel: load that file first). Rows draw their pictures only when they scroll into view, one at a time, as small pictures (a full one is ~1 MB).
 
-const RV_SCRIPTS = ["../function-expenses/amount-words.js?v=20261228a", "../function-expenses/receipt-image.js?v=20270102o"];
+const RV_SCRIPTS = ["../function-expenses/amount-words.js?v=20261228a", "../function-expenses/receipt-image.js?v=20270102p"];
 const RV_THUMB_W = 360;   // the width of a small picture; they show about 190px wide, so this stays sharp on a phone
 const RV_HEAD_TITLE = "தலைக்கட்டு வரி";
 
