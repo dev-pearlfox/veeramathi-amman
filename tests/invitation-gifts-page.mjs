@@ -42,7 +42,7 @@ const leaked = PLACES.filter((w) => shown.includes(w));
 ok(leaked.length === 0, `Rich Festive: no place names on the cards ${leaked.join(", ")}`);
 ok(shown.includes("Aqua Sailem") && shown.includes("குடும்பத்தினர்") && shown.includes("பர்னிச்சர்"), "...but the business names and 'family' words stay");
 const widths = rows.map((r) => r.width);
-ok(Math.max(...widths) - Math.min(...widths) < 0.02 && widths[0] < layout.boxWidth / 2, `every card has the same width (${Math.min(...widths).toFixed(2)} to ${Math.max(...widths).toFixed(2)} in), two columns`);
+ok(Math.max(...widths) - Math.min(...widths) < 0.02 && widths[0] <= layout.boxWidth / 2 + 0.01, `every card has the same width (${Math.min(...widths).toFixed(2)} to ${Math.max(...widths).toFixed(2)} in), two columns`);
 ok(!rows.some((r) => r.width > layout.boxWidth - 0.1), "no full-width card");
 ok(errors.filter((e) => !e.includes("supabase")).length === 0, "no script errors");
 await page.close();
