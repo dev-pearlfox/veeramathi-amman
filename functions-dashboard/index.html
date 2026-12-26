@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="invitation-thumb.css?v=20261220o" />
 <link rel="stylesheet" href="address-directory.css?v=20261231w" />
 <link rel="stylesheet" href="receipt-view.css?v=20261231q" />
-<link rel="stylesheet" href="print-report.css?v=20261231c" />
+<link rel="stylesheet" href="print-report.css?v=20261231d" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261225a" />
 <link rel="stylesheet" href="../gate-powered.css?v=20261228a" />
 <link rel="stylesheet" href="../gate-landing.css?v=20261224a" />
@@ -618,7 +618,7 @@
     <h2>Unpaid தலைக்கட்டு வரி</h2>
     <div id="pr-unpaid"></div>
     <h2>Per-Person Ledger</h2>
-    <table class="people-ledger"><thead><tr><th>S.No.</th><th>Name</th><th>தலைக்கட்டு வரி</th><th>Total</th><th>குறிப்பு</th></tr></thead><tbody id="pr-people"></tbody></table>
+    <table class="people-ledger"><thead id="pr-people-head"></thead><tbody id="pr-people"></tbody></table>   <!-- the head is filled by print-report.js: S.No., Name, தலைக்கட்டு வரி, one column per வரவு kind in use, Total, குறிப்பு -->
     <h2>Material Usage</h2>
     <table><thead><tr><th>Function</th><th>Item</th><th>Qty</th><th>Cost</th></tr></thead><tbody id="pr-materials"></tbody></table>
   </section>
@@ -644,10 +644,10 @@
 <script src="overview.js?v=20261227c" defer></script>
 <script src="compare.js?v=20261225b" defer></script>
 <script src="receipt-series.js?v=20261225a" defer></script>
-<script src="person-income.js?v=20261225a" defer></script>
-<script src="functions-compare-charts.js?v=20261225a" defer></script>
+<script src="person-income.js?v=20261225b" defer></script>
+<script src="functions-compare-charts.js?v=20261225b" defer></script>
 <script src="functions-compare.js?v=20261225b" defer></script>
-<script src="explore.js?v=20261225c" defer></script>
+<script src="explore.js?v=20261225d" defer></script>
 <script src="unpaid.js?v=20261214c" defer></script>
 <script src="new-function-tabs.js?v=20261220a" defer></script>
 <script src="copy-expense-lines.js?v=20261227a" defer></script>
@@ -665,7 +665,7 @@
 <script src="docx-fonts.js?v=20261216c" defer></script>
 <script src="invitation-docx.js?v=20261216c" defer></script>
 <script src="invitation-word.js?v=20261216c" defer></script>
-<script src="print-report.js?v=20261231b" defer></script>
+<script src="print-report.js?v=20261231c" defer></script>
 <script src="address-pages.js?v=20261231b" defer></script>
 <script src="address-directory.js?v=20261231u" defer></script>
 <script src="receipt-view.js?v=20270103c" defer></script>

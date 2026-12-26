@@ -2,7 +2,7 @@
 // (உண்டியல், திருப்பணி நன்கொடை, நன்கொடை ...), one column per INCOME_KINDS kind, placed before Total.
 // A line belongs to a person by its Roll No. (income_entries.roll_no = the person's Roll No., or D + the donor number), the same link Accounts' All tab and
 // receipt-view.js use. A donor who gave money but has no ledger row still gets a row. A kind nobody has money in (in the selection) hides its column.
-// Fund collections are left out (not festival வரவு, as in summarize()). The note (குறிப்பு) column is not shown here (owner, 25 Dec). The print report keeps its own 5 columns (ledgerRowHtml in explore.js).
+// Fund collections are left out (not festival வரவு, as in summarize()). The note (குறிப்பு) column is not shown here (owner, 25 Dec). The print report (personLedgerPrintHtml, below) now has the same kind columns, and keeps the குறிப்பு column.
 // The Total column is the stored ledger total and is not changed: it is NOT the sum of the new columns.
 
 const PERSON_KIND_FILTER_PREFIX = "filter-people-kind-";
@@ -72,10 +72,18 @@ const personKindFilters = () => INCOME_KINDS
 // The S.No. cell: the member number, or D + the donor number for a donor (who has no member number).
 const personSno = (p) => String(p?.member_no ?? (p?.donor_no ? `D${p.donor_no}` : ""));
 
-const personRowHtml = ({ p, v, kinds }, shown) => `<tr>
+const personRowHtml = ({ p, v, kinds }, shown, withNote = false) => `<tr>
         <td>${personSno(p)}</td>
         <td>${escapeHtml(p?.name || p?.name_en || "?")}</td>
         <td>${money(v.santha)}</td>
         ${shown.map((k) => `<td>${kinds[k.key] ? money(kinds[k.key]) : ""}</td>`).join("")}
         <td>${money(v.total)}</td>
+        ${withNote ? `<td>${escapeHtml(v.remarks.join("; "))}</td>` : ""}
       </tr>`;
+
+// The print report's Per-Person Ledger (print-report.js): the same rows and kind columns as the screen, plus the குறிப்பு note column. Returns { head, body } HTML.
+function personLedgerPrintHtml(entries, ids) {
+  const rows = personLedgerRows(entries, ids), shown = shownKinds(rows);
+  const head = `<tr><th>S.No.</th><th>Name</th><th>தலைக்கட்டு வரி</th>${shown.map((k) => `<th>${escapeHtml(k.label)}</th>`).join("")}<th>Total</th><th>குறிப்பு</th></tr>`;
+  return { head, body: rows.map((row) => personRowHtml(row, shown, true)).join("") };
+}

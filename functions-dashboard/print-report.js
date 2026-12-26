@@ -2,7 +2,7 @@
 // ALL-YEARS Overview and prints it on A4 (print-report.css). The ticks are remembered on this device only.
 // It builds everything from the data (not from the tabs, which are only drawn while shown), with the same pieces the tabs use: setHeroTiles /
 // setDetailTiles (widgets.js), overviewChartDefs (overview.js), compareRows (compare.js), scoreboardRowHtml (overview.js), unpaidHtml (unpaid.js),
-// ledgerTotals / materialRowHtml (explore.js). Needs core.js ($), data.js, charts.js (drawChart) and app.js (dataLoaded).
+// personLedgerPrintHtml (person-income.js) / materialRowHtml (explore.js). Needs core.js ($), data.js, charts.js (drawChart) and app.js (dataLoaded).
 
 const PR_KEY = "veeramathi-print-ticks";
 const PR_PARTS = ["summary", "charts", "grand", "totals", "lists"];   // the data-part of each tick and the id (pr-<part>) of its block in the sheet
@@ -52,7 +52,9 @@ function prFill(ticks) {
   }
   if (ticks.lists) {
     $("pr-unpaid").innerHTML = unpaidHtml(functionsList, true);
-    $("pr-people").innerHTML = ledgerTotals(all.entries).map(ledgerRowHtml).join("");
+    const ledger = personLedgerPrintHtml(all.entries, ids);   // person-income.js: also each person's other வரவு, one column per kind in use
+    $("pr-people-head").innerHTML = ledger.head;
+    $("pr-people").innerHTML = ledger.body;
     const funcMap = materialFunctionNames();
     $("pr-materials").innerHTML = materialsNewestFirst(materials.filter((m) => ids.has(m.function_id))).map((m) => materialRowHtml(m, funcMap)).join("");
   }

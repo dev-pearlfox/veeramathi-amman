@@ -30,6 +30,9 @@
 #pr-sheet canvas { display: block; max-width: 100%; }
 #pr-sheet table { min-width: 0; width: 100%; font-size: 8.5pt; margin-top: 2px; }
 #pr-sheet th, #pr-sheet td { padding: 3px 6px; }
+/* Per-Person Ledger: an amount stays on one line (no "₹" alone at the end of a line); the name and the குறிப்பு note may wrap and take what is left. */
+#pr-sheet .people-ledger td:not(:nth-child(2)):not(:last-child) { white-space: nowrap; }
+#pr-sheet .people-ledger th, #pr-sheet .people-ledger td { padding-left: 4px; padding-right: 4px; }
 #pr-sheet thead { display: table-header-group; }   /* the column names repeat on every page */
 #pr-sheet tr { break-inside: avoid; }
 #pr-sheet td.num, #pr-sheet th.num { text-align: right; }

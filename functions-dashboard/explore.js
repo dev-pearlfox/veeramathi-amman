@@ -145,14 +145,6 @@ function ledgerTotals(entries) {
     .sort((a, b) => compareMembers(a.p ?? {}, b.p ?? {}));   // member-order.js
 }
 
-const ledgerRowHtml = ({ p, v }) => `<tr>
-        <td>${p?.member_no ?? ""}</td>
-        <td>${escapeHtml(p?.name || p?.name_en || "?")}</td>
-        <td>${money(v.santha)}</td>
-        <td>${money(v.total)}</td>
-        <td>${escapeHtml(v.remarks.join("; "))}</td>
-      </tr>`;
-
 function renderPeopleTable(entries) {
   let rows = personLedgerRows(entries, exploreFunctionIds());   // person-income.js: the ledger rows + each person's other வரவு
 

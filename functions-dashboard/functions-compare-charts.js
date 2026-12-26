@@ -1,6 +1,6 @@
 // Compare tab, graphical view (owner request, 25 Dec): the same two functions as the table (functions-compare.js), drawn three ways.
 //   1. வரவு / செலவு / மீதி as grouped bars, the two functions side by side.
-//   2. வரவு by source as two doughnuts (pie charts), one per function. A source has the SAME colour in both (INCOME_PARTS), so the slices compare by eye.
+//   2. வரவு by source as two doughnuts (pie charts), one per function, each slice labelled with its %. A source has the SAME colour in both (INCOME_PARTS), so the slices compare by eye.
 //   3. செலவு by item as grouped horizontal bars (the biggest items of the two functions).
 // The first function is blue and the second amber (not green or red: those already mean good and bad in the table). Material cost and fund
 // collections are not drawn: they are kept apart from வரவு and செலவு everywhere. If the Chart.js CDN is blocked the charts are skipped (charts.js).
@@ -18,6 +18,40 @@ const fcSliceTip = {
       const total = c.dataset.data.reduce((sum, v) => sum + v, 0);
       return `${c.label}: ${money(c.parsed)} (${total ? ((c.parsed / total) * 100).toFixed(0) : 0}%)`;
     },
+  },
+};
+
+// Two small Chart.js plugins for the doughnuts (no extra library).
+// 1. The share of each slice written on it, white. A slice under FC_MIN_LABEL_SHARE is too thin to hold the text: its share is in the tooltip.
+const FC_MIN_LABEL_SHARE = 0.05;
+const fcSliceLabels = {
+  id: "fcSliceLabels",
+  afterDatasetsDraw(chart) {
+    const [meta] = chart.getSortedVisibleDatasetMetas();
+    const values = chart.data.datasets[0].data, total = values.reduce((sum, v) => sum + v, 0);
+    const { ctx } = chart;
+    ctx.save();
+    ctx.font = "700 13px Poppins, sans-serif";
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+    ctx.shadowBlur = 3;
+    meta.data.forEach((arc, i) => {
+      if (!total || values[i] / total < FC_MIN_LABEL_SHARE) return;
+      const { x, y } = arc.tooltipPosition();   // the middle of the slice's ring
+      ctx.fillText(`${Math.round((values[i] / total) * 100)}%`, x, y);
+    });
+    ctx.restore();
+  },
+};
+// 2. The legend always keeps room for two lines (FC_LEGEND_HEIGHT), so two doughnuts with a different number of sources still get the same ring size.
+const FC_LEGEND_HEIGHT = 56;   // px: two rows of the 11px legend text
+const fcLegendRoom = {
+  id: "fcLegendRoom",
+  beforeInit(chart) {
+    const fit = chart.legend.fit;
+    chart.legend.fit = function () { fit.call(this); this.height = Math.max(this.height, FC_LEGEND_HEIGHT); };
   },
 };
 
@@ -51,6 +85,7 @@ function fcIncomeDoughnut(which, name, x) {
       cutout: "55%",
       plugins: { legend: { position: "bottom", labels: { color: cssVar("--muted"), boxWidth: 12, font: { size: 11 } } }, tooltip: fcSliceTip },
     },
+    plugins: [fcSliceLabels, fcLegendRoom],
   });
 }
 
