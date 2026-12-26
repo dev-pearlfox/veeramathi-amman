@@ -96,15 +96,18 @@ body.view-all.all-pin4 #income-head tr > :nth-child(4), body.view-all.all-pin4 #
   body.view-all #income-body tr.all-row > :nth-child(3) input.cell-input,
   body.view-all.all-pin4 #income-body tr.all-row > :nth-child(4) input.cell-input { padding-inline: 6px; }   /* the name box: 12px each side left too little room for even a short name in 104px */
 
-  /* Phone (owner request 22 Dec, Heart Logic permission given): ONLY the Tamil name stays pinned. S.No, Roll No. and Ab. scroll away with the rest, so the
-     scrolling part gets the width they took. The order does not change: at scroll 0 the name is still in 3rd / 4th place, and it sticks to the left edge
-     (left: 0) only once the columns before it have scrolled under it. Same selectors as above (later in the file wins), so the wide layout is untouched.
-     all-sums.js reads the same 600px query: keep the two in step. */
+  /* Phone (owner request 28 Dec, Heart Logic permission given; it was "only the name pinned" from 22 Dec): ONLY S.No stays pinned. Roll No., Ab. and the name scroll
+     away with the rest, so the scrolling part gets all the width. S.No is always the 1st cell, with or without the Ab. column. Same selectors as above (later in the
+     file wins; the .all-pin4 ones are repeated because they are more specific), so the wide layout is untouched. all-sums.js reads the same 600px query: keep the two in step. */
   body.view-all #income-head tr > :nth-child(-n+3),
-  body.view-all #income-body tr.all-row > :nth-child(-n+3) { position: static; }
-  body.view-all:not(.all-pin4) #income-head tr > :nth-child(3),
-  body.view-all:not(.all-pin4) #income-body tr.all-row > :nth-child(3) { position: sticky; left: 0; }   /* no Ab. column: the name is the 3rd */
-  body.view-all.all-pin4 #income-head tr > :nth-child(4), body.view-all.all-pin4 #income-body tr > :nth-child(4) { left: 0; }
+  body.view-all #income-body tr.all-row > :nth-child(-n+3),
+  body.view-all.all-pin4 #income-head tr > :nth-child(4),
+  body.view-all.all-pin4 #income-body tr.all-row > :nth-child(4) { position: static; box-shadow: none; }
+  body.view-all #income-head tr > :nth-child(1),
+  body.view-all #income-body tr.all-row > :nth-child(1) { position: sticky; left: 0; box-shadow: inset -1px 0 0 var(--border), 7px 0 9px -7px rgba(120, 53, 15, 0.35); }
+
+  /* Edge to edge (owner request 28 Dec): the frames use the whole screen width, not the window minus 24px each side. */
+  body.view-all { --all-w: min(var(--income-w, 100vw), 100vw); }
 }
 
 /* The footer of the All tab (all-sums.js): the sum of each money column, under that column, sliding with the table. The box is placed over the

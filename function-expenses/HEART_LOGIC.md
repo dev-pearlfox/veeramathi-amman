@@ -585,3 +585,5 @@ Rule 1c (25 Dec, owner request "fix the font size"): the receipt is drawn only w
 `tests/receipt-fixed-sizes.mjs` checks the constant table, every drawn size and every fit with the real fonts. Never measure with a fallback font.
 Rule 0: the "Powered by PearlFox" capsule is FIXED (`POWERED_BY` in `receipt-image.js`); no other receipt change may alter it (owner decision 25 Dec). The same test checks it.
 Change a rule only when the owner says so, and then change the book, the code and the test together.
+
+**All tab on a phone (28 Dec, owner request after "Warning: Heart Logic"):** at 600px or less ONLY the S.No column is pinned (it was only the name, from 22 Dec). Roll No., Ab. and the Tamil name scroll with the rest, and the frame is edge to edge (`--all-w` is the full screen width, not window minus 48px). `all-view.css` (phone block) and `all-sums.js` (`pinned = 1` on a phone, no empty lead) must stay in step; computers and tablets are unchanged. `tests/all-phone-pin.mjs` (22 checks; `SHOT=/path/prefix` also saves pictures).
