@@ -9,6 +9,7 @@ const ok = (good, text) => { console.log((good ? "PASS " : "FAIL ") + text); goo
 // ---------- Phones: 390px and the smallest, 320px ----------
 for (const width of [390, 320]) {
   const page = await noticeboardPage(browser, width, 800);
+  await page.click("#nb-roll-toggle"); await page.waitForTimeout(150);   // the Roll No. pills are hidden when the page opens (owner, 27 Dec): switch them on to measure them
   const m = await page.evaluate(() => {
     const cards = [...document.querySelectorAll("#nb-tbody tr[class=''], #nb-tbody tr.nb-me")];
     const tiles = [...document.querySelectorAll("#nb-tbody td.nb-pay")];
@@ -65,6 +66,7 @@ for (const width of [390, 320]) {
 // ---------- Tablet and computer keep the table ----------
 for (const width of [820, 1280]) {
   const page = await noticeboardPage(browser, width, 900);
+  await page.click("#nb-roll-toggle"); await page.waitForTimeout(150);   // the Roll No. pills are hidden when the page opens (owner, 27 Dec): switch them on to measure them
   const m = await page.evaluate(() => ({
     table: getComputedStyle(document.getElementById("nb-table")).display === "table",
     head: getComputedStyle(document.getElementById("nb-thead")).display !== "none",

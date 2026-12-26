@@ -2,6 +2,7 @@
 // board-login.js owns the sign-in and calls showBoard(); nothing here writes anywhere (the page can only read).
 
 let boardData = null, shownFunctionId = null, searchText = "";
+let showRoll = false;   // the Roll No. column / pill is hidden when the page opens (owner, 27 Dec); the button at the top shows it. Not remembered: every visit starts hidden.
 const $ = (id) => document.getElementById(id);
 
 const money = (n) => `<span class="nb-amt">${formatRupees(n)}</span>`;
@@ -38,7 +39,7 @@ function ownCardsHtml(rows, cols) {
 }
 
 function rowHtml(r, cols) {
-  return `<tr class="${r.mine ? "nb-me" : ""}"><td class="nb-roll">${esc(r.roll)}</td><td class="nb-name">${esc(nbName(r.person))}</td>${cellsOf(r, cols, false).map(([label, html]) => `<td class="nb-pay${html === dash ? " nb-blank" : ""}" data-label="${esc(label)}">${html}</td>`).join("")}</tr>`;
+  return `<tr class="${r.mine ? "nb-me" : ""}">${showRoll ? `<td class="nb-roll">${esc(r.roll)}</td>` : ""}<td class="nb-name">${esc(nbName(r.person))}</td>${cellsOf(r, cols, false).map(([label, html]) => `<td class="nb-pay${html === dash ? " nb-blank" : ""}" data-label="${esc(label)}">${html}</td>`).join("")}</tr>`;
 }
 const barHtml = (text, span) => `<tr class="nb-bar"><td colspan="${span}"><span>${esc(text)}</span></td></tr>`;
 
@@ -46,7 +47,7 @@ const barHtml = (text, span) => `<tr class="nb-bar"><td colspan="${span}"><span>
 // the phone's cards leave those tiles out to stay short, the table still shows the dash.)
 // Rows in Overview order with a bar over each family table and over the donors. A bar whose rows are all filtered out disappears with them.
 function tableBodyHtml(rows, cols) {
-  const span = 2 + cols.kinds.length + (cols.headTax ? 1 : 0), shown = rows.filter(matchesSearch);
+  const span = (showRoll ? 1 : 0) + 1 + cols.kinds.length + (cols.headTax ? 1 : 0), shown = rows.filter(matchesSearch);
   if (!shown.length) return `<tr><td colspan="${span}" class="nb-empty">${t("noRows")}</td></tr>`;
   let html = "", lastGroup = null;
   shown.forEach((r) => {
@@ -62,7 +63,7 @@ function tableBodyHtml(rows, cols) {
 }
 
 function tableHeadHtml(cols) {
-  return `<tr><th class="nb-roll">${t("roll")}</th><th class="nb-name">${t("name")}</th>${cols.headTax ? `<th class="nb-pay">${t("headTax")}</th>` : ""}${cols.kinds.map((k) => `<th class="nb-pay">${esc(kindLabel(k))}</th>`).join("")}</tr>`;
+  return `<tr>${showRoll ? `<th class="nb-roll">${t("roll")}</th>` : ""}<th class="nb-name">${t("name")}</th>${cols.headTax ? `<th class="nb-pay">${t("headTax")}</th>` : ""}${cols.kinds.map((k) => `<th class="nb-pay">${esc(kindLabel(k))}</th>`).join("")}</tr>`;
 }
 
 const functionTitle = (fn) => `${fn.name} ${fn.year}`;
@@ -76,6 +77,9 @@ function drawBoard() {
   $("nb-chips").innerHTML = chipsHtml();   // the chips (computer) and the dropdown (phone) are the same choice; board.css shows one of them
   $("nb-fn-select").innerHTML = boardData.functions.map((f) => `<option value="${f.id}"${f.id === shownFunctionId ? " selected" : ""}>${esc(functionTitle(f))}</option>`).join("");
   $("nb-gallery").textContent = t("gallery");
+  $("nb-roll-label").textContent = t("rollToggle");
+  $("nb-roll-toggle").setAttribute("aria-checked", String(showRoll));   // board.css draws the knob from this
+  $("nb-table").classList.toggle("nb-no-roll", !showRoll);   // board.css: no pinned Roll No. column, the name is pinned instead; a phone card's name takes the whole line
   $("nb-search").placeholder = t("search");
   $("nb-logout").textContent = t("logout");
   $("nb-title").textContent = t("title");
@@ -99,5 +103,6 @@ function showBoard(data) {
 
 $("nb-chips").addEventListener("click", (e) => { const b = e.target.closest("[data-fn]"); if (b) { shownFunctionId = b.dataset.fn; drawBoard(); } });
 $("nb-fn-select").addEventListener("change", (e) => { shownFunctionId = e.target.value; drawBoard(); });
+$("nb-roll-toggle").addEventListener("click", () => { showRoll = !showRoll; if (boardData) drawBoard(); });
 $("nb-search").addEventListener("input", (e) => { searchText = e.target.value; if (boardData) drawBoard(); });
 document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { setBoardLang(b.dataset.lang); if (boardData) drawBoard(); applyGateText(); }));
