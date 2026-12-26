@@ -47,6 +47,21 @@ for (const page of PAGES) {
   await tab.close();
 }
 
+// ---- 2b. the receipt fonts are OUR OWN files (function-expenses/receipt-fonts/, loaded with FontFace): the policy must let them load ----
+{
+  const tab = await browser.newPage();
+  const seen = [];
+  await tab.addInitScript(() => { window.__csp = []; document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(`${e.violatedDirective} blocked ${e.blockedURI}`)); });
+  await tab.goto("http://localhost:8099/function-expenses/index.html", { waitUntil: "load" });
+  const result = await tab.evaluate(async () => {
+    try { const face = new FontFace("CspProbe", "url(receipt-fonts/poppins-latin-500.woff2)"); await face.load(); return "loaded"; } catch (e) { return "failed: " + e.message; }
+  });
+  seen.push(...(await tab.evaluate(() => window.__csp)));
+  ok(result === "loaded" && seen.length === 0, `own font file (receipt-fonts/poppins-latin-500.woff2) loads under the policy${seen.length ? " -> " + seen.join(" | ") : ""} (${result})`);
+  ok(/font-src 'self'/.test(policies[0]), "font-src names 'self' (receipt fonts are served from our own site)");
+  await tab.close();
+}
+
 // ---- 3. control: the policy really blocks ----
 const tab = await browser.newPage();
 await tab.route(/fonts\./, (r) => r.abort());
