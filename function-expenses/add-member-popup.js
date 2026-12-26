@@ -186,6 +186,8 @@ async function saveNewMember() {
   const typed = amTyped();
   const problem = amProblem(typed);
   if (problem) { amError(problem.message); amBox(problem.field).focus(); return; }
+  const twinQuestion = otherListTwinQuestion(people, { mobile: typed.mobile, mobile2: typed.mobile2, nameEn: typed.nameEn, group: amGroup });   // shared.js: the same mobile or English name in the OTHER list
+  if (twinQuestion && !window.confirm(twinQuestion)) { amError("Not added: this person may already be in the other list."); return; }
 
   amSaving = true;
   amPop.classList.add("saving");

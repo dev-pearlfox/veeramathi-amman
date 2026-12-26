@@ -591,6 +591,11 @@ async function addNewMember() {
     $("new-m-mobile").focus();
     return false;
   }
+  const twinQuestion = otherListTwinQuestion(allPeople, { mobile, nameEn, group: activeGroup });   // shared.js: the same mobile or English name in the OTHER list
+  if (twinQuestion && !window.confirm(twinQuestion)) {
+    rejectNewMember("Not added: this person may already be in the other list.");
+    return false;
+  }
 
   const { data: person, error } = await insertPersonRaceSafe(client, { name: name || null, name_en: nameEn, place: $("new-m-place").value.trim(), mobile, dob: $("new-m-dob").value || null, postal_address: newMemberDraft.postal_address, ...newMemberGroupFields() });
   if (error) {

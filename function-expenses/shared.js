@@ -151,11 +151,32 @@ const rollText = (p) => p.roll_number ?? (p.donor_no ? DONOR_PREFIX + p.donor_no
 // decision, 22 Nov: relatives often use one phone), so there is no mobile check.
 // A Tamil name must be unique. A person with NO Tamil name (a donor with only an English name) is matched by the English name
 // against others who also have no Tamil name.
+// "Loose" names (26 Dec, owner request after "Warning: Heart Logic": a member is in ONE list, தலைக்கட்டு or Donors, never both). Two spellings that differ only by a
+// Tamil title in front (திரு, திருமதி, செல்வி), dots, spaces, commas or dashes are the SAME name: "G.பாபுசிங்" and "G. பாபுசிங்", "R VELMURUGAN" and "R. VELMURUGAN".
+// English titles (Mr, Ms) are NOT stripped: "MS" and "MR" are common initials, and cutting them could join two different people.
+const LOOSE_TITLE = /^\s*(திருமதி|திரு|செல்வி)(\.\s*|\s+)/;   // a title is only a title when a dot or a space follows it ("திருநாவுக்கரசு" stays whole)
+const looseName = (s) => String(s ?? "").toLowerCase().replace(LOOSE_TITLE, "").replace(/[\s.,\-–—]+/g, "");
+
 function findNameOwner(peopleList, name, nameEn, exceptId = null) {
-  const same = (a, b) => (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
+  const same = (a, b) => looseName(a) !== "" && looseName(a) === looseName(b);   // loose: see looseName above (the database's own check stays exact, this one is stricter)
   if (name && name.trim()) return peopleList.find((p) => p.id !== exceptId && same(p.name, name));
   if (nameEn && nameEn.trim()) return peopleList.find((p) => p.id !== exceptId && !(p.name ?? "").trim() && same(p.name_en, nameEn));
   return undefined;
+}
+// A new member or donor whose MOBILE or ENGLISH NAME is already used by somebody in the OTHER list (தலைக்கட்டு against Donors) gets a question first: the same
+// person in both lists is the mistake this guards against, but relatives share a phone and names repeat, so it is a warning (OK = add anyway), not a block.
+// Returns the sentence to ask, or "" when nobody in the other list matches. group = the list the new person is going into.
+function otherListTwinQuestion(peopleList, { mobile, mobile2, nameEn, group }, exceptId = null) {
+  const digits = (m) => String(m ?? "").replace(/\D/g, "").slice(-10);
+  const mine = [mobile, mobile2].map(digits).filter((d) => d.length === 10);
+  const englishKey = looseName(nameEn);
+  const twin = peopleList.find((p) => p.id !== exceptId && memberGroupOf(p) !== group
+    && ((englishKey && looseName(p.name_en) === englishKey) || [p.mobile, p.mobile2].map(digits).some((d) => d.length === 10 && mine.includes(d))));
+  if (!twin) return "";
+  const sameName = englishKey && looseName(twin.name_en) === englishKey;
+  const where = memberGroupOf(twin) === "others" ? "Donors" : "தலைக்கட்டு";
+  const who = `${twin.name || twin.name_en} (${where}, Roll No. ${rollText(twin) || "-"})`;
+  return `${sameName ? "This English name" : "This mobile number"} is already used by ${who}.\n\nOne person must be in ONE list only. If this is the same person, press Cancel and use the existing row. If it is a different person (a relative on the same phone, or a namesake), press OK to add.`;
 }
 // The database's refusal, in plain words (it names the rule that was broken).
 function personSaveError(error) {
