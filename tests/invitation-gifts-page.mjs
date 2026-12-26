@@ -25,10 +25,13 @@ ok(files.every((f) => requests.some((u) => u.endsWith("/gifts/" + f))), "the bro
 
 const layout = await page.evaluate(() => {
   const pageBox = document.querySelector(".inv-page").getBoundingClientRect(), box = document.querySelector(".inv-gifts-box").getBoundingClientRect(), last = [...document.querySelectorAll(".inv-gifts tr")].reduce((m, t) => Math.max(m, t.getBoundingClientRect().bottom), 0);
-  return { right: box.right, boxWidth: box.width / 96, bottomOnPage: (last - pageBox.top) / 96 };
+  const title = document.querySelector(".inv-title").getBoundingClientRect();
+  return { right: box.right, boxWidth: box.width / 96, bottomOnPage: (last - pageBox.top) / 96, titleTop: (title.top - pageBox.top) / 96, titleLeft: (title.left - pageBox.left) / 96, titleRight: (title.right - pageBox.left) / 96, firstCardTop: (box.top - pageBox.top) / 96 };
 });
 ok(rows.every((r) => r.right <= layout.right + 1), "no card runs out of the right edge (no third column)");
 ok(layout.bottomOnPage <= 11.0, `the last card ends at ${layout.bottomOnPage.toFixed(2)} in from the top of the page: clear of the bottom frame and corner scrolls (limit 11.0 in)`);
+ok(layout.titleTop < 0.7 && layout.titleTop > 0.35, `the title sits at the top of the frame (${layout.titleTop.toFixed(2)} in down)`);
+ok(layout.titleLeft > 1.9 && layout.titleRight < 7.1, `...between the two top corner flowers (${layout.titleLeft.toFixed(2)} to ${layout.titleRight.toFixed(2)} in across)`);
 const wides = rows.filter((r) => r.wide), narrows = rows.filter((r) => !r.wide);
 ok(wides.length >= 1 && wides.every((r) => r.lines >= 3 || r.width > layout.boxWidth - 0.1) && wides.every((r) => r.width > layout.boxWidth - 0.1), `long donor lists take the full width (${wides.length} cards)`);
 ok(narrows.every((r) => r.width < layout.boxWidth / 2), "the other cards sit in two columns");
