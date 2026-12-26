@@ -344,10 +344,10 @@ Left alone: the filter boxes (header), ticks and buttons, read-only cells, notes
 
 - Two columns on desktop and tablet (owner request 26 Dec; `receipt-wide.css`, loaded AFTER `receipt-compact.css`, so on the same selectors it wins): from 601px wide AND 520px tall the `.receipt-main` card is a grid: the receipt picture on the LEFT, the options panel (who it is for, receipt number, warnings, buttons) on the RIGHT. A phone (600px and below) and a short landscape phone keep the single stacked column of `receipt.css` / `receipt-phone.css` / `receipt-compact.css`. The owner confirmed a tablet keeps two sections. Nothing is added to or taken out of the box, the same elements are only placed differently, so `receipt.js`, `receipt-carousel.js`, `receipt-sheet.js` and `receipt-fit.js` work as before. The picture height is still the ONE variable `--receipt-img-h`: `receipt-wide.css` sets it for this layout from the screen's height and what the width leaves after the side panel (`--side-w`, 340px on a desktop, down to 240px at 601px wide). Where this note and the compact bullet above disagree about the card being 460px wide, THIS one wins on a screen that matches the two limits. The 600/601px width line is the same one used by `receipt-compact.css` (601px) and `receipt-fit.js` (`RF_PHONE`, max-width 600px): move it in all three or in none. The 520px height limit lives only in `receipt-wide.css`.
 
-## 14. `#sheet-title` ignores taps on its empty strip while an income / expense view is open (expenses.css)
+## 14. `#sheet-title` ignores taps on its empty strip, in EVERY view (expenses.css; the தலைக்கட்டு sheet joined on 28 Dec, owner permission)
 Owner decision (permission given): `body.view-income #sheet-title { pointer-events: none; }`, with `:is(button, a, input, select)` inside it
 switched back on. The title box overhangs the first table row; without this it swallowed taps and swipes meant for row 1 (and kept the date
-from opening on touch). The members ledger sheet has the same overhang and has NOT been changed: ask first.
+from opening on touch). The rule used to be `body.view-income` only; since 28 Dec it holds for the தலைக்கட்டு sheet too (`#sheet-title { pointer-events: none }`, its buttons switched back on). `tests/sheet-title-overhang.mjs`.
 
 ## 15. The All tab: every person in one table (all-view.js, all-controls.js, all-view.css; hooks in app.js, income.js, sheet-note.js)
 Owner decision (permission given for the small hooks in `app.js`): a button **All** is the first of the வரவு buttons (before தலைக்கட்டு). It is

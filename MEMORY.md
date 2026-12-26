@@ -68,8 +68,8 @@ Last updated 26 Dec 2026. Kept in step with `main`; what is still open is at the
   Test the real output path.
 - **A stale cached script can blank a page.** Bump `?v=` everywhere, every time.
 - **An invisible overhang eats taps.** `#sheet-title` overhung row 1 and swallowed taps and swipes (fixed with
-  `pointer-events: none`; controls inside re-enabled). The members ledger sheet has the same overhang, left alone
-  pending permission.
+  `pointer-events: none`; controls inside re-enabled). The தலைக்கட்டு sheet had the same overhang: fixed 28 Dec
+  (owner permission), the rule now holds in every view.
 - **Headless `printToPDF` of the full dashboard hangs** (also for the existing Normal mode), so a PDF of the whole
   booklet has not been produced in tests. A small page with the same styles exports fine.
 - **Do not guess when an attachment is missing.** Ask for typed numbers.
