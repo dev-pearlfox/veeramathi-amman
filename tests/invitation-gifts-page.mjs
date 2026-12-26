@@ -30,7 +30,7 @@ const layout = await page.evaluate(() => {
   return { right: box.right, boxWidth: box.width / 96, bottomOnPage: (last - pageBox.top) / 96, titleTop: (title.top - pageBox.top) / 96, titleLeft: (title.left - pageBox.left) / 96, titleRight: (title.right - pageBox.left) / 96, firstCardTop: (box.top - pageBox.top) / 96, titleHeight: title.height / 96, leftGap: (Math.min(...[...document.querySelectorAll(".inv-gifts tr")].map((t) => t.getBoundingClientRect().left)) - pageBox.left) / 96 - 0.27, rightGap: 8.72 - (Math.max(...[...document.querySelectorAll(".inv-gifts tr")].map((t) => t.getBoundingClientRect().right)) - pageBox.left) / 96 };
 });
 ok(rows.every((r) => r.right <= layout.right + 1), "no card runs out of the right edge (no third column)");
-ok(layout.bottomOnPage <= 11.0, `the last card ends at ${layout.bottomOnPage.toFixed(2)} in from the top of the page: clear of the bottom frame and corner scrolls (limit 11.0 in)`);
+ok(layout.bottomOnPage <= 11.2, `the last card ends at ${layout.bottomOnPage.toFixed(2)} in from the top of the page: clear of the bottom frame and corner scrolls (limit 11.2 in; the corner scrolls start at about 11.25 in)`);
 ok(layout.titleTop < 0.7 && layout.titleTop > 0.35, `the title sits at the top of the frame (${layout.titleTop.toFixed(2)} in down)`);
 ok(layout.titleHeight > 0.58 && layout.titleHeight < 0.66, `the title pill is a little taller (${layout.titleHeight.toFixed(3)} in)`);
 ok(layout.titleLeft > 1.9 && layout.titleRight < 7.1, `...between the two top corner flowers (${layout.titleLeft.toFixed(2)} to ${layout.titleRight.toFixed(2)} in across)`);
