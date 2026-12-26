@@ -576,7 +576,7 @@ th { color: var(--muted); font-weight: 600; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 32px;   /* the login card never comes closer than this to any edge of the page (owner, 26 Dec; was 20px; same on the Dashboard and Noticeboard) */
   /* Softer, more orange login (owner request 28 Dec): the page fades from bright orange to a deep orange, no dark red-brown at the end;
      the Login button ends in a warm orange instead of red (white text on it stays readable); the society name is orange-brown, not red.
      --accent-2 is set only inside #gate, so the buttons on the rest of the page are untouched. The red error blink stays red. */
