@@ -50,6 +50,55 @@ begin
 end $$;
 drop trigger if exists keep_roll_numbers on people;
 create trigger keep_roll_numbers before update on people for each row execute function keep_roll_numbers();
+-- A number is never given twice, even after the person with the highest one is deleted (26 Dec 2026; the file to run on an existing database: never-reuse-roll-numbers.sql).
+create table if not exists roll_high_water (
+  kind  text primary key check (kind in ('roll', 'donor')),
+  value int not null
+);
+alter table roll_high_water enable row level security;
+
+-- Start from the highest numbers that exist now (a gap left by an earlier deletion lower down is never reused: highest + 1 skips it).
+insert into roll_high_water (kind, value)
+select 'roll', coalesce(max(roll_number), 1000) from people
+union all
+select 'donor', coalesce(max(donor_no), 0) from people
+on conflict (kind) do update set value = greatest(roll_high_water.value, excluded.value);
+
+create or replace function never_reuse_roll_numbers()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  high int;
+begin
+  -- "high" = the larger of the number remembered in roll_high_water and the highest number that exists now.
+  -- So the guard still works (at the level of "highest now") if roll_high_water is empty, e.g. after a restore: that table is not in the nightly backup.
+  if new.roll_number is not null and (tg_op = 'INSERT' or old.roll_number is null) then
+    high := greatest(coalesce((select value from roll_high_water where kind = 'roll'), 0), coalesce((select max(roll_number) from people), 1000));
+    if new.roll_number <= high then
+      new.roll_number := high + 1;
+    end if;
+    insert into roll_high_water (kind, value) values ('roll', new.roll_number)
+      on conflict (kind) do update set value = greatest(roll_high_water.value, excluded.value);
+  end if;
+  if new.donor_no is not null and (tg_op = 'INSERT' or old.donor_no is null) then
+    high := greatest(coalesce((select value from roll_high_water where kind = 'donor'), 0), coalesce((select max(donor_no) from people), 0));
+    if new.donor_no <= high then
+      new.donor_no := high + 1;
+    end if;
+    insert into roll_high_water (kind, value) values ('donor', new.donor_no)
+      on conflict (kind) do update set value = greatest(roll_high_water.value, excluded.value);
+  end if;
+  return new;
+end
+$$;
+
+drop trigger if exists never_reuse_roll_numbers on people;
+create trigger never_reuse_roll_numbers
+  before insert or update on people
+  for each row execute function never_reuse_roll_numbers();
 
 -- ---------------------------------------------------------------- functions (the events)
 create table if not exists functions (
