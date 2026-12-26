@@ -1,6 +1,6 @@
 # PRD: Sri Veeramathi Amman Thunai
 
-Product requirements. Live at <https://veeramathi.pearlfox.io>. Status as of commit `2384bb7` (29 Dec 2026) plus the uncommitted work listed at the top of [TASKS.md](./TASKS.md).
+Product requirements. Live at <https://veeramathi.pearlfox.io>. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in [TASKS.md](./TASKS.md).
 
 Companion docs: [ARCHITECTURE.md](./ARCHITECTURE.md) (how it is built), [DESIGN.md](./DESIGN.md) (how it looks),
 [RULES.md](./RULES.md) (how we work), [TASKS.md](./TASKS.md) (what is next), [MEMORY.md](./MEMORY.md) (what we decided
@@ -49,7 +49,7 @@ the paper work with two small websites:
 
 **Members page.** Two lists: **தலைக்கட்டு** (the house heads, in family tables, each table's S.No. restarting at 1) and **Donors** (Others). Fields: Tamil name,
 English name, Home Address and Postal Address (each with its own popup), two mobile numbers (with country code), date of birth, S.No., Roll No. (permanent,
-starts at 1001, தலைக்கட்டு only; donors get D1, D2 ...), a Created column, an Avoid flag. No repeated name. Column filters, print, a lock mode that keeps
+starts at 1001, தலைக்கட்டு only; donors get D1, D2 ...), a Created column, an Avoid flag. No repeated name: names are compared loosely (a Tamil title, dots, spaces, commas and dashes are ignored), and a person is in ONE list only (தலைக்கட்டு or Donors); a new person whose mobile or English name is already in the other list is asked about first. Column filters (both name boxes search the Tamil and the English name; S.No., Roll No., mobile and date boxes accept only the characters they can hold), print, a lock mode that keeps
 accidental edits out. Every தலைக்கட்டு member is on every function's sheet, except those marked Avoid (unless they already have an entry for that function, so
 recorded money never disappears). A printable A4 list of people with no mobile number exists too (`missing-phones.html`).
 
@@ -94,14 +94,17 @@ table; a swipe on a name or note box scrolls the table instead of the text, a ta
 ### 5.2 Dashboard (`functions-dashboard/`)
 
 - **Overview**: all years and functions: வரவு, செலவு, மீதி, charts, a scoreboard row per function (click opens it in
-  Explore), and Compare years.
-- **Explore**: the same numbers filtered by Year and Function pills, the per-person ledger, a Materials tile (the
+  Individual), and the receipts grouped by receipt number in blocks of 100.
+- **Individual**: the same numbers filtered by Year and Function pills, the per-person ledger (one column per income kind; Total = the ledger total plus every kind), a Materials tile (the
   table is empty today), and the
   Unpaid சந்தா list with tap-to-call.
 - **Admin**: add a function (a popup that also chooses which tabs the function starts with, and copies last year's செலவு lines), set a function's fixed
   prices (head tax, முடி காணிக்கை), **Completed functions** (lock and unlock), **Fund Collections** (a named drive such as Land Purchase inside one function,
   which becomes a tab on the Accounts page and is shown apart from the function's வரவு), **Log History** (what was added, changed or deleted in the last
   10 days), change the Dashboard and Accounts passwords, sign out, the **Invitation** card, and the **Address Directory** card (Open shows an A4 sheet with one table per person: தலைக்கட்டு by Roll No., then donors D1, D2...; row 1 Roll No. and name, then Home and Postal Address side by side (Home on the left) (all nine address lines on every card, an empty one in red), then `1st - ` and `2nd - ` mobile numbers, anything missing shows as red `?????????????`; Print / Save as PDF).
+- **Compare**: any two functions side by side as a table (with the change, coloured good or bad) and as charts.
+- **Receipt View** (an Admin card): a look-only table of every person with a carousel of that person's receipts for one function.
+- A blue **Noticeboard** button in the banner opens the public board (5.4).
 - **Print / save as PDF** of a one-page summary.
 
 ### 5.3 Invitation booklet
@@ -117,6 +120,12 @@ table; a swipe on a name or note box scrolls the table instead of the text, a ta
   (colour with maroon and gold frame, ornaments and styled tables).
 - Cover: Amma in the middle, Ganesha on the left and Murugan on the right.
 
+### 5.4 Noticeboard (`noticeboard/`)
+
+- Public and read-only. A visitor types a mobile number; only a number on the list gets in. It shows the person's own rows first, then every name and payment of the
+  newest function and the one before, never a phone number, in Tamil or English, and a photo Gallery (open to all). No SMS and no PIN: anyone who knows a valid number sees
+  the whole board (accepted by the owner).
+
 ## 6. Business rules
 
 - **Head tax (தலைக்கட்டு வரி)**: one fixed amount per function (default 1200), set on the Dashboard. A ticked box
@@ -126,7 +135,7 @@ table; a swipe on a name or note box scrolls the table instead of the text, a ta
 - **முடி காணிக்கை** is a tick with a fixed price per function (default 201). A tick or a typed amount on any payment line is its own receipt.
 - **Fund Collection** money is NOT part of the function's வரவு or balance; the Dashboard and the invitation show it apart.
 - A function is **locked** after 15 January of its year (or when the admin marks it completed): the Accounts page is read-only for its money.
-- A function name is unique per year. A person's name is unique (Tamil name, or English name when there is no Tamil name).
+- A function name is unique per year. A person's name is unique (Tamil name, or English name when there is no Tamil name), compared loosely: a Tamil title (திரு, திருமதி, செல்வி), dots, spaces, commas and dashes do not make a new name. A person is in ONE list only, head tax (தலைக்கட்டு) or Donors, never both.
 - Income kind keys (stored in the database) are never renamed once data exists. Labels may change.
 
 ## 7. Quality bar

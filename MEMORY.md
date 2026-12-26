@@ -2,7 +2,7 @@
 
 Durable project memory: decisions and why, lessons learned, repo state, and what was and was not verified. Read this
 first in a new session. Open work lives in [TASKS.md](./TASKS.md); standing rules in [RULES.md](./RULES.md).
-Last updated 29 Dec 2026, after commit `2384bb7` plus the uncommitted work listed at the top of TASKS.md.
+Last updated 26 Dec 2026. Kept in step with `main`; what is still open is at the top of TASKS.md.
 
 ---
 
@@ -50,6 +50,14 @@ Last updated 29 Dec 2026, after commit `2384bb7` plus the uncommitted work liste
 | Income total labels: carry-forward, உண்டியல் and பௌர்ணமி say "மொத்தம்" | Owner's choice; other tabs pending |
 | Accounts sheet lists தலைக்கட்டு members only (12 Dec) | Donors (Others) live on the Members page's Donors tab; this reverses 22 Nov, when donors were listed after the heads. A donor's old ledger row stays in the DB and the Dashboard still counts it (HEART_LOGIC 9b) |
 | Admin page motion copies the Accounts page's (12 Dec) | The owner asked for the same feel. Own `functions-dashboard/entrance.css` (green glow, no Accounts-only selectors); the skeleton hides the sections with `display:none`, so `endLanding()` MUST run before a section is drawn or Chart.js sizes a chart inside a hidden box (tested). The sticky tabs only fade, never transform. The landing's block delays (entrance.css), `ENTER_LINGER_MS` (app.js) and the numbers/charts (core.js `landingDelayMs`) must change together. Button hover zoom here is the page's own (`body { --button-zoom }` in style.css, not :root, because the shared button-zoom.css also sets :root and loads later; wide controls get a smaller value) |
+| A person is in ONE list only, head tax (தலைக்கட்டு) or Donors, never both (26 Dec) | The owner's rule. Duplicates came from an exact-match name check (dots and titles slipped through) and from address-book imports that added donors with no phone match. `findNameOwner` now ignores a Tamil title (திரு, திருமதி, செல்வி), dots, spaces, commas and dashes, on add AND on edit; English titles are NOT stripped; the database unique check on `name` stays exact. `otherListTwinQuestion` is a confirm box (a WARNING, not a block) when a new person's mobile or English name is already in the other list, because relatives share phones and namesakes exist. In HEART_LOGIC |
+| Duplicates were merged by keeping the MEMBER row that has the head-tax payment (26 Dec) | The ledger's 1,200 ticked matches the 2026 paper list of payers. The donor row's addresses were copied to the member first. A different person with the same name and a relative who shares a phone were kept as they are |
+| Both name filter boxes search both names (26 Dec) | A clerk types the English name in the Tamil box, or the other way round, and still finds the person (`nameFilterHits`, `shared.js`) |
+| The English Name filter box is apricot peach on the Accounts tabs and on Members (26 Dec) | So it is not mistaken for the Tamil name box next to it. One variable, `--filter-name-en-bg` in `name-en-filter.css` |
+| The receipt popup is two columns on desktop and tablet, one on a phone (26 Dec) | Owner: "the receipt needs a big preview". 601px wide and 520px tall or more (`receipt-wide.css`); a tablet keeps two sections. HEART_LOGIC 13h |
+| Number boxes refuse letters (26 Dec) | `inputmode="numeric"` only changes a phone's keypad. `input-rules.js` is one table and one listener for the three pages; the Roll No. filter allows the donor letter D. Receipt-number boxes stay with `digits-only.js` (it also flashes the box red) |
+| The function label is `name - year` everywhere (26 Dec) | Receipt, invitation thumbnail badge and PDF file name: `தை திருவிழா - 2027`. No brackets. One helper, `functionLabel` (`function-rules.js`) |
+| The repo stays PUBLIC; no real names, addresses or phones in it (26 Dec) | A 2026 invitation PDF had been committed since the first commit and a first name sat in two archived SQL files: both were wiped from the whole history with `git filter-repo` and a force-push. `functions-dashboard/invitation-text.js` (real first names, the committee's printed contact numbers, donors' towns) was left in on purpose: owner's decision |
 
 ## 3. Lessons learned
 
@@ -67,29 +75,44 @@ Last updated 29 Dec 2026, after commit `2384bb7` plus the uncommitted work liste
 - **Process**: killing leftover servers and Chrome processes after tests avoids port clashes; use a unique debug port
   per run; load screenshots in a separate step from the one that creates them.
 - **SQL for the owner (23 Dec 2026)**: `income_entries.receipt_no` is TEXT (compare with `'680'`, not `680`); every `id` is a UUID, so `min(id)` fails (use `min(id::text)`); `people.name` is unique. Run each script as one transaction so an error changes nothing. A syntax checker (sqlglot) cannot catch type errors, so say "not run on a database".
+- **Search for an owner before adding a listener (26 Dec).** `input-rules.js` first cleaned the receipt-number boxes that `digits-only.js` already owned; because it loaded first, `digits-only.js` never saw a letter and its red flash stopped. A test now checks the flash.
+- **A commit ID in a doc dies when history is rewritten (26 Dec).** 15 IDs cited in the docs did not exist in this clone at all, and 8 more changed in the wipe. All were re-mapped by commit message and the "status as of commit" lines now say the docs are kept in step with `main`. Say what a commit did; do not rely on the ID.
+- **Look at the whole repo before a global replace (26 Dec).** The first name was also in a live JS file; replacing it everywhere would have printed "V.NAME" in the invitation. The wipe used a pattern that only matches the SQL files (`%name%`), and the result was compared with the working folder.
+- **macOS shell**: `grep` has no `-P` (use `rg` or Python), there is no `timeout`, and `/bin/sh` has no `<( )`. `.gitignore` takes no trailing comment on a pattern line.
+- **An exact name check is not a duplicate check.** Compare names loosely (titles, dots, spaces) and compare the mobile across both lists, but only WARN on a shared mobile.
 
 ## 4. Repo state
 
-Latest commits on `main` (newest first; dates are the committer's clock, the docs use the owner's calendar):
+Latest commits on `main` (newest first; dates are the committer's clock, the docs use the owner's calendar). The commit IDs were all renewed on 26 Dec (history wipe, see RULES 7); the older rows were re-mapped by commit message.
 
 | Commit | What |
 |---|---|
-| `4dc84cc` | Rename "தலைக்கட்டு விவரம்" to "உறுப்பினர் விவரம்" (footer button and Members heading, text only) |
-| `a551627` | No red "No roll no. · Link" button on the பௌர்ணமி / முடி காணிக்கை tab (`ROLL_LINK_OFF_KINDS`) |
-| `487b93e` | Post Address sheets: 8 mm bottom margin and a smaller safety gap (more rows per sheet) |
-| `2384bb7` | Login pages: Accounts softer orange, Admin card the same size as Accounts (keeps green), compact height; delete-2027 SQL (other session) |
-| `64cff73` | Receipts: carousel, smooth slide, the new picture (temple lines, amount in words, orange banner, "/-", Powered by capsule) |
-| `9c7630e` | Overview first, rupee sign everywhere (`formatRupees`), donor dash, Explore cards, copied expense lines |
-| `603f412` | One hover zoom for every button; Edit pen and popup; add-member popup; Save image removed from the receipt box |
-| `b6bcb7e`, `d03c0d3` | Login gate: Powered by PearlFox, compact area, 10-character box, shake / success motion |
-| `480cb59` | Faster start: receipt photo loads after the page, fonts no longer block |
-| `e4bcbe7`, `1524e6b`, `5842b7c` | Phones: pinned name above sliding boxes, swipe vs tap on text boxes, dropdown, footer scrollbar, 210px name |
-| `405ab17` | Overview tab, Roll No. on every tab, Created column, + menu, line filters |
-| `01593ca`, `4962390`, `202c4b8` | The first receipt box, settings pill and numbering, the Ganesha / Murugan cover |
+| `3cb8dec` | `input-rules.js` leaves the receipt-number boxes to `digits-only.js` (the red flash works again); test added |
+| `e264f36` | HEART_LOGIC 13h: note on the two-column receipt popup and where its limits live |
+| `2fec8d0` | Invitation: the function label has a dash (thumbnail badge and PDF file name) |
+| `85439a3` | The 2026 invitation PDF removed from the repo; every PDF in `Invitation-softcopy/` git-ignored (history wiped the same day) |
+| `e402786` | Number boxes refuse the wrong characters (`input-rules.js`, `tests/input-rules.mjs`) |
+| `06da03e` | English Name filter box apricot peach on Members too |
+| `dc03e86` | One person, one list (`findNameOwner` loose, `otherListTwinQuestion`) |
+| `be20be8`, `6db6032` | Both name boxes search both names; taller filter rows |
+| `61e02cc` | Receipt popup: two columns on desktop and tablet |
+| `e486901` | Receipt: the function label is name - year; design lock re-saved |
+| `21478f2`, `aa1c2fb`, `507ffb3`, `b80ce16`, `c1bd390` | Other session: Dashboard Individual and Compare tabs, per-person ledger columns and the corrected Total, receipt series card, Receipt View |
+| `a8bd71e` | Rename "தலைக்கட்டு விவரம்" to "உறுப்பினர் விவரம்" (footer button and Members heading, text only) |
+| `2cf553f` | No red "No roll no. · Link" button on the பௌர்ணமி / முடி காணிக்கை tab (`ROLL_LINK_OFF_KINDS`) |
+| `d6446f1` | Post Address sheets: 8 mm bottom margin and a smaller safety gap (more rows per sheet) |
+| `8162d3f` | Login pages: Accounts softer orange, Admin card the same size as Accounts (keeps green), compact height |
+| `4aa8e98` | Receipts: carousel, smooth slide, the new picture (temple lines, amount in words, orange banner, "/-", Powered by capsule) |
+| `59f46bb` | Overview first, rupee sign everywhere (`formatRupees`), donor dash, Explore cards, copied expense lines |
+| `70b11f7` | One hover zoom for every button; Edit pen and popup; add-member popup; Save image removed from the receipt box |
+| `2726fda`, `06c591a` | Login gate: Powered by PearlFox, compact area, 10-character box, shake / success motion |
+| `1a885e6` | Faster start: receipt photo loads after the page, fonts no longer block |
+| `0fd0f21`, `93852fe`, `3813673` | Phones: pinned name above sliding boxes, swipe vs tap on text boxes, dropdown, footer scrollbar, 210px name |
+| `fee5ba5` | Overview tab, Roll No. on every tab, Created column, + menu, line filters |
+| `7ce2744`, `71f7879`, `88e0f04` | The first receipt box, settings pill and numbering, the Ganesha / Murugan cover |
 
-Uncommitted on 29 Dec (this work, see TASKS.md): + menu buttons and the deleted `add-member-arrive.js`, the receipt text at the slide start, `receipt-fit.js`, and these docs.
-The other session works in the same files: its login-page work (softer orange Accounts gate, Admin card the same size, compact height, the delete-2027 SQL files) was committed
-and pushed meanwhile as `2384bb7`, taking only its own lines of `function-expenses/index.html`. The private Invitation PDF stays untracked and must stay out of git.
+Another session works in the same files (the Dashboard, the login cards, the Noticeboard). Before a commit run `git status` and `git fetch`, stage only your own hunks, and say plainly which changes are not yours.
+The private invitation PDFs are git-ignored and must stay out of git (RULES 7).
 
 Deployed through `pages.yml` (about 20 to 60 seconds after a push to `main`).
 
@@ -106,6 +129,11 @@ Deployed through `pages.yml` (about 20 to 60 seconds after a push to `main`).
 
 **Not verified**: a real phone or tablet, a real database save of the new features, real printing, a real WhatsApp
 PDF, the real folder picker, a duplicate-number guard (does not exist), a full-booklet PDF. See TASKS.md section 1.
+
+**26 Dec work (one person one list, name rules and filters, receipt popup, number boxes, label, privacy)**
+- Verified: `node --check` on every changed file; the 9 receipt suites including the design lock; `tests/input-rules.mjs` (27 checks, typing, pasting, the caret, and the real Accounts, Members and Dashboard pages); 13 name-rule checks on made-up names (a throw-away script, not kept); the data cleanup in Supabase by the result tables the owner pasted back.
+- Not verified: any of it on a real phone or tablet; the confirm box for the other list in the live app; the receipt popup on a person with two receipts; the clear (x) button and filled-box border on the new filter row; a function with head tax off; the earlier Ab. move at 360, 390, 430 and 1280px.
+- The three duplicate-cleanup backup tables in Supabase were dropped by the owner on 26 Dec after the check.
 
 ## 5a. Invitation booklet, 2026 Final proof (12 Dec 2026, committed)
 
@@ -170,7 +198,7 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
 - Test lessons: Chrome's CLI `--print-to-pdf` is quick; CDP `Page.printToPDF` needs `transferMode: ReturnAsStream` (the base64 reply hung the runner). Re-using a PNG file name
   showed me an OLD picture twice: save each render under a new name and cross-check with `pdftotext`.
 
-## 5c. "Ab." (absent) column (19 Dec 2026, committed in `905166b`)
+## 5c. "Ab." (absent) column (19 Dec 2026, committed in `0fb5de7`)
 
 - Meaning (owner): absent for THIS function only, back for the next ones, so no head tax for it. Stored per person per function: `ledger_entries.absent boolean
   not null default false` (`migrate-absent.sql`, run by the owner on 19 Dec; undo file beside it). The global Avoid on the Members page is a different thing
@@ -193,7 +221,7 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
 - Lesson: `nth-child` counts hidden cells too. A hidden Ab. cell in front of the name would have been `nth-child(3)` and broken the pinned name, so a function
   without head tax has no Ab. cell at all.
 
-## 5e. Mobile view pass (22 Dec 2026, committed in `5842b7c`, `1524e6b`, `e4bcbe7`)
+## 5e. Mobile view pass (22 Dec 2026, committed in `3813673`, `93852fe`, `0fd0f21`)
 
 - Owner works "mainly for mobile view" now; every item below is phones only (600px and below) and the laptop layout is unchanged. Details and file names:
   HEART_LOGIC.md #17.
@@ -201,12 +229,12 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   (Overview, line tabs, செலவு, தலைக்கட்டு), 210px wide, one shared number (`NAME_PHONE_PX`); S.No no longer pinned on the line tabs (overrides 21 Dec).
 - Done, any screen: no delete cross on a completed function (also when the admin has unlocked it). The owner chose that over keeping the cross for unlocked
   functions. Why it was missed first: 2026 was completed but unlocked (no "Locked" badge), and my first rule keyed on locked.
-- Done 22 Dec (after the push): swipe on a long name box scrolls the table, not the text (`touch-scroll.css/js`, `v=20261222g`, committed in `1524e6b`). Found by a real
+- Done 22 Dec (after the push): swipe on a long name box scrolls the table, not the text (`touch-scroll.css/js`, `v=20261222g`, committed in `93852fe`). Found by a real
   touch drag in headless Chrome (`Input.synthesizeScrollGesture`): the text slid 153px and the table 0 before; 0 and 153 after, on all four tables.
 - Done 22 Dec: S23 Ultra report (right columns paint over the pinned name mid-swipe, only rows with long text). Not reproduced in headless Chrome; added `pin-layer.css`
   (`v=20261222h`): own layer for pinned name cells, text boxes below. Details and the test in HEART_LOGIC.md #17. Waiting for the owner to check on the S23.
 - Open: dropdown items are about 32px tall (tap target usually 44px), the owner has not answered; the line-tab total label spills over the pinned name
-  when scrolled; long Tamil names and a function with the head tax off are not tested on a phone; the page used to open on தலைக்கட்டு; since `9c7630e` it opens on Overview and then remembers the last tab.
+  when scrolled; long Tamil names and a function with the head tax off are not tested on a phone; the page used to open on தலைக்கட்டு; since `59f46bb` it opens on Overview and then remembers the last tab.
 - Cache-busters at 22 Dec: dropdown files, all-view.css/js and all-sums.js `20261222a`; ledger-pin, hbar `20261222b`; income.js, income-pin.css, ledger-pin.css
   `20261222c`; function-lock.css/js `20261222e`.
 - Lesson: when the owner says "still there", ask for a whole-screen screenshot first. The title badge showed the page was not locked, which no amount of
@@ -217,7 +245,7 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
 - Add popup (`add-member-popup.js/css`), Edit popup (`edit-member-popup.js`, the pen) and the + (`add-member-fab.js/css`) are committed. 29 Dec, uncommitted: the
   + menu items became `<button data-add>`; `add-member-arrive.js` and the `?add=` handling in `members.js` are gone. The old Ctrl/Cmd/Shift-click that opened
   `members.html?add=` no longer exists.
-- Receipts (`64cff73`): `receipt-set.js` (which receipts), `receipt-carousel.js/css` (arrows, count, peeks, slide: `RC_SLIDE_MS = 250`, `rcBusy`, `rcMove`, async `rcGo`,
+- Receipts (`4aa8e98`): `receipt-set.js` (which receipts), `receipt-carousel.js/css` (arrows, count, peeks, slide: `RC_SLIDE_MS = 250`, `rcBusy`, `rcMove`, async `rcGo`,
   `rcMakeGhost`, `rcDropGhost`; pictures cached as `item.url`), `amount-words.js`, `receipt-image.js` (layout constants `TEMPLE_TOP = 290`, `ART_TOP = 460`,
   `ART_H = 490`, `ART_TRIM = 30`, `WORDS_GAP = 12`, `BOX_TO_BOTTOM = 240`, `BOX_SIDE = 70`, `AMOUNT_END = "/-"`, `AMOUNT_GAP = 30`; colours in `RECEIPT_COLOURS`).
 - 29 Dec, uncommitted: `paintReceiptText(data)` in `receipt.js` is the one place that writes the heading, the sub-line and the number box (used by `showReceipt` and by the
@@ -253,9 +281,9 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
 - District fill (22 Dec 2026): the owner ran `fill-12-districts.sql` on the real database; the report showed all 12 filled (Bangalore x7, Jabalpur, Pudukkottai, Chandigarh, Raipur, Bhopal), every old district was empty. Backup `backup_district_fill`; undo `fill-12-districts-undo.sql`. Only the Postal Address district changed. 1032's city stays in Tamil (சண்டீகர்) and D60's city is spelled Pudhukottai while its district is Pudukkottai (the app's list spelling). The gap list (`gap-list-for-families.sql`) found 71 people with gaps: 34 pincode only, 13 district only, 19 district+pincode, 1 city only (1044), 4 with no address (1083-1086). Still to fix: 1059 (stray text "(as printed" in the street) and D12 (Thanjavur with district Tiruchirappalli).
 - 1059 / D12 fix (22 Dec 2026): the owner ran `fix-1059-d12.sql`; its last report showed `as_printed_left = 0` (the stray " (as printed," is gone from every address, so the script committed). Confirmed with `check-1059-d12.sql`: D12 district is Thanjavur (Home and Postal), 1059's Postal area reads clean ("... அருகில், SV Mill Post"; the Tiruppur district is unchanged). It was Tiruchirappalli before for D12. Backup `backup_1059_d12`; undo `fix-1059-d12-undo.sql`.
 
-## 6. Test tooling (not in the repo)
+## 6. Test tooling
 
-Scripts used in `/tmp` (lost on restart; rebuild as needed): a fake-Supabase copy of the Accounts page served on a
+The repeatable checks are in `tests/` (README, "Tests"). The rest is ad hoc and NOT in the repo: scripts used in `/tmp` (lost on restart; rebuild as needed): a fake-Supabase copy of the Accounts page served on a
 local port; a script that builds a fake-data copy of the whole project for the Dashboard; CDP scripts that open the
 page, click the real buttons, measure and screenshot. Chrome is at
 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`. In the 29 Dec session the harness was `/tmp/tm/server.mjs` on port 8123 (fake Supabase,
@@ -273,6 +301,8 @@ stayed at 0), so a state check there is fine but animation is not. Drive Chrome 
 - Do not store or ask for passwords, and do not touch the owner's database.
 - Do not commit without being asked.
 - Do not run `migrate-hidden-tabs.sql` or any other SQL for the owner.
+- Do not put real names, addresses or phones in the repo, and do not rewrite history without the owner (RULES 7).
+- Do not add a second listener for a box that already has an owner (`digits-only.js` owns the receipt-number boxes).
 - Invitation page count is driven by row heights: `INV.donorRowH` (0.18in) must match what invitation.css draws for the donor table. A padding page is marked `data-padding="1"`; only the printer booklet keeps them.
 - The Word download is HTML saved as `.doc` (no library, no build step). A real `.docx` or an exact copy of the preview is not possible without a library or pictures; the owner chose editable text with a simpler look.
 - The invitation preview unit is a page or, in sheet view (`.sheet-view` on `#inv-overlay`), a sheet. `invPageNo` counts units; use `invUnits()`. Printing does not depend on the view.

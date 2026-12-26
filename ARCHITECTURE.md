@@ -1,6 +1,6 @@
 # Architecture: Sri Veeramathi Amman Thunai
 
-How the app is built. Status as of commit `2384bb7` (29 Dec 2026) plus the uncommitted work listed at the top of [TASKS.md](./TASKS.md). For product intent see [PRD.md](./PRD.md); for visual rules see
+How the app is built. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in [TASKS.md](./TASKS.md). For product intent see [PRD.md](./PRD.md); for visual rules see
 [DESIGN.md](./DESIGN.md); for the protected layout code see
 [function-expenses/HEART_LOGIC.md](./function-expenses/HEART_LOGIC.md).
 
@@ -8,8 +8,8 @@ How the app is built. Status as of commit `2384bb7` (29 Dec 2026) plus the uncom
 
 ## 1. Shape of the system
 
-Two **static, client-side sites** in one repo. No server of our own, no build, no framework, no bundler. Plain HTML,
-CSS and `<script defer>` files. Both talk straight to one **Supabase** project (Postgres + Auth) from the browser.
+Three **static, client-side sites** in one repo (Accounts, the Dashboard and the small public Noticeboard). No server of our own, no build, no framework, no bundler. Plain HTML,
+CSS and `<script defer>` files. All three talk straight to one **Supabase** project (Postgres + Auth) from the browser.
 
 ```
 browser (Accounts)  --\
@@ -33,11 +33,14 @@ Fonts come from Google Fonts.
   member-order.js         the one member sort (compareMembers) and memberGroupOf
   password-toggle.js/.css show / hide password eye
   filter-clear.js/.css    clear (x) button + highlighted border on every .filter-input (Members, Accounts, Dashboard)
+  input-rules.js          which characters each number box accepts (S.No., Roll No. with the donor D, mobile, amount and date filters, the Dashboard year): ONE table and ONE
+                          capture-phase listener for the three pages. Receipt-number boxes are not in it: function-expenses/digits-only.js owns them
   button-zoom.js/.css     the one hover zoom of every button, in pixels
   confirm-dialog.js/.css  askDialog: the one small "are you sure / check these / type a name" popup
   gate-landing.css, gate-compact.css, gate-powered.css, gate-motion.js
                           the login gate of both sites (landing, compact card, "Powered by PearlFox" line, motion)
   CNAME, .github/workflows/pages.yml, scripts/backup-to-csv.mjs
+tests/                    checks in headless Chrome (and a few without a browser); README, "Tests"
 function-expenses/        Accounts + Members
 functions-dashboard/      Dashboard + Invitation, supabase/schema.sql
 noticeboard/              public read-only board (mobile-number login) + Gallery
@@ -49,14 +52,14 @@ noticeboard/              public read-only board (mobile-number login) + Gallery
 |---|---|
 | `index.html`, `app.js` | Ledger sheet page: sign-in gate, function pills, sheet rows, the title block with the வரவு / செலவு buttons and the settings pill, tick handling |
 | `members.html`, `members.js` | Members page; `member-address.js` is the address popup; `members-print.js` prints the list; `created-date.js` the Created column |
-| `shared.js`, `save-failures.js/.css` | Helpers both pages use (formatting, aria labels, `registerLeaveSaver`, `trackedSave`); the "Not saved" banner, Retry and the leave-page guard |
+| `shared.js`, `save-failures.js/.css` | Helpers both pages use (formatting, aria labels, `registerLeaveSaver`, `trackedSave`); the "Not saved" banner, Retry and the leave-page guard. The name rules live here: `looseName` / `findNameOwner` (a name that only differs by a Tamil title, dots, spaces, commas or dashes is the SAME person, on add and on edit), `otherListTwinQuestion` (a confirm when a new person's mobile or English name is already in the OTHER list; a warning, not a block) and `nameFilterHits` (both name filter boxes search the Tamil and the English name) |
 | `income.js` | The table engine for every வரவு tab and செலவு (`LINE_KINDS`), with the pinned header table and body table; `NAME_PHONE_PX` (the 210px phone name) |
 | `all-view.js/.css`, `all-controls.js`, `all-payments.js`, `all-sums.js` | The Overview tab (code name `ALL_VIEW`): one table of every person, the head-tax tick and the other payment ticks, the red footer sums |
 | `absent.js` | The "Ab." (absent) box on the sheet and the Overview |
 | `tab-manage.js/.css`, `tab-slide.js`, `tabs-menu.js/.css` | Which வரவு tabs a function has; the slide between tabs; the one dropdown that replaces the pills on a phone |
-| `line-filters.js/.css`, `name-suggest.js/.css`, `name-en-filter.css`, `roll-warning.js/.css` | Filter row of every line tab; name suggestions on donation tabs; the "no roll no." warning button (not shown on the tabs in `ROLL_LINK_OFF_KINDS`, now `pournami`) |
+| `filter-row-tall.css`, `line-filters.js/.css`, `name-suggest.js/.css`, `name-en-filter.css`, `roll-warning.js/.css` | Filter row of every line tab; name suggestions on donation tabs; the "no roll no." warning button (not shown on the tabs in `ROLL_LINK_OFF_KINDS`, now `pournami`) |
 | `button-text-desktop.css` | Desktop only (1025px and wider, mouse): 15% bigger text on the function chips, the வரவு/செலவு tabs and the gear pill, and the Print button and Members list pills at the tabs' on-screen size; padding trimmed so buttons keep their size. Loaded by `index.html` and `members.html` (owner, 24 Dec) |
-| `money-guard.js`, `money-rules.js`, `digits-only.js`, `enter-commit.js` | Asks before money that exists is changed; the money rules; digits-only receipt numbers; Enter finishes a cell |
+| `money-guard.js`, `money-rules.js`, `digits-only.js`, `enter-commit.js` | Asks before money that exists is changed; the money rules; digits-only receipt numbers (with a red flash when a letter is refused; the other number boxes are `../input-rules.js`); Enter finishes a cell |
 | `function-lock.js/.css` | A completed function is read-only (also hides the delete cross) |
 | `ledger-pin.css`, `income-pin.css`, `pin-layer.css`, `hbar.js/.css`, `touch-scroll.js/.css`, `scroll-calm.js` | Phone layout: only the Tamil name pinned, the pinned name kept above sliding boxes, the draggable sideways scrollbar in the footer, a swipe on a text box scrolls the table |
 | `add-member-fab.js/.css` | The round + in the footer; its menu (two buttons: தலைக்கட்டு, Donors) opens the add popup |
@@ -78,6 +81,7 @@ noticeboard/              public read-only board (mobile-number login) + Gallery
 | `receipt-set.js` | Which receipts a person has in the open function (head tax first, then every paid line) |
 | `receipt-carousel.js/.css` | The arrows, "2 / 4", the faded neighbours and the slide between receipts |
 | `receipt-fit.js` | On a phone: makes the preview picture as tall as the room left in the box, so the buttons need little or no scrolling |
+| `receipt-compact.css`, `receipt-wide.css` | `receipt-compact.css`: 601px and wider, only the space around the picture is trimmed. `receipt-wide.css` (loaded after it): from 601px wide AND 520px tall the card is two columns, picture left and options right (HEART_LOGIC 13h); a phone keeps one column |
 | `receipt-image.js` (rules in `RECEIPT_RULES.md`), `receipt-art.js`, `receipt-gods.js` (Ganesha and Murugan beside the Amma, 25 Dec), `amount-words.js` | Draws the receipt as one 1080 x 1618 PNG on a canvas; the Amma photo as a data URL (`receipt-art.js` is loaded after the page, not from `index.html`); the amount in Tamil words |
 | `receipt-pick.js`, `receipt-duplicate.js` | Which number to send to when a person has two; the "number already used" warning |
 | `receipt-settings.js`, `receipt-folder.js` | The shared receipt counter, the settings pill and dialog; the chosen receipt folder (File System Access API, handle kept in IndexedDB) |
@@ -96,10 +100,14 @@ Script load order on `index.html` (it matters), after the Supabase script: `supa
 
 | File | Role |
 |---|---|
-| `index.html`, `app.js` | Shell: sign-in gate, three tabs |
+| `index.html`, `app.js` | Shell: sign-in gate, four tabs (Overview, Individual, Compare, Admin) and a Noticeboard button in the banner |
 | `core.js` | First to load. Supabase client with its **own storage key**, small helpers |
 | `data.js` | Loads every table once; `summarize()` is the one place totals are computed. `COLUMNS` lists what each screen reads: a screen that needs a new column must add it there |
-| `overview.js`, `explore.js`, `admin.js` | The three sections |
+| `overview.js`, `explore.js`, `admin.js` | Three of the four sections (`explore.js` is the Individual tab) |
+| `functions-compare.js`, `functions-compare-charts.js` | The Compare tab: any two functions side by side (table, then grouped bars and two doughnuts with the same colour per source) |
+| `person-income.js` | The Individual tab's per-person ledger: one column per income kind; `personTotal()` = ledger total + every kind of the row, used by the cell, the Total filter and the print report |
+| `receipt-series.js` | Overview card: the வரவு grouped by receipt number in blocks of 100 (one receipt book each) |
+| `receipt-view.js/.css` | Admin > Receipt View: a look-only table of every person with a carousel of that person's receipts for one function; no WhatsApp, Print or Save |
 | `widgets.js`, `charts.js`, `compare.js`, `unpaid.js`, `print.js` | Pieces of those sections |
 | `invitation.js` | The Admin card, full-screen preview, edit mode, the print chooser |
 | `invitation-pages.js` | Builds every page as HTML and lays them on sheets |
@@ -179,7 +187,7 @@ The header follows the body's sideways scroll and the other way round.
    receipt). With more than one, `receipt-carousel.js` adds the arrows, "2 / 4", the faded neighbours and a 250 ms slide. The slide switches the heading,
    count and number box at its START; the buttons are switched off (`inert`) until it lands, so Print cannot act on the old receipt. Pictures are
    cached per receipt. Under reduced motion the move is instant.
-3. `receipt-image.js` draws the PNG (1080 x 1618) on a canvas: orange banner, four temple lines, the Amma (multiply-blended on cream), title and rows,
+3. `receipt-image.js` draws the PNG (840 x 1173, always, RECEIPT_RULES rule 000) on a canvas: orange banner, four temple lines, the Amma (multiply-blended on cream), title and rows,
    amount in words (`amount-words.js`), an orange amount box with "/-", a right-aligned brown "Powered by PearlFox" capsule. One picture feeds the preview,
    WhatsApp, the saved file and the A5 print.
 4. On a phone `receipt-fit.js` measures what is left of the screen and sets `--receipt-img-h` on the box (never under 200px, never over 46 percent of the
@@ -225,4 +233,4 @@ Pages are login-gated, so layout and behaviour are checked with **headless Chrom
 protocol**, against a stripped copy of the page with a **fake Supabase** (fake data, no network). Measure with
 `getBoundingClientRect`, then view screenshots. This is simulation: it does not replace a real phone, a real
 database save, or a real print dialog. MEMORY.md lists what has and has not been checked on real devices. The test
-scripts live in `/tmp` and are not in the repo.
+scripts of that kind live in `/tmp` and are not in the repo. What IS in the repo is `tests/`: the receipt tests (fixed 840 x 1173 size, fixed font sizes and label room, limits, the design lock), `gate-password.mjs` (the login gate loads with no script error and the password box takes 10 to 15 characters), `input-rules.mjs` (number boxes) and `person-ledger-total.mjs`. They need the repo served on port 8099 and `playwright-core` (README, "Tests").

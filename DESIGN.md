@@ -2,7 +2,7 @@
 
 The visual and interaction language. The source of truth for the tokens is the `:root` block at the top of
 `function-expenses/style.css` (Accounts) and `functions-dashboard/style.css` (Dashboard); this file explains them and
-records the rules around them. Status as of commit `2384bb7` (29 Dec 2026) plus the uncommitted work listed at the top of [TASKS.md](./TASKS.md). See also [ARCHITECTURE.md](./ARCHITECTURE.md).
+records the rules around them. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in [TASKS.md](./TASKS.md). See also [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ---
 
@@ -55,13 +55,18 @@ The header is an orange to red gradient with white text. The Dashboard uses the 
   height as the other pills.
 - **Receipt / settings dialog** (`receipt.css`): a centred card on a dim backdrop; primary button orange, secondary
   buttons outlined; a status line under the fields (red for errors). With several receipts (`receipt-carousel.css`) the
-  picture sits in the middle with the previous and next one faded at its sides (about a tenth of each), round arrows and
+  picture sits in the middle with the previous and next one faded at its sides (about a fifth of each), round arrows and
   "2 / 4" under it, and a 250 ms slide. On a phone the picture's height is measured to fit (`receipt-fit.js`, 200px at least).
 - **Add / Edit person popup** (`add-member-popup.css`): a plain fixed overlay (z-index 900, below the address popups), a centred
   card on a laptop and full screen on a phone with a Save bar that stays in view. Headline and button bar are plain `div`s
   (`am-head`, `am-actions`), not a `<dialog>`, so the address popup can sit above them.
 - **The + in the footer** (`add-member-fab.css`): a round button in the red footer on every tab; its menu has two buttons
   (தலைக்கட்டு, Donors), full width, bold, left-aligned.
+- **Receipt box on a desktop or tablet** (`receipt-wide.css`, 601px wide and 520px tall or more): two columns, the picture on the left and a soft side panel (who it is for, the
+  receipt number, warnings, buttons) on the right. A phone keeps one stacked column.
+- **Filter rows** (Accounts tabs, Members): taller boxes that fill their cell (32px, 0.95rem text above 600px, `filter-row-tall.css`). The English Name box is apricot peach
+  (`--filter-name-en-bg`, `#ffe6d0`, `name-en-filter.css`) so it is not mistaken for the Tamil name box next to it; it keeps that colour when filled. A number box (S.No., Roll No.,
+  mobile) refuses letters.
 - **Tables**: header cell cream, rows alternate `--surface` / `--surface-2`, column filters under the header. Numbers
   right-aligned. Totals row in bold.
 - **Sticky stack**: header, filter card and table header are ONE sticky block (Heart Logic).
@@ -119,7 +124,7 @@ The text, page size and page order are identical in all three modes.
 
 ## 9. The receipt picture (`receipt-image.js`)
 
-One picture, 1080 x 1618, for the preview, WhatsApp, the saved file and the A5 print. Top to bottom: an orange banner with the temple name, four temple
+One picture, 840 x 1173 (always; the layout never grows), for the preview, WhatsApp, the saved file and the A5 print. Top to bottom: an orange banner with the temple name, four temple
 lines (the temple name again in red), the Amma (drawn with `multiply` straight on the cream, no white panel), the title and rows, the amount in words,
 an orange amount box ending in "/-", and a right-aligned brown "Powered by PearlFox" capsule.
 

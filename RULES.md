@@ -1,6 +1,6 @@
 # Rules: Sri Veeramathi Amman Thunai
 
-How we work on this repo. These apply to every contributor, human or AI agent. Status as of commit `2384bb7` (29 Dec 2026) plus the uncommitted work listed at the top of [TASKS.md](./TASKS.md).
+How we work on this repo. These apply to every contributor, human or AI agent. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in [TASKS.md](./TASKS.md).
 Hard rules first (breaking one needs the owner's explicit say-so), then conventions.
 
 Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DESIGN.md](./DESIGN.md),
@@ -19,12 +19,20 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
    **every page** that loads it. A stale cached script once left a page showing only its header.
 3. **Never rename keys in `income-categories.js`.** Keys are stored in `income_entries.kind`. Labels can change. A kind starting `fund:` is a fund collection (`fund_collections`): `summarize()` in `data.js` must keep skipping it, or fund money leaks into the function's வரவு.
 4. **Passwords.** Never ask for, store, log or write a password. Never touch the owner's database. SQL changes are
-   given to the owner to run in Supabase.
+   given to the owner to run in Supabase (copied to the clipboard; the owner pastes the result back). A SQL that deletes or merges rows makes a backup table first and
+   refuses when payments are attached. Drop the backup tables only when the owner says the check is done.
 5. **Do not commit or push unless asked.** Ask first when the work is ready. List what is uncommitted.
 6. **CDN scripts keep their SRI hash.** Bumping a pinned version means regenerating the hash (command in
    HEART_LOGIC.md #11).
-7. **No secrets in the repo.** The `backups/` folder (names and phone numbers) stays git-ignored.
+7. **No secrets and no real people's details in the repo.** It is PUBLIC. No real names, addresses or phone numbers in code, SQL, tests, docs or commit messages
+   (use made-up ones such as 9000000000). `backups/`, `Invitation and address final source/` and every PDF in `Invitation-softcopy/` are git-ignored. The one file that
+   holds real names and the committee's printed contact numbers on purpose is `functions-dashboard/invitation-text.js` (the owner decided to keep it, 26 Dec).
+   On 26 Dec a PDF that had been committed was wiped from the whole history with `git filter-repo` and a force-push, which changed EVERY commit ID. Do not rewrite
+   history again without the owner, and never cite a commit by its ID in a doc for long: say what it did.
 8. **No emojis** in code, commit messages, docs or replies.
+9. **The receipt design is locked.** Any change to the pixels of the receipt needs the owner to see and approve the picture FIRST. Only then run
+   `node tests/receipt-design-lock.mjs --accept` and commit (`function-expenses/RECEIPT_RULES.md`).
+10. **Working notes are not pushed on their own.** `TASKS.md`, `AUDIT_REPORT.md` and `HARDENING-PLAN.md` go online only when the owner says so.
 
 ## Working with the owner
 
@@ -43,6 +51,8 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 
 ### Code
 - **No build step.** Plain HTML, CSS, JS. Keep it that way.
+- **Search before you add a listener or a helper.** Another file may already own the behaviour; two owners fight (`digits-only.js` owns the receipt number boxes, so
+  `input-rules.js` leaves them alone: with both, the second never saw the letter and the red flash stopped).
 - **One copy of anything shared.** Business rules and lists used by both sites live at the repo root
   (`function-rules.js`, `income-categories.js`, `expense-lines.js`, `money-format.js`). DRY, YAGNI, SOLID.
 - **Keep files under 600 lines.** Split when a file grows past it and the pieces are cohesive; do not split just to
@@ -61,7 +71,7 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 - Tables use literal px column widths. Header and body tables must share the exact same widths.
 
 ### Verifying a change
-1. `node --check` on every changed JS file.
+1. `node --check` on every changed JS file, then the tests in `tests/` that touch what you changed (README, "Tests"). `node tests/receipt-design-lock.mjs` fails on ANY change to the receipt picture.
 2. Measure layout in headless Chrome against a stripped copy with a fake Supabase (pages are login-gated). Measure
    first, then look at the screenshot.
 3. Check the behaviour, not just the look (tick, save, redraw after switching tabs).
