@@ -58,6 +58,7 @@ Last updated 26 Dec 2026. Kept in step with `main`; what is still open is at the
 | Number boxes refuse letters (26 Dec) | `inputmode="numeric"` only changes a phone's keypad. `input-rules.js` is one table and one listener for the three pages; the Roll No. filter allows the donor letter D. Receipt-number boxes stay with `digits-only.js` (it also flashes the box red) |
 | The function label is `name - year` everywhere (26 Dec) | Receipt, invitation thumbnail badge and PDF file name: `தை திருவிழா - 2027`. No brackets. One helper, `functionLabel` (`function-rules.js`) |
 | The repo stays PUBLIC; no real names, addresses or phones in it (26 Dec) | A 2026 invitation PDF had been committed since the first commit and a first name sat in two archived SQL files: both were wiped from the whole history with `git filter-repo` and a force-push. `functions-dashboard/invitation-text.js` (real first names, the committee's printed contact numbers, donors' towns) was left in on purpose: owner's decision |
+| Roll numbers of the first 86 heads renumbered in sheet order (26 Dec) | Owner: roll numbers should run in series; four people added after the first numbering (1083 to 1086) sat out of order. 56 people changed, 13 donation lines followed. Done with SQL the owner ran: backup tables, preview, one all-or-nothing script (`renumber-rolls-1` to `-4` in `functions-dashboard/supabase/`). A roll is still fixed to its person afterwards. A donor and members from 1087 up were not touched. HEART_LOGIC 9b |
 
 ## 3. Lessons learned
 
@@ -80,6 +81,7 @@ Last updated 26 Dec 2026. Kept in step with `main`; what is still open is at the
 - **Look at the whole repo before a global replace (26 Dec).** The first name was also in a live JS file; replacing it everywhere would have printed "V.NAME" in the invitation. The wipe used a pattern that only matches the SQL files (`%name%`), and the result was compared with the working folder.
 - **macOS shell**: `grep` has no `-P` (use `rg` or Python), there is no `timeout`, and `/bin/sh` has no `<( )`. `.gitignore` takes no trailing comment on a pattern line.
 - **An exact name check is not a duplicate check.** Compare names loosely (titles, dots, spaces) and compare the mobile across both lists, but only WARN on a shared mobile.
+- **A roll lives in two places (26 Dec).** `people.roll_number` and the TEXT copy `income_entries.roll_no`. Changing one leaves payments pointing at the wrong person. The lock trigger also blocks changes to a locked year's lines, so a script that changes them must switch it off inside its transaction and check it is back on.
 
 ## 4. Repo state
 

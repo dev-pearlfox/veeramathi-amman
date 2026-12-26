@@ -19,7 +19,7 @@ postal_address jsonb,                    -- Postal Address, same shape, from the
   mobile2     text,                        -- a second number (the address PDF prints two for some people); shown on the Members page, and the WhatsApp receipt asks which number to use; existing databases: backups/mobile2-and-magesh.sql
   dob         date,                        -- date of birth (optional)
   member_no   int,                         -- S.No., set by the pages (highest + 1)
-  roll_number int,                         -- permanent Roll No., starts at 1001, set by the pages
+  roll_number int,                         -- Roll No., starts at 1001, set by the pages; fixed to the person (renumbered once, 26 Dec 2026: renumber-rolls-3-run.sql). income_entries.roll_no holds a TEXT copy: change both together
   donor_no    int,                         -- a donor's (Others') Roll No. as a number, shown as D1, D2 ...; unique; existing databases: backups/donor-numbers.sql
   avoid       boolean not null default false,   -- no longer active (hidden from new function sheets)
   member_group text not null default 'thalaikattu',   -- the Members page list: 'thalaikattu' (has a Roll No.) or 'others' (no Roll No.); existing databases: backups/add-member-groups.sql

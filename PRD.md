@@ -48,8 +48,8 @@ the paper work with two small websites:
 ### 5.1 Accounts (`function-expenses/`)
 
 **Members page.** Two lists: **தலைக்கட்டு** (the house heads, in family tables, each table's S.No. restarting at 1) and **Donors** (Others). Fields: Tamil name,
-English name, Home Address and Postal Address (each with its own popup), two mobile numbers (with country code), date of birth, S.No., Roll No. (permanent,
-starts at 1001, தலைக்கட்டு only; donors get D1, D2 ...), a Created column, an Avoid flag. No repeated name: names are compared loosely (a Tamil title, dots, spaces, commas and dashes are ignored), and a person is in ONE list only (தலைக்கட்டு or Donors); a new person whose mobile or English name is already in the other list is asked about first. Column filters (both name boxes search the Tamil and the English name; S.No., Roll No., mobile and date boxes accept only the characters they can hold), print, a lock mode that keeps
+English name, Home Address and Postal Address (each with its own popup), two mobile numbers (with country code), date of birth, S.No., Roll No. (fixed to the person,
+starts at 1001, in sheet order for the first 86 heads since the one-off renumbering of 26 Dec, தலைக்கட்டு only; donors get D1, D2 ...), a Created column, an Avoid flag. No repeated name: names are compared loosely (a Tamil title, dots, spaces, commas and dashes are ignored), and a person is in ONE list only (தலைக்கட்டு or Donors); a new person whose mobile or English name is already in the other list is asked about first. Column filters (both name boxes search the Tamil and the English name; S.No., Roll No., mobile and date boxes accept only the characters they can hold), print, a lock mode that keeps
 accidental edits out. Every தலைக்கட்டு member is on every function's sheet, except those marked Avoid (unless they already have an entry for that function, so
 recorded money never disappears). A printable A4 list of people with no mobile number exists too (`missing-phones.html`).
 
