@@ -18,7 +18,7 @@ Status: kept in step with `main` (the latest commit is in `git log -1`); what is
 
 Files both sites load sit at the repo root: `income-categories.js`, `expense-lines.js`, `function-rules.js`, `member-order.js`,
 `money-format.js`, `confirm-dialog.js/.css`, `button-zoom.js/.css`, `password-toggle.js/.css`, `filter-clear.js/.css`, `input-rules.js` (which characters each number box accepts), the login gate files
-(`gate-*.css`, `gate-motion.js`), logos, favicons and the link-preview pictures (`og-login-accounts.jpg` for the main, Accounts and Members links, `og-login-admin.jpg` for the Admin link, `og-login-noticeboard.jpg` for the Noticeboard link: screenshots of the three login cards, 1200 x 630; the Noticeboard one shows only the card, kolam removed).
+(`gate-*.css`, `gate-motion.js`), logos, favicons and the link-preview pictures (`og-login-accounts.jpg` for the main, Accounts and Members links, `og-login-admin.jpg` for the Admin link, `og-login-noticeboard.jpg` for the Noticeboard link: screenshots of the three login cards, 1200 x 630; all three were re-taken on 8 Jan from the live sign-in pages in a 1500x788 window scaled to 1200x630, so the kolam has its real size next to the card; the links carry ?v= so WhatsApp fetches the new picture).
 
 ## What it does
 
