@@ -101,7 +101,7 @@ function renderFunctionCompare() {
   if (!ready) return;
 
   const facts = [fcFacts(fa), fcFacts(fb)];
-  const heading = (f, which) => `<th class="num"><span class="fc-dot fc-dot-${which}"></span>${escapeHtml(functionLabel(f))}</th>`;
+  const heading = (f, which) => `<th class="num fc-col-${which}"><span class="fc-dot fc-dot-${which}"></span><span class="fc-fn-name">${escapeHtml(f.name)}</span><span class="fc-dash"> - </span><span class="fc-fn-year">${escapeHtml(f.year)}</span></th>`;   // same text as functionLabel(f); split so a phone can put the year on its own line
   $("fc-head").innerHTML = `<tr><th>Item</th>${heading(fa, "a")}${heading(fb, "b")}<th class="num">Change</th></tr>`;
   $("fc-body").innerHTML = fcBodyHtml(...facts);
   drawFunctionCompareCharts(fa, fb, facts);   // functions-compare-charts.js (its card is already on screen, so the canvases can size themselves)

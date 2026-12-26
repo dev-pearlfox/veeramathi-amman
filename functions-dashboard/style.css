@@ -404,8 +404,17 @@ a[href^="tel:"] { color: var(--accent-2); font-weight: 600; text-decoration: non
   .fc-swap { min-height: 38px; }
   /* All four columns must fit a phone (the point is to see the two functions side by side): no minimum width, tight cells, headings may wrap. */
   .fc-table { min-width: 0; font-size: 0.8rem; }   /* the global table min-width (480px) is wider than a phone card */
-  .fc-table th, .fc-table td { padding: 8px 4px; }
+  .fc-table th, .fc-table td { padding: 8px 3px; }
   .fc-table th.num { white-space: normal; line-height: 1.25; }
+  /* A heading is the name on one line, then the colour dot + the year: two lines, not three (the name wrapped between its two words before).
+     The dot in the markup is hidden here and drawn again in front of the year, so it never lands on a line of its own. */
+  .fc-table th.num { font-size: 0.7rem; }
+  .fc-table th.num .fc-fn-name { white-space: nowrap; font-size: 0.62rem; }
+  .fc-fn-year { display: block; }
+  .fc-dash, .fc-table th.num .fc-dot { display: none; }
+  .fc-fn-year::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; background: var(--dot); }
+  .fc-col-a { --dot: var(--series-3); }
+  .fc-col-b { --dot: var(--series-2); }
   .fc-table td:first-child { min-width: 0; }
   .fc-table tr.fc-sub td:first-child { padding-left: 10px; }
   .fc-table tr.fc-strong td { font-size: 0.85rem; }
