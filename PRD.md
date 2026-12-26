@@ -39,6 +39,7 @@ the paper work with two small websites:
 
 - No public pages with member data. Everything needs a login.
 - No member self-service login.
+- No login per person (owner, 27 Dec): the committee shares ONE Accounts password and ONE Dashboard password. Log History shows which login made a change, not which person. When someone leaves the committee, change the password on the Dashboard Admin page.
 - No paid messaging service. Receipts go out as a picture through the device's own share sheet.
 - No "forgot password" email. The login emails end in `.local` and cannot receive mail; resets go through Supabase.
 - No build tooling or framework.
