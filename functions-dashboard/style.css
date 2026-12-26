@@ -156,8 +156,8 @@ th { color: var(--muted); font-weight: 600; }
 .amt-expense { color: var(--expense); font-weight: 600; }
 
 #gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px;   /* the login card never comes closer than this to any edge of the page (owner, 26 Dec; same on Accounts and Noticeboard) */ background: linear-gradient(180deg, #eafbf3, var(--bg)); }
-/* Tablet view only (owner, 26 Dec; same on Accounts and Noticeboard): no gap above the login card, it sits at the top of the page. Phones and desktop keep the card centred. */
-@media (min-width: 601px) and (max-width: 1024px) { #gate { align-items: flex-start; padding-top: 0; } }
+/* Tablet view only: 601-1024px wide, or any touch screen wider than 600px, e.g. a tablet held sideways (owner, 26 Dec; same on Accounts and Noticeboard): no gap above the login card, it sits at the top of the page. Phones and desktop keep the card centred. */
+@media (min-width: 601px) and (max-width: 1024px), (min-width: 601px) and (pointer: coarse) { #gate { align-items: flex-start; padding-top: 0; } }
 #gate .card { container-type: inline-size; width: 100%; max-width: 460px; text-align: center; }
 /* The Admin gate card is the Accounts gate card in every size (owner request 28 Dec): same width, same padding, so the society name above the photo
    comes out the same size (it scales with the card, see .gate-name), and the same shorter password box + button. Same numbers as function-expenses/style.css. */
