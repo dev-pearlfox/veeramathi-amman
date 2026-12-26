@@ -38,10 +38,12 @@ function ownCardsHtml(rows, cols) {
 }
 
 function rowHtml(r, cols) {
-  return `<tr class="${r.mine ? "nb-me" : ""}"><td class="nb-roll">${esc(r.roll)}</td><td class="nb-name">${esc(nbName(r.person))}</td>${cellsOf(r, cols, false).map(([, html]) => `<td class="nb-pay">${html}</td>`).join("")}</tr>`;
+  return `<tr class="${r.mine ? "nb-me" : ""}"><td class="nb-roll">${esc(r.roll)}</td><td class="nb-name">${esc(nbName(r.person))}</td>${cellsOf(r, cols, false).map(([label, html]) => `<td class="nb-pay${html === dash ? " nb-blank" : ""}" data-label="${esc(label)}">${html}</td>`).join("")}</tr>`;
 }
 const barHtml = (text, span) => `<tr class="nb-bar"><td colspan="${span}"><span>${esc(text)}</span></td></tr>`;
 
+// (data-label: the column title, which board.css prints inside each tile when a phone draws the rows as cards; nb-blank marks an empty amount (a dash):
+// the phone's cards leave those tiles out to stay short, the table still shows the dash.)
 // Rows in Overview order with a bar over each family table and over the donors. A bar whose rows are all filtered out disappears with them.
 function tableBodyHtml(rows, cols) {
   const span = 2 + cols.kinds.length + (cols.headTax ? 1 : 0), shown = rows.filter(matchesSearch);

@@ -97,9 +97,25 @@ button, input { font: inherit; color: inherit; }
   .nb-mine-name { font-size: 1.3rem; }
   .nb-mine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nb-mine-grid dd { font-size: 1.02rem; }
-  .nb-table { --nb-roll-w: 44px; --nb-name-w: 140px; width: calc(var(--nb-roll-w) + var(--nb-name-w) + var(--nb-pay-cols) * 120px); }
-  .nb-table .nb-roll { padding-left: 3px; padding-right: 3px; }
-  .nb-table th, .nb-table td { padding: 7px 8px; font-size: 0.9rem; }
+  /* Phone only (owner, 27 Dec): the table's rows are drawn as CARDS, like the visitor's own card above (roll number pill, the name, one tile per amount),
+     so every amount is on screen and nothing slides sideways. The markup is the same table (board-view.js rowHtml adds data-label to each amount
+     for the tile's title); tablet and computer keep the table exactly as before. Four equal columns: the pill takes 1, the name 3, each tile 2. */
+  .nb-table-wrap { max-height: none; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .nb-table, .nb-table tbody { display: block; width: 100%; }
+  .nb-table thead { display: none; }
+  .nb-table tbody tr, .nb-table tbody tr:nth-child(even) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; align-items: stretch; margin-bottom: 6px; padding: 7px 8px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 2px rgba(40, 70, 120, 0.1); }
+  .nb-table tbody tr.nb-me, .nb-table tbody tr.nb-me:nth-child(even) { border: 2px solid var(--accent); background: #eef4fc; }
+  .nb-table tbody td { display: block; min-width: 0; padding: 0; border: 0; overflow: visible; text-overflow: clip; white-space: normal; font-size: 0.95rem; }
+  .nb-table td.nb-roll { position: static; width: auto; grid-column: span 1; justify-self: start; align-self: center; padding: 1px 10px; border-radius: 999px; color: #fff; font-size: 0.95rem; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .nb-table td.nb-name { grid-column: span 3; width: auto; align-self: center; font-size: 1rem; font-weight: 700; line-height: 1.25; }
+  .nb-table td.nb-pay { grid-column: span 2; text-align: left; padding: 3px 9px; border-radius: 9px; background: var(--surface-2); font-size: 0.98rem; font-weight: 700; line-height: 1.25; }
+  .nb-table td.nb-pay::before { content: attr(data-label); display: block; font-size: 0.68rem; font-weight: 600; color: var(--muted); line-height: 1.2; }
+  .nb-table td.nb-blank { display: none; }   /* nothing paid in this column: no tile, so a card is only as tall as what it has to say */
+  .nb-table tbody tr.nb-bar { display: block; padding: 0; margin: 10px 0 6px; border: 0; border-radius: 9px; overflow: hidden; background: var(--accent); box-shadow: none; }
+  .nb-table .nb-bar td { background: transparent; }
+  .nb-table .nb-bar span { position: static; display: block; padding: 4px 12px; }
+  .nb-table tbody tr:has(> .nb-empty) { display: block; }
 }
 
 /* ---------- Gallery ---------- */
