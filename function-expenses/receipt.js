@@ -44,6 +44,7 @@ function receiptPhone(raw) {
 // ---------- the box ----------
 let receiptBox = null, receiptRow = null, receiptData = null;
 let receiptDupTimer = null;
+let receiptNumberTaken = false;   // another line of this function already has the number in the box, or the check is still running (receipt-duplicate.js): nothing can leave the page
 let receiptOpener = null;   // the control that had the keyboard focus when the box opened; closing hands the focus back to it
 let receiptFolderNote = "";   // "Saved in the Receipts folder." shown with whatever else the status says
 let receiptBlobPromise = null, receiptImgUrl = "";   // the picture for the details in the box right now
@@ -192,6 +193,7 @@ function buildReceiptBox() {
   // Typing the receipt number here fills it into the sheet row too (which saves it), and draws the picture again.
   receiptEl("receipt-no").addEventListener("input", (e) => {
     receiptData.receipt = e.target.value.trim();
+    receiptNumberTaken = !!receiptData.receipt;   // held until the check answers (receipt-duplicate.js), so a number cannot slip out in between
     syncReceiptActions();
     const sheetInput = receiptRow.querySelector('.f-receipt, .f-income[data-field="receipt"]');
     sheetInput.value = receiptData.receipt;
@@ -251,12 +253,14 @@ async function showFolderPrompt() {
 }
 
 // A receipt without a receipt number must not leave the page (owner decision, 14 Dec): WhatsApp, Print and Save and close stay off until the
-// number box has something in it. (WhatsApp also needs a usable mobile number, as before.)
+// number box has something in it. The same for a number another line of this function already has (owner decision, 28 Dec, HEART_LOGIC 13f).
+// (WhatsApp also needs a usable mobile number, as before.)
 function syncReceiptActions() {
   const hasNumber = !!receiptData.receipt;
+  const canLeave = hasNumber && !receiptNumberTaken;
   const phone = receiptPhone(receiptData.mobile);
-  receiptEl("receipt-wa").disabled = !phone || !hasNumber;
-  receiptEl("receipt-print").disabled = receiptEl("receipt-save-close").disabled = !hasNumber;
+  receiptEl("receipt-wa").disabled = !phone || !canLeave;
+  receiptEl("receipt-print").disabled = receiptEl("receipt-save-close").disabled = !canLeave;
   window.receiptSheet?.sync();   // receipt-sheet.js: the A4 sheet row (optional)
   if (!hasNumber) setReceiptStatus("Type the இரசீது எண் first. Nothing can be sent, printed or saved without a receipt number.", true);
   else setReceiptStatus(phone ? "" : "This person has no usable mobile number, so only Print and Save and close are available.", !phone);
@@ -283,6 +287,7 @@ function showReceipt(tr, undo, opening) {
   receiptRow = tr;
   receiptUndo = undo;
   receiptHandedOut = false;
+  receiptNumberTaken = false;   // the check below answers for this receipt
   syncCancelButton();
   receiptData = receiptDetails(tr);
   receiptData.mobile2 = receiptSecondMobile(tr, receiptData.mobile);   // receipt-pick.js: "" for nearly everybody

@@ -32,7 +32,7 @@ function syncReceiptSheet() {
   if (!sheetEl("sheet-add")) buildSheetRow();
   const at = sheetIndexOpen(), full = at < 0 && sheetTray.length >= SHEET_MAX;
   sheetEl("sheet-add").textContent = at >= 0 ? "Remove from A4 sheet" : "Add to A4 sheet";
-  sheetEl("sheet-add").disabled = at < 0 && (!receiptData.receipt || full);   // taking one out is always allowed
+  sheetEl("sheet-add").disabled = at < 0 && (!receiptData.receipt || receiptNumberTaken || full);   // taking one out is always allowed
   sheetEl("sheet-print").disabled = !sheetTray.length;
   sheetEl("sheet-print").textContent = sheetTray.length ? `Print A4 sheet (${sheetTray.length})` : "Print A4 sheet";
   sheetEl("sheet-note").textContent = full ? "The A4 sheet is full. Print it first." : sheetTray.length ? `${sheetTray.length} of ${SHEET_MAX} waiting for the A4 sheet` : "";

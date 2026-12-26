@@ -321,9 +321,12 @@ It only LISTENS (capture phase on `document`); it changes no save logic. What it
 - **A failed save takes a NEW tick back.** `saveRow` now answers true/false (a dead network counts as a failure, with the same "Error saving row" message). When the head-tax tick that opened the box
   did not reach the database, `revertFailedTick` closes the box, unticks, restores the old receipt number and gives the counter number back. It is quiet on purpose (no second save), so the error stays on
   screen. The All tab payments (`all-payments.js`) already did the same.
-- **A duplicate receipt number is warned about, never blocked** (`receipt-duplicate.js`, `#receipt-dup`). When the box opens, and 400 ms after the number is typed, the database is asked whether another
-  line of the same function (head tax: `ledger_entries`; every other payment: `income_entries`) carries it. The box's own line is left out (`data-person` / `data-id`). It only warns: an old book may
-  repeat a number. Two phones each keep their own "Next N" counter, so this is where a clash shows up.
+- **A duplicate receipt number is BLOCKED (28 Dec, owner decision after "Warning: Heart Logic"; before, it only warned)** (`receipt-duplicate.js`, `#receipt-dup`, the flag `receiptNumberTaken` in receipt.js). When the box opens,
+  and 400 ms after the number is typed, the database is asked whether another line of the same function (head tax: `ledger_entries`; every other payment: `income_entries`) carries it. The box's own line is
+  left out (`data-person` / `data-id`). If it does, the names show under the picture and WhatsApp, Print receipt, Save and close and Add to A4 sheet stay OFF (`syncReceiptActions`, receipt-sheet.js) until the number is
+  changed. There is no "save anyway". From the moment a number is typed until the check answers, the same four are held off too, so nothing slips out in between; a late answer for an old number is thrown away
+  (`receiptDupAsk`). A check that FAILS (offline) blocks nothing. Numbers come from ONE counter in the database (13a), so a clash means a typed number or an old book that repeats one. NOT covered: the All tab's
+  "file every receipt" (`saveOtherReceipts`) and the typed number itself, which is still saved on its line as before. Test: `tests/receipt-duplicate-block.mjs`.
 - **Focus.** The box is modal, so Tab / Shift+Tab go round its own controls (`keepFocusInReceiptBox`), and closing it hands the focus back to the control that opened it (`receiptOpener`).
 - **Phone layout.** `.receipt-actions` is `position: sticky; bottom: -14px` (cancelling the card's bottom padding) so Cancel is never below the screen; the small note sits ABOVE the buttons (a note after a
   sticky bar was hidden behind it); the Downloads / folder sentence wraps and its button drops below it.
