@@ -125,6 +125,8 @@ button, input { font: inherit; color: inherit; }
   .nb-table td.nb-name { grid-column: span 3; width: auto; align-self: center; font-size: 1rem; font-weight: 700; line-height: 1.25; }
   .nb-table td.nb-pay { grid-column: span 2; text-align: left; padding: 3px 9px; border-radius: 9px; background: var(--surface-2); font-size: 0.98rem; font-weight: 700; line-height: 1.25; }
   .nb-table td.nb-pay::before { content: attr(data-label); display: block; font-size: 0.68rem; font-weight: 600; color: var(--muted); line-height: 1.2; }
+  .nb-table td.nb-na { display: none; }   /* a donor who never paid head tax: no head-tax tile at all (owner, 8 Jan); the table on a tablet or computer keeps its dash */
+  .nb-table td.nb-wide { grid-column: span 4; }   /* an odd number of tiles: the last one takes the whole line instead of sitting alone on half of it */
   .nb-table td.nb-blank .nb-none { color: var(--expense); font-weight: 700; }   /* nothing paid in this column: the tile STAYS (owner, 8 Jan) with a red dash, so every card has the same four tiles and the list looks even */
   .nb-table tbody tr.nb-bar { display: block; padding: 0; margin: 14px 0 12px; border: 0; border-radius: 9px; overflow: hidden; background: var(--accent); box-shadow: none; }
   .nb-table .nb-bar td { background: transparent; }

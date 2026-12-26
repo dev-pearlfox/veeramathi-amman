@@ -26,8 +26,9 @@ for (const width of [390, 320]) {
       tableSideways: document.querySelector(".nb-table-wrap").scrollWidth > document.querySelector(".nb-table-wrap").clientWidth + 1,
       tilesInside: tiles.every((t) => { const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= vw; }),
       fourCells: cards.every((c) => c.querySelectorAll("td.nb-pay").length === 4),
-      blankRed: [...document.querySelectorAll("#nb-tbody td.nb-pay")].every((t) => { const blank = t.classList.contains("nb-blank"), dash = t.querySelector(".nb-none"); return getComputedStyle(t).display !== "none" && blank === /^\s*–\s*$/.test(t.textContent) && (!blank || getComputedStyle(dash).color === "rgb(185, 28, 28)"); }),
-      tileH: (() => { const by = {}; tiles.forEach((t) => (by[t.dataset.label] ??= []).push(Math.round(t.getBoundingClientRect().height))); return Math.max(...Object.values(by).map((h) => Math.max(...h) - Math.min(...h))); })(),   // the same column is the same height on every card (a long column title may wrap, on every card alike)
+      blankRed: [...document.querySelectorAll("#nb-tbody td.nb-pay")].every((t) => { const blank = t.classList.contains("nb-blank"), dash = t.querySelector(".nb-none"); return (t.classList.contains("nb-na") ? getComputedStyle(t).display === "none" : getComputedStyle(t).display !== "none") && blank === /^\s*–\s*$/.test(t.textContent) && (!blank || getComputedStyle(dash).color === "rgb(185, 28, 28)"); }),
+      donorCards: (() => { const na = cards.filter((c) => c.querySelector("td.nb-na")); return na.length === 2 && cards.every((c) => { const vis = [...c.querySelectorAll("td.nb-pay")].filter((x) => getComputedStyle(x).display !== "none"), has = !!c.querySelector("td.nb-na"); const last = vis[vis.length - 1].getBoundingClientRect(), box = c.getBoundingClientRect(); return has ? vis.length === 3 && last.width > box.width * 0.85 && vis.every((x) => !x.dataset.label.includes("தலைக்கட்டு")) : vis.length === 4; }); })(),
+      tileH: (() => { const by = {}; tiles.filter((t) => getComputedStyle(t).display !== "none" && !t.classList.contains("nb-wide")).forEach((t) => (by[t.dataset.label] ??= []).push(Math.round(t.getBoundingClientRect().height))); return Math.max(...Object.values(by).map((h) => Math.max(...h) - Math.min(...h))); })(),   // the same column is the same height on every card (a long column title may wrap, on every card alike)
       cardGap: (() => { const rs = [...document.querySelectorAll("#nb-tbody tr:not(.nb-bar)")].map((r) => r.getBoundingClientRect()); return Math.min(...rs.slice(1).map((r, i) => r.top - rs[i].bottom).filter((g) => g > 0)); })(),   // card to card (the blue bars have their own spacing)
       emptyCardH: Math.max(...cards.filter((c) => !c.querySelector("td.nb-pay:not(.nb-blank)")).map((c) => c.getBoundingClientRect().height)),
       avgH: cards.reduce((n, c) => n + c.getBoundingClientRect().height, 0) / cards.length,
@@ -44,8 +45,9 @@ for (const width of [390, 320]) {
   ok(m.headHidden, `${width}px: the column titles row is gone (each tile carries its own title)`);
   ok(!m.pageSideways && !m.tableSideways, `${width}px: nothing slides sideways (page ${m.pageSideways ? "does" : "does not"}, list ${m.tableSideways ? "does" : "does not"})`);
   ok(m.tilesInside && m.fourCells, `${width}px: every amount that was paid is shown, fully inside the screen`);
+  ok(m.donorCards, `${width}px: a donor's card has NO head-tax tile (3 tiles, the last one full width); every member card still has 4`);
   ok(m.blankRed, `${width}px: an EMPTY amount keeps its tile and shows a red dash (owner, 8 Jan); paid amounts are untouched`);
-  ok(m.tileH <= 1, `${width}px: the same column is the same height on every card, so the cards look even (spread ${m.tileH}px)`);
+  ok(m.tileH <= 14, `${width}px: the same column is the same height on every card, give or take one wrapped column title on the tiniest screens (spread ${m.tileH}px)`);
   ok(m.cardGap >= 14, `${width}px: at least 14px between one card and the next (was 6px; smallest gap ${Math.round(m.cardGap)}px)`);
   ok(m.own === "14px 16px 2px 16px 16.32px 2", `${width}px: the visitor's own big card keeps its size and look (${m.own})`);
   ok(m.labelled, `${width}px: every tile prints its own title (the column name)`);

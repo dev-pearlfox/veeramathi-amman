@@ -39,7 +39,13 @@ function ownCardsHtml(rows, cols) {
 }
 
 function rowHtml(r, cols) {
-  return `<tr class="${r.mine ? "nb-me" : ""}">${showRoll ? `<td class="nb-roll">${esc(r.roll)}</td>` : ""}<td class="nb-name">${esc(nbName(r.person))}</td>${cellsOf(r, cols, false).map(([label, html]) => `<td class="nb-pay${html === dash ? " nb-blank" : ""}" data-label="${esc(label)}">${html}</td>`).join("")}</tr>`;
+  const noTax = cols.headTax && r.headTax.state === "none";   // a donor who never paid head tax: the table keeps its dash, a phone's card has no such tile (owner, 8 Jan)
+  const cells = cellsOf(r, cols, false), tiles = cells.length - (noTax ? 1 : 0);
+  const cellHtml = ([label, html], i) => {
+    const cls = ["nb-pay", html === dash ? "nb-blank" : "", noTax && i === 0 ? "nb-na" : "", tiles % 2 && i === cells.length - 1 ? "nb-wide" : ""].filter(Boolean).join(" ");   // nb-wide: an odd count leaves the last tile alone on its line, it takes the whole line
+    return `<td class="${cls}" data-label="${esc(label)}">${html}</td>`;
+  };
+  return `<tr class="${r.mine ? "nb-me" : ""}">${showRoll ? `<td class="nb-roll">${esc(r.roll)}</td>` : ""}<td class="nb-name">${esc(nbName(r.person))}</td>${cells.map(cellHtml).join("")}</tr>`;
 }
 const barHtml = (text, span) => `<tr class="nb-bar"><td colspan="${span}"><span>${esc(text)}</span></td></tr>`;
 
