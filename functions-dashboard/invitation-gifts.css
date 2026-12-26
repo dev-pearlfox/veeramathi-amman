@@ -8,16 +8,16 @@
   body.inv-trend #inv-share .inv-page .inv-body:has(.inv-gifts-box) .inv-title { padding-top: 0.0733in; padding-bottom: 0.053in; }
   body.inv-trend #inv-share .inv-page .inv-gifts-box { height: auto; margin: 0.12in -0.41in 0;   /* wider than the body: the cards stop about 0.12in short of the gold border line (the line's inner edge is at 0.27in and 8.72in across the 9in page) */ }   /* no fixed height: the browser balances the two columns best when it finds the height itself */
   body.inv-trend #inv-share .inv-page .inv-gifts {
-    display: block; height: auto; font-size: 7.9pt; line-height: 1.2;
+    display: block; height: auto; font-size: 8.2pt; line-height: 1.2;
     --g-maroon: #7a1020; --g-gold: #c8961e; --g-card: #fffaf0;
     --g-capsule: linear-gradient(90deg, #86202f, #a53a47 50%, #86202f);   /* the capsules: a softer maroon with a mild glow in the middle (the title pill uses a stronger version of the same idea) */
     colgroup { display: none; }
     .hon, .loc { display: none; }   /* no Thiru. / Thirumathi. and no place names on the cards (the other prints show them) */
     tbody { display: block; height: auto; column-count: 2; column-gap: 0; column-fill: balance; counter-reset: gift; }
-    tr { display: grid; grid-template-columns: 0.81in 1fr; grid-template-rows: auto 1fr; column-gap: 0.11in; break-inside: avoid; margin: 0; padding: 0.02in 0.05in 0.02in 0.03in;
+    tr { display: grid; grid-template-columns: 0.79in 1fr; grid-template-rows: auto 1fr; column-gap: 0.11in; break-inside: avoid; margin: 0; padding: 0.02in 0.05in 0.02in 0.03in;
          background: var(--g-card); border: 0.014in solid var(--g-gold); border-radius: 0.09in; counter-increment: gift; }
     /* the picture */
-    tr::before { content: ""; grid-row: 1 / 3; grid-column: 1; align-self: center; height: 0.75in; background: var(--pic) center / contain no-repeat; }
+    tr::before { content: ""; grid-row: 1 / 3; grid-column: 1; align-self: center; height: 0.73in; background: var(--pic) center / contain no-repeat; }
     /* the number, on the card's top left corner (a grid item in the picture's cell, not an absolute box: those left stray copies at the bottom of the columns) */
     tr::after { content: counter(gift); grid-row: 1; grid-column: 1; justify-self: start; align-self: start; z-index: 1; margin: -0.065in 0 0 -0.065in; width: 0.26in; height: 0.26in; border-radius: 50%; background: var(--g-maroon); color: #ffe9a8;
                 border: 0.012in solid var(--g-gold); font-weight: 800; font-size: 9pt; line-height: 0.295in; text-align: center; }   /* 0.295 not 0.26: measured, the digits sat 0.019in above the middle of the circle, so the line is taller to push them down */
