@@ -13,7 +13,7 @@ function receiptSecondMobile(tr, mobile) {
   const typed = (field) => tr.querySelector(`.f-income[data-field="${field}"]`)?.value ?? "";
   const person = tr.dataset.person
     ? people.find((p) => p.id === tr.dataset.person)
-    : memberForName(typed("name")) || memberForName(typed("nameEn"));   // a donation row: matched by name, like income.js does
+    : incomePersonOf(tr, typed("roll")) || memberForName(typed("name")) || memberForName(typed("nameEn"));   // a donation row: by its Roll No. (receipt-icon.js), else by name, like income.js does
   const squash = (n) => String(n ?? "").replace(/\s+/g, "");
   const second = squash(person?.mobile2);
   if (!second || squash(person.mobile) !== squash(mobile) || !receiptPhone(second) || second === squash(mobile)) return "";
