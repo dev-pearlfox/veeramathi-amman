@@ -26,21 +26,23 @@ function syncReceiptIcon(tr) {
   setReceiptIcon(button, on);
 }
 
-// The address a donation receipt prints (owner request 27 Dec, "Warning: Heart Logic" given): the place of the person the line belongs to, as the head-tax
-// receipt prints it. A donation line has no address of its own (income_entries has none); it is linked to its person by the Roll No. (1001, D3 ...), and the
-// All tab's payment row (all-payments.js payReceiptRow) names its person itself (data-person). No Roll No. or no such person: empty, as before.
-function incomePlaceOf(tr, rollTyped) {
+// The person a donation line belongs to, so its receipt prints what the head-tax receipt prints: the person's name (displayName: Tamil, else English) and place
+// from the Members list, not the text copies on the line (owner request 27 Dec, "Warning: Heart Logic" given: Members holds THE standard name and address).
+// A donation line has no address of its own (income_entries has none); it is linked to its person by the Roll No. (1001, D3 ...), and the All tab's payment row
+// (all-payments.js payReceiptRow) names its person itself (data-person). No Roll No. or no such person: null, and the receipt keeps the line's own typed name and an empty address.
+function incomePersonOf(tr, rollTyped) {
   const roll = rollTyped || incomeRows.find((row) => row.id === tr.dataset.id)?.roll || "";
-  const person = tr.dataset.person ? people.find((p) => p.id === tr.dataset.person) : roll ? people.find((p) => payRollKey(rollText(p)) === payRollKey(roll)) : null;   // the same match the All tab uses (all-payments.js)
-  return person?.place ?? "";
+  if (tr.dataset.person) return people.find((p) => p.id === tr.dataset.person) ?? null;
+  return roll ? people.find((p) => payRollKey(rollText(p)) === payRollKey(roll)) ?? null : null;   // the same match the All tab uses (all-payments.js)
 }
 
-// The receipt's details for a donation row (a head-tax row is read by receipt.js itself). The name is the Tamil one, else the English one.
+// The receipt's details for a donation row (a head-tax row is read by receipt.js itself).
 function incomeReceiptDetails(tr) {
   const value = (field) => tr.querySelector(`.f-income[data-field="${field}"]`)?.value.trim() ?? "";
   const [y, m, d] = value("date").split("-");
+  const person = incomePersonOf(tr, value("roll"));
   const details = {
-    name: value("name") || value("nameEn"), place: incomePlaceOf(tr, value("roll")), mobile: value("phone").replace(/\s+/g, ""),
+    name: (person && displayName(person)) || value("name") || value("nameEn"), place: person?.place ?? "", mobile: value("phone").replace(/\s+/g, ""),
     amount: incomeAmountOf(tr), receipt: value("receipt"), title: (tr.dataset.payKind ? lineKinds().find((k) => k.key === tr.dataset.payKind) : incomeKind())?.label ?? "",   // an All tab payment row (all-payments.js) names its own tab
   };
   if (y && m && d) details.date = `${d}/${m}/${y}`;   // the date typed in the row; otherwise receipt.js uses today
