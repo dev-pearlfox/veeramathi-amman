@@ -18,7 +18,7 @@ Status: kept in step with `main` (the latest commit is in `git log -1`); what is
 
 Files both sites load sit at the repo root: `income-categories.js`, `expense-lines.js`, `function-rules.js`, `member-order.js`,
 `money-format.js`, `confirm-dialog.js/.css`, `button-zoom.js/.css`, `password-toggle.js/.css`, `filter-clear.js/.css`, `input-rules.js` (which characters each number box accepts), the login gate files
-(`gate-*.css`, `gate-motion.js`), logos, favicons and `og-image.jpg`.
+(`gate-*.css`, `gate-motion.js`), logos, favicons and the link-preview pictures (`og-login-accounts.jpg` for the main, Accounts and Members links, `og-login-admin.jpg` for the Admin link: screenshots of the two login cards, 1200 x 630; `og-image.jpg` is the old Amma picture, no longer used by the pages).
 
 ## What it does
 
