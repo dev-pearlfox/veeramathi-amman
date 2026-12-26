@@ -119,6 +119,7 @@ table; a swipe on a name or note box scrolls the table instead of the text, a ta
   4|9, 8|5, 6|7), **WhatsApp sharing - Normal** (colour PDF, single pages), **WhatsApp sharing - Rich festive**
   (colour with maroon and gold frame, ornaments and styled tables).
 - Cover: Amma in the middle, Ganesha on the left and Murugan on the right.
+- **Nothing paid is never printed** (owner request 27 Dec): only paid people are in the head-tax list; a donor, திருப்பணி, fund or expense line of amount 0 is left out of its list and total (the numbering has no gaps); an item row of 0 on page 12 is left out, but its total rows always stay. A function whose expense lines are all 0 keeps its expense page with the title and the total only. Test: `tests/invitation-zero-items.mjs`.
 
 ### 5.4 Noticeboard (`noticeboard/`)
 

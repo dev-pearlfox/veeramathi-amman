@@ -64,10 +64,12 @@ function invPayerRows(f) {
 const invTitled = (html) => html.replace(/^(திருமதி\.|திரு\.)/, '<span class="inv-ttl">$1</span>');
 const invNameCell = (p) => `${invTitled(escapeHtml(p.name || p.name_en || ""))}${p.place ? ` <small>${escapeHtml(p.place)}</small>` : ""}`;
 
+// Nothing paid (amount 0: a line started and never filled, owner request 27 Dec) is never printed: no row, no number, nothing in the total.
 function invIncomeRows(f, kind, order = invByAmountDesc) {
   return incomeEntries
     .filter((r) => r.function_id === f.id && r.kind === kind)
     .map((r) => ({ name: r.name || r.name_en || "", receipt: r.receipt_no || "", amount: Number(r.amount) || 0 }))
+    .filter((r) => r.amount > 0)
     .sort(order);
 }
 
@@ -80,7 +82,8 @@ function invExpenseRows(f) {
   return expenseEntries
     .filter((r) => r.function_id === f.id)
     .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
-    .map((r) => [escapeHtml(r.name), Number(r.amount) || 0]);   // the amount stays a number: the sum below adds it up
+    .map((r) => [escapeHtml(r.name), Number(r.amount) || 0])   // the amount stays a number: the sum below adds it up
+    .filter(([, amount]) => amount > 0);   // an item of 0 is not printed (owner request 27 Dec; a new function starts with all its items at 0)
 }
 
 // ---------- flowing a long list over pages ----------
@@ -272,15 +275,16 @@ function invSummaryPage(no, f) {   // page 12
   const templeCosts = iyer + cleaners + abhishekam;
   const totalExpense = s.expense;
   const tr = (label, amount, cls = "") => `<tr class="${cls}"><td class="name">${label}</td><td class="amt">${invAmount(amount)}</td></tr>`;
+  const item = (label, amount) => (Number(amount) > 0 ? tr(label, amount) : "");   // an item row of 0 is left out (owner request 27 Dec); the total rows always stay
   const table = (rows, cls = "") => `<table class="inv-sum ${cls}"><colgroup><col><col style="width:1.45in"></colgroup><tbody>${rows}</tbody></table>`;
   const requests = INV_TEXT.requests.map(([n, text]) => `<p><span>${n}</span>${text}</p>`).join("");
   const contacts = INV_TEXT.contacts.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join("");
   return invPage(no, `
     ${invTitle(`${y} மொத்த வரவுகள் விபரம்`, "inv-title-low")}
-    ${table(incomeRows.map(([l, a]) => tr(l, a)).join("") + tr("மொத்த வரவுகள்", totalIncome, "ctr"))}
+    ${table(incomeRows.map(([l, a]) => item(l, a)).join("") + tr("மொத்த வரவுகள்", totalIncome, "ctr"))}
     <h3 class="inv-title inv-sub">${y} மொத்த செலவுகள் விபரம்</h3>
-    ${table(tr(`${y} ${escapeHtml(f.name)} செலவினங்கள்`, s.expense - templeCosts) + tr("ஐயர் சம்பளம் + போனஸ் உட்பட", iyer) + tr("தூய்மை பணியாளர் சம்பளம் + போனஸ் உட்பட", cleaners) +
-      tr("அபிஷேக பொருட்கள் + பராமரிப்பு செலவுகள் மாலைகள் மற்றும் பூக்கள் + அன்னதானம்", abhishekam) + tr("மொத்த செலவுகள்", totalExpense, "ctr"))}
+    ${table(item(`${y} ${escapeHtml(f.name)} செலவினங்கள்`, s.expense - templeCosts) + item("ஐயர் சம்பளம் + போனஸ் உட்பட", iyer) + item("தூய்மை பணியாளர் சம்பளம் + போனஸ் உட்பட", cleaners) +
+      item("அபிஷேக பொருட்கள் + பராமரிப்பு செலவுகள் மாலைகள் மற்றும் பூக்கள் + அன்னதானம்", abhishekam) + tr("மொத்த செலவுகள்", totalExpense, "ctr"))}
     <h3 class="inv-title inv-sub">${y} டிசம்பர் மாத மொத்த கையிருப்பு</h3>
     ${table(tr(`${y} ${escapeHtml(f.name)} தலைக்கட்டு வரி, நன்கொடை மற்றும் முடி காணிக்கை, பௌர்ணமி பூஜை, கோவில் பராமரிப்பு மொத்த வரவுகள்`, totalIncome) +
       tr(`${f.year}-ம் ஆண்டின் ${invFestivalJoined(f)}, பௌர்ணமி பூஜை கோயில் பராமரிப்பு மொத்த செலவினங்கள்`, totalExpense) +
