@@ -53,7 +53,7 @@
 
 /* The "which number?" popup of a person with two mobile numbers (receipt-pick.js). A layer over the receipt box, a small card in its middle. */
 .receipt-pick {
-  position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 12px;
+  position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 12px;   /* 10: above the carousel arrows (z-index 3, receipt-wide.css), so they go behind this popup, dimmed and not clickable (owner, 26 Dec) */
   background: rgba(41, 21, 8, 0.35);
 }
 .receipt-pick-card {
