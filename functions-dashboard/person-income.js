@@ -3,7 +3,8 @@
 // A line belongs to a person by its Roll No. (income_entries.roll_no = the person's Roll No., or D + the donor number), the same link Accounts' All tab and
 // receipt-view.js use. A donor who gave money but has no ledger row still gets a row. A kind nobody has money in (in the selection) hides its column.
 // Fund collections are left out (not festival வரவு, as in summarize()). The note (குறிப்பு) column is not shown here (owner, 25 Dec). The print report (personLedgerPrintHtml, below) now has the same kind columns, and keeps the குறிப்பு column.
-// The Total column is the stored ledger total and is not changed: it is NOT the sum of the new columns.
+// The Total column (owner, 26 Dec: "total is not calculated correctly") is personTotal(): the stored ledger total (தலைக்கட்டு வரி + the ledger's own donation) PLUS every kind
+// column of the row. The two are different tables (ledger_entries, income_entries), so nothing is counted twice: the same sum as the audit SQL (led_total + inc_total) and summarize().
 
 const PERSON_KIND_FILTER_PREFIX = "filter-people-kind-";
 
@@ -72,12 +73,15 @@ const personKindFilters = () => INCOME_KINDS
 // The S.No. cell: the member number, or D + the donor number for a donor (who has no member number).
 const personSno = (p) => String(p?.member_no ?? (p?.donor_no ? `D${p.donor_no}` : ""));
 
+// What the person gave in all: the ledger total + all their other வரவு kinds. The Total cell, the Total filter box and the print report all use this one sum.
+const personTotal = ({ v, kinds }) => v.total + Object.values(kinds).reduce((sum, amount) => sum + amount, 0);
+
 const personRowHtml = ({ p, v, kinds }, shown, withNote = false) => `<tr>
         <td>${personSno(p)}</td>
         <td>${escapeHtml(p?.name || p?.name_en || "?")}</td>
         <td>${money(v.santha)}</td>
         ${shown.map((k) => `<td>${kinds[k.key] ? money(kinds[k.key]) : ""}</td>`).join("")}
-        <td>${money(v.total)}</td>
+        <td>${money(personTotal({ v, kinds }))}</td>
         ${withNote ? `<td>${escapeHtml(v.remarks.join("; "))}</td>` : ""}
       </tr>`;
 

@@ -159,7 +159,7 @@ function renderPeopleTable(entries) {
     if (snoQ && !personSno(p).toLowerCase().includes(snoQ)) return false;
     if (nameQ && !(p?.name || p?.name_en || "").toLowerCase().includes(nameQ)) return false;
     if (santhaQ && !money(v.santha).includes(santhaQ)) return false;
-    if (totalQ && !money(v.total).includes(totalQ)) return false;
+    if (totalQ && !money(personTotal({ v, kinds })).includes(totalQ)) return false;   // person-income.js
     return kindFilters.every((f) => money(kinds[f.key] || 0).includes(f.text) && kinds[f.key] > 0);
   });
 
