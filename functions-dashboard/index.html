@@ -31,7 +31,8 @@
 <link rel="stylesheet" href="invitation.css?v=20261216zm" />
 <link rel="stylesheet" href="invitation-festive.css?v=20261216t" />
 <link rel="stylesheet" href="invitation-thumb.css?v=20261220o" />
-<link rel="stylesheet" href="address-directory.css?v=20261231w" />
+<link rel="stylesheet" href="address-directory.css?v=20270107m" />
+<link rel="stylesheet" href="address-forms.css?v=20270107o" />
 <link rel="stylesheet" href="receipt-view.css?v=20261231q" />
 <link rel="stylesheet" href="print-report.css?v=20261231d" />
 <link rel="stylesheet" href="../password-toggle.css?v=20261225a" />
@@ -515,7 +516,10 @@
     <div class="ad-views" role="group" aria-label="View">
       <button type="button" class="ad-view-btn" id="ad-view-cards" aria-pressed="true">Directory view</button>
       <button type="button" class="ad-view-btn" id="ad-view-post" aria-pressed="false">Post Address view</button>
+      <button type="button" class="ad-view-btn" id="ad-view-form" aria-pressed="false">Correction form view</button>
     </div>
+    <!-- Its own button, apart from the three views: the blank form for a new member (address-forms.js). -->
+    <button type="button" class="ad-toggle-btn" id="ad-view-new" aria-pressed="false">New member form</button>
     <!-- Post Address view only (address-directory.css): one Options button, its dropdown holds the two tick boxes (address-directory.js). -->
     <div class="ad-options" id="ad-options">
       <button type="button" class="ad-toggle-btn" id="ad-options-btn" aria-haspopup="true" aria-expanded="false" aria-controls="ad-options-menu">Options &#9662;</button>
@@ -529,7 +533,9 @@
   </div>
   <div class="ad-scroll">
     <div class="ad-pages" id="ad-pages-cards"></div>
-    <div class="ad-pages" id="ad-pages-post"></div>
+    <div class="ad-pages" id="ad-pages-post" hidden></div>
+    <div class="ad-pages" id="ad-pages-form" hidden></div>
+    <div class="ad-pages" id="ad-pages-new" hidden></div>
     <!-- Hidden: address-pages.js draws the blocks here to read their heights before it puts them on the A4 pages. -->
     <div id="ad-measure" aria-hidden="true"><div id="ad-probe"></div><div id="ad-probe-post"></div><div id="ad-m-head"></div><div id="ad-m-cards"></div><div id="ad-m-post" class="ad-grid"></div></div>
   </div>
@@ -672,7 +678,8 @@
 <script src="invitation-word.js?v=20261216c" defer></script>
 <script src="print-report.js?v=20261231c" defer></script>
 <script src="address-pages.js?v=20261231b" defer></script>
-<script src="address-directory.js?v=20261231u" defer></script>
+<script src="address-forms.js?v=20270107p" defer></script>
+<script src="address-directory.js?v=20270107m" defer></script>
 <script src="receipt-view.js?v=20270103d" defer></script>
 <script src="../pearlfox-mark.js?v=20261230b" defer></script>
 <script src="app.js?v=20261225a" defer></script>

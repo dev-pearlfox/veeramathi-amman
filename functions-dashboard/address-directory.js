@@ -6,6 +6,7 @@
 // Two views of the same people (owner request, 22 Dec 2026): the cards above, and the Post Address view = the compact two-column list of the final address PDF
 // (number, name, ONE address text, Cell), for posting. Two buttons before Print switch between them (Directory view / Post Address view); Print / Save as PDF prints the one on screen.
 // Both views are drawn on real A4 sheets, one under another, and printed as the same sheets (address-pages.js).
+// Two more views are paper FORMS (address-forms.js): Correction form view (one sheet per member, to check and correct) and, from its own button, the blank New member form.
 // Needs core.js ($, setStatus, escapeHtml), data.js (fetchAll), member-order.js (isThalaikattu) and address-pages.js.
 
 const AD_COLUMNS = "id,name,name_en,member_group,roll_number,donor_no,address,postal_address,mobile,mobile2";
@@ -13,7 +14,8 @@ const AD_SAME = "Same as Home Address";   // ONE merged Postal box (bold, in the
 const AD_MISSING_ROLL = "????";   // a Roll No. is short, and its column is narrow on a phone
 const AD_MISSING = "?????????????";   // shown, in red, wherever a value is missing: empty address cell, mobile, Roll No., name (owner's text)
 // The order of the address form on the Members page (member-address.js ADDRESS_FIELDS), so the card reads like the website.
-const AD_ROWS = [["door", "Door No."], ["street", "Street"], ["area", "Area"], ["town", "Town"], ["city", "City"], ["district", "District"], ["country", "Country"], ["state", "State"], ["pincode", "Pincode"]];
+// The third item is the Tamil label (the Members page wording), used only by the paper forms (address-forms.js).
+const AD_ROWS = [["door", "Door No.", "கதவு எண்"], ["street", "Street", "தெரு"], ["area", "Area", "பகுதி"], ["town", "Town", "ஊர்"], ["city", "City", "நகரம்"], ["district", "District", "மாவட்டம்"], ["country", "Country", "நாடு"], ["state", "State", "மாநிலம்"], ["pincode", "Pincode", "பின்கோடு"]];
 const AD_NO_NUMBER = 1e9;          // a person with no number yet goes to the end of their list
 
 const adPart = (address, key) => String(address?.[key] ?? "").trim();
@@ -103,11 +105,21 @@ function adPostHtml(person, showNo = true) {
 }
 
 const adToday = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-const adIsPostView = () => $("ad-overlay").classList.contains("post-view");
-function adSetView(post) {
-  $("ad-overlay").classList.toggle("post-view", post);
-  $("ad-view-cards").setAttribute("aria-pressed", String(!post));   // two buttons, the one on screen is highlighted (address-directory.css)
-  $("ad-view-post").setAttribute("aria-pressed", String(post));
+// Four views: cards (Directory), post (Post Address), form (Correction forms), new (the blank New member form). #ad-overlay carries the one on screen in data-view,
+// each has its own sheets in #ad-pages-<view> (the others are hidden) and its own button #ad-view-<view>, highlighted while it is on screen (address-directory.css).
+// The two form views are drawn the first time they are shown (address-forms.js measures them, so they must be on screen), and again after every Open.
+const AD_VIEWS = ["cards", "post", "form", "new"];
+const AD_PRINT_NAMES = { cards: "Address Directory", post: "Post Address", form: "Member Correction Forms", new: "New Member Form" };   // the PDF's default file name
+const adBuilt = { form: false, new: false };
+function adSetView(view) {
+  $("ad-overlay").dataset.view = view;
+  AD_VIEWS.forEach((name) => {
+    $(`ad-pages-${name}`).hidden = name !== view;
+    $(`ad-view-${name}`).setAttribute("aria-pressed", String(name === view));
+  });
+  if (view === "form" && !adBuilt.form) { adBuildFormView(); adBuilt.form = true; }
+  if (view === "new" && !adBuilt.new) { adBuildNewView(); adBuilt.new = true; }
+  adFitPages();
   document.querySelector(".ad-scroll").scrollTop = 0;
 }
 
@@ -164,8 +176,8 @@ async function openAddressDirectory() {
   adPeople = people;
   adResetOptions();   // it always opens with the numbers and the lines shown
   adBuildViews();
-  adFitPages();
-  adSetView(false);   // it always opens on the cards
+  adBuilt.form = adBuilt.new = false;   // the forms are drawn again from these people when their view is first shown
+  adSetView("cards");   // it always opens on the cards
   $("ad-close").focus();
 }
 
@@ -178,7 +190,7 @@ function closeAddressDirectory() {
 // The print shows only the overlay (address-directory.css). The tab title is the PDF's default file name.
 async function printAddressDirectory() {
   const originalTitle = document.title;
-  document.title = `${adIsPostView() ? "Post Address" : "Address Directory"} ${new Date().toISOString().slice(0, 10)}`;
+  document.title = `${AD_PRINT_NAMES[$("ad-overlay").dataset.view]} ${new Date().toISOString().slice(0, 10)}`;
   document.body.classList.add("ad-printing");
   await document.fonts.ready;
   window.addEventListener("afterprint", () => {
@@ -190,8 +202,7 @@ async function printAddressDirectory() {
 
 $("ad-open").addEventListener("click", openAddressDirectory);
 $("ad-close").addEventListener("click", closeAddressDirectory);
-$("ad-view-cards").addEventListener("click", () => adSetView(false));
-$("ad-view-post").addEventListener("click", () => adSetView(true));
+AD_VIEWS.forEach((name) => $(`ad-view-${name}`).addEventListener("click", () => adSetView(name)));
 $("ad-options-btn").addEventListener("click", () => adSetOptionsOpen($("ad-options-menu").hidden));
 $("ad-opt-hide-no").addEventListener("change", (e) => { adShowNo = !e.target.checked; adBuildPostView(); });
 $("ad-opt-hide-lines").addEventListener("change", (e) => $("ad-overlay").classList.toggle("ad-no-lines", e.target.checked));

@@ -17,10 +17,11 @@
 .ad-views { display: flex; }
 .ad-bar .ad-view-btn, .ad-bar .ad-toggle-btn { background: transparent; color: #fff; border: 1px solid #94a3b8; border-radius: 0; }
 .ad-bar .ad-view-btn:first-child { border-radius: 8px 0 0 8px; }
-.ad-bar .ad-view-btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+.ad-bar .ad-view-btn:last-child { border-radius: 0 8px 8px 0; }
+.ad-bar .ad-view-btn + .ad-view-btn { margin-left: -1px; }   /* three in a row: neighbours share one border */
 .ad-bar .ad-view-btn[aria-pressed="true"], .ad-bar .ad-toggle-btn[aria-pressed="true"] { background: #fff; color: #111827; font-weight: 700; }
 .ad-bar .ad-toggle-btn { border-radius: 8px; }   /* a button of its own, not half of the pair */
-#ad-overlay:not(.post-view) .ad-options { display: none; }   /* only the Post Address view has these options */
+#ad-overlay:not([data-view="post"]) .ad-options { display: none; }   /* only the Post Address view has these options */
 /* The Options button and its dropdown (two tick boxes). The menu hangs under the button, left sides lined up; when that would run off the right of the screen, address-directory.js lines up the right sides instead (.ad-menu-right). */
 .ad-options { position: relative; }
 .ad-options-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 6; min-width: 190px; padding: 6px; display: flex; flex-direction: column; border-radius: 10px; background: #fff; color: #111827; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
@@ -35,7 +36,7 @@
 
 .ad-scroll { flex: 1; overflow: auto; padding: 16px 10px 40px; -webkit-overflow-scrolling: touch; }
 .ad-pages { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-#ad-overlay.post-view #ad-pages-cards, #ad-overlay:not(.post-view) #ad-pages-post { display: none; }
+.ad-pages[hidden] { display: none; }   /* address-directory.js hides the views that are not on screen */
 /* A real A4 sheet: 210 x 297 mm, the text area 12 / 12 / 16 mm inside it (the same margins the print used). --ad-zoom shrinks it to fit a phone (address-pages.js). */
 .ad-page { position: relative; box-sizing: border-box; flex: none; width: 210mm; height: 297mm; padding: 12mm 12mm 16mm; overflow: hidden; background: #fff; color: #111; box-shadow: 0 4px 22px rgba(0, 0, 0, 0.35); zoom: var(--ad-zoom, 1); }
 .ad-head { display: flow-root; }
@@ -85,7 +86,7 @@
 @media (max-width: 600px) {
   .ad-scroll { padding: 8px 6px 40px; }
   .ad-views { flex: 1 0 100%; }   /* the pair gets a row of its own on a phone */
-  .ad-views .ad-view-btn { flex: 1; }
+  .ad-views .ad-view-btn { flex: 1; padding: 6px 4px; font-size: 0.8rem; }   /* three buttons share the row */
   .ad-bar-title { display: none; }   /* the sheet below already says Address Directory: one bar row less */
   .ad-bar-count { flex: 1 0 100%; }
 }
@@ -99,7 +100,7 @@
   body.ad-printing .ad-bar, body.ad-printing #ad-measure { display: none; }
   body.ad-printing .ad-scroll { overflow: visible; padding: 0; }
   body.ad-printing .ad-pages { display: block; page: ad; }
-  body.ad-printing #ad-overlay.post-view #ad-pages-cards, body.ad-printing #ad-overlay:not(.post-view) #ad-pages-post { display: none; }
+  body.ad-printing .ad-pages[hidden] { display: none; }   /* only the view on screen is printed */
   body.ad-printing .ad-page { zoom: 1; margin: 0; height: 296mm; box-shadow: none; break-after: page; page-break-after: always; }   /* 1 mm shorter than the paper: no blank page after it */
   body.ad-printing .ad-page:last-child { break-after: auto; page-break-after: auto; }
 }
