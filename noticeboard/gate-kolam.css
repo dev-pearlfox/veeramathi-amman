@@ -1,0 +1,10 @@
+/* Noticeboard sign-in: the six-flower interlocking-loop kolam (owner's photo, 27 Dec; it replaced the diamond one). Shape and faintness:
+   ../gate-kolam-base.css. Colour: the board's own deep blue (the page behind the card is a blue gradient, the buttons are blue). */
+.nb-gate::before {
+  background: #1d3f7c;
+  --kolam-size: min(100vmin, 1000px);   /* smaller (owner, 27 Dec): about the shorter side of the screen, the same as the Admin one */
+  --kolam-size-phone: 100vh;
+  --kolam-opacity: 0.1;   /* like the Admin one: dark blue on the mid-blue page shows more than orange on peach */
+  -webkit-mask-image: url("kolam-watermark.webp");
+  mask-image: url("kolam-watermark.webp");
+}

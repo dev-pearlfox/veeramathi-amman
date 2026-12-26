@@ -1,0 +1,23 @@
+/* A kolam watermark behind a login card: the SHAPE of it, shared by the Accounts, the Admin and the Noticeboard login (owner, 27 Dec: "very faint, centred", then "big").
+   The Accounts and Admin pages call the page #gate and the card .card; the Noticeboard calls them .nb-gate and .nb-gate-card (hence the two names everywhere below).
+   Each site's own gate-kolam.css says WHICH kolam (mask-image) and what colour; the faintness is the opacity here (--kolam-opacity can override it).
+   The image holds only the chalk lines (black, the line strength as transparency); the colour is painted through it. It sits BEHIND the card (the card is
+   `position: relative`, drawn later, so it paints on top), cannot be clicked, and is a background: the page does not wait for it. #gate is hidden by
+   .hidden after the login, which takes the kolam with it. */
+#gate, .nb-gate { position: relative; }   /* only so the kolam can fill it; .gate-leaving (entrance.css) still makes it `fixed`, that rule is more specific */
+#gate::before, .nb-gate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--kolam-opacity, 0.13);
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-size: var(--kolam-size, min(150vmin, 1500px)); mask-size: var(--kolam-size, min(150vmin, 1500px));   /* BIG: about one and a half times the shorter side of the screen, the page's edge cuts it; a page can set its own --kolam-size / --kolam-size-phone */
+}
+#gate .card, .nb-gate-card { position: relative; }
+/* Phones: the card is almost as wide as the screen, so a kolam that fits the width would be hidden behind it. Here the kolam is 1.4 times as tall as the page
+   (wider than the screen, the sides are cut off by the page's edge), so its rings show above and below the card. */
+@media (max-width: 600px) {
+  #gate::before, .nb-gate::before { -webkit-mask-size: var(--kolam-size-phone, 140vh); mask-size: var(--kolam-size-phone, 140vh); }
+}

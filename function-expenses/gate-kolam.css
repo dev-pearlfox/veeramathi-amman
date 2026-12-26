@@ -1,0 +1,7 @@
+/* Accounts login: the double-ring lotus kolam (owner's photo, 27 Dec). Shape and faintness: ../gate-kolam-base.css. Colour: warm brown-orange, from the
+   page's own peach and the orange of the buttons. */
+#gate::before {
+  background: #9a4a10;
+  -webkit-mask-image: url("kolam-watermark.webp");
+  mask-image: url("kolam-watermark.webp");
+}
