@@ -58,6 +58,9 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 - **Keep files under 600 lines.** Split when a file grows past it and the pieces are cohesive; do not split just to
   hit a number. Known exceptions (owner, 27 Dec, left on purpose because a split risks the Heart Logic layout and the save code): `function-expenses/style.css`,
   `members.js`, `app.js` and `functions-dashboard/index.html`. Do not let them grow; put new code in a new file.
+- **Content-Security-Policy (a `<meta>` tag in all 7 pages, the same wording).** No inline `<script>` and no `onclick=`-style handler (the one allowed exception is the
+  Google Fonts `onload="this.media='all'"`, by hash). Put code in a `.js` file. A new outside site (another CDN, a new API address) must be added to the policy in ALL
+  7 pages, and `tests/csp.mjs` must pass (it loads every page and fails on any blocked load). Styles may stay inline.
 - **Comments say why.** A rule that came from a bug gets a comment where the code is, and an entry in HEART_LOGIC.md
   if it is protected.
 - **Prefer small diffs** to rewrites.
