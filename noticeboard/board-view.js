@@ -44,7 +44,7 @@ function rowHtml(r, cols) {
 const barHtml = (text, span) => `<tr class="nb-bar"><td colspan="${span}"><span>${esc(text)}</span></td></tr>`;
 
 // (data-label: the column title, which board.css prints inside each tile when a phone draws the rows as cards; nb-blank marks an empty amount (a dash):
-// the phone's cards leave those tiles out to stay short, the table still shows the dash.)
+// the phone's cards keep those tiles too, with the dash in red (board.css), so every card is the same shape.)
 // Rows in Overview order with a bar over each family table and over the donors. A bar whose rows are all filtered out disappears with them.
 function tableBodyHtml(rows, cols) {
   const span = (showRoll ? 1 : 0) + 1 + cols.kinds.length + (cols.headTax ? 1 : 0), shown = rows.filter(matchesSearch);

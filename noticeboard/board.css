@@ -116,7 +116,7 @@ button, input { font: inherit; color: inherit; }
   .nb-table-wrap { max-height: none; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   .nb-table, .nb-table tbody { display: block; width: 100%; }
   .nb-table thead { display: none; }
-  .nb-table tbody tr, .nb-table tbody tr:nth-child(even) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; align-items: stretch; margin-bottom: 6px; padding: 7px 8px;
+  .nb-table tbody tr, .nb-table tbody tr:nth-child(even) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; align-items: stretch; margin-bottom: 14px; padding: 7px 8px;
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 2px rgba(40, 70, 120, 0.1); }
   .nb-table tbody tr.nb-me, .nb-table tbody tr.nb-me:nth-child(even) { border: 2px solid var(--accent); background: #eef4fc; }
   .nb-table tbody td { display: block; min-width: 0; padding: 0; border: 0; overflow: visible; text-overflow: clip; white-space: normal; font-size: 0.95rem; }
@@ -125,8 +125,8 @@ button, input { font: inherit; color: inherit; }
   .nb-table td.nb-name { grid-column: span 3; width: auto; align-self: center; font-size: 1rem; font-weight: 700; line-height: 1.25; }
   .nb-table td.nb-pay { grid-column: span 2; text-align: left; padding: 3px 9px; border-radius: 9px; background: var(--surface-2); font-size: 0.98rem; font-weight: 700; line-height: 1.25; }
   .nb-table td.nb-pay::before { content: attr(data-label); display: block; font-size: 0.68rem; font-weight: 600; color: var(--muted); line-height: 1.2; }
-  .nb-table td.nb-blank { display: none; }   /* nothing paid in this column: no tile, so a card is only as tall as what it has to say */
-  .nb-table tbody tr.nb-bar { display: block; padding: 0; margin: 10px 0 6px; border: 0; border-radius: 9px; overflow: hidden; background: var(--accent); box-shadow: none; }
+  .nb-table td.nb-blank .nb-none { color: var(--expense); font-weight: 700; }   /* nothing paid in this column: the tile STAYS (owner, 8 Jan) with a red dash, so every card has the same four tiles and the list looks even */
+  .nb-table tbody tr.nb-bar { display: block; padding: 0; margin: 14px 0 12px; border: 0; border-radius: 9px; overflow: hidden; background: var(--accent); box-shadow: none; }
   .nb-table .nb-bar td { background: transparent; }
   .nb-table .nb-bar span { position: static; display: block; padding: 4px 12px; }
   .nb-table tbody tr:has(> .nb-empty) { display: block; }

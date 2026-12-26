@@ -26,7 +26,9 @@ for (const width of [390, 320]) {
       tableSideways: document.querySelector(".nb-table-wrap").scrollWidth > document.querySelector(".nb-table-wrap").clientWidth + 1,
       tilesInside: tiles.every((t) => { const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= vw; }),
       fourCells: cards.every((c) => c.querySelectorAll("td.nb-pay").length === 4),
-      blankHidden: [...document.querySelectorAll("#nb-tbody td.nb-pay")].every((t) => (getComputedStyle(t).display === "none") === t.classList.contains("nb-blank") && t.classList.contains("nb-blank") === /^\s*–\s*$/.test(t.textContent)),
+      blankRed: [...document.querySelectorAll("#nb-tbody td.nb-pay")].every((t) => { const blank = t.classList.contains("nb-blank"), dash = t.querySelector(".nb-none"); return getComputedStyle(t).display !== "none" && blank === /^\s*–\s*$/.test(t.textContent) && (!blank || getComputedStyle(dash).color === "rgb(185, 28, 28)"); }),
+      tileH: (() => { const by = {}; tiles.forEach((t) => (by[t.dataset.label] ??= []).push(Math.round(t.getBoundingClientRect().height))); return Math.max(...Object.values(by).map((h) => Math.max(...h) - Math.min(...h))); })(),   // the same column is the same height on every card (a long column title may wrap, on every card alike)
+      cardGap: (() => { const rs = [...document.querySelectorAll("#nb-tbody tr:not(.nb-bar)")].map((r) => r.getBoundingClientRect()); return Math.min(...rs.slice(1).map((r, i) => r.top - rs[i].bottom).filter((g) => g > 0)); })(),   // card to card (the blue bars have their own spacing)
       emptyCardH: Math.max(...cards.filter((c) => !c.querySelector("td.nb-pay:not(.nb-blank)")).map((c) => c.getBoundingClientRect().height)),
       avgH: cards.reduce((n, c) => n + c.getBoundingClientRect().height, 0) / cards.length,
       own: (() => { const c = document.querySelector(".nb-mine-card"), cs = getComputedStyle(c), dd = getComputedStyle(c.querySelector("dd")); return `${cs.paddingTop} ${cs.paddingLeft} ${cs.borderTopWidth} ${cs.borderRadius} ${dd.fontSize} ${getComputedStyle(c.querySelector(".nb-mine-grid")).gridTemplateColumns.split(" ").length}`; })(),
@@ -42,8 +44,9 @@ for (const width of [390, 320]) {
   ok(m.headHidden, `${width}px: the column titles row is gone (each tile carries its own title)`);
   ok(!m.pageSideways && !m.tableSideways, `${width}px: nothing slides sideways (page ${m.pageSideways ? "does" : "does not"}, list ${m.tableSideways ? "does" : "does not"})`);
   ok(m.tilesInside && m.fourCells, `${width}px: every amount that was paid is shown, fully inside the screen`);
-  ok(m.blankHidden, `${width}px: only EMPTY amounts (a dash) are left out of the cards, and every one of them is`);
-  ok(m.emptyCardH <= 60 && m.avgH <= 105, `${width}px: cards are short: a person who paid nothing is ${Math.round(m.emptyCardH)}px, the average card ${Math.round(m.avgH)}px (it was about 195px)`);
+  ok(m.blankRed, `${width}px: an EMPTY amount keeps its tile and shows a red dash (owner, 8 Jan); paid amounts are untouched`);
+  ok(m.tileH <= 1, `${width}px: the same column is the same height on every card, so the cards look even (spread ${m.tileH}px)`);
+  ok(m.cardGap >= 14, `${width}px: at least 14px between one card and the next (was 6px; smallest gap ${Math.round(m.cardGap)}px)`);
   ok(m.own === "14px 16px 2px 16px 16.32px 2", `${width}px: the visitor's own big card keeps its size and look (${m.own})`);
   ok(m.labelled, `${width}px: every tile prints its own title (the column name)`);
   ok(m.pillsFit, `${width}px: every roll number fits inside its pill`);
