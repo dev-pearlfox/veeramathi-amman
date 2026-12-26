@@ -56,7 +56,8 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 - **One copy of anything shared.** Business rules and lists used by both sites live at the repo root
   (`function-rules.js`, `income-categories.js`, `expense-lines.js`, `money-format.js`). DRY, YAGNI, SOLID.
 - **Keep files under 600 lines.** Split when a file grows past it and the pieces are cohesive; do not split just to
-  hit a number.
+  hit a number. Known exceptions (owner, 27 Dec, left on purpose because a split risks the Heart Logic layout and the save code): `function-expenses/style.css`,
+  `members.js`, `app.js` and `functions-dashboard/index.html`. Do not let them grow; put new code in a new file.
 - **Comments say why.** A rule that came from a bug gets a comment where the code is, and an entry in HEART_LOGIC.md
   if it is protected.
 - **Prefer small diffs** to rewrites.
