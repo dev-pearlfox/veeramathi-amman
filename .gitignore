@@ -13,3 +13,4 @@ functions-dashboard/supabase/link-yuvaraj-*.sql
 functions-dashboard/supabase/fill-anandan-*.sql
 functions-dashboard/supabase/fill-member-phones-*.sql
 functions-dashboard/supabase/fill-roll*-address*.sql
+node_modules
