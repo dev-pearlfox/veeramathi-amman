@@ -144,6 +144,16 @@ const INV_TEXT = {
     ],
   },
 
+  // Page 10, Rich Festive only: which picture (invitation/gifts/NAME.jpg) goes on a gift's card. The FIRST line whose word is in the item's text wins, so the
+  // special words come first (the coconut-breaking stand before the coconut, the lemon before "fruit"). No match = the gift box. New year, new gift: add a line here.
+  giftPictures: [
+    ["ஸ்டேண்ட்|ஸ்டாண்ட்", "coconut-stand"], ["கிரீடம்|கிரிடம்", "crown"], ["அழைப்பிதழ்", "invitation"], ["EB", "eb-bill"], ["கரும்பு", "sugarcane"], ["பம்பை", "pambai"],
+    ["மஞ்சள் பை|தாலி கயிறு", "prasada-bag"], ["குங்குமம்", "kungumam"], ["தேங்காய்", "coconut"], ["Water|தண்ணீர்", "water"], ["பட்டுப்புடவை|பட்டு புடவை", "saree-silk"],
+    ["புடவை", "sarees"], ["பொங்கல்", "pongal"], ["நெய்", "ghee"], ["புளியோதரை", "puliyodharai"], ["எலுமிச்சை", "lemon"], ["பூஜை தட்டு|பாத்திரங்கள்", "pooja-set"],
+    ["பஞ்சாமிர்தம்", "panchamirtham"], ["மாலை|பூக்கள்", "flowers"], ["வாழை", "banana"], ["லைட்", "focus-light"], ["பக்கெட்", "bucket"], ["ஸ்டூல்", "stool"],
+    ["காலை சிற்றுண்டி|அன்னதானம்", "breakfast"], ["விளக்கு", "lamp"], ["கற்பூரம்|சாம்பிராணி|ஊதுபத்தி", "camphor"], ["பால்", "milk"], ["பழ", "fruits"], ["அரிசி", "rice"],
+  ],
+
   // Page 10: gifts in kind, by accounts year: [item, who gave it]. A new line inside a cell is "\n"; *name* marks the bold part (the donor's initial and name; titles, relations and places stay plain). Typed in from the
   // 2026 Final proof, one proof row per line. Three spellings are deliberately NOT the proof's (owner's decision, the
   // designer was told): Kamalakannan with one க, Osur (not Ogur), Sukanthi Rangaraj. A year with no entry prints a blank table.

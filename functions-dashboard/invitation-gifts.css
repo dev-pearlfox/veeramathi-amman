@@ -1,0 +1,25 @@
+/* Page 10 (gifts in kind) in the "Rich Festive" print only (body.inv-trend): the same table rows (so the preview can still be edited) drawn as picture cards, two columns that
+   read down the left and then down the right, like the owner's poster. Every other print keeps the boxed table (invitation.css). The picture of a row is --pic (invitation-pages.js). */
+@media print {
+  body.inv-trend #inv-share .inv-page .inv-gifts-box { height: auto; margin-top: 0.06in; }   /* no fixed height: the browser balances the two columns best when it finds the height itself */
+  body.inv-trend #inv-share .inv-page .inv-gifts {
+    display: block; height: auto; font-size: 7.9pt; line-height: 1.2;
+    --g-maroon: #7a1020; --g-gold: #c8961e; --g-card: #fffaf0;
+    colgroup { display: none; }
+    tbody { display: block; height: auto; column-count: 2; column-gap: 0.16in; column-fill: balance; counter-reset: gift; }
+    tr { display: grid; grid-template-columns: 0.52in 1fr; grid-template-rows: auto 1fr; column-gap: 0.04in; break-inside: avoid; margin: 0 0 0.04in; padding: 0.03in 0.055in 0.035in 0.035in;
+         background: var(--g-card); border: 0.014in solid var(--g-gold); border-radius: 0.09in; counter-increment: gift; }
+    tr.wide { column-span: all; }   /* (the columns balance again above and below it) */
+    /* the picture */
+    tr::before { content: ""; grid-row: 1 / 3; grid-column: 1; align-self: center; height: 0.46in; background: var(--pic) center / contain no-repeat; }
+    /* the number, on the card's top left corner (a grid item in the picture's cell, not an absolute box: those left stray copies at the bottom of the columns) */
+    tr::after { content: counter(gift); grid-row: 1; grid-column: 1; justify-self: start; align-self: start; z-index: 1; margin: -0.055in 0 0 -0.055in; width: 0.2in; height: 0.2in; border-radius: 50%; background: var(--g-maroon); color: #ffe9a8;
+                border: 0.012in solid var(--g-gold); font-weight: 800; font-size: 7pt; line-height: 0.2in; text-align: center; }
+    td { display: block; border: 0 !important; padding: 0; background: none !important; }
+    /* the item: a maroon ribbon with gold letters; the donors under it */
+    td.item { grid-column: 2; margin: 0 0 0.025in; padding: 0.012in 0.08in; border-radius: 0.07in; background: var(--g-maroon) !important; color: #ffe9a8; font-weight: 800; text-align: center; }
+    td.item br { display: none; }   /* the item's typed line breaks: one line of lettering, it wraps by itself */
+    td.who { grid-column: 2; align-self: start; color: #3a0c12; }
+    td.who b { color: var(--g-maroon); }
+  }
+}

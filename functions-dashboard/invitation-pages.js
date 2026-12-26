@@ -251,8 +251,12 @@ function invDonorsPage(no, f) {   // page 3
 function invGiftsPage(no, f) {
   const title = `${invYearText(f)} ${escapeHtml(f.name)}விற்கு<br>அன்பளிப்பு வழங்கியவர்கள்`;   // two lines: a compact box
   const cell = (text) => escapeHtml(text).replace(/\*([^*]+)\*/g, "<b>$1</b>").replace(/\n/g, "<br>") || "&nbsp;";   // *name* = bold
+  const itemCell = (text) => cell(text).replace(/<br>/g, " <br>");   // (a space before each break: the Rich Festive cards hide the breaks and run the item name on)
   const gifts = INV_TEXT.gifts[f.year] ?? Array(22).fill(["", ""]);
-  const rows = gifts.map(([item, who]) => `<tr><td class="item">${cell(item)}</td><td class="who">${cell(who)}</td></tr>`).join("");
+  // --pic: the item's picture, used ONLY by the Rich Festive print (invitation-gifts.css); a blank row of a year still to be typed gets none
+  const pic = (item) => (item ? `url(invitation/gifts/${(INV_TEXT.giftPictures.find(([words]) => new RegExp(words).test(item)) ?? [0, "gift"])[1]}.jpg)` : "none");
+  const wide = (who) => (who.split("\n").length >= 3 || who.length > 170 ? ' class="wide"' : "");   // a long donor list: its card takes the whole page width (Rich Festive only)
+  const rows = gifts.map(([item, who]) => `<tr${wide(who)} style="--pic:${pic(item)}"><td class="item">${itemCell(item)}</td><td class="who">${cell(who)}</td></tr>`).join("");
   return invPage(no, `${invTitle(title, "inv-title-compact")}<div class="inv-gifts-box"><table class="inv-gifts"><colgroup><col style="width:2.3in"><col></colgroup><tbody>${rows}</tbody></table></div>`, { ornate: true });   // compact title: it must stay clear of the four corner flowers
 }
 

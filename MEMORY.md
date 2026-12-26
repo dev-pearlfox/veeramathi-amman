@@ -200,6 +200,20 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
 - Test lessons: Chrome's CLI `--print-to-pdf` is quick; CDP `Page.printToPDF` needs `transferMode: ReturnAsStream` (the base64 reply hung the runner). Re-using a PNG file name
   showed me an OLD picture twice: save each render under a new name and cross-check with `pdftotext`.
 
+## 5e. Page 10 (gifts in kind) as picture cards, Rich Festive only (26 Dec 2026)
+- Owner asked for an "ultra design" page 10 like his WhatsApp poster; frame, background and title stay. The same table rows are drawn as cards by
+  `invitation-gifts.css` (`body.inv-trend` only; booklet and plain WhatsApp keep the boxed table, and load no picture): number badge, picture,
+  maroon ribbon with the item, donors under it; two columns read down the left then the right. A row with 3+ donor lines or 170+ characters gets
+  `class="wide"` and spans the full width (`column-span: all`).
+- Pictures: 30 JPEGs in `functions-dashboard/invitation/gifts/` (24 for the 2026 items + 6 spares), made by `scripts/cut-gift-pictures.py` from five
+  ChatGPT sheets the owner generated (sheets stay on his Desktop, NOT in the repo). Which picture an item gets: `INV_TEXT.giftPictures` (first matching
+  word wins, no match = the gift box). A new gift = one line there (and a new picture if needed).
+- Lessons: (1) Chrome puts a JPEG into a PDF as it is but re-packs a transparent WebP/PNG (about 74 KB each): the pictures are JPEGs laid on the card
+  cream (`--g-card` #fffaf0, `CARD` in the script; change both together). Page 10 is about 550 KB in the PDF (the plain table page was 360 KB).
+  (2) Multi-column with a FIXED height balances badly (a card fell into a 3rd column although room was free): the box height is `auto` for this print.
+  (3) An absolutely placed number badge left stray copies at the column bottoms: the badge is a grid item now.
+  (4) Content ends about 10.9 in down the page; `tests/invitation-gifts-page.mjs` fails above 11.0 in, so a longer future year is caught.
+
 ## 5c. "Ab." (absent) column (19 Dec 2026, committed in `0fb5de7`)
 
 - Meaning (owner): absent for THIS function only, back for the next ones, so no head tax for it. Stored per person per function: `ledger_entries.absent boolean
