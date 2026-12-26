@@ -208,7 +208,7 @@ PDF, the real folder picker, a duplicate-number guard (does not exist), a full-b
   two top flowers); pictures are 0.58 in. (An earlier version had `tr.wide` full-width cards for long donor lists; the owner rejected it.)
 - Rich Festive hides the titles Thiru./Thirumathi. (found by regex in `invGiftsPage` -> `span.hon`) and the places (typed as `{, குகை, சேலம்.}` in `INV_TEXT.gifts`
   -> `span.loc`); `invitation-gifts.css` sets both to `display:none`; every other print shows them. A NEW YEAR's text must put each place in `{ }` or it
-  shows on the cards (the test lists the 2026 places only). Cards touch each other (no gap, column or row). Picture size is capped at 0.76 in by the page, with card padding 0.02 in (the left column ends at 11.16 in; the bottom-left corner scroll starts at about 11.25 in; do not go lower): 12 cards per column in 9.4 in; bigger needs 2 pages.
+  shows on the cards (the test lists the 2026 places only). Cards touch each other (no gap, column or row). Picture size is capped at 0.75 in by the page, with card padding 0.02 in and 0.08 in between capsule and names (the left column ends at 11.17 in; the bottom-left corner scroll starts at about 11.25 in; do not go lower): 12 cards per column in 9.4 in; bigger needs 2 pages.
 - Pictures: 30 JPEGs in `functions-dashboard/invitation/gifts/` (24 for the 2026 items + 6 spares), made by `scripts/cut-gift-pictures.py` from five
   ChatGPT sheets the owner generated (sheets stay on his Desktop, NOT in the repo). Which picture an item gets: `INV_TEXT.giftPictures` (first matching
   word wins, no match = the gift box). A new gift = one line there (and a new picture if needed).
