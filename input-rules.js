@@ -6,7 +6,8 @@
 // the page's own "input" listeners (the filters, the clear x button) read it, and they only ever see the cleaned value. The caret stays where the
 // typist was, and a paste is cleaned too.
 //
-// Not here: money boxes that already cut to whole rupees themselves (filterWholeNumber in money-format.js), and every name, address and note box (they
+// Not here: the RECEIPT NUMBER boxes (function-expenses/digits-only.js owns them: the same capture-phase idea, plus the red flash that says why a letter vanished;
+// one owner per box, or the second listener never sees the letter and the flash stops), money boxes that already cut to whole rupees themselves (filterWholeNumber in money-format.js), and every name, address and note box (they
 // take any text). Shared by the Accounts page, the Members page and the Dashboard.
 
 (function () {
@@ -20,8 +21,6 @@
   const RULES = [
     [DIGITS, [
       "#filter-sno", '.filter-input[data-filter="sno"]', '.filter-input[data-lf="sno"]', "#filter-people-sno",   // the S.No. filters of every tab
-      "#filter-receipt", '.filter-input[data-lf="receipt"]', ".f-receipt", '.f-income[data-field="receipt"]',   // the receipt number: filters and the boxes
-      "#receipt-no", "#rs-start",                                                                              // the receipt box and "starting receipt number"
       "#function-year",                                                                                        // the Dashboard's year
     ]],
     [ROLL, ["#filter-roll", '.filter-input[data-filter="roll"]', '.filter-input[data-lf="roll"]', '.f-income[data-field="roll"]']],

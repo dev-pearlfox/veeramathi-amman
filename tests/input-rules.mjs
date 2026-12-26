@@ -11,7 +11,7 @@ const ok = (good, text) => { console.log((good ? "PASS " : "FAIL ") + text); goo
 // ---------- 1. A fixture page: real keystrokes ----------
 await page.route("**/function-expenses/input-fixture.html", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><meta charset=utf-8>
 <input id="filter-sno"><input class="filter-input" data-filter="roll"><input id="filter-mobile"><input class="filter-input" data-lf="amount">
-<input class="filter-input" data-lf="date"><input class="f-receipt"><input id="filter-name"><input id="filter-people-kind-5"><input id="function-year">
+<input class="filter-input" data-lf="date"><input id="filter-name"><input id="filter-people-kind-5"><input id="function-year">
 <script>window.seen = []; document.addEventListener("input", (e) => seen.push(e.target.value));</script>
 <script src="../input-rules.js"></script>` }));
 await page.goto("http://localhost:8099/function-expenses/input-fixture.html");
@@ -22,7 +22,6 @@ ok((await typeInto('[data-filter="roll"]', "d12x")) === "d12", "Roll No. filter:
 ok((await typeInto("#filter-mobile", "+91 98a76")) === "+919876", "Mobile filter: digits and + only");
 ok((await typeInto('[data-lf="amount"]', "₹1,20,000.50abc")) === "1,20,000.50", "Amount filter: digits, comma and point only");
 ok((await typeInto('[data-lf="date"]', "25-12-2026ab")) === "25-12-2026", "Date filter: digits, dash, slash and point only");
-ok((await typeInto(".f-receipt", "12/A")) === "12", "Receipt number box: digits only");
 ok((await typeInto("#function-year", "20x27")) === "2027", "Dashboard year: digits only");
 ok((await typeInto('[id^="filter-people-kind-"]', "5k")) === "5", "Dashboard payment-kind filter: money characters only");
 ok((await typeInto("#filter-name", "Ramesh குமார் 5")) === "Ramesh குமார் 5", "a name box still takes any text");
@@ -61,10 +60,19 @@ async function realBoxes(url, cases) {
 }
 await realBoxes("http://localhost:8099/function-expenses/index.html", [
   ["#filter-sno", "1a2", "12", "Accounts sheet S.No. filter"],
-  ["#filter-receipt", "9x8", "98", "Accounts sheet receipt filter"],
+  ["#filter-receipt", "9x8", "98", "Accounts sheet receipt filter (digits-only.js owns it)"],
   ["#filter-mobile", "9a8+", "98+", "Accounts sheet mobile filter"],
   ["#filter-name", "a1", "a1", "Accounts sheet name filter stays free"],
 ]);
+// The receipt number boxes keep digits-only.js: the letter is refused AND the box flashes red (class digits-nudge). input-rules.js must not clean them first.
+await page.goto("http://localhost:8099/function-expenses/index.html", { waitUntil: "domcontentloaded" });
+await page.waitForFunction(() => document.readyState !== "loading");
+const flash = await page.evaluate(() => {
+  const el = document.querySelector("#filter-receipt");
+  el.value = "7x"; el.dispatchEvent(new Event("input", { bubbles: true }));
+  return [el.value, el.classList.contains("digits-nudge")];
+});
+ok(flash[0] === "7" && flash[1] === true, `receipt box: letter refused and the red flash still fires -> ${JSON.stringify(flash)}`);
 await realBoxes("http://localhost:8099/function-expenses/members.html", [
   ["#filter-sno", "3q", "3", "Members S.No. filter"],
   ["#filter-roll", "D4z", "D4", "Members Roll No. filter"],
