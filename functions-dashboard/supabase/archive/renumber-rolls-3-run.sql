@@ -9,7 +9,7 @@
 --   3. The 2026 function is locked, and the database refuses any change to its lines. The lock trigger of income_entries is switched off for
 --      that one update and switched on again. If the script fails, the whole transaction is undone, the switch-off too.
 -- Not touched: donors (D1, D2 ...), members added later (1087 and up), names, amounts, ticks, S.No., receipts, the receipt counter.
--- Undo: renumber-rolls-4-undo.sql (from the backup tables of STEP 1).
+-- Undo: renumber-rolls-4-undo.sql (from the backup tables of STEP 1). The backup tables were dropped on 28 Dec, so the undo no longer works.
 
 begin;
 
