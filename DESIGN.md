@@ -51,7 +51,7 @@ The header is an orange to red gradient with white text. The Dashboard uses the 
   because the title block is drawn at 0.7 scale.
 - **Title block**: the title, a "Print / save as PDF" pill at the right, then a line `வரவு:` with the members tab and
   the income tabs, then a line with செலவு and the **settings pill**.
-- **Settings pill**: a round white gear inside the pill, then "Next 107" (or "Next -" when numbering is off). Same
+- **Settings pill**: a round white gear inside the pill, then "Next 107" (or just "Off" when numbering is off). Same
   height as the other pills.
 - **Receipt / settings dialog** (`receipt.css`): a centred card on a dim backdrop; primary button orange, secondary
   buttons outlined; a status line under the fields (red for errors). With several receipts (`receipt-carousel.css`) the

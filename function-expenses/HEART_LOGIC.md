@@ -249,7 +249,7 @@ directly (e.g. `curl -s https://veeramathi.pearlfox.io/function-expenses/ | grep
 (An older version of this note described a second mirror repo served at newmantech.in; that no longer applies.)
 
 ## 13. The title block's last row: செலவு + the receipt settings pill (app.js, receipt-settings.js, style.css)
-Owner decision (permission given): the receipt-settings pill (a round gear and "Next 107") is the last item of `.title-actions`, right after
+Owner decision (permission given): the receipt-settings pill (a round gear and "Next 107", or just "Off" while numbering is off: 30 Dec, `nextReceiptLabel()`) is the last item of `.title-actions`, right after
 the செலவு button, built by `settingsPillHtml()` and added in `updateSheetTitle()`. Its look is the last block of `style.css`; it is sized to
 match the other pills. It is NOT in the page header any more (an earlier version had a gear next to Logout; that was removed).
 The click listener is on `document`, because the title is redrawn often and a listener on the button itself would be lost.

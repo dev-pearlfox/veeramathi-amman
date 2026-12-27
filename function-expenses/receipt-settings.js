@@ -37,10 +37,15 @@ async function loadSharedCounter() {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && counterMode === "shared") loadSharedCounter(); });   // another device may have taken numbers meanwhile
 
-// The pill after the செலவு tab: a round gear and "Next 107" (or "Next -" while not set up). The title is redrawn often,
+// The pill after the செலவு tab: a round gear and "Next 107"; just the gear and "Off" when this device does not number receipts by itself (turned off or never
+// set up; owner request 30 Dec). Only the first moments, before the counter has been read, still say "Next -". The title is redrawn often,
 // so app.js asks for the HTML each time and every change below refreshes whatever labels are on screen.
 const GEAR_ICON = `<svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><g transform="translate(4.2 4.2) scale(0.65)" fill="none" stroke="#9a3412" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg>`;
-const nextReceiptLabel = () => `Next ${nextReceiptNumber() || "-"}`;
+const nextReceiptLabel = () => {
+  const n = nextReceiptNumber();
+  if (n) return `Next ${n}`;
+  return counterMode === "unknown" && receiptAutoOn() ? "Next -" : "Off";   // "Next -" only while we do not know yet, so the pill never flashes "Off" by mistake
+};
 let counterAsked = false;
 const settingsPillHtml = () => {
   if (!counterAsked) { counterAsked = true; loadSharedCounter(); }   // the title is drawn after the sign-in, so this is the first moment the database can be asked

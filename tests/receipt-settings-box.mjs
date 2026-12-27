@@ -70,11 +70,24 @@ for (const [name, size] of [["desktop", { width: 1000, height: 900 }], ["phone",
   await page.fill("#rs-start", "101"); await page.click("#rs-save");
   ok((await page.evaluate(() => localStorage.getItem("veeramathi.nextReceiptNo"))) === "101", "Save stores the number");
   ok(await page.$eval(".receipt-box", (e) => e.classList.contains("hidden")), "Save closes the box");
+  const pill = () => page.$eval(".settings-pill", (e) => e.textContent.trim());
+  ok((await pill()) === "Next 101", `the pill says "Next 101" while numbering is on (got "${await pill()}")`);
   // reopen: the number is shown, then Turn off numbering only stops numbering
   await page.click(".settings-pill");
   ok((await page.inputValue("#rs-start")) === "101", "reopened: the number is shown again");
   await page.click("#rs-off");
   ok((await page.evaluate(() => localStorage.getItem("veeramathi.nextReceiptNo"))) === null, "Turn off numbering clears this device's number");
+  ok((await pill()) === "Off", `numbering off: the pill is just the gear and "Off" (got "${await pill()}")`);
+  ok(await page.$eval(".settings-pill svg", (e) => !!e), "numbering off: the gear is still there");
+  // the shared counter on a device that turned itself off says the same; before the counter is known the old "Next -" stays (no false "Off")
+  const labels = await page.evaluate(() => {
+    const was = counterMode; const out = {};
+    counterMode = "shared"; localStorage.setItem("veeramathi.receiptAutoOff", "1"); out.sharedOff = nextReceiptLabel();
+    localStorage.removeItem("veeramathi.receiptAutoOff"); counterMode = "unknown"; out.unknown = nextReceiptLabel();
+    counterMode = "shared"; sharedNext = 107; out.sharedOn = nextReceiptLabel();
+    counterMode = was; sharedNext = 0; return out;
+  });
+  ok(labels.sharedOff === "Off" && labels.unknown === "Next -" && labels.sharedOn === "Next 107", `shared counter labels: ${JSON.stringify(labels)}`);
   // folder: choose works at once and does not touch the number
   await page.click(".settings-pill");
   ok(/normal Downloads/.test(await page.textContent("#rs-folder-label")) && (await page.textContent("#rs-folder")) === "Choose folder", "folder section: nothing chosen yet");
