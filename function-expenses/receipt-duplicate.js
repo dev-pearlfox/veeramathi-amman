@@ -21,6 +21,16 @@ async function receiptNumberHolders(number, tr, funcId) {
   return [...heads, ...others];
 }
 
+// The OTHER receipts of the person's stack (the arrows, receipt-carousel.js): the box checks only the one in view, but "All receipts" also sends and files the
+// others, so each of them is asked too (owner, 28 Dec). Returns what receipt-all.js shows: ["Number 105 (Name One) is already on Name Two", ...]; empty = all clear.
+async function otherReceiptClashes() {
+  const set = window.receiptCarousel?.all(), funcId = selectedFunctionId;
+  if (!set) return [];
+  const asked = set.items.filter((_, n) => n !== set.index).map((item) => ({ item, d: receiptDetails(item.tr) })).filter(({ d }) => d.receipt);
+  const holders = await Promise.all(asked.map(({ item, d }) => receiptNumberHolders(d.receipt, item.tr, funcId).catch(() => [])));
+  return asked.flatMap(({ d }, n) => (holders[n].length ? [`Number ${d.receipt} (${d.name}) is already on ${holders[n].slice(0, 2).join(", ")}`] : []));
+}
+
 // Called by receipt.js when the box opens and 400 ms after the number is typed.
 async function checkReceiptDuplicate() {
   const note = receiptEl("receipt-dup"), mine = ++receiptDupAsk;

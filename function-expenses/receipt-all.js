@@ -7,7 +7,7 @@
 //   - saveOtherReceipts(): after "All", every OTHER receipt of the person is filed on its own too (the one in the box is filed by receipt.js as always), each
 //     with its own file name, in the Receipts folder (or Downloads when no folder was chosen). Needs a receipt number, like every saved copy.
 // Each receipt keeps its own white margin, so they are simply stacked. A very tall stack is shrunk to fit ALL_RECEIPTS_MAX_PX (a phone's canvas has a size limit).
-// Loaded after receipt.js, receipt-carousel.js and receipt-pick.js. Needs receiptBlobPromise, receiptDetails (receipt.js) and renderReceiptBlob (receipt-image.js).
+// Loaded after receipt.js, receipt-carousel.js, receipt-pick.js and receipt-duplicate.js (otherReceiptClashes). Needs receiptBlobPromise, receiptDetails (receipt.js) and renderReceiptBlob (receipt-image.js).
 const ALL_RECEIPTS_MAX_PX = 15000;
 
 const receiptCountInBox = () => window.receiptCarousel?.all()?.items.length ?? 1;
@@ -32,10 +32,15 @@ function allReceiptsBlobPromise() {
   })();
 }
 
-const askWhichReceipts = (box, onPick) => showReceiptChoice(box, "Send which receipts?", [
-  { label: "This receipt only", value: "one" },
-  { label: `All ${receiptCountInBox()} receipts (one picture)`, value: "all" },
-], onPick);
+// A number another line already has (receipt-duplicate.js otherReceiptClashes) takes "All" away, with the reason: nothing leaves the page with a repeated number.
+// The check comes BEFORE the popup; the popup's own buttons are fresh clicks, so the copy and the WhatsApp tab still come right after a click.
+async function askWhichReceipts(box, onPick) {
+  const clashes = await otherReceiptClashes();
+  showReceiptChoice(box, "Send which receipts?", [
+    { label: "This receipt only", value: "one" },
+    ...(clashes.length ? [] : [{ label: `All ${receiptCountInBox()} receipts (one picture)`, value: "all" }]),
+  ], onPick, clashes.length ? [...clashes, "Change that number, then \"All receipts\" is possible again."] : []);
+}
 
 // One receipt, filed on its own: into the Receipts folder, else an ordinary download.
 async function fileOneReceipt(d) {

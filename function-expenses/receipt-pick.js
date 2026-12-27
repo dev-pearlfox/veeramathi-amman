@@ -26,7 +26,7 @@ function hideReceiptPick() {
   document.getElementById("receipt-pick")?.remove();
 }
 
-function showReceiptChoice(box, title, choices, onPick) {
+function showReceiptChoice(box, title, choices, onPick, warnings = []) {   // warnings: red lines under the buttons (receipt-all.js: why "All" is not offered)
   hideReceiptPick();
   const layer = document.createElement("div");
   layer.id = "receipt-pick";
@@ -38,6 +38,7 @@ function showReceiptChoice(box, title, choices, onPick) {
     </div>`;
   const list = layer.querySelector(".receipt-pick-list");
   layer.querySelector("h4").textContent = title;
+  warnings.forEach((text) => { const p = document.createElement("p"); p.className = "receipt-status error"; p.textContent = text; list.after(p); });
   choices.forEach(({ label, value }) => {
     const b = document.createElement("button");
     b.type = "button";
