@@ -14,3 +14,8 @@ functions-dashboard/supabase/fill-anandan-*.sql
 functions-dashboard/supabase/fill-member-phones-*.sql
 functions-dashboard/supabase/fill-roll*-address*.sql
 node_modules
+
+# Owner notes, local only (owner decision 28 Dec): never push.
+TASKS.md
+AUDIT_REPORT.md
+HARDENING-PLAN.md
