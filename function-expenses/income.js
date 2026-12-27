@@ -48,8 +48,10 @@ const incomeKind = () => lineKinds().find((k) => k.key === incomeView);
 const incomeRowIsEmpty = (r) => INCOME_FIELDS.every((f) => !r[f]);
 const newIncomeRow = () => ({ id: crypto.randomUUID(), date: "", name: "", nameEn: "", phone: "", amount: 0, receipt: "", roll: "", note: "", saved: false });
 
-const lineButtonHtml = (k) =>
-  `<button type="button" class="members-toggle income-btn ${incomeView === k.key ? "active" : ""}" data-income="${k.key}">${escapeHtml(k.label)}</button>`;
+// (one argument only: it is used as .map(lineButtonHtml), which would hand an index to a second one. The two செலவு copies use lineButtonWithClassHtml.)
+const lineButtonWithClassHtml = (k, extraClass) =>
+  `<button type="button" class="members-toggle income-btn${extraClass} ${incomeView === k.key ? "active" : ""}" data-income="${k.key}">${escapeHtml(k.label)}</button>`;
+const lineButtonHtml = (k) => lineButtonWithClassHtml(k, "");
 
 // The buttons after "வரவு:" (minus the tabs switched off for this function, tab-manage.js), then this function's fund collections.
 // The tabs that close the வரவு row, in this order, right before செலவு (owner, 14 Dec): முந்தைய இருப்பு, then உண்டியல். Every other tab (and any fund tab) keeps its
@@ -58,7 +60,10 @@ const ENDING_TABS = ["carry-forward", "hundi"];
 const endingRank = (k) => ENDING_TABS.indexOf(k.key);
 const endTabsLast = (kinds) => [...kinds.filter((k) => endingRank(k) < 0), ...kinds.filter((k) => endingRank(k) >= 0).sort((x, y) => endingRank(x) - endingRank(y))];
 const incomeButtonsHtml = () => endTabsLast([...visibleIncomeKinds(selectedFunctionId), ...fundKindsOf(selectedFunctionId)]).map(lineButtonHtml).join("");
-const expenseButtonHtml = () => lineButtonHtml(EXPENSE_KIND);                // the செலவு button, on its own
+const expenseButtonHtml = () => lineButtonWithClassHtml(EXPENSE_KIND, " expense-out");   // the செலவு button, on its own (hidden on a phone, tabs-menu.css)
+// The same button again, as the LAST item of the tabs dropdown. Shown on a phone only (600px and narrower, owner, 30 Dec); everywhere else it is display: none.
+// Both copies are .income-btn, so the one click handler and the "active" look (syncIncomeView) treat them alike.
+const expenseMenuButtonHtml = () => lineButtonWithClassHtml(EXPENSE_KIND, " expense-in-menu");
 
 // Called by app.js after every title render, and by setIncomeView.
 function syncIncomeView() {

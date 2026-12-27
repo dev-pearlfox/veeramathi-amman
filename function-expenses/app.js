@@ -369,7 +369,8 @@ function updateSheetTitle() {
         tabsMenuHtml(
           allButtonHtml() +   // all-view.js: the All tab, before தலைக்கட்டு
           (headTaxOff(selectedFunctionId) ? "" : `<button type="button" id="toggle-members-btn" class="members-toggle ${sheetCollapsed ? "" : "active"}">தலைக்கட்டு - ${headCount()}</button>`) +   // tab-manage.js: தலைக்கட்டு can be switched off for a function
-          incomeButtonsHtml()   // income.js: the extra வரவு buttons (INCOME_KINDS)
+          incomeButtonsHtml() +   // income.js: the extra வரவு buttons (INCOME_KINDS)
+          expenseMenuButtonHtml()   // income.js: செலவு again, shown inside the dropdown on a phone only (tabs-menu.css)
         ) +
       `</div>` +
       // செலவு (expense): one button; its table (income.js, EXPENSE_KIND) replaces the members sheet while it is open.

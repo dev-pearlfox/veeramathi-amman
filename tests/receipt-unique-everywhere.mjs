@@ -5,40 +5,7 @@
 // Needs the local server on port 8099 (python3 -m http.server 8099 from the project root).
 import { chromium } from "playwright-core";
 import { fakePeople } from "./members-fake-db.mjs";
-
-const FAKE = `(() => {
-  const db = window.__db = { tables: {}, writes: [] };
-  const matches = (q, r) => q.filters.every(([op, c, v]) => (op === "eq" ? r[c] === v : op === "neq" ? r[c] !== v : v.includes(r[c])));
-  const query = (table) => {
-    const q = { op: "select", filters: [], values: null, onConflict: "id", one: false, maybe: false };
-    const rows = () => (db.tables[table] ??= []);
-    const run = async () => {
-      const hit = rows().filter((r) => matches(q, r));
-      if (q.op === "select") return { data: q.one ? (hit[0] ?? null) : hit.map((r) => ({ ...r })), error: null };
-      db.writes.push({ table, op: q.op, values: JSON.parse(JSON.stringify(q.values)) });
-      if (q.op === "update") { hit.forEach((r) => Object.assign(r, q.values)); return { data: null, error: null }; }
-      if (q.op === "delete") { db.tables[table] = rows().filter((r) => !matches(q, r)); return { data: null, error: null }; }
-      const keys = q.onConflict.split(",");
-      const old = rows().find((r) => keys.every((k) => r[k] === q.values[k]));
-      if (old) Object.assign(old, q.values);   // like Postgres: only the columns that were sent change
-      else rows().push({ receipt_no: "", ...q.values });
-      return { data: null, error: null };
-    };
-    const api = {
-      select() { return api; }, order() { return api; }, limit() { return api; },
-      maybeSingle() { q.one = true; return api; }, single() { q.one = true; return api; },
-      eq(c, v) { q.filters.push(["eq", c, v]); return api; }, neq(c, v) { q.filters.push(["neq", c, v]); return api; }, in(c, v) { q.filters.push(["in", c, v]); return api; },
-      insert(v) { q.op = "upsert"; q.values = v; return api; }, update(v) { q.op = "update"; q.values = v; return api; }, delete() { q.op = "delete"; return api; },
-      upsert(v, o) { q.op = "upsert"; q.values = v; q.onConflict = o?.onConflict ?? "id"; return api; },
-      then(res, rej) { return run().then(res, rej); },
-    };
-    return api;
-  };
-  window.supabase = { createClient: () => ({
-    auth: { getSession: async () => ({ data: { session: { user: { id: "test" } } } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({}) },
-    from: (t) => query(t), rpc: async () => ({ data: null, error: { code: "42883", message: "function does not exist (test)" } }),
-  }) };
-})();`;
+import { FAKE_ACCOUNTS_SUPABASE_JS as FAKE } from "./accounts-fake-db.mjs";
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.HOME + "/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-x64/chrome-headless-shell" });
 let pass = 0, fail = 0;

@@ -33,6 +33,16 @@
   .tabs-menu .members-toggle { text-align: left; white-space: nowrap; }
 }
 
+/* PHONES ONLY (600px and narrower; owner request 30 Dec, "Warning: Heart Logic" given): செலவு is the LAST item of the dropdown, and the "வரவு:" label is gone.
+   There are two செலவு buttons (income.js): the one beside the dropdown (.expense-out) and the one inside it (.expense-in-menu); each screen shows exactly one.
+   Tablets (601px and wider) and laptops keep the outside button and the label, untouched. Nothing here adds height: the pinned header only gets smaller. */
+.expense-in-menu { display: none; }
+@media (max-width: 600px) {
+  .tabs-menu .expense-in-menu { display: block; }
+  .title-actions > .expense-out { display: none; }
+  .title-actions .title-group-label { display: none; }
+}
+
 /* The title is drawn before the filter card and the table header, which are transformed too and would paint over the panel. Paint order only:
    position: relative moves nothing. */
 #sheet-title:has(.tabs-open) { position: relative; z-index: 40; }

@@ -21,14 +21,19 @@ const tabsMenuHtml = (tabsHtml) =>
 
 // The trigger copies the name (and the highlight) of the open tab. With nothing open (the members sheet is collapsed) it shows
 // தலைக்கட்டு, without the highlight. The தலைக்கட்டு name carries the head count, which absent.js changes without redrawing the title.
+// The செலவு copy inside the dropdown exists on every screen but is only shown on a phone (PHONE_QUERY = tabs-menu.css), so elsewhere it must not
+// count as "the open tab" (the trigger would then say செலவு on a tablet, where செலவு is its own pill beside the dropdown).
+const PHONE_QUERY = window.matchMedia("(max-width: 600px)");
 function syncTabsMenuLabel() {
   const trigger = document.querySelector(".tabs-menu-btn");
   if (!trigger) return;
-  const open = document.querySelector(".tabs-menu .members-toggle.active");
+  const open = [...document.querySelectorAll(".tabs-menu .members-toggle.active")].find((b) => PHONE_QUERY.matches || !b.classList.contains("expense-in-menu"));
   const shown = open ?? document.getElementById("toggle-members-btn") ?? document.querySelector(".tabs-menu .members-toggle");
   trigger.textContent = shown?.textContent ?? "";
   trigger.classList.toggle("active", !!open);
 }
+
+PHONE_QUERY.addEventListener("change", syncTabsMenuLabel);   // turning a tablet or phone round
 
 function setTabsMenuOpen(wrap, open) {
   wrap.classList.toggle(TABS_OPEN_CLASS, open);
