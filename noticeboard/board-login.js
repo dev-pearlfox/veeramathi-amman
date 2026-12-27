@@ -10,6 +10,30 @@ function applyGateText() {
   $("nb-gate-hint").textContent = t("gateHint");
   $("nb-phone").placeholder = t("mobile");
   $("nb-enter").textContent = t("enter");
+  if (lockLeft()) paintLockWords();   // the language was changed while the lock timer runs: its words follow
+}
+
+// The lock timer. The database says how many seconds are left (wait_seconds, noticeboard-setup.sql); an older database says nothing and only the
+// words show. The button stays off until the time is up, then the message goes. The ticking number is hidden from screen readers (aria-hidden):
+// the message above it is read once.
+let lockEndsAt = 0, lockTick = null;
+const lockLeft = () => Math.max(0, Math.ceil((lockEndsAt - Date.now()) / 1000));
+const clockText = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+function paintLockWords() { gateMsg(t("locked")); paintLockTime(); }
+function paintLockTime() {
+  const left = lockLeft();
+  if (!left) { stopLock(); return; }
+  $("nb-gate-timer").textContent = t("lockedWait").replace("{time}", clockText(left));
+}
+function startLock(seconds) {
+  lockEndsAt = Date.now() + Math.min(seconds, 3600) * 1000;
+  $("nb-gate-timer").hidden = false; $("nb-enter").disabled = true;
+  paintLockWords();
+  clearInterval(lockTick); lockTick = setInterval(paintLockTime, 1000);
+}
+function stopLock() {
+  clearInterval(lockTick); lockEndsAt = 0;
+  $("nb-gate-timer").hidden = true; $("nb-enter").disabled = false; gateMsg("");
 }
 
 // Only digits, "+" and spaces: the number is typed, pasted or filled by the phone.
@@ -21,12 +45,15 @@ async function signIn(phone, remember) {
   $("nb-enter").disabled = true; gateMsg(t("checking"));
   try {
     const data = await fetchBoard(phone);
-    if (data?.locked) { gateMsg(t("locked")); return false; }   // too many wrong tries (noticeboard-setup.sql): the remembered number is kept, it was not judged wrong
+    if (data?.locked) {
+      if (Number(data.wait_seconds) > 0) startLock(Number(data.wait_seconds)); else gateMsg(t("locked"));
+      return false;
+    }   // too many wrong tries (noticeboard-setup.sql): the remembered number is kept, it was not judged wrong
     if (!data?.ok) { gateMsg(t("notFound")); localStorage.removeItem(PHONE_KEY); return false; }
     if (remember) localStorage.setItem(PHONE_KEY, phone);
     gateMsg(""); showBoard(data); return true;
   } catch { gateMsg(t("offline")); return false; }
-  finally { $("nb-enter").disabled = false; }
+  finally { $("nb-enter").disabled = lockLeft() > 0; }
 }
 
 $("nb-gate-form").addEventListener("submit", (e) => { e.preventDefault(); signIn($("nb-phone").value.trim(), true); });

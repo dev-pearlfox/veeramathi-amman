@@ -44,6 +44,7 @@ for (let i = 0; i < 5; i++) { r = await call("9111111111", "2.2.2.2"); if (r.ok 
 ok(r.ok === false && !r.locked && await tries() === 5, "5 wrong tries are answered 'not on the list' and written down");
 r = await call("9111111111", "2.2.2.2");
 ok(r.ok === false && r.locked === true, "the 6th try from that address is locked");
+ok(r.wait_seconds >= 899 && r.wait_seconds <= 900, `a locked answer says how long is left for the timer: about 15 minutes (${r.wait_seconds} s)`);
 ok((await call("9000000001", "2.2.2.2")).locked === true, "a RIGHT number from the locked address is locked too");
 ok(await tries() === 5, "a locked answer is not written down (hammering does not lengthen the lock)");
 ok((await call("9000000001", "3.3.3.3")).ok === true, "another address is not locked");
@@ -56,7 +57,10 @@ ok((await viaForwardedOnly("9000000001", "8.8.8.8, 2.2.2.2")).locked === true, "
 ok((await viaForwardedOnly("9000000001", "2.2.2.2, 8.8.8.8")).ok === true, "and a different last entry is a different visitor");
 
 // ---- the lock ends ----
-await age(16);
+await age(10);
+r = await call("9000000001", "2.2.2.2");
+ok(r.locked === true && r.wait_seconds >= 290 && r.wait_seconds <= 300, `10 minutes later: still locked, about 5 minutes left (${r.wait_seconds} s)`);
+await age(6);
 ok((await call("9000000001", "2.2.2.2")).ok === true, "16 minutes later the address works again");
 ok(await tries() === 5, "the old tries stay until a day has passed");
 
@@ -65,6 +69,7 @@ await db.exec("delete from noticeboard_wrong_tries");
 await db.exec("insert into noticeboard_wrong_tries (who, tried_at) select 'bot' || g, now() - interval '5 minutes' from generate_series(1, 60) g");
 r = await call("9000000001", "4.4.4.4");
 ok(r.locked === true, "60 wrong tries from many addresses in an hour lock everyone, even a right number");
+ok(r.wait_seconds >= 3290 && r.wait_seconds <= 3300, `the hour lock says about 55 minutes are left (${r.wait_seconds} s)`);
 await age(56);
 ok((await call("9000000001", "4.4.4.4")).ok === true, "an hour later everyone is let in again");
 

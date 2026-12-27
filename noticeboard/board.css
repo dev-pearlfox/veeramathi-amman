@@ -23,6 +23,7 @@ button, input { font: inherit; color: inherit; }
 .nb-btn:disabled { opacity: 0.6; cursor: wait; }
 .nb-msg { margin: 0; min-height: 1.4em; font-size: 0.95rem; font-weight: 600; color: var(--expense); }
 .nb-hint { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.nb-timer { margin: 0; font-size: 1.5rem; font-weight: 700; text-align: center; color: var(--expense); font-variant-numeric: tabular-nums; }   /* the lock countdown (board-login.js) */
 
 /* ---------- Language switch (two capsules, the chosen one filled) ---------- */
 .nb-lang { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--accent-soft); }

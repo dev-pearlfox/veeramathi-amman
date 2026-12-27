@@ -10,7 +10,8 @@
 -- Wrong-try limit (owner, 27 Dec): a number that is not on the list is written to noticeboard_wrong_tries (when, and from which internet
 -- address). 5 wrong tries from one address in 15 minutes, or 60 wrong tries from anyone in 1 hour, and the function answers
 -- {ok:false, locked:true} to EVERY number (even a right one) until the count falls again, so nobody can run through numbers to find a
--- real one. A locked answer is not written down, so hammering the door never makes the lock longer. Tries older than a day are deleted.
+-- real one. A locked answer also says how long is left ('wait_seconds', 28 Dec, for the timer on the login card): the moment the oldest try that
+-- still counts becomes 15 minutes (or 1 hour) old, the count falls below the limit. A locked answer is not written down, so hammering the door never makes the lock longer. Tries older than a day are deleted.
 -- The table has no policy, so the public key cannot read or change it; only this function (security definer) can.
 -- Undo: noticeboard/noticeboard-undo.sql (drops the two functions and the tries table; nothing else was touched).
 
@@ -45,6 +46,7 @@ declare
   k text := noticeboard_phone_key(p_phone);
   mine uuid[];
   fids uuid[];
+  wait_s numeric;
   hdrs json := coalesce(nullif(current_setting('request.headers', true), ''), '{}')::json;
   -- the visitor's internet address. cf-connecting-ip is set by Cloudflare in front of Supabase and a caller cannot fake it (checked
   -- live 27 Dec: a faked one is refused). Fallback: the LAST x-forwarded-for entry (the gateway appends the real address at the end;
@@ -57,7 +59,12 @@ begin
   delete from noticeboard_wrong_tries where tried_at < now() - interval '1 day';
   if (select count(*) from noticeboard_wrong_tries where who = visitor and tried_at > now() - interval '15 minutes') >= 5
      or (select count(*) from noticeboard_wrong_tries where tried_at > now() - interval '1 hour') >= 60 then
-    return jsonb_build_object('ok', false, 'locked', true);
+    select greatest(
+      coalesce((select extract(epoch from tried_at + interval '15 minutes' - now()) from noticeboard_wrong_tries
+                 where who = visitor and tried_at > now() - interval '15 minutes' order by tried_at desc offset 4 limit 1), 0),
+      coalesce((select extract(epoch from tried_at + interval '1 hour' - now()) from noticeboard_wrong_tries
+                 where tried_at > now() - interval '1 hour' order by tried_at desc offset 59 limit 1), 0)) into wait_s;
+    return jsonb_build_object('ok', false, 'locked', true, 'wait_seconds', greatest(ceil(wait_s), 1));
   end if;
 
   if k is not null and length(k) >= 7 then
