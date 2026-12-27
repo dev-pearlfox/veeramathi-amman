@@ -1,24 +1,23 @@
-/* Phone only: on the payment and fund tabs (not the Overview, which pins its own column in all-view.css) ONLY the பெயர் stays on the left while the rest
-   scrolls sideways, so an amount is never read without its person; S.No, the receipt number and the roll number slide away under it (owner request 22 Dec:
-   before that S.No was pinned too, from 21 Dec). The header, the filter row and the rows all use the same class (ic-name), so the same rules pin every one
-   of them. income.js makes the name column NAME_PHONE_PX wide on a phone, the same on every table. The cells already have solid colours (zebra, hover),
-   so what scrolls underneath never shows through. */
+/* Phone only: on the payment and fund tabs (not the Overview, which pins its own column in all-view.css) ONLY the S.No stays on the left while the rest
+   scrolls sideways; the பெயர், the receipt number and the roll number slide away with the other columns (owner request 30 Dec, "Warning: Heart Logic"
+   given; same as the Overview since 28 Dec. From 22 Dec to 30 Dec it was the பெயர் that was pinned, not S.No). The header, the filter row and the rows all
+   use the same class (ic-sno), so the same rules pin every one of them; the footer's own ic-sno cell is left alone (thead and tbody only). income.js
+   still makes the name column NAME_PHONE_PX wide on a phone, the same on every table. The cells already have solid colours (zebra, hover), so what
+   scrolls underneath never shows through. */
 @media (max-width: 600px) {
-  body.view-income:not(.view-all) .income-table :is(th, td).ic-name { position: sticky; left: 0; }
-  body.view-income:not(.view-all) .income-table thead :is(th, td).ic-name { z-index: 4; }
-  body.view-income:not(.view-all) .income-table tbody :is(td).ic-name { z-index: 1; }
+  body.view-income:not(.view-all) .income-table :is(thead :is(th, td), tbody td).ic-sno { position: sticky; left: 0; }
+  body.view-income:not(.view-all) .income-table thead :is(th, td).ic-sno { z-index: 4; }
+  body.view-income:not(.view-all) .income-table tbody td.ic-sno { z-index: 1; }
   /* A sticky cell in a collapsed-border table does not cover the line between two cells: that line belongs to the table and scrolls away, so for one
-     pixel what slides underneath (the English name) showed through next to the name. Separate borders put every line on its own cell, which a
-     sticky cell covers completely. Same look: one 1px line on the right and the bottom of each cell. The name also casts a soft edge. */
+     pixel what slides underneath (the English name) showed through next to the pinned cell. Separate borders put every line on its own cell, which a
+     sticky cell covers completely. Same look: one 1px line on the right and the bottom of each cell. The S.No also casts a soft edge. */
   body.view-income:not(.view-all) .income-table { border-collapse: separate; border-spacing: 0; }
   body.view-income:not(.view-all) .income-table :is(th, td) { border-width: 0 1px 1px 0; }
-  body.view-income:not(.view-all) .income-table :is(th, td).ic-name { box-shadow: 7px 0 9px -7px rgba(120, 53, 15, 0.35); }
+  body.view-income:not(.view-all) .income-table :is(thead :is(th, td), tbody td).ic-sno { box-shadow: 7px 0 9px -7px rgba(120, 53, 15, 0.35); }
   body.view-income:not(.view-all) .income-table td.ic-name input { text-overflow: ellipsis; padding-inline: 6px; }
-  /* A line with no Roll No. (roll-warning.css) makes its name cell position:relative with an id selector: stronger than the rules above, so the
-     name of that row would scroll away and its red button would float over the S.No. Same pin for that row (sticky is an anchor for the
-     button too). On a phone the button is the short word "Link" (the long text stays for screen readers and the tooltip) and the box
+  /* A line with no Roll No. (roll-warning.css) makes its name cell position:relative: that is right now, the name scrolls and the red button is
+     anchored to it. On a phone the button is the short word "Link" (the long text stays for screen readers and the tooltip) and the box
      keeps room for the name. */
-  body.view-income:not(.view-all) #income-body tr td.ic-name { position: sticky; }
   body.view-income:not(.view-all) #income-body tr.no-roll td.ic-name input { padding-right: 46px; }
   body.view-income:not(.view-all) #income-body .roll-link-btn { font-size: 0; right: 5px; }
   body.view-income:not(.view-all) #income-body .roll-link-btn::after { content: "Link"; font-size: 11px; }
