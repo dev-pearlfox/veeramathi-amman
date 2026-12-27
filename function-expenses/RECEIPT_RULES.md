@@ -150,7 +150,7 @@ Receipts are drawn by ONE file, `receipt-image.js`, for every place (Accounts pa
 - No receipt number: the title is only "இரசீது எண்" (no dash, no number).
 - A new function kind: any word not in `FUNCTION_WORDS_TA` shows in English in the விழா row. Add the Tamil word there.
 - The address row shows the person's `place` field. Whatever is saved there is what is printed.
-- The date (தேதி) is the day the payment was made: a head tax prints the day its box was ticked (`ledger_entries.paid_on`; all 2026 ones are 15/01/2026), a donation prints its line's date. A payment with no saved day prints today (27 Dec).
+- The date (தேதி) is the day the payment was made: a head tax prints the day its box was ticked (`ledger_entries.paid_on`; all 2026 receipts, head taxes and donations, are 16/01/2026 since 28 Dec), a donation prints its line's date. From 2027 on that date is always the day the money was last entered or changed and the date box (இரசீது தேதி) is read-only (28 Dec). A payment with no saved day prints today (27 Dec).
 - A donation receipt (நன்கொடை, திருப்பணி ...) prints the same name, `place` and mobile as the head-tax receipt, found through the line's Roll No. (or the All tab's person); a line with no Roll No. keeps its own typed name and prints an empty address (27 Dec).
 
 **C. Where it is drawn (same design, but the picture can look wrong).**

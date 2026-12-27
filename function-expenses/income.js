@@ -156,7 +156,8 @@ function incomeCell(col, row, rowNo) {
   const value = col.field === "amount" ? (row.amount ? formatMoney(row.amount) : "") : row[col.field];   // an empty amount shows blank, not 0
   const extra = t.mode ? ` inputmode="${t.mode}"` : "";
   const placeholder = col.placeholder ? ` placeholder="${escapeHtml(col.placeholder)}"` : "";
-  const input = `<input type="${t.type}" class="f-income" data-field="${col.field}" ${ariaLabelAttr(col.label, `row ${rowNo}`)} value="${escapeHtml(String(value))}"${extra}${placeholder} />`;
+  const autoDate = col.field === "date" && autoDateFunction(selectedFunctionId) ? " readonly" : "";   // money-rules.js rule 3: the app sets the day, nobody types it
+  const input = `<input type="${t.type}" class="f-income" data-field="${col.field}" ${ariaLabelAttr(col.label, `row ${rowNo}`)} value="${escapeHtml(String(value))}"${extra}${placeholder}${autoDate} />`;
   // A table where a person pays (it has a receipt column) gets the receipt icon next to the money (receipt-icon.js).
   const withIcon = col.field === "amount" && incomeKind()?.columns.some((c) => c.field === "receipt");
   return `<td class="ic-${col.field}"${col.hidden ? ' hidden style="display:none"' : ""}>${withIcon ? `<div class="cell-flex">${input}${receiptIconButton(row.amount > 0, `row ${rowNo}`)}</div>` : input}</td>`;
@@ -283,10 +284,12 @@ function autoReceiptNumber(row, funcId, kind) {
 }
 
 // money-rules.js: the first money of a line puts today in an empty தேதி box; money removed takes the receipt number (back to the counter) and the date away.
+// From 2027 on (rule 3) every entry or change of the money puts today in the box, empty or not.
 // A tab without a receipt or date column has no such box, so it skips that part.
 function applyMoneyRules(row, hadMoney, tr) {
-  if ((row.amount > 0) === hadMoney) return;
   const put = (field, value) => { const box = tr.querySelector(`.f-income[data-field="${field}"]`); if (box) { box.value = value; row[field] = value; } };
+  if (row.amount > 0 && autoDateFunction(selectedFunctionId)) put("date", todayIso());
+  if ((row.amount > 0) === hadMoney) return;
   if (row.amount > 0) { if (!row.date) put("date", todayIso()); return; }
   if (row.receipt) giveBackReceiptNumber(row.receipt);
   put("receipt", "");

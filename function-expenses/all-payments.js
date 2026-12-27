@@ -142,7 +142,7 @@ async function storePayment(personId, kindKey, funcId, text, takeNumber = true) 
     receiptNo = !takeNumber || hadMoney || line.receipt_no ? "" : await takeReceiptNumber();   // the line's first money and no number yet: the next receipt number (receipt-settings.js)
     const removed = amount <= 0 && hadMoney;   // money removed: the line keeps its row, but its receipt number and date go (money-rules.js)
     const changes = { amount, updated_at: stamp, ...(receiptNo && { receipt_no: receiptNo }),
-      ...(removed && { receipt_no: "", received_on: null }), ...(amount > 0 && !hadMoney && !line.received_on && { received_on: todayIso() }) };
+      ...(removed && { receipt_no: "", received_on: null }), ...(amount > 0 && (autoDateFunction(funcId) || (!hadMoney && !line.received_on)) && { received_on: todayIso() }) };   // money-rules.js rules 2 and 3
     ({ error } = await trackedSave(client.from("income_entries").update(changes).eq("id", line.id)));
     if (!error) { removedNumber = removed ? line.receipt_no ?? "" : ""; Object.assign(line, { amount }, "receipt_no" in changes && { receipt_no: changes.receipt_no }, "received_on" in changes && { received_on: changes.received_on }); }
   } else if (amount > 0) {

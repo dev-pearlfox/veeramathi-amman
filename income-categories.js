@@ -16,7 +16,7 @@ const PERSON_COLUMNS = [
   { field: "nameEn", label: "English Name", placeholder: "English Name" },
   { field: "phone", label: "மொபைல் எண்" },
   { field: "amount", label: "தொகை" },
-  { field: "date", label: "தேதி" },
+  { field: "date", label: "இரசீது தேதி" },
   { field: "note", label: "குறிப்பு" },
 ];
 const PERSON_COL_WIDTHS = { roll: 80, name: 220, nameEn: 200, phone: 140, amount: 140, date: 130, receipt: 100, note: 150 };   // 1160 + S.No 70 + delete 50 = the sheet's 1280px
@@ -37,7 +37,7 @@ const INCOME_KINDS = [
     columns: [
       { field: "name", label: "விவரம்", placeholder: "எ.கா. கடந்த ஆண்டு மீதி" },
       { field: "amount", label: "தொகை" },
-      { field: "date", label: "தேதி" },
+      { field: "date", label: "இரசீது தேதி" },
       { field: "note", label: "குறிப்பு" },
     ] },
   { key: "hundi", label: "உண்டியல்",   // the temple hundi
@@ -46,7 +46,7 @@ const INCOME_KINDS = [
     columns: [
       { field: "name", label: "விவரம்", placeholder: "எ.கா. உண்டியல் திறந்தது" },
       { field: "amount", label: "தொகை" },
-      { field: "date", label: "தேதி" },
+      { field: "date", label: "இரசீது தேதி" },
       { field: "note", label: "குறிப்பு" },
     ] },
   { key: "thirupani", label: "திருப்பணி நன்கொடை",   // temple repair / painting donations

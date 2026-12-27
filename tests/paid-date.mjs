@@ -23,17 +23,17 @@ ok((await api.paidDateColumnExists()) === false && api.supported() === false, "n
 ok(api.paidOnForSave("p1", "f2026", true) === undefined, "no column yet: a save sends nothing about the day (it would fail every save)");
 
 // after the SQL (a new page load)
-const fresh = () => { const c = vm.createContext({ client, selectedFunctionId: "f2026", ledgerEntries: [{ person_id: "old", paid_on: "2026-01-15" }, { person_id: "undated" }], todayIso: () => "2027-03-09" });
+const fresh = () => { const c = vm.createContext({ client, selectedFunctionId: "f2026", ledgerEntries: [{ person_id: "old", paid_on: "2026-01-16" }, { person_id: "undated" }], todayIso: () => "2027-03-09" });
   vm.runInContext(fs.readFileSync(path.join(root, "paid-date.js"), "utf8") + "\nthis.api = { paidDateColumnExists, notePaidTick, paidOnOf, paidOnForSave, paidDateText };", c); return { api: c.api, c }; };
 database.error = null;
 const { api: a, c } = fresh();
 await a.paidDateColumnExists();
 ok(asked.includes("ledger_entries.paid_on"), "the page asks the database for the paid_on column once");
 
-ok(a.paidDateText("old") === "15/01/2026", "a 2026 payment prints 15/01/2026, the standard day");
+ok(a.paidDateText("old") === "16/01/2026", "a 2026 payment prints 16/01/2026, the standard day");
 ok(a.paidDateText("undated") === "", "a ticked row with no saved day: empty, so the receipt falls back to today");
 ok(a.paidDateText("nobody") === "", "a person with no ledger row: empty");
-ok(a.paidOnForSave("old", "f2026", true) === "2026-01-15", "saving a remark on an old payment keeps its day");
+ok(a.paidOnForSave("old", "f2026", true) === "2026-01-16", "saving a remark on an old payment keeps its day");
 ok(a.paidOnForSave("undated", "f2026", true) === undefined, "saving an undated payment invents no day (the column is left as it is)");
 
 a.notePaidTick("p1", true);

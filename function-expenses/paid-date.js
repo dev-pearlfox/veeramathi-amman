@@ -1,5 +1,5 @@
 // The day a head tax (தலைக்கட்டு வரி) was paid, printed on its receipt (owner request 27 Dec, "Warning: Heart Logic" given: "the date of the day the box was
-// ticked", and the 2026 payments all 15.01.2026). Before this the receipt always printed TODAY, so an old receipt opened later showed the wrong day.
+// ticked", and the 2026 payments all 15.01.2026, later 16.01.2026: data only). Before this the receipt always printed TODAY, so an old receipt opened later showed the wrong day.
 // It is stored per person and per function on the ledger row (ledger_entries.paid_on, functions-dashboard/supabase/migrate-paid-date.sql), saved by the same
 // saveRow() as the tick. A tick always starts a NEW payment, so it sets today; an untick clears the date (the date follows the money, like the receipt number,
 // money-rules.js). A ticked row with no date (paid before this existed) keeps no date, and its receipt prints today as it always did.
