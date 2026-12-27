@@ -41,6 +41,7 @@ In the SQL Editor run `select (select count(*) from people) as people, (select c
 
 ## Keeping the backups healthy
 - A failed nightly run emails the repo owner. Do not ignore it.
+- GitHub switches off the nightly jobs (backup and keep-alive) after 60 days with no push to this repo. Any push counts. If the site is quiet for about 50 days, push a small change (a line in a note is enough), then open the Actions tab and check that Backup and Keep alive are listed as active and the last Backup run is green. A paused Supabase project and a silent backup are the cost of forgetting.
 - If the Supabase DB password changes, re-set the secret: `gh secret set SUPABASE_DB_URL --repo dev-pearlfox/veeramathi-amman` (use the session pooler string, password with letters and digits only).
 - Every few months, do one restore test: download a file and open it as in step 1.
 - Koofr keeps every file; delete old ones by hand now and then (keep at least the last 30 days).
