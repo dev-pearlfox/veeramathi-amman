@@ -16,7 +16,7 @@ browser (Accounts)  --\
                        >-- Supabase (Postgres, Row Level Security, Auth)
 browser (Dashboard) --/
         |
- GitHub Pages (served from main, whole repo)  ->  veeramathi.pearlfox.io
+ Cloudflare Pages (builds from main: scripts/build-site.sh -> _site)  ->  veeramathi.pearlfox.io
 ```
 
 External scripts: Supabase JS and (Dashboard only) Chart.js, pinned to a version and loaded with SRI hashes.
@@ -39,7 +39,7 @@ Fonts come from Google Fonts.
   confirm-dialog.js/.css  askDialog: the one small "are you sure / check these / type a name" popup
   gate-landing.css, gate-compact.css, gate-powered.css, gate-motion.js
                           the login gate of both sites (landing, compact card, "Powered by PearlFox" line, motion)
-  CNAME, .github/workflows/pages.yml, scripts/backup-to-csv.mjs
+  scripts/build-site.sh (the folder that is put online), _headers (Cloudflare's security headers), scripts/backup-to-csv.mjs
 tests/                    checks in headless Chrome (and a few without a browser); README, "Tests"
 function-expenses/        Accounts + Members
 functions-dashboard/      Dashboard + Invitation, supabase/schema.sql
@@ -224,8 +224,8 @@ There is no build step to do this, so it is a manual rule (RULES.md).
 
 ## 9. Deploy
 
-Push to `main` -> `pages.yml` uploads the repo root as the Pages artifact -> live at `veeramathi.pearlfox.io`.
-The workflow does no build. `backups/` is git-ignored.
+Push to `main` -> Cloudflare Pages (project `veeramathi-amman`) runs `sh scripts/build-site.sh _site` and publishes `_site` -> live at `veeramathi.pearlfox.io`.
+The build copies only what the pages need (no notes, SQL, tests or scripts). `backups/` is git-ignored. GitHub Pages is no longer used (30 Dec: `pages.yml` and `CNAME` removed).
 
 ## 10. Testing approach
 
