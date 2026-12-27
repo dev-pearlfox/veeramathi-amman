@@ -154,7 +154,7 @@ One file, `functions-dashboard/supabase/schema.sql`, safe to run again.
 | `income_entries` | Every extra வரவு line, and every fund-collection donation | `kind` (key from `income-categories.js`, or `fund:<fund id>` for a fund collection), `received_on`, `receipt_no`, `amount`, `name`, `note` |
 | `fund_collections` | A named donation drive inside one function (e.g. Land Purchase in 2027), made in Dashboard Admin | `function_id`, `title`; one title per function. Becomes a tab on that function's Accounts page (table like நன்கொடை). Its money (`income_entries.kind = fund:<id>`) is NOT in the function's வரவு or balance: the Dashboard shows it apart (`fundSummaries` in `data.js`, tiles, Admin list) and the invitation prints it on its own page. Run `backups/fund-collections.sql` once |
 | `receipt_counter` | One row: the shared "Next receipt number" | handed out by `take_receipt_number`, `give_back_receipt_number`, `set_receipt_counter` (`migrate-receipt-counter.sql`) |
-| `change_log` | Log History (Dashboard > Admin) | written by triggers on every add, change and delete; the Dashboard shows the last 10 days (`migrate-log-history.sql`) |
+| `change_log` | Log History (Dashboard > Admin) | written by triggers on every add, change and delete; the Dashboard shows the last 90 days (`migrate-log-history.sql`), and a receipt counter set back or replaced |
 | `materials` | Nothing yet | The Dashboard reads it for a Materials tile and chart; nothing writes to it, so it stays empty. The invitation's gifts-in-kind page is wording in `invitation-text.js`, not this table |
 
 Deleting a function cascades to its lines.

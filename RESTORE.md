@@ -17,7 +17,7 @@ owner's Koofr folder `Veeramathi-Backups` as `veeramathi-YYYY-MM-DD_HHMM-UTC.jso
    rm /tmp/backup.key
    ```
 3. Check it: `python3 -c "import json; d=json.load(open('/tmp/restored.json')); print(d['exported_at'], {k: len(d[k]) for k in d['counts']})"`.
-   Row counts should look right (people about 339, and so on). `change_log` only keeps the last 10 days, by design.
+   Row counts should look right (people about 339, and so on). `change_log` only keeps the last 90 days, by design.
 
 ## 2. Rebuild an EMPTY Supabase project, then load the backup
 Use a new project. Do not restore on top of live data. Everything needed is in this repo (the whole chain is tested with made-up data by `tests/restore-drill.mjs`).

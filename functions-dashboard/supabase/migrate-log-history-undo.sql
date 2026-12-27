@@ -1,6 +1,6 @@
 -- Undo of migrate-log-history.sql: removes the log triggers, the function and the log itself.
 -- Your members, accounts and functions are not touched.
--- NOTE: the history already written in change_log is lost (it is only a 10-day record).
+-- NOTE: the history already written in change_log is lost (it is only a 90-day record).
 begin;
 
 do $$
@@ -17,6 +17,8 @@ begin
 end
 $$;
 
+drop trigger if exists log_history_reset on receipt_counter;
+drop trigger if exists log_history on receipt_counter;
 drop function if exists log_change();
 drop table if exists change_log;
 

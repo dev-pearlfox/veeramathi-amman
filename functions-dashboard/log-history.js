@@ -1,15 +1,15 @@
-// Admin > Log History. Shows what was added, changed or deleted in the last 10 days, on the Members, Accounts and Admin pages.
+// Admin > Log History. Shows what was added, changed or deleted in the last 90 days, on the Members, Accounts and Admin pages.
 // The rows are written by the database itself (supabase/migrate-log-history.sql: a trigger on each table fills change_log), so nothing
 // here can miss a change or fake one. This file only READS change_log and draws it. Until that SQL is run the card says so.
 // Rows are plain: action (added / changed / deleted), table_name, label (who or what), detail (income tab), function_label, who, at,
 // changes ({column: [old, new]} for changed, {column: value} for added and deleted).
 
-const LOG_DAYS = 10, LOG_PAGE_SIZE = 100, LOG_STALE_MS = 60000, LOG_MAX_ROWS = 1000;
+const LOG_DAYS = 90, LOG_PAGE_SIZE = 100, LOG_STALE_MS = 60000, LOG_MAX_ROWS = 1000;
 const LOG_TYPES = [["all", "All"], ["added", "Added"], ["changed", "Changed"], ["deleted", "Deleted"]];
 const LOG_PAGES = [["all", "All pages"], ["Members", "Members"], ["Accounts", "Accounts"], ["Admin", "Admin"]];
 const LOG_PAGE_OF = { people: "Members", functions: "Admin", fund_collections: "Admin" };   // every other table is the Accounts page
 const LOG_WHAT = { people: "Member", ledger_entries: "Member payment", income_entries: "Income line", expense_entries: "Expense line",
-  materials: "Material", functions: "Function", fund_collections: "Fund collection" };
+  materials: "Material", functions: "Function", fund_collections: "Fund collection", receipt_counter: "Receipt counter" };
 const LOG_COLUMNS = {
   name: "Name", name_en: "English name", place: "Place", address: "Home address", postal_address: "Postal address", mobile: "Mobile",
   mobile2: "2nd mobile", dob: "Date of birth", avoid: "Avoid", member_no: "S.No.", roll_number: "Roll No.", donor_no: "Donor no.",
@@ -17,7 +17,7 @@ const LOG_COLUMNS = {
   santha: "Head tax", santha_checked: "Head tax paid", absent: "Absent", donation: "Donation", total: "Total", paid: "Remark", kind: "Tab", received_on: "Date",
   phone: "Phone", amount: "Amount", note: "Note", year: "Year", santha_amount: "Head tax price", mudi_kanikai_amount: "Mudi kanikai price",
   hidden_income_kinds: "Hidden tabs", completed: "Completed", locked: "Locked", title: "Fund name", item_name: "Item", quantity: "Quantity",
-  unit: "Unit", cost: "Cost",
+  unit: "Unit", cost: "Cost", next_no: "Next receipt no.",
 };
 const LOG_MONEY_COLUMNS = new Set(["amount", "santha", "donation", "total", "cost", "santha_amount", "mudi_kanikai_amount"]);
 

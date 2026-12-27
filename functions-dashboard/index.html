@@ -428,10 +428,10 @@
       <!-- Password cards (admin.js fills them): above the Log History (owner, 25 Dec). -->
       <div class="two-col admin-grid" id="password-cards"></div>
 
-      <!-- Log History (log-history.js): what was added, changed or deleted in the last 10 days. The rows come from supabase/migrate-log-history.sql. -->
+      <!-- Log History (log-history.js): what was added, changed or deleted in the last 90 days. The rows come from supabase/migrate-log-history.sql. -->
       <div class="card" id="log-card">
         <h2>Log History</h2>
-        <p class="note">Every add, change and delete on the Members, Accounts and Admin pages. Kept for 10 days, newest first.</p>
+        <p class="note">Every add, change and delete on the Members, Accounts and Admin pages. Kept for 90 days, newest first (the newest 1000 are shown).</p>
         <p class="note hidden" id="log-setup">Run supabase/migrate-log-history.sql in Supabase first. Until then the log is empty.</p>
         <div class="log-controls" id="log-controls">
           <div class="pills" id="log-type" role="group" aria-label="Show: added, changed or deleted"></div>
@@ -666,7 +666,7 @@
 <script src="copy-expense-lines.js?v=20261227a" defer></script>
 <script src="admin.js?v=20261227d" defer></script>
 <script src="completed.js?v=20261217b" defer></script>
-<script src="log-history.js?v=20261227a" defer></script>
+<script src="log-history.js?v=20261227b" defer></script>
 <script src="funds.js?v=20261217b" defer></script>
 <script src="invitation-text.js?v=20270109a" defer></script>
 <script src="invitation-pages.js?v=20270109a" defer></script>

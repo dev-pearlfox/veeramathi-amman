@@ -4,7 +4,8 @@
 -- database itself, whichever page made it (Members, Accounts or Dashboard):
 --   people, ledger_entries, income_entries, expense_entries, materials,
 --   functions, fund_collections
--- The log keeps 10 days. Older rows are removed each time a new one is written.
+-- and the receipt counter, but only when it is set back or replaced (a normal receipt moving it up by one is not logged).
+-- The log keeps 90 days (was 10; 27 Dec 2026). Older rows are removed each time a new one is written.
 -- Nobody can edit or erase the log from the pages: they may only read it.
 -- Logging can never stop a save: if writing the log fails, the save still goes through.
 -- Nothing in your existing tables is changed. Undo: migrate-log-history-undo.sql
@@ -70,7 +71,8 @@ begin
       end if;
     end if;
 
-    rid := nullif(row_j ->> 'id', '')::uuid;
+    -- Most tables have a uuid id; the receipt counter's id is the number 1, which is not a row id worth keeping.
+    rid := case when row_j ->> 'id' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then (row_j ->> 'id')::uuid end;
 
     -- Added / deleted: keep the filled-in columns, so a deleted row can be re-entered by hand.
     if act <> 'changed' then
@@ -103,6 +105,8 @@ begin
       lbl := coalesce(row_j ->> 'title', '');
     elsif tg_table_name = 'materials' then
       lbl := coalesce(row_j ->> 'item_name', '');
+    elsif tg_table_name = 'receipt_counter' then
+      lbl := 'Next receipt number';
     end if;
 
     -- Which function it belongs to.
@@ -120,7 +124,7 @@ begin
       diff
     );
 
-    delete from change_log where at < now() - interval '10 days';
+    delete from change_log where at < now() - interval '90 days';
   exception when others then
     null;   -- logging must never block a save
   end;
@@ -142,6 +146,21 @@ begin
            for each row execute function log_change()', t);
     end if;
   end loop;
+end
+$$;
+
+-- The receipt counter: a change that does NOT move it up (set back, restarted, replaced) is logged; moving up by one is every receipt, so it is not.
+-- (Only when the table exists: this file may be run before migrate-receipt-counter.sql.)
+do $$
+begin
+  if to_regclass('public.receipt_counter') is not null then
+    drop trigger if exists log_history_reset on receipt_counter;
+    create trigger log_history_reset after update on receipt_counter
+      for each row when (new.next_no <= old.next_no) execute function log_change();
+    drop trigger if exists log_history on receipt_counter;
+    create trigger log_history after insert or delete on receipt_counter
+      for each row execute function log_change();
+  end if;
 end
 $$;
 
