@@ -1,0 +1,15 @@
+# The database is built by running these files, in THIS order, each one pasted whole into Supabase > SQL Editor (all safe to run again).
+# schema.sql alone is only the tables and their basic rules. The rest add the lock on a finished year, the receipt counter, the change log,
+# the roll-number rules and the Noticeboard door. Used by RESTORE.md and by tests/restore-drill.mjs (which fails if this list goes stale).
+functions-dashboard/supabase/schema.sql
+functions-dashboard/supabase/migrate-roll-no.sql
+functions-dashboard/supabase/lock-roll-numbers.sql
+functions-dashboard/supabase/never-reuse-roll-numbers.sql
+functions-dashboard/supabase/migrate-absent.sql
+functions-dashboard/supabase/migrate-hidden-tabs.sql
+functions-dashboard/supabase/migrate-function-lock.sql
+functions-dashboard/supabase/migrate-paid-date.sql
+functions-dashboard/supabase/migrate-receipt-no.sql
+functions-dashboard/supabase/migrate-receipt-counter.sql
+functions-dashboard/supabase/migrate-log-history.sql
+noticeboard/noticeboard-setup.sql

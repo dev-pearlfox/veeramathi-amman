@@ -1,4 +1,4 @@
--- Sri Veeramathi Amman Thunai: the COMPLETE database, in one file, for a brand-new Supabase project.
+-- Sri Veeramathi Amman Thunai: the tables and their basic rules, for a brand-new Supabase project. It is NOT the whole database: the later files (year lock, receipt counter, change log, Noticeboard ...) are listed in scripts/restore/build-order.txt.
 -- Run it ONCE: Supabase -> SQL Editor -> New query -> paste everything -> Run. Safe to run again (nothing is dropped).
 -- There is no member "type" anywhere: every member is on every function's sheet, except those marked Avoid.
 --
