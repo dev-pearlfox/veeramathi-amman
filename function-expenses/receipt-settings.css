@@ -1,0 +1,39 @@
+/* The "Receipt settings" box (receipt-settings.js): two separate sections, one for the receipt NUMBERS (Save / Turn off belong to it only) and one for the
+   PICTURES FOLDER. Only this box uses these classes; the receipt sheet keeps its own look (receipt.css). Load AFTER the other receipt-*.css files. */
+
+.rs-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+.rs-card h3 { font-size: 1.15rem; }
+
+.rs-section {
+  padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+}
+.rs-section h4 { margin: 0 0 4px; font-size: 0.95rem; color: var(--accent); }
+.rs-help { margin: 0 0 10px; font-size: 0.82rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.rs-note { margin: 8px 0 0; font-size: 0.72rem; line-height: 1.4; color: var(--muted); }
+
+.rs-field { display: flex; flex-direction: row; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 0.85rem; font-weight: 700; color: #9a3412; }   /* (style.css makes every label a column) */
+.rs-field span { flex: none; }
+.rs-field input {
+  flex: 1; min-width: 0; box-sizing: border-box; min-height: 40px; margin: 0; padding: 6px 10px; font: inherit; font-size: 0.95rem; font-weight: 400;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+
+.rs-status { margin: 0 0 8px; font-size: 0.8rem; color: #166534; }
+.rs-status.error { color: #b91c1c; }
+.rs-status:empty { display: none; }
+
+.rs-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rs-actions[hidden] { display: none; }
+.rs-actions button { flex: 1 1 auto; min-height: 40px; padding: 6px 14px; white-space: nowrap; }
+.rs-section button.secondary { background: var(--surface); }   /* white on the cream section, so the outline buttons do not fade into it */
+
+.rs-footer { display: flex; justify-content: flex-end; }
+.rs-footer button { min-height: 38px; padding: 6px 22px; }
+
+@media (max-width: 480px) {
+  .rs-card { padding: 14px; gap: 10px; }
+  .rs-section { padding: 10px 12px; }
+  .rs-field { flex-wrap: wrap; gap: 4px; }
+  .rs-field input { flex-basis: 100%; }
+  .rs-footer button { width: 100%; }
+}

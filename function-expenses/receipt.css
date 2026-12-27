@@ -35,7 +35,6 @@
 .receipt-actions button { flex: 1 1 auto; min-height: 42px; padding: 8px 14px; }
 .receipt-actions .receipt-wa { background: #16a34a; box-shadow: 0 6px 14px -6px rgba(22, 163, 74, 0.6); }
 .receipt-actions button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-.receipt-note { margin: 4px 0 4px; font-size: 0.72rem; color: var(--muted); }
 
 /* The printed receipt: the receipt picture on its own A5 portrait page (the browser's dialog can switch the paper size). */
 @media print {

@@ -100,33 +100,41 @@ let settingsBox = null;
 function buildSettingsBox() {
   settingsBox = document.createElement("div");
   settingsBox.className = "receipt-box hidden";
+  // Two separate sections (receipt-settings.css): the NUMBER (Save / Turn off belong to it only) and the PICTURES FOLDER (its button acts at once).
   settingsBox.innerHTML = `
-    <form class="receipt-card" role="dialog" aria-modal="true" aria-labelledby="rs-title">
+    <form class="receipt-card rs-card" role="dialog" aria-modal="true" aria-labelledby="rs-title">
       <h3 id="rs-title">Receipt settings</h3>
-      <p class="receipt-sub">Type the number the next receipt should have. After that, each time you tick a member's தலைக்கட்டு வரி box, the next number is filled into their இரசீது எண் (if it is empty).</p>
-      <label class="receipt-field">தொடக்க இரசீது எண் <input type="text" id="rs-start" inputmode="numeric" autocomplete="off" /></label>
-      <div class="receipt-folder" id="rs-folder-row">
-        <span id="rs-folder-label"></span>
-        <button type="button" id="rs-folder" class="secondary">Choose folder</button>
-      </div>
-      <p class="receipt-status" id="rs-status" role="status" aria-live="polite"></p>
-      <div class="receipt-actions">
-        <button type="submit" id="rs-save">Save</button>
-        <button type="button" id="rs-off" class="secondary">Turn off</button>
-        <button type="button" id="rs-close" class="secondary">Cancel</button>
-      </div>
-      <p class="receipt-note">Saved on this phone / computer only. On another device, set these there too.</p>
+      <section class="rs-section" aria-labelledby="rs-number-title">
+        <h4 id="rs-number-title">Receipt numbers</h4>
+        <p class="rs-help">Type the number the next receipt should have. After that, each time you tick a member's தலைக்கட்டு வரி box, the next number is filled into their இரசீது எண் (if it is empty).</p>
+        <label class="rs-field"><span>தொடக்க இரசீது எண்</span><input type="text" id="rs-start" inputmode="numeric" autocomplete="off" /></label>
+        <p class="rs-status" id="rs-status" role="status" aria-live="polite"></p>
+        <div class="rs-actions">
+          <button type="submit" id="rs-save">Save</button>
+          <button type="button" id="rs-off" class="secondary">Turn off numbering</button>
+        </div>
+        <p class="rs-note"></p>
+      </section>
+      <section class="rs-section" aria-labelledby="rs-folder-title">
+        <h4 id="rs-folder-title">Receipt pictures folder</h4>
+        <p class="rs-help" id="rs-folder-label"></p>
+        <p class="rs-status" id="rs-folder-status" role="status" aria-live="polite"></p>
+        <div class="rs-actions"><button type="button" id="rs-folder" class="secondary">Choose folder</button></div>
+      </section>
+      <div class="rs-footer"><button type="button" id="rs-close" class="secondary">Close</button></div>
     </form>`;
   document.body.appendChild(settingsBox);
 
   const field = settingsBox.querySelector("#rs-start");
   const status = settingsBox.querySelector("#rs-status");
+  const folderStatus = settingsBox.querySelector("#rs-folder-status");
   const close = () => settingsBox.classList.add("hidden");
   settingsBox.querySelector("#rs-close").addEventListener("click", close);
   settingsBox.addEventListener("mousedown", (e) => { if (e.target === settingsBox) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !settingsBox.classList.contains("hidden")) close(); });
   settingsBox.querySelector("#rs-folder").addEventListener("click", async () => {
-    try { await chooseReceiptFolder(); } catch (err) { if (err.name !== "AbortError") { status.textContent = `Could not choose that folder (${err.message}). Try a folder inside Downloads, like Receipts.`; status.classList.add("error"); } }
+    folderStatus.textContent = "";
+    try { await chooseReceiptFolder(); } catch (err) { if (err.name !== "AbortError") { folderStatus.textContent = `Could not choose that folder (${err.message}). Try a folder inside Downloads, like Receipts.`; folderStatus.classList.add("error"); } }
     showFolder();
   });
   settingsBox.querySelector("#rs-off").addEventListener("click", async () => { await applyReceiptCounter(0); close(); });
@@ -147,11 +155,11 @@ function buildSettingsBox() {
   });
 }
 
-// The "Receipt folder" row: what is chosen now, or why there is nothing to choose.
+// The "Receipt pictures folder" section: what is chosen now, or why there is nothing to choose.
 async function showFolder() {
   const label = settingsBox.querySelector("#rs-folder-label");
   const button = settingsBox.querySelector("#rs-folder");
-  button.hidden = !receiptFolderSupported();
+  button.parentElement.hidden = !receiptFolderSupported();   // the button's row goes too, so no empty gap is left
   if (!receiptFolderSupported()) {
     label.textContent = "Receipt pictures go to your normal Downloads folder. Saving into a Receipts folder works on a laptop with Chrome or Edge.";
     return;
@@ -165,13 +173,14 @@ async function openReceiptSettings() {
   if (!settingsBox) buildSettingsBox();
   if (counterMode !== "local") await loadSharedCounter();   // the number other devices have used meanwhile
   const shared = counterMode === "shared";
-  settingsBox.querySelector(".receipt-note").textContent = shared
+  settingsBox.querySelector(".rs-note").textContent = shared
     ? "One counter for every phone and computer that uses this site. Saving a number here changes it for all of them. Turn off only stops this device from numbering."
     : "Saved on this phone / computer only. On another device, set these there too.";
   const current = nextReceiptNumber();
   const status = settingsBox.querySelector("#rs-status");
   status.textContent = current ? `The next receipt will be number ${current}.` : "Not set up yet: receipt numbers are typed by hand.";
   status.classList.remove("error");
+  settingsBox.querySelector("#rs-folder-status").textContent = "";
   const field = settingsBox.querySelector("#rs-start");
   field.value = current || "";
   settingsBox.classList.remove("hidden");
