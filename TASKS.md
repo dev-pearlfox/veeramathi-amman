@@ -16,7 +16,7 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 - [x] `HARDENING-PLAN.md` 2.4 ticked: the Noticeboard attempt limit is done and was tested live.
 - [ ] **P1 (owner)** Turn on FileVault on the working Mac (System Settings, Privacy and Security) and keep the recovery key off the Mac.
 - [x] Workflow actions pinned to commit hashes, Dependabot added, `tests/workflows-pinned.mjs` (6.2). [ ] **P1 (owner)** After the push: check the Deploy run is green, then run the Backup and Keep-alive workflows once by hand (GitHub, Actions, pick the workflow, Run workflow) and look for a green tick.
-- [x] The WhatsApp message has an opt-out line and the list has an optional `do not contact` column (local tool, 6.9 half done). Still open: the privacy note on the Noticeboard and booklet.
+- [x] The WhatsApp sender has an optional `do not contact` column (local tool). The owner decided (27 Dec) the message has NO opt-out line: it goes only to known members who gave their number. Still open: the privacy note on the Noticeboard and booklet (6.9).
 - [ ] **P2 (owner)** WhatsApp sender (`whatsapp-invitations/`, local only): the first test went to the owner's own number; test the other two test numbers one at a time, then decide about the real send (09:00 to 20:00 only; a real `send` would message the owner's own number a second time). Delete the old failed PDF message in the owner's own chat. The Tamil wording is mine and has not been read by a Tamil speaker.
 - [ ] **P3 (owner)** Run the local security and privacy audit prompt in a fresh AI session when ready (HARDENING-PLAN 6.12).
 

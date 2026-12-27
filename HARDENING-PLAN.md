@@ -104,7 +104,7 @@ Do the items in the order that costs least. Each needs the owner's OK first.
 - [ ] 6.6 Noticeboard: a cheap second check besides the mobile number, a daily cap on checks, and an answer that never says whether a number exists. Weigh it against the elderly visitors the page is built for.
 - [ ] 6.7 Real security headers (HSTS, frame protection, referrer policy) need something in front of GitHub Pages; same decision as 4.3 (Cloudflare).
 - [ ] 6.8 A restore drill every quarter, timed, with the result written in `RESTORE.md`; a monitor that emails the owner when a page or the backup job stops.
-- [ ] 6.9 A short privacy note (Tamil and English) on the Noticeboard and in the booklet, with a way to ask for a correction or removal; an opt-out line in the WhatsApp invitation message.
+- [ ] 6.9 A short privacy note (Tamil and English) on the Noticeboard and in the booklet, with a way to ask for a correction or removal. (The WhatsApp message has no opt-out line, by the owner's choice; the sender has an optional `do not contact` column instead.)
 - [ ] 6.10 Owner's own Mac: disk encryption (FileVault) on, private folders owner-only, member files kept in one place, and the WhatsApp device unlinked and its saved login deleted when a sending campaign ends.
 - [ ] 6.11 A second trusted person who can recover each critical account (GitHub, Supabase, domain, backup storage, the backup decryption key), and a yearly renewal and review calendar.
 - [ ] 6.12 A full security, privacy and safety audit by an independent AI session using the local audit prompt (`audit-prompt/`, git-ignored). Its report stays local and is shared by chat, never committed.
