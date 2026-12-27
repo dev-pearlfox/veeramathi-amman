@@ -22,8 +22,8 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
    given to the owner to run in Supabase (copied to the clipboard; the owner pastes the result back). A SQL that deletes or merges rows makes a backup table first and
    refuses when payments are attached. Drop the backup tables only when the owner says the check is done.
 5. **Do not commit or push unless asked.** Ask first when the work is ready. List what is uncommitted.
-6. **CDN scripts keep their SRI hash.** Bumping a pinned version means regenerating the hash (command in
-   HEART_LOGIC.md #11).
+6. **No page loads code or fonts from another site.** The libraries are files in `vendor/`, the fonts are in `fonts/` (see their README.txt). They keep their SRI hash:
+   bumping a version means regenerating the hash (command in HEART_LOGIC.md #11).
 7. **No secrets and no real people's details in the repo.** It is PUBLIC. No real names, addresses or phone numbers in code, SQL, tests, docs or commit messages
    (use made-up ones such as 9000000000). `backups/`, `Invitation and address final source/`, `whatsapp-invitations/` (the WhatsApp sender: real numbers and a logged-in WhatsApp session), `audit-prompt/` and every PDF in `Invitation-softcopy/` are git-ignored.
    `node tests/no-personal-data.mjs` fails on a real-looking mobile number, a secret key or a member-list file in any tracked file: run it before every push. In tests and examples use only the made-up shapes listed at the top of that file. The one file that
@@ -59,8 +59,7 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 - **Keep files under 600 lines.** Split when a file grows past it and the pieces are cohesive; do not split just to
   hit a number. Known exceptions (owner, 27 Dec, left on purpose because a split risks the Heart Logic layout and the save code): `function-expenses/style.css`,
   `members.js`, `app.js` and `functions-dashboard/index.html`. Do not let them grow; put new code in a new file.
-- **Content-Security-Policy (a `<meta>` tag in all 7 pages, the same wording).** No inline `<script>` and no `onclick=`-style handler (the one allowed exception is the
-  Google Fonts `onload="this.media='all'"`, by hash). Put code in a `.js` file. A new outside site (another CDN, a new API address) must be added to the policy in ALL
+- **Content-Security-Policy (a `<meta>` tag in all 7 pages, the same wording).** No inline `<script>` and no `onclick=`-style handler (no exception). Put code in a `.js` file. A new outside site (a new API address; not a CDN or a font host, host those files here) must be added to the policy in ALL
   7 pages, and `tests/csp.mjs` must pass (it loads every page and fails on any blocked load). Styles may stay inline.
 - **Comments say why.** A rule that came from a bug gets a comment where the code is, and an entry in HEART_LOGIC.md
   if it is protected.

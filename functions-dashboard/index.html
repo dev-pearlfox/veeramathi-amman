@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://amkvdetaixgxemdmaxyq.supabase.co wss://amkvdetaixgxemdmaxyq.supabase.co data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://amkvdetaixgxemdmaxyq.supabase.co wss://amkvdetaixgxemdmaxyq.supabase.co data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Income (வரவு), expenses (செலவு) and balance for Sri Veeramathi Amman Thunai, overall and by year and function." />
@@ -19,12 +19,7 @@
 <title>Sri Veeramathi Amman Thunai Admin Page</title>
 <link rel="icon" href="../favicon-48.png?v=20261116a" type="image/png" sizes="48x48" />
 <link rel="apple-touch-icon" href="../favicon-180.png?v=20261116a" />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<!-- The font stylesheet no longer blocks the page: it loads as "print" and switches to "all" when it arrives (swap shows the fallback font meanwhile). -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500&family=Noto+Sans+Tamil:wght@500;600;700;800&family=Noto+Serif+Tamil:wght@800&display=swap" /></noscript>
+<link rel="stylesheet" href="../fonts/dashboard.css?v=20261227a" />
 <link rel="stylesheet" href="style.css?v=20261226e" />
 <link rel="stylesheet" href="../pearlfox-mark.css?v=20261230h" />
 <link rel="stylesheet" href="log-history.css?v=20261218a" />
@@ -636,8 +631,8 @@
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" defer crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" defer crossorigin="anonymous"></script>
+<script src="../vendor/supabase-js-2.116.0.umd.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" defer></script>
+<script src="../vendor/chart-4.4.6.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" defer></script>
 <script src="supabase-config.js?v=20261231a" defer></script>
 <script src="../button-zoom.js?v=20261225a" defer></script>
 <script src="../expense-lines.js?v=20261114a" defer></script>

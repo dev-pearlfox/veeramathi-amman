@@ -19,8 +19,8 @@ browser (Dashboard) --/
  Cloudflare Pages (builds from main: scripts/build-site.sh -> _site)  ->  veeramathi.pearlfox.io
 ```
 
-External scripts: Supabase JS and (Dashboard only) Chart.js, pinned to a version and loaded with SRI hashes.
-Fonts come from Google Fonts.
+Libraries (Supabase JS and, Dashboard only, Chart.js) are files in `vendor/`, pinned to a version and loaded with SRI hashes.
+Fonts are files in `fonts/` (Inter, Poppins, Noto Sans Tamil, Noto Serif Tamil, all OFL). Nothing is loaded from another site.
 
 ## 2. Repo map
 

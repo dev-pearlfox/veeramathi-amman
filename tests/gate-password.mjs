@@ -11,7 +11,7 @@ for (const [name, url, sel] of [["Accounts", "/function-expenses/index.html", "#
   for (const W of [360, 390, 430, 1280]) {
     const ctx = await browser.newContext({ viewport: { width: W, height: 800 } }), page = await ctx.newPage(), errs = [];
     page.on("pageerror", (e) => errs.push(e.message));
-    await page.route("**/cdn.jsdelivr.net/**", (r) => r.fulfill({ contentType: "application/javascript", body: r.request().url().includes("supabase") ? fake : "window.Chart=function(){return{destroy(){},update(){}}};" }));
+    await page.route("**/vendor/**", (r) => r.fulfill({ contentType: "application/javascript", body: r.request().url().includes("supabase") ? fake : "window.Chart=function(){return{destroy(){},update(){}}};" }));
     await page.route("**/fonts.g*/**", (r) => r.abort());
     await page.route("**/index.html", async (route) => { const r = await route.fetch(); await route.fulfill({ response: r, body: (await r.text()).replace(/integrity="[^"]*"/g, "") }); });
     await page.goto(BASE + url, { waitUntil: "load" }); await page.waitForSelector(sel + " >> visible=true", { timeout: 8000 }).catch(() => {});

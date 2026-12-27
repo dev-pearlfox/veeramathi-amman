@@ -64,7 +64,7 @@ this file, the code and `tests/receipt-sizes.mjs` together (and `tests/receipt-o
 
 ## 1c. Fonts: the project's own files, never Google (owner request 25 Dec)
 - The receipt is drawn with `function-expenses/receipt-fonts.js` + `receipt-fonts/*.woff2` (Noto Sans Tamil 500 and Poppins 500, 6 files, 83 KB, SIL Open Font License), registered under the private names
-  "Receipt Tamil" and "Receipt Poppins" (`RECEIPT_FONT`, `RECEIPT_POPPINS`). The Google Fonts link in the pages is NOT used by the receipt: a slow or offline phone must draw the same receipt.
+  "Receipt Tamil" and "Receipt Poppins" (`RECEIPT_FONT`, `RECEIPT_POPPINS`). The page fonts (`fonts/*.css`) are NOT used by the receipt: a slow or offline phone must draw the same receipt.
 - A receipt is not made if the files cannot load (it says "Could not load the receipt fonts."); a receipt in a fallback font must never be sent.
 - Tests block Google on purpose (`tests/receipt-samples.mjs`). Never measure or test a receipt with a fallback font: the first sizes in this book were wrong for that reason.
 - To replace a font file, give the new file a NEW name and update the list in `receipt-fonts.js` and its `?v=` in `receipt-image.js`.

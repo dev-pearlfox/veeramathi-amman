@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://amkvdetaixgxemdmaxyq.supabase.co wss://amkvdetaixgxemdmaxyq.supabase.co data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://amkvdetaixgxemdmaxyq.supabase.co wss://amkvdetaixgxemdmaxyq.supabase.co data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="ஸ்ரீ வீரமாத்தி அம்மன் துணை - Members roster for Sri Veeramathi Amman Thunai." />
@@ -19,10 +19,7 @@
 <title>ஸ்ரீ வீரமாத்தி அம்மன் துணை குடும்பத் தலைவர்கள்</title>
 <link rel="icon" href="../favicon-48.png?v=20261116a" type="image/png" sizes="48x48" />
 <link rel="apple-touch-icon" href="../favicon-180.png?v=20261116a" />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" />
+<link rel="stylesheet" href="../fonts/members.css?v=20261227a" />
 <link rel="stylesheet" href="style.css?v=20270106b" />
 <link rel="stylesheet" href="members-narrow-cols.css?v=20270106a" />
 <link rel="stylesheet" href="members-t-column.css?v=20270106a" />   <!-- the T (table number) column, shown while editing (27 Dec) -->   <!-- the first three columns, as narrow as their contents (27 Dec) -->
@@ -127,7 +124,7 @@
 <!-- T1, T2 ... jump buttons (members.js). A direct child of body on purpose: a fixed element inside a transform: scale() wrapper would not stay fixed to the screen. -->
 <nav id="table-jump" class="table-jump" aria-label="Jump to a family table" hidden></nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" defer crossorigin="anonymous"></script>
+<script src="../vendor/supabase-js-2.116.0.umd.min.js" integrity="sha384-JBR+x8blGwjDRO63aHCGiZMD4VNiTR4ZUGA+N6ZKLf3zNt1fK8IBpcgPaMrxqWBp" defer></script>
 <script src="supabase-config.js?v=20261231a" defer></script>
 <script src="../button-zoom.js?v=20261225a" defer></script>
 <script src="../member-order.js?v=20261122a" defer></script>

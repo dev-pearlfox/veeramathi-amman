@@ -64,7 +64,7 @@ const income = [
 async function openPage(selectFunction) {
   const page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
   const errs = []; page.on("pageerror", (e) => errs.push(e.message));
-  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr/, (r) => r.abort());
+  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr|\/vendor\//, (r) => r.abort());
   await page.addInitScript(FAKE);
   await page.addInitScript(([people, functions, ledger, income]) => {
     window.__db.tables = { people, functions, ledger_entries: ledger, income_entries: income, expense_entries: [], materials: [], fund_collections: [], receipt_counter: [] };

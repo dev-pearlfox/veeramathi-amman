@@ -23,7 +23,7 @@ const fakeSupabase = `window.supabase = { createClient() { const q = { select: (
 
 async function openDirectory(width, height = Number(process.env.H) || 900) {   // H=1700: a tall window, to photograph a whole sheet
   const page = await browser.newPage({ viewport: { width, height } });
-  await page.route("**/cdn.jsdelivr.net/**", (r) => r.fulfill({ contentType: "application/javascript", body: r.request().url().includes("supabase") ? fakeSupabase : "window.Chart=function(){return{destroy(){},update(){}}};Chart.register=function(){};Chart.defaults={font:{},plugins:{legend:{labels:{}}}};" }));
+  await page.route("**/vendor/**", (r) => r.fulfill({ contentType: "application/javascript", body: r.request().url().includes("supabase") ? fakeSupabase : "window.Chart=function(){return{destroy(){},update(){}}};Chart.register=function(){};Chart.defaults={font:{},plugins:{legend:{labels:{}}}};" }));
   await page.route("**/fonts.g*/**", (r) => r.abort());
   await page.route("**/index.html", async (route) => { const r = await route.fetch(); await route.fulfill({ response: r, body: (await r.text()).replace(/integrity="[^"]*"/g, "") }); });
   await page.goto(BASE + "/functions-dashboard/index.html", { waitUntil: "load" });

@@ -11,7 +11,7 @@ const ok = (good, text) => { console.log((good ? "PASS " : "FAIL ") + text); goo
 
 async function openPage() {
   const page = await browser.newPage({ viewport: { width: 1900, height: 900 } });
-  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr/, (r) => r.abort());
+  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr|\/vendor\//, (r) => r.abort());
   await page.addInitScript(FAKE_SUPABASE_JS);
   await page.addInitScript((people) => { window.__db.people = people; }, fakePeople());
   page.on("dialog", (d) => d.accept());   // "Undo your changes ...?"

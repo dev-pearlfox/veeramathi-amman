@@ -29,7 +29,7 @@ export function fakeBoard() {
 // Opens the real noticeboard page signed in as the first person. Returns the page.
 export async function noticeboardPage(browser, width, height = 800, lang = null) {
   const page = await browser.newPage({ viewport: { width, height } });
-  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr/, (r) => r.abort());   // the real library is not needed: a stand-in answers
+  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr|\/vendor\//, (r) => r.abort());   // the real library is not needed: a stand-in answers
   await page.addInitScript((data) => {
     window.supabase = { createClient: () => ({ rpc: async () => ({ data, error: null }) }) };
     localStorage.setItem("nb-phone", "9876543210");

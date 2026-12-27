@@ -8,7 +8,7 @@ const ok = (good, text) => { console.log((good ? "PASS " : "FAIL ") + text); goo
 
 async function gate(answer, { remembered, typed, lang }) {
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
-  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr/, (r) => r.abort());
+  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr|\/vendor\//, (r) => r.abort());
   await page.addInitScript(({ answer, remembered, lang }) => {
     window.supabase = { createClient: () => ({ rpc: async () => ({ data: answer, error: null }) }) };
     if (remembered) localStorage.setItem("nb-phone", remembered);
@@ -33,7 +33,7 @@ ok(/not on our list/i.test(r.msg) && r.kept === null, "a plain 'not on the list'
 // the timer: the database also says how many seconds are left (wait_seconds)
 {
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
-  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr/, (r) => r.abort());
+  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr|\/vendor\//, (r) => r.abort());
   await page.addInitScript(() => { window.supabase = { createClient: () => ({ rpc: async () => ({ data: { ok: false, locked: true, wait_seconds: 65 }, error: null }) }) }; localStorage.setItem("nb-lang", "en"); });
   await page.goto("http://localhost:8099/noticeboard/index.html", { waitUntil: "domcontentloaded" });
   await page.fill("#nb-phone", "9000000001"); await page.click("#nb-enter");

@@ -39,7 +39,7 @@ for (const [kind, width] of [["computer", 1280], ["tablet", 820], ["phone", 390]
   if (kind === "phone") ok(off.nameFill > 0.9, `${kind}: OFF: the name has the whole line of its card (${Math.round(off.nameFill * 100)} percent)`);
   else ok(off.nameSticky, `${kind}: OFF: the Name column is the pinned one while the table slides`);
 
-  await page.click("#nb-roll-toggle"); await page.waitForTimeout(150);
+  await page.click("#nb-roll-toggle"); await page.waitForTimeout(700);   // the knob slide is a CSS transition; with the real (own) fonts the board draws slower, so wait for it to end, not a guess
   const on = await state(page);
   const geoOn = await page.evaluate(() => ({ trackW: Math.round(document.querySelector(".nb-switch-track").getBoundingClientRect().width), knob: getComputedStyle(document.querySelector(".nb-switch-track"), "::after").transform }));
   ok(geoOn.trackW === geo.trackW && geoOn.knob !== geo.knobLeft && geoOn.knob.includes("18"), `${kind}: ON: the knob slides right (${geoOn.knob}) and the switch keeps its size (${geoOn.trackW}px), so the bar does not jump`);

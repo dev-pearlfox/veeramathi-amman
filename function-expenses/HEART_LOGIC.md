@@ -227,14 +227,15 @@ leaving only the static header row visible with no data — **bump the version
 string on every future change to any of these files, on both pages, every
 time.**
 
-## 11. CDN scripts use SRI (Subresource Integrity) hashes
-The Supabase (and Chart.js on the dashboard) script tags have `integrity="sha384-..."`
-attributes. This means if the CDN ever serves modified/malicious code, the
-browser refuses to run it. If you EVER bump the pinned version (e.g., Supabase
+## 11. Libraries are hosted here (`vendor/`) and use SRI (Subresource Integrity) hashes
+The Supabase (and Chart.js on the dashboard) script tags load `../vendor/*.js` and have `integrity="sha384-..."`
+attributes. This means if the file is ever changed (a bad edit, a damaged copy), the
+browser refuses to run it. No page loads code or fonts from another site (27 Dec). If you EVER bump the pinned version (e.g., Supabase
 2.116.0 → 2.117.0), you MUST regenerate the hash:
 
 ```bash
-curl -s https://cdn.jsdelivr.net/npm/@supabase/supabase-js@NEW_VERSION/dist/umd/supabase.min.js | openssl dgst -sha384 -binary | openssl base64 -A
+curl -s https://cdn.jsdelivr.net/npm/@supabase/supabase-js@NEW_VERSION/dist/umd/supabase.min.js -o vendor/supabase-js-NEW_VERSION.umd.min.js
+openssl dgst -sha384 -binary vendor/supabase-js-NEW_VERSION.umd.min.js | openssl base64 -A
 ```
 
 Or use https://www.srihash.org/. Forgetting to update the hash after a version

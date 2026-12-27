@@ -4,7 +4,7 @@
 import { chromium } from "playwright-core";
 const browser = await chromium.launch({ headless: true, executablePath: process.env.HOME + "/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-x64/chrome-headless-shell" });
 const page = await browser.newPage();
-await page.route(/fonts\.(googleapis|gstatic)\.com|supabase|cdn\.jsdelivr/, (r) => r.abort());
+await page.route(/fonts\.(googleapis|gstatic)\.com|supabase|cdn\.jsdelivr|\/vendor\//, (r) => r.abort());
 let pass = 0, fail = 0;
 const ok = (good, text) => { console.log((good ? "PASS " : "FAIL ") + text); good ? pass++ : fail++; };
 
