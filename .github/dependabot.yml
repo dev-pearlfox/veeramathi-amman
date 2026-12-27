@@ -1,0 +1,9 @@
+# Keeps the pinned GitHub Actions (full commit hashes in .github/workflows) up to date: Dependabot opens a pull request
+# when a newer version exists. Nothing changes until the owner merges it. Check the new version, then merge.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3

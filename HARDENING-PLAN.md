@@ -97,7 +97,7 @@ No phone numbers, real names or keys in this file (the repo is public).
 Do the items in the order that costs least. Each needs the owner's OK first.
 
 - [x] 6.1 A repo guard: `tests/no-personal-data.mjs` fails on a real-looking mobile number, a secret key, a password inside a URL, a login token that is not the public anon key, or a member-list / backup file type in any tracked file. It proves itself with planted samples. Run it before every push. Allowed on purpose: `functions-dashboard/invitation-text.js`.
-- [ ] 6.2 Pin the GitHub Actions in the three workflows to full commit hashes (today they use tags such as `@v4`) and turn on Dependabot for actions.
+- [x] 6.2 The GitHub Actions in the three workflows are pinned to full commit hashes (the comment after each shows the version), `.github/dependabot.yml` proposes newer ones monthly (the owner merges after a look), and `tests/workflows-pinned.mjs` fails on any unpinned action. Checked: YAML parses and the hashes are the commits the old tags pointed to; the first run after the push is the real proof (see TASKS).
 - [ ] 6.3 GitHub account (owner): passkey or authenticator login, recovery codes kept offline, secret scanning and push protection on, branch protection on `main` (no force-push), a second trusted admin.
 - [ ] 6.4 Self-host the Google Fonts and the one CDN library (with its hash): visitors' addresses stop going to Google, and the CSP shrinks to the site itself plus Supabase.
 - [ ] 6.5 Database: a read-only login for the Dashboard, no `delete` on people for the app logins (use `avoid`), and a locked year that is locked in the database policies, not only in the page (see AUDIT_REPORT M7).
