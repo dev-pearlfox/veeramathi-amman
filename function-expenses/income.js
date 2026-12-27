@@ -135,7 +135,7 @@ async function loadIncome() {
     return;
   }
   incomeRows = data.map((r) => {
-    const row = { ...newIncomeRow(), id: r.id, saved: true };
+    const row = { ...newIncomeRow(), id: r.id, saved: true, savedReceipt: r.receipt_no ?? "" };   // savedReceipt: the number the database has (receipt-duplicate.js never asks about it again)
     k.columns.forEach((c) => { row[c.field] = FIELD_TYPES[c.field].fromDb(r[FIELD_TYPES[c.field].db]); });   // only this kind's columns exist in its table
     return row;
   });
@@ -224,7 +224,7 @@ async function saveIncome(row, funcId, kindKey) {
   const k = lineKinds().find((x) => x.key === kindKey);
   const showing = incomeKey() === `${funcId}|${kindKey}`;
   const failKey = `line|${row.id}`;   // save-failures.js
-  let error = null;
+  let error = null, clash = "";
   try {
     if (incomeRowIsEmpty(row)) {
       if (!row.saved) { markSaveOk(failKey); return; }   // nothing typed, nothing stored: nothing to do (and nothing left unsaved)
@@ -234,13 +234,17 @@ async function saveIncome(row, funcId, kindKey) {
       const payload = { id: row.id, function_id: funcId, updated_at: new Date().toISOString() };
       if (!k.table) payload.kind = k.key;
       k.columns.forEach((c) => { payload[FIELD_TYPES[c.field].db] = FIELD_TYPES[c.field].toDb(row[c.field]); });
+      if ("receipt_no" in payload) {   // receipt-duplicate.js: a number another line anywhere in the project carries is left out (the rest of the line still saves)
+        clash = await receiptWriteClash(payload.receipt_no, { dataset: { id: row.id } }, funcId, row.savedReceipt ?? "");
+        if (clash) { delete payload.receipt_no; refuseTypedNumber(document.querySelector(`#income-body tr[data-id="${row.id}"] .f-income[data-field="receipt"]`), row.receipt, row.savedReceipt ?? ""); }
+      }
       ({ error } = await trackedSave(client.from(lineTable(k)).upsert(payload, { onConflict: "id" })));
-      if (!error) row.saved = true;
+      if (!error) { row.saved = true; if ("receipt_no" in payload) row.savedReceipt = payload.receipt_no; }
     }
   } catch (networkError) {
     error = networkError;   // a dead network rejects instead of answering with an error: same message, same "not saved"
   }
-  setStatus("income-status", error ? "Error saving: " + error.message : "", !!error);
+  setStatus("income-status", error ? "Error saving: " + error.message : clash, !!(error || clash));
   const tr = document.querySelector(`#income-body tr[data-id="${row.id}"]`);
   if (error) { markSaveFailed(failKey, () => saveIncome(row, funcId, kindKey), tr, error); return; }
   markSaveOk(failKey, tr);

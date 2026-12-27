@@ -268,12 +268,16 @@ function payReceiptRow(person, kindKey, line) {
 
 // One update after another per line, so the last number typed is the one that stays.
 function savePayReceipt(line, number) {
+  const funcId = selectedFunctionId;
+  line.savedReceipt ??= line.receipt_no ?? "";   // the number the database has: the first time, what the line came with
   line.receipt_no = number;
   const key = `receipt|${line.id}`;
   payQueues[key] = (payQueues[key] ?? Promise.resolve()).then(async () => {
+    const clash = await receiptWriteClash(number, { dataset: { id: line.id } }, funcId, line.savedReceipt);   // receipt-duplicate.js: a number used anywhere in the project is not saved
+    if (clash) { line.receipt_no = line.savedReceipt; return setStatus("sheet-status", clash, true); }   // (the box itself shows the note and holds its buttons)
     const { error } = await trackedSave(client.from("income_entries").update({ receipt_no: number, updated_at: new Date().toISOString() }).eq("id", line.id));
     setStatus("sheet-status", error ? "Error saving the receipt number: " + error.message : "", !!error);
-    if (!error) incomeLoadedFor = null;   // the tab shows the number the next time it is opened
+    if (!error) { line.savedReceipt = number; incomeLoadedFor = null; }   // the tab shows the number the next time it is opened
   }).catch((e) => setStatus("sheet-status", "Error saving the receipt number: " + (e?.message ?? e), true));
 }
 

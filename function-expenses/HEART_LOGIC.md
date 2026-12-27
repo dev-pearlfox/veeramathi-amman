@@ -321,12 +321,19 @@ It only LISTENS (capture phase on `document`); it changes no save logic. What it
 - **A failed save takes a NEW tick back.** `saveRow` now answers true/false (a dead network counts as a failure, with the same "Error saving row" message). When the head-tax tick that opened the box
   did not reach the database, `revertFailedTick` closes the box, unticks, restores the old receipt number and gives the counter number back. It is quiet on purpose (no second save), so the error stays on
   screen. The All tab payments (`all-payments.js`) already did the same.
-- **A duplicate receipt number is BLOCKED (28 Dec, owner decision after "Warning: Heart Logic"; before, it only warned)** (`receipt-duplicate.js`, `#receipt-dup`, the flag `receiptNumberTaken` in receipt.js). When the box opens,
-  and 400 ms after the number is typed, the database is asked whether another line of the same function (head tax: `ledger_entries`; every other payment: `income_entries`) carries it. The box's own line is
-  left out (`data-person` / `data-id`). If it does, the names show under the picture and WhatsApp, Print receipt, Save and close and Add to A4 sheet stay OFF (`syncReceiptActions`, receipt-sheet.js) until the number is
-  changed. There is no "save anyway". From the moment a number is typed until the check answers, the same four are held off too, so nothing slips out in between; a late answer for an old number is thrown away
-  (`receiptDupAsk`). A check that FAILS (offline) blocks nothing. Numbers come from ONE counter in the database (13a), so a clash means a typed number or an old book that repeats one. NOT covered: the All tab's
-  "file every receipt" (`saveOtherReceipts`) and the typed number itself, which is still saved on its line as before. Test: `tests/receipt-duplicate-block.mjs`.
+- **A receipt number is used ONCE, in the WHOLE project (30 Dec, owner decision after "Warning: Heart Logic"; 28 Dec it was blocked inside one function, before that it only warned)** (`receipt-duplicate.js`, `#receipt-dup`, the flag
+  `receiptNumberTaken` in receipt.js). The question is asked of the database for EVERY function and year (head tax: `ledger_entries`; every other payment: `income_entries`); a holder in another function is named with that
+  function and year, e.g. "Name (தை திருவிழா - 2026)". The line's own row is left out (`data-person` / `data-id`, own function only). Two places enforce it:
+  1. **The receipt box.** When it opens, and 400 ms after the number is typed, it asks. If another line has the number, the names show under the picture and WhatsApp, Print receipt, Save and close and Add to A4 sheet stay OFF
+     (`syncReceiptActions`, receipt-sheet.js) until the number is changed. There is no "save anyway". From the moment a number is typed until the check answers, the same four are held off too, so nothing slips out in between;
+     a late answer for an old number is thrown away (`receiptDupAsk`).
+  2. **The three places that WRITE a typed number** (`saveRow` in app.js for the head-tax cell, `saveIncome` in income.js for every income tab, `savePayReceipt` in all-payments.js for a number typed in the box on the All tab) call
+     `receiptWriteClash` first. A taken number is LEFT OUT of that save (`delete payload.receipt_no`; the rest of the line still saves) and the red message "Receipt number N is already used by ... It was NOT saved" shows.
+     The cell is put back to the number the line really has (`refuseTypedNumber`): at once when the clerk is not typing in it, otherwise when the clerk leaves it, so "10" on the way to "101" is not wiped.
+  **Numbers already stored are never disturbed:** a number equal to the one the line already has in the database (`savedReceipt` / the ledger entry) is never asked about, so the 2026 numbers stay exactly as they are even if two of
+  them should happen to be equal. A check that FAILS (offline) blocks nothing. NOT covered: a number the counter hands out (13a) is written as before (a wrong start number is caught by the box, which blocks every send until the
+  number is changed), and the All tab's "file every receipt" (`saveOtherReceipts`). The database itself has no unique rule (a later, optional step: first check 2026 for repeats). Tests: `tests/receipt-unique-everywhere.mjs` (the real page
+  on a fake database: head-tax cell, donation line, receipt box, old numbers untouched), `tests/receipt-duplicate-block.mjs`, `tests/receipt-all-duplicate.mjs`.
 - **Focus.** The box is modal, so Tab / Shift+Tab go round its own controls (`keepFocusInReceiptBox`), and closing it hands the focus back to the control that opened it (`receiptOpener`).
 - **Phone layout.** `.receipt-actions` is `position: sticky; bottom: -14px` (cancelling the card's bottom padding) so Cancel is never below the screen; the small note sits ABOVE the buttons (a note after a
   sticky bar was hidden behind it); the Downloads / folder sentence wraps and its button drops below it.

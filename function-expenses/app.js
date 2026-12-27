@@ -636,6 +636,10 @@ async function saveRow(personId, tr, funcId) {
     total,
     paid: v.paid,
   };
+  // receipt-duplicate.js: a number another line anywhere in the project already carries is left out of the save (the rest of the row still saves)
+  const savedNumber = funcId === selectedFunctionId ? ledgerEntries.find((e) => e.person_id === personId)?.receipt_no ?? "" : "";
+  const clash = await receiptWriteClash(v.receipt_no, tr, funcId, savedNumber);
+  if (clash) { delete payload.receipt_no; refuseTypedNumber(tr.querySelector(".f-receipt"), v.receipt_no, savedNumber); }
   const paidOn = paidOnForSave(personId, funcId, v.santhaChecked);   // paid-date.js: the day the tick was made; undefined = not sent
   if (paidOn !== undefined) payload.paid_on = paidOn;
   if (absentSupported && v.absent !== undefined) payload.absent = v.absent;   // never sent before migrate-absent.sql has run: the unknown column would fail the whole save
@@ -653,7 +657,7 @@ async function saveRow(personId, tr, funcId) {
   }
   markSaveOk(failKey, tr);
   if (funcId !== selectedFunctionId) return true;   // saved, but another function is on screen now: nothing here to update
-  setStatus("sheet-status", "", false);
+  setStatus("sheet-status", clash, !!clash);
   tr.classList.add("row-saved");
   setTimeout(() => tr.classList.remove("row-saved"), ROW_SAVE_BLINK_MS);
   const idx = ledgerEntries.findIndex((e) => e.person_id === personId);
