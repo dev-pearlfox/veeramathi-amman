@@ -153,6 +153,16 @@ function playTabSlide(dir) {
   slideTimer = setTimeout(() => cls.remove("tab-slide-left", "tab-slide-right"), SLIDE_MS);
 }
 
+// On a phone the tab pill swipes sideways (style.css): bring the chosen tab fully on screen, so choosing Admin by link (#admin) or tapping a half-hidden tab never
+// leaves it out of sight. Nothing happens where the pill does not scroll (tablet, laptop).
+function keepTabInView() {
+  const row = document.querySelector(".tabs-inner"), on = $("tab-" + currentSection);
+  if (!row || !on) return;
+  const r = row.getBoundingClientRect(), t = on.getBoundingClientRect(), MARGIN = 8;
+  if (t.left < r.left + MARGIN) row.scrollBy({ left: t.left - r.left - MARGIN, behavior: "smooth" });
+  else if (t.right > r.right - MARGIN) row.scrollBy({ left: t.right - r.right + MARGIN, behavior: "smooth" });
+}
+
 function showSection(name) {
   const next = SECTIONS.includes(name) ? name : "overview";
   const slideDir = dataLoaded && next !== currentSection ? (SECTIONS.indexOf(next) > SECTIONS.indexOf(currentSection) ? "right" : "left") : null;
@@ -161,6 +171,7 @@ function showSection(name) {
     $("section-" + s).classList.toggle("hidden", s !== currentSection);
     $("tab-" + s).setAttribute("aria-selected", String(s === currentSection));
   });
+  keepTabInView();
   // replaceState keeps the URL shareable (#explore) without making the browser jump or pile up history entries.
   if (location.hash !== "#" + currentSection) history.replaceState(null, "", "#" + currentSection);
   renderSection(currentSection);

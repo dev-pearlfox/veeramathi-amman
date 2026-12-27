@@ -253,6 +253,15 @@ thead tr.filter-row td {
 .tabs-inner { max-width: 1180px; margin: 0 auto; display: flex; gap: 8px; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; }
 .tab { flex: 1; background: transparent; color: var(--muted); box-shadow: none; border-radius: 999px; }
 .tab:hover { opacity: 1; color: var(--text); }
+/* Phone only (600px and narrower; owner request 30 Dec): the four buttons need about 425px, the pill is 290 to 360px wide, so Admin used to spill out of the pill and
+   the whole page scrolled sideways. Now the pill itself is a row that swipes left and right: every button is at least as wide as its own word (and still shares
+   the room when there is some), a button half out of the pill shows that there is more, and no scroll bar is drawn (the same way as the receipt view's function
+   row, receipt-view.css). app.js keepTabInView() brings the chosen tab on screen. */
+@media (max-width: 600px) {
+  .tabs-inner { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs-inner::-webkit-scrollbar { display: none; }
+  .tab { flex: 1 1 0; min-width: max-content; white-space: nowrap; }
+}
 .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-text); box-shadow: 0 6px 14px -6px rgba(16,185,129,0.5); }
 .tab:focus-visible, .pill:focus-visible, tr.clickable:focus-visible { outline: 3px solid var(--series-3); outline-offset: 2px; }
 
