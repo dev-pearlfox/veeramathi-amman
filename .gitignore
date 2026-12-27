@@ -24,3 +24,4 @@ restore-*.sql
 # Private working folders (reports, test data, the WhatsApp tool). Also listed in .git/info/exclude, but that file does not travel with a clone.
 audit-prompt/
 whatsapp-invitations/
+_site/
