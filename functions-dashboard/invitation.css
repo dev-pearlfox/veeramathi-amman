@@ -173,15 +173,16 @@
 .inv-total td.amt { font-size: 10pt; }   /* so a total like 1,74,455 fits the narrow amount column */
 .inv-total td.amt { text-align: right; }
 /* The folded hands at the bottom corners of the expenses page: 0.24in in from the frame, 0.07in above it (the body is inset 0.2in from the frame). */
-.inv-hands { --hands-h: 1.2in; --hands-in: 0.04in; flex: 1 1 0; min-height: 0; margin-bottom: -0.13in; padding: 0.1in var(--hands-in) 0; box-sizing: border-box; display: flex; justify-content: space-between; align-items: flex-end; }
-.inv-namaste { height: 100%; max-height: var(--hands-h); width: auto; pointer-events: none; user-select: none; }   /* as tall as the gap under the note allows, never taller than --hands-h */
+.inv-hands { --hands-h: 1.2in; --hands-in: 0.04in; flex: 1 1 0; min-height: 0; margin: calc(-2 * var(--note-fs) * var(--note-lh) - 0.26in) 0 -0.13in; padding: 0 var(--hands-in); box-sizing: border-box; container-type: size; display: flex; justify-content: space-between; align-items: flex-end; }
+.inv-namaste { height: 100%; max-height: var(--hands-h); width: auto; pointer-events: none; user-select: none; }   /* as tall as the empty area allows, never taller than --hands-h */
 /* the page with the closing note: the table, then the closing block that takes all the height that is left (the hands live in it) */
 .inv-body:has(> .inv-closing) { display: flex; flex-direction: column; }
 .inv-body:has(> .inv-closing) > .inv-blk { flex: none; }
-.inv-closing { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.inv-closing { --note-fs: 16pt; --note-lh: 1.9; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }   /* the note's type size and line height, also used to pull the hands up beside the note's last two lines (and 0.26in more, into the spacing above them, where the note's third line does not reach) */
 .inv-note { flex: none; }
+@container (max-height: 0.4in) { .inv-namaste { display: none; } }   /* under 0.4in of empty room a picture would only be a speck (a table that fills the page): no pictures, and nothing else moves */
 /* The two colour prints (Color, Rich Festive) show a colour picture of a woman instead (invitation.js swaps the src): a bit bigger and further in. */
-.inv-hands:has(.inv-namaste-photo) { --hands-h: 1.5in; --hands-in: 0.3in; }
+.inv-hands:has(.inv-namaste-photo) { --hands-h: 1.7in; --hands-in: 0.09in; }   /* 1.3in, then bigger three times at the owner's request (1.43, 1.57, 1.7); 20px (0.21in) further out than the 0.3in before */
 
 /* page 3: names and amounts without gridlines */
 /* Page 10, gifts in kind: a boxed two-column table whose rows grow with their text (the others are fixed-height). */
@@ -236,7 +237,7 @@
 .inv-credit-mark { height: 0.24in; width: auto; }   /* the PearlFox name only, with its own dark outline (the fox is cropped away) */
 
 /* page 11: the closing note */
-.inv-note { margin-top: 0.24in; text-align: center; font-size: 16pt; font-weight: 800; line-height: 1.9; padding: 0 0.3in; }   /* the printed page's big closing note (0.24in under the expenses table, whose rows have a little air; it was 0.6in, and with the air the note met the two women): its second line is 634px wide, and the lines are 40px apart */
+.inv-note { margin-top: 0.24in; text-align: center; font-size: var(--note-fs); font-weight: 800; line-height: var(--note-lh); padding: 0 0.3in; }   /* the printed page's big closing note (0.24in under the expenses table, whose rows have a little air; it was 0.6in, and with the air the note met the two women): its second line is 634px wide, and the lines are 40px apart */
 .inv-note p { margin: 0; }
 
 

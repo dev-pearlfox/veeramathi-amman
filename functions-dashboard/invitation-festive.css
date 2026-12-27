@@ -80,7 +80,7 @@
     background: #fdf0c4 url(invitation/parchment-frame.jpg?v=1) center / 100% 100% no-repeat;
     .inv-frame { border-color: transparent; box-shadow: none; border-radius: 0; }
     .inv-frame::before, .inv-frame::after, .inv-corner, .inv-mid { display: none; }
-    .inv-hands { --hands-in: 0.55in; }   /* page 11's folded hands: 1.35in in from the page edge, clear of the picture's gold corner scrolls (at the hands' height they reach 0.9in; they widen only below the hands) */
+    .inv-hands { --hands-in: 0in; margin-inline: -0.078in; }   /* page 11's folded hands: 0.72in in from the page edge (owner moved them outward in steps on 27 Dec; padding is at 0, so the rest is a negative side margin), still clear of the picture's gold corner scrolls (at the hands' height they reach 0.9in; they widen only below the hands) */
     .inv-badge { bottom: -0.8in; }   /* the page number sits ON the picture's bottom gold line (0.271in above the page bottom, the badge is 0.32in tall) */
     .inv-credit { left: 50%; right: auto; transform: translateX(-50%); bottom: 0.54in; }   /* the designer's line (page 12) sat in the bottom right corner, where the picture has a gold scroll: centred between the two scrolls, above the page number, instead */
   }

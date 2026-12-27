@@ -20,8 +20,6 @@ const INV = {
   rowBorder: 0.011,// a row's 1px border
   minRows: 3,      // a table is not started on a page that has room for fewer rows than this
   donorRowH: 0.18, // a donor / fund row. At 0.20 the 2026 data (132 donors) needed 4 donor pages and so 3 blank pages to fill the folded sheets; at 0.18 they fit the designer's 3 (45 rows a page) and the booklet is 12 pages
-  closingH: 2.35,  // page 11's closing note (5 lines of 16pt at 1.9 line height, 0.24in margin above): reserved under the last expense row
-  handsMinH: 1.1,  // and the least room for the two folded-hands pictures under it (they are drawn as tall as the gap allows, up to 1.5in)
   pageW: 9, pageH: 12,
 };
 
@@ -141,7 +139,7 @@ function invFlow(sections) {
       page().used += (page().frags.length ? INV.gap : 0) + headH;
       const start = i;
       while (i < sec.rows.length) {
-        const reserve = i + 1 === sec.rows.length ? (sec.total ? INV.totalH : 0) + (sec.after ?? 0) : 0;   // the last row must leave room for the total, and for what follows the table (sec.after)
+        const reserve = i + 1 === sec.rows.length && sec.total ? INV.totalH : 0;   // the last row must leave room for the total
         const gapH = i > start && sec.gaps?.has(i) ? INV.tableGap : 0;   // the blank line above a new family table (never at the top of a page)
         if (i > start && page().used + gapH + rowH + reserve > INV.bodyH) break;
         if (i > start && gapH && Math.floor((INV.bodyH - page().used - gapH) / rowH) < Math.min(INV.minRows, invGroupLen(sec, i))) break;   // a family table whose first rows would sit alone at the foot of the page starts on the next page, whole
@@ -227,11 +225,11 @@ function invExpenseSection(f) {
   const sum = expenses.reduce((t, r) => t + r[1], 0);
   const rows = expenses.map(([name, amount]) => [name, invRupee(amount)]);
   return { title: `${invYearText(f)} ${escapeHtml(f.name)} செலவினங்கள்`, head: null, tableClass: "inv-expenses", cols: [6.3, 1.0], cls: ["name", "amt"], rh: 0.2, fs: 9.5, rows,   // the amount column fits "₹ 2,00,260" in the total row
-    total: { label: "மொத்த செலவுகள்", amount: invRupee(sum) }, after: INV.closingH + INV.handsMinH };
+    total: { label: "மொத்த செலவுகள்", amount: invRupee(sum) } };
 }
 
-// Page 11, under the expenses table: the closing note, and below it the two folded hands in the gap down to the page's end. The gap is whatever the table leaves
-// (the flow reserves INV.handsMinH at least), so the pictures never touch the text; they are as tall as the gap allows (invitation.css .inv-hands).
+// Page 11, under the expenses table: the closing note, and below it the two folded hands in the empty area down to the page's end. The page flow does NOT keep room for them
+// (rows and note stay where they always were); the pictures are as tall as that empty area allows, up to 1.5in, so they never touch the text (invitation.css .inv-hands).
 // The booklet shows the proof's line drawing; the two colour prints swap it for a colour woman (data-photo, invitation.js; the left one is the mirrored copy so that both look into the page).
 const invClosing = (f) => `<div class="inv-closing"><div class="inv-note"><p>${INV_TEXT.annadhanamCall(f.year)}</p></div>
   <div class="inv-hands"><img class="inv-namaste" src="invitation/namaste.png" data-photo="invitation/namaste-woman-left.png?v=3" alt=""><img class="inv-namaste inv-namaste-r" src="invitation/namaste.png" data-photo="invitation/namaste-woman-right.png?v=3" alt=""></div></div>`;
