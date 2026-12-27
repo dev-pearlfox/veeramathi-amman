@@ -240,7 +240,14 @@ function closeInvitationPreview() {
 //    (The code names are older than the chooser names: the owner swapped the labels on 15 Dec.)
 //    The booklet's sheets are in printing order, so the pages are copied (edits included) in page order into #inv-share,
 //    which only this print shows (invitation.css).
+let invPrintBusy = false;
 async function printInvitation(mode) {
+  if (invPrintBusy) return;   // a second click while the pictures of the first are still coming would build the pages twice
+  invPrintBusy = true;
+  try { await invPrintNow(mode); } finally { invPrintBusy = false; }   // (window.print() returns when the dialog closes)
+}
+
+async function invPrintNow(mode) {
   const trend = mode === "trend";
   const festive = mode === "festive" || trend;   // the trend look is the festive look plus the new cover frame
   const share = mode === "share" || festive;
@@ -257,6 +264,7 @@ async function printInvitation(mode) {
       for (const img of $("inv-share").querySelectorAll("img[data-photo]")) { img.src = img.dataset.photo; img.classList.add("inv-namaste-photo"); }
     }
   }
+  if (festive) await invPreparePrintPictures($("inv-share"));   // the frame pictures and ornaments are CSS pictures of the print layout: fetched now, with a progress bar (invitation-preload.js), or the first preview lacks them
   document.body.classList.add(...bodyClasses);
   await document.fonts.ready;
   await Promise.all([...$("inv-share").querySelectorAll("img")].map((img) => img.decode().catch(() => {})));   // the colour photo must be ready

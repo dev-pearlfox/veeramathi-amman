@@ -180,6 +180,10 @@ const SNO_PX = 70, DEL_PX = 50, TABLE_PX = 1280, NAME_MIN_PX = 240;
 // window draws the table again. The தலைக்கட்டு sheet is plain CSS, so it reads the same number from the custom property below (ledger-pin.css).
 const NAME_PHONE_PX = 210;
 document.documentElement.style.setProperty("--name-phone-px", `${NAME_PHONE_PX}px`);
+// The S.No column is just as compact on a phone on EVERY table: the Overview's own 46px (all-view.js ALL_COLS_BEFORE_PAY; owner request 30 Dec, Heart Logic
+// permission given). The தலைக்கட்டு sheet reads it from the property below (ledger-pin.css), like the name.
+const SNO_PHONE_PX = 46;
+document.documentElement.style.setProperty("--sno-phone-px", `${SNO_PHONE_PX}px`);
 const incomeOnPhone = window.matchMedia("(max-width: 600px)");
 function incomeColumnWidths(k) {
   const shown = shownColumns(k);
@@ -192,6 +196,7 @@ function incomeColumnWidths(k) {
   }
   const nameAt = shown.findIndex((c) => c.field === "name");
   if (nameAt >= 0 && incomeOnPhone.matches) widths[nameAt + 1] = NAME_PHONE_PX;
+  if (incomeOnPhone.matches) widths[0] = SNO_PHONE_PX;
   return widths;
 }
 

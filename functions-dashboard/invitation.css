@@ -22,6 +22,13 @@
 .inv-bar .secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
 .inv-bar button:disabled { opacity: 0.4; cursor: default; }
 
+/* The wait before the Color / Rich Festive print: a card with a progress bar over the preview (invitation-preload.js). */
+.inv-prep { display: none; position: absolute; inset: 0; z-index: 6; align-items: center; justify-content: center; padding: 16px; background: rgba(17, 24, 39, 0.65); }
+.inv-prep.open { display: flex; }
+.inv-prep-card { width: min(360px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 14px; background: #fff; color: #111827; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
+.inv-prep-card p { margin: 0; font-weight: 600; text-align: center; }
+.inv-prep-card progress { width: 100%; height: 12px; accent-color: #7a1020; }
+
 /* The Print chooser: Invitation printing (the booklet sheets) or WhatsApp sharing (page-by-page PDF). */
 .inv-choose { display: none; position: absolute; inset: 0; z-index: 5; align-items: center; justify-content: center; padding: 16px; background: rgba(17, 24, 39, 0.65); }
 .inv-choose.open { display: flex; }
@@ -85,7 +92,7 @@
     linear-gradient(var(--line), var(--line)) left 0.145in top 0.72in / 0.015in calc(100% - 1.44in) no-repeat,
     linear-gradient(var(--line), var(--line)) right 0.145in top 0.72in / 0.015in calc(100% - 1.44in) no-repeat;
 }
-.inv-body { position: absolute; inset: 0.17in 0.2in 0.2in; }
+.inv-body { position: absolute; inset: 0.17in 0.2in 0.2in; --bleed: 0.1in; }   /* --bleed: how far the page 3 amount column reaches past the right edge of the text (owner request 27 Dec). Measured: the frame's inner line is 0.3in outside that edge, so 0.1in leaves the numbers 0.2in clear of it; 0.2in would leave only 0.1in (cramped against the line, while the names keep 0.3in on the left) */
 
 /* ornate corners (cover, letter, donors, summary): the same flourish, mirrored into each corner */
 .inv-corner { position: absolute; width: 0.72in; height: 0.74in; pointer-events: none; user-select: none; }
@@ -166,11 +173,15 @@
 .inv-total td.amt { font-size: 10pt; }   /* so a total like 1,74,455 fits the narrow amount column */
 .inv-total td.amt { text-align: right; }
 /* The folded hands at the bottom corners of the expenses page: 0.24in in from the frame, 0.07in above it (the body is inset 0.2in from the frame). */
-.inv-namaste { position: absolute; left: 0.04in; bottom: -0.13in; height: 1.2in; width: auto; pointer-events: none; user-select: none; }
-.inv-namaste-r { left: auto; right: 0.04in; }
+.inv-hands { --hands-h: 1.2in; --hands-in: 0.04in; flex: 1 1 0; min-height: 0; margin-bottom: -0.13in; padding: 0.1in var(--hands-in) 0; box-sizing: border-box; display: flex; justify-content: space-between; align-items: flex-end; }
+.inv-namaste { height: 100%; max-height: var(--hands-h); width: auto; pointer-events: none; user-select: none; }   /* as tall as the gap under the note allows, never taller than --hands-h */
+/* the page with the closing note: the table, then the closing block that takes all the height that is left (the hands live in it) */
+.inv-body:has(> .inv-closing) { display: flex; flex-direction: column; }
+.inv-body:has(> .inv-closing) > .inv-blk { flex: none; }
+.inv-closing { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.inv-note { flex: none; }
 /* The two colour prints (Color, Rich Festive) show a colour picture of a woman instead (invitation.js swaps the src): a bit bigger and further in. */
-.inv-namaste-photo { left: 0.3in; height: 1.5in; }
-.inv-namaste-photo.inv-namaste-r { left: auto; right: 0.3in; }
+.inv-hands:has(.inv-namaste-photo) { --hands-h: 1.5in; --hands-in: 0.3in; }
 
 /* page 3: names and amounts without gridlines */
 /* Page 10, gifts in kind: a boxed two-column table whose rows grow with their text (the others are fixed-height). */
@@ -182,6 +193,7 @@
 .inv-gifts td.item { font-weight: 500; }
 .inv-gifts td.who { font-weight: 500; }   /* the plain words; the donor's initial and name are <b> (INV_TEXT.gifts, *name*) */
 .inv-gifts td.who b { font-weight: 800; }
+.inv-plain { width: calc(100% + var(--bleed)); }   /* the list grows to the RIGHT only: names stay put, the amounts move right by --bleed */
 .inv-plain td { border: 0; padding: 0 0.1in; font-weight: 700; }
 .inv-plain td.name { text-align: left; }
 .inv-plain td small, .inv-center small { font-size: 0.78em; font-weight: 600; }
@@ -189,9 +201,9 @@
 .inv-center p { margin: 0.03in 0; }
 /* The rule opens the request section (heading and points). Where that section starts is set by the totals table above it (the .inv-sum + .inv-sum margins), which ends 0.03in above the rule; the free space is kept above the totals table. */
 .inv-rule { border: 0; border-top: 0.015in solid #000; margin: 0 0 0.16in; }   /* the bottom margin is the gap between the rule and the request heading */
-.inv-total-line { display: flex; justify-content: space-between; margin: 0.1in 0 0.45in; padding: 0 0.1in; font-size: 11pt; font-weight: 800; }   /* as wide as the list above, same side padding as its cells, so the total sits right under the amounts */
+.inv-total-line { display: flex; justify-content: space-between; margin: 0.1in calc(0in - var(--bleed)) 0.45in 0; padding: 0 0.1in; font-size: 11pt; font-weight: 800; }   /* as wide as the list above, same side padding as its cells, so the total sits right under the amounts */
 .inv-total-line span { margin: 0 0.2in 0 auto; }   /* the label is right-aligned, ending just before the value */
-.inv-total-line b { width: 0.75in; text-align: right; }   /* the amount column's width (0.95in less its two paddings) */
+.inv-total-line b { width: 0.75in; text-align: right; }   /* the amount column's width less its two paddings (invDonorsPage sets the real one inline, from the longest amount) */
 .inv-appeal { text-align: center; font-size: 12pt; font-weight: 800; line-height: 1.38; }   /* big, as on the printed page (eight lines, 25px apart) */
 .inv-appeal p { margin: 0; }
 .inv-signoff { margin: 0.14in 0 0.03in; text-align: center; font-size: 15pt; font-weight: 800; text-decoration: underline; }
@@ -318,7 +330,7 @@ body.inv-sharing .inv-page[data-page="1"] .inv-frame { left: 0.7252in; right: 0.
   body.inv-printing #inv-overlay, #inv-overlay.open { display: block; position: static; background: none; }
   body.inv-printing #print-summary { display: none; }
   body.inv-printing, body.inv-printing #app { margin: 0; padding: 0; min-height: 0; }   /* the page padding would spill onto a blank extra page */
-  .inv-bar, .inv-editbar, .inv-choose { display: none; }
+  .inv-bar, .inv-editbar, .inv-choose, .inv-prep { display: none; }
   .inv-scroll { display: block; overflow: visible; padding: 0; }
   .inv-sheet-wrap { page: inv; break-after: page; height: 12in; overflow: hidden; }   /* exactly one sheet, so no blank page can spill after it */
   .inv-sheet-wrap:last-child { break-after: auto; }

@@ -1,5 +1,5 @@
-// The All tab on a PHONE (owner request 28 Dec, Heart Logic permission given): only S.No stays pinned, Roll No. / Ab. / name scroll away, the frame is
-// edge to edge, and the footer sums line up with the scrolling columns. On a computer nothing changes (S.No, Roll No. and name stay pinned, 24px each side).
+// The All tab on a PHONE (owner request 28 Dec, Heart Logic permission given): only S.No stays pinned, Roll No. / Ab. / name scroll away, the frame has
+// 18px of space on each side (it was edge to edge until 30 Dec), and the footer sums line up with the scrolling columns. On a computer nothing changes (S.No, Roll No. and name stay pinned, 24px each side).
 // A fixture page with the REAL style.css, expenses.css, all-view.css and all-sums.js (stubbed data only). Needs `python3 -m http.server 8099` and this Mac's Chromium.
 import { chromium } from "playwright-core";
 const browser = await chromium.launch({ headless: true, executablePath: process.env.HOME + "/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-x64/chrome-headless-shell" });
@@ -42,7 +42,7 @@ for (const withAb of [false, true]) {
   ok(pos[0] === "sticky" && pos[n] === "sticky", `phone, ${label}: S.No is pinned (body cell and header cell)`);
   ok(pos.slice(1, 4).concat(pos.slice(n + 1, n + 4)).every((p) => p === "static") && (!withAb || (pos[3] === "static" && pos[n + 3] === "static")), `phone, ${label}: the next columns up to the name are NOT pinned`);
   const card = await page.$eval("#income-card", (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width)]; });
-  ok(card[0] === 0 && card[1] === 390, `phone, ${label}: the frame is edge to edge (left ${card[0]}, width ${card[1]} of 390)`);
+  ok(card[0] === 18 && card[1] === 354, `phone, ${label}: the frame keeps 18px on each side (left ${card[0]}, width ${card[1]} of 390)`);
   await page.$eval("#income-tbody-wrap", (e) => { e.scrollLeft = 300; });
   const moved = await page.$$eval("#income-body tr.all-row > td", (tds) => tds.map((t) => Math.round(t.getBoundingClientRect().left)));
   const wrapLeft = await page.$eval("#income-tbody-wrap", (e) => Math.round(e.getBoundingClientRect().left));

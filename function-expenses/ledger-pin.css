@@ -11,7 +11,9 @@
    that scroll together (app.js), so both get the same rules. The cells already have solid backgrounds (zebra, hover, the filter row), so what slides
    under the name never shows through. */
 @media (max-width: 600px) {
-  table.sheet.ledger-sheet { width: calc(874px + var(--name-phone-px)); }
+  /* 804px = the other columns (1280 - 406 name - 70 S.No); S.No is --sno-phone-px (30 Dec, as compact as the Overview's), the name --name-phone-px. */
+  table.sheet.ledger-sheet { width: calc(804px + var(--sno-phone-px) + var(--name-phone-px)); }
+  table.sheet.ledger-sheet th:nth-child(1), table.sheet.ledger-sheet td:nth-child(1) { width: var(--sno-phone-px); }
   table.sheet.ledger-sheet th:nth-child(4), table.sheet.ledger-sheet td:nth-child(4) { width: var(--name-phone-px); }
 
   table.sheet.ledger-sheet :is(th, td):nth-child(1) {

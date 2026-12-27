@@ -1,0 +1,14 @@
+/* Phone only (600px and narrower), the table layout of every Accounts tab (owner request 30 Dec, "Warning: Heart Logic" and permission given):
+
+   1. SIDE SPACE. 18px of empty space on the left and the right of every page, so every table, on every tab, has the same minimum space from the screen
+      edge (it was 12px, and 0px on the Overview). <main> and .sticky-top-inner MUST always have the same side padding (style.css, the "HEART LOGIC" note
+      above .sticky-top-inner: one mechanism, so the pinned header, the filter cards and the table cards line up), so they are in ONE rule. The Overview's
+      frame (all-view.css) is the window minus 36px for the same reason.
+   2. COMPACT S.No on every tab: income.js gives the column --sno-phone-px (46px, the Overview's width). A narrow table (செலவு: 676px) was stretched by the
+      720px minimum of style.css (`table.sheet`), which made every column, S.No too, a few px wider: the income tables have no minimum, their columns are
+      the widths income.js writes.
+   601px and wider: nothing changes. Keep this file after style.css. */
+@media (max-width: 600px) {
+  main, .sticky-top-inner { padding-inline: 18px; }
+  table.sheet.income-table { min-width: 0; }
+}

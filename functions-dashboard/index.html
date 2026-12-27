@@ -24,9 +24,9 @@
 <link rel="stylesheet" href="../pearlfox-mark.css?v=20261230h" />
 <link rel="stylesheet" href="log-history.css?v=20261218a" />
 <link rel="stylesheet" href="entrance.css?v=20261225a" />
-<link rel="stylesheet" href="invitation.css?v=20261216zm" />
-<link rel="stylesheet" href="invitation-festive.css?v=20261216t" />
-<link rel="stylesheet" href="invitation-gifts.css?v=20270109a" />
+<link rel="stylesheet" href="invitation.css?v=20270110a" />
+<link rel="stylesheet" href="invitation-festive.css?v=20270110a" />
+<link rel="stylesheet" href="invitation-gifts.css?v=20270110b" />
 <link rel="stylesheet" href="invitation-thumb.css?v=20261220o" />
 <link rel="stylesheet" href="address-directory.css?v=20270107m" />
 <link rel="stylesheet" href="address-forms.css?v=20270107o" />
@@ -475,6 +475,12 @@
     </div>
     <div class="inv-scroll" id="inv-sheets"></div>
     <div id="inv-share" aria-hidden="true"></div>
+    <div class="inv-prep" id="inv-prep" role="status" aria-live="polite">   <!-- the wait before the Color / Rich Festive print opens (invitation-preload.js) -->
+      <div class="inv-prep-card">
+        <p id="inv-prep-text">Getting the pictures ready...</p>
+        <progress id="inv-prep-bar" max="1" value="0"></progress>
+      </div>
+    </div>
     <div class="inv-choose" id="inv-choose" role="dialog" aria-modal="true" aria-labelledby="inv-choose-title">
       <div class="inv-choose-card">
         <h2 id="inv-choose-title">Print for</h2>
@@ -664,10 +670,11 @@
 <script src="log-history.js?v=20261227b" defer></script>
 <script src="funds.js?v=20261217b" defer></script>
 <script src="invitation-text.js?v=20270109a" defer></script>
-<script src="invitation-pages.js?v=20270109a" defer></script>
+<script src="invitation-pages.js?v=20270110a" defer></script>
 <script src="invitation-cover.js?v=20261216a" defer></script>
 <script src="invitation-thumb.js?v=20270105a" defer></script>
-<script src="invitation.js?v=20270103a" defer></script>
+<script src="invitation-preload.js?v=20270110a" defer></script>
+<script src="invitation.js?v=20270110a" defer></script>
 <script src="docx-zip.js?v=20261216c" defer></script>
 <script src="docx-pictures.js?v=20261216c" defer></script>
 <script src="docx-fonts.js?v=20261216c" defer></script>

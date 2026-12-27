@@ -106,8 +106,8 @@ body.view-all.all-pin4 #income-head tr > :nth-child(4), body.view-all.all-pin4 #
   body.view-all #income-head tr > :nth-child(1),
   body.view-all #income-body tr.all-row > :nth-child(1) { position: sticky; left: 0; box-shadow: inset -1px 0 0 var(--border), 7px 0 9px -7px rgba(120, 53, 15, 0.35); }
 
-  /* Edge to edge (owner request 28 Dec): the frames use the whole screen width, not the window minus 24px each side. */
-  body.view-all { --all-w: min(var(--income-w, 100vw), 100vw); }
+  /* Was edge to edge (owner request 28 Dec); since 30 Dec the frames keep 18px of space on each side, the same as every other tab (phone-table-layout.css). */
+  body.view-all { --all-w: min(var(--income-w, 100vw), calc(100vw - 36px)); }   /* 30 Dec: 18px of space each side like every other tab (phone-table-layout.css); it was edge to edge from 28 Dec */
 }
 
 /* The footer of the All tab (all-sums.js): the sum of each money column, under that column, sliding with the table. The box is placed over the

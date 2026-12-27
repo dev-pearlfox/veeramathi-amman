@@ -9,7 +9,7 @@
   body.inv-trend #inv-share .inv-page .inv-gifts-box { height: auto; margin: 0.12in -0.41in 0;   /* wider than the body: the cards stop about 0.12in short of the gold border line (the line's inner edge is at 0.27in and 8.72in across the 9in page) */ }   /* no fixed height: the browser balances the two columns best when it finds the height itself */
   body.inv-trend #inv-share .inv-page .inv-gifts {
     display: block; height: auto; font-size: 8.2pt; line-height: 1.2;
-    --g-maroon: #7a1020; --g-gold: #c8961e; --g-card: #fffaf0;
+    --g-maroon: #7a1020; --g-gold: #c8961e; --g-card: transparent;
     --g-capsule: linear-gradient(90deg, #86202f, #a53a47 50%, #86202f);   /* the capsules: a softer maroon with a mild glow in the middle (the title pill uses a stronger version of the same idea) */
     colgroup { display: none; }
     .hon, .loc { display: none; }   /* no Thiru. / Thirumathi. and no place names on the cards (the other prints show them) */
@@ -17,7 +17,7 @@
     tr { display: grid; grid-template-columns: 0.79in 1fr; grid-template-rows: auto 1fr; column-gap: 0.11in; break-inside: avoid; margin: 0; padding: 0.02in 0.05in 0.02in 0.03in;
          background: var(--g-card); border: 0.014in solid var(--g-gold); border-radius: 0.09in; counter-increment: gift; }
     /* the picture */
-    tr::before { content: ""; grid-row: 1 / 3; grid-column: 1; align-self: center; height: 0.74in; background: var(--pic) center / contain no-repeat; }
+    tr::before { content: ""; grid-row: 1 / 3; grid-column: 1; align-self: center; height: 0.74in; background: var(--pic) center / contain no-repeat; mix-blend-mode: multiply; }   /* the pictures are photos on white: multiply melts the white into the page behind the transparent card */
     /* the number, on the card's top left corner (a grid item in the picture's cell, not an absolute box: those left stray copies at the bottom of the columns) */
     tr::after { content: counter(gift); grid-row: 1; grid-column: 1; justify-self: start; align-self: start; z-index: 1; margin: -0.055in 0 0 -0.055in; width: 0.22in; height: 0.22in; border-radius: 50%; background: var(--g-maroon); color: #ffe9a8;
                 border: 0.012in solid var(--g-gold); font-weight: 800; font-size: 8pt; line-height: 0.256in; text-align: center; }   /* the line is taller than the 0.22in circle on purpose: measured, the digits sit high in their line, so this pushes them down to the exact middle */
