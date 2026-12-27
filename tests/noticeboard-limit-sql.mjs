@@ -24,8 +24,9 @@ await db.exec(`
 `);
 await db.exec(readFileSync("noticeboard/noticeboard-setup.sql", "utf8"));
 
-const call = async (phone, address) => {
-  await db.exec(`select set_config('request.headers', ${address ? `'{"x-forwarded-for":"${address}, 10.0.0.1"}'` : "''"}, false)`);
+const call = async (phone, address, fake) => {
+  // as the live gateway sends it: cf-connecting-ip is the real address; x-forwarded-for may start with whatever the caller wrote
+  await db.exec(`select set_config('request.headers', ${address ? `'{"cf-connecting-ip":"${address}","x-forwarded-for":"${fake ?? "9.9.9.9"},${address}"}'` : "''"}, false)`);
   return (await db.query("select noticeboard_board($1) as r", [phone])).rows[0].r;
 };
 const tries = async () => Number((await db.query("select count(*) as c from noticeboard_wrong_tries")).rows[0].c);
@@ -46,7 +47,13 @@ ok(r.ok === false && r.locked === true, "the 6th try from that address is locked
 ok((await call("9000000001", "2.2.2.2")).locked === true, "a RIGHT number from the locked address is locked too");
 ok(await tries() === 5, "a locked answer is not written down (hammering does not lengthen the lock)");
 ok((await call("9000000001", "3.3.3.3")).ok === true, "another address is not locked");
-ok((await call("9000000001", "2.2.2.2, 9.9.9.9")).locked === true, "only the first address in the header counts, the proxy part is ignored");
+ok((await call("9000000001", "2.2.2.2", "7.7.7.7")).locked === true, "a FAKED x-forwarded-for does not escape the lock (the real address counts)");
+const viaForwardedOnly = async (phone, list) => {   // no cf-connecting-ip at all: only the forwarded list
+  await db.exec(`select set_config('request.headers', '{"x-forwarded-for":"${list}"}', false)`);
+  return (await db.query("select noticeboard_board($1) as r", [phone])).rows[0].r;
+};
+ok((await viaForwardedOnly("9000000001", "8.8.8.8, 2.2.2.2")).locked === true, "without cf-connecting-ip the LAST forwarded entry counts: 2.2.2.2 is locked whatever is written first");
+ok((await viaForwardedOnly("9000000001", "2.2.2.2, 8.8.8.8")).ok === true, "and a different last entry is a different visitor");
 
 // ---- the lock ends ----
 await age(16);

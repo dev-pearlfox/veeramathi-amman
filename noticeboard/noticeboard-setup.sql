@@ -45,8 +45,14 @@ declare
   k text := noticeboard_phone_key(p_phone);
   mine uuid[];
   fids uuid[];
-  -- the visitor's internet address as the Supabase gateway passes it on; 'unknown' when it is missing
-  visitor text := coalesce(nullif(btrim(split_part(coalesce(nullif(current_setting('request.headers', true), '')::json ->> 'x-forwarded-for', ''), ',', 1)), ''), 'unknown');
+  hdrs json := coalesce(nullif(current_setting('request.headers', true), ''), '{}')::json;
+  -- the visitor's internet address. cf-connecting-ip is set by Cloudflare in front of Supabase and a caller cannot fake it (checked
+  -- live 27 Dec: a faked one is refused). Fallback: the LAST x-forwarded-for entry (the gateway appends the real address at the end;
+  -- the FIRST entry is whatever the caller wrote, so it is never used). 'unknown' when both are missing.
+  visitor text := coalesce(
+    nullif(btrim(hdrs ->> 'cf-connecting-ip'), ''),
+    nullif(btrim((string_to_array(coalesce(hdrs ->> 'x-forwarded-for', ''), ','))[cardinality(string_to_array(coalesce(hdrs ->> 'x-forwarded-for', ''), ','))]), ''),
+    'unknown');
 begin
   delete from noticeboard_wrong_tries where tried_at < now() - interval '1 day';
   if (select count(*) from noticeboard_wrong_tries where who = visitor and tried_at > now() - interval '15 minutes') >= 5
