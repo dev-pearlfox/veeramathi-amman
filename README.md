@@ -99,3 +99,4 @@ table to `backups/<timestamp>/`. That folder is git-ignored because it holds nam
 | [function-expenses/HEART_LOGIC.md](./function-expenses/HEART_LOGIC.md) | The protected code of the Accounts site |
 | [function-expenses/RECEIPT_RULES.md](./function-expenses/RECEIPT_RULES.md) | The receipt picture's rules and the tests that guard it (the design is locked) |
 | [RESTORE.md](./RESTORE.md) | Restoring the database from a backup |
+| [PRIVACY.md](./PRIVACY.md) | What personal data is kept, who sees it, and for how long |
