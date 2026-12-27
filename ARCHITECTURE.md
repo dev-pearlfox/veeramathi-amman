@@ -21,6 +21,7 @@ browser (Dashboard) --/
 
 Libraries (Supabase JS and, Dashboard only, Chart.js) are files in `vendor/`, pinned to a version and loaded with SRI hashes.
 Fonts are files in `fonts/` (Inter, Poppins, Noto Sans Tamil, Noto Serif Tamil, all OFL). Nothing is loaded from another site.
+Idle sign-out (`idle-logout.js`, loaded last on the four login pages): Accounts, Members and the Mobile-missing list sign out this browser after 30 quiet minutes, the Admin page after 15 (`{scope: "local"}`, so the shared login stays valid on other devices). A sleeping phone is signed out when it wakes.
 
 ## 2. Repo map
 
