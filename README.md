@@ -75,6 +75,7 @@ python3 -m http.server 8099            # from the repo root, in a second termina
 node tests/input-rules.mjs             # number boxes refuse letters (and digits-only.js still flashes)
 node tests/receipt-design-lock.mjs     # the receipt picture is exactly the approved one
 node tests/person-ledger-total.mjs     # Per-Person Ledger total (no browser needed)
+node tests/no-personal-data.mjs        # no real-looking phone number, key or member-list file in the repo (no browser needed; run before every push)
 ```
 
 What each receipt test guards is in [function-expenses/RECEIPT_RULES.md](./function-expenses/RECEIPT_RULES.md). The design lock may only be re-saved

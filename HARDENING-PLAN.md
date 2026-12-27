@@ -43,7 +43,11 @@ No phone numbers, real names or keys in this file (the repo is public).
       g) DONE 25 Dec 2026: the old project (Ireland) was paused, then DELETED by the owner (reported in chat). It took its backup_ tables and all old data with it; the only copies now are the new project and the nightly Koofr backups.
 - [x] 1.6 Lock 2026 again. Done 26 Dec 2026 by the owner, on the NEW project (the live sites use it).
 - [x] 1.7 Decide: keep the repo public and tidy, or make it private (private Pages needs a paid GitHub plan; Cloudflare Pages is an option after go-live).
-      DECIDED 25 Dec 2026: stay PUBLIC with the history cleaned. Scan found one real member's roll no./name/mobile in the 6 remove-person-*.sql files; they were removed from all 115 commits with git-filter-repo and force-pushed (main cbaa463). 0 forks/stars/watchers. Old history kept only in a private bundle at ~/Documents/veeramathi-history-backup/ (delete it when sure). Local clone re-synced; those 6 files are now local-only and ignored via .git/info/exclude. Optional: ask GitHub Support to purge cached views of old commits.
+      DECIDED 25 Dec 2026: stay PUBLIC with the history cleaned. Scan found one real member's roll no./name/mobile in the 6 remove-person-*.sql files; they were removed from all 115 commits with git-filter-repo and force-pushed (main 7e69492). 0 forks/stars/watchers. Old history kept only in a private bundle at ~/Documents/veeramathi-history-backup/ (delete it when sure). Local clone re-synced; those 6 files are now local-only and ignored via .git/info/exclude. Optional: ask GitHub Support to purge cached views of old commits.
+
+- [x] 1.8 Public repo tidy (26 Dec 2026): a 2026 invitation PDF (committed since the first commit) and a first name in two archived SQL files were wiped from the whole history
+  (`git filter-repo`, force-push; the backup is outside the repo); every invitation PDF is git-ignored. Kept on purpose, by the owner: `functions-dashboard/invitation-text.js`
+  (real first names, the committee's printed contact numbers, donors' towns). Old commits stay reachable by link on GitHub for a while, and anyone who cloned earlier keeps a copy.
 
 ## 2. Reliable for years
 
@@ -56,10 +60,10 @@ No phone numbers, real names or keys in this file (the repo is public).
       reads the URL/key from function-expenses/supabase-config.js, FAILS loudly so GitHub emails the owner). PUSHED and run once on GitHub 26 Dec 2026: success (HTTP 200).
       If a failure email ever arrives: open the Supabase dashboard and click Restore. GitHub stops scheduled runs after 60 days with no repo activity (re-enable with one click).
 - [x] 2.5 Dashboard change-password box (functions-dashboard/admin.js) accepted only 6 to 10 characters.
-      Done 25 Dec 2026 (commit 7286426): passwords are now 10 to 15 characters with letters and digits (owner's choice, not 64).
+      Done 25 Dec 2026 (commit b8b528a): passwords are now 10 to 15 characters with letters and digits (owner's choice, not 64).
       The limits live in one place (PW_MIN, PW_MAX in password-toggle.js); the login box and the Admin change-password cards both use them.
       Verified by the owner 25 Dec 2026: passwords changed on the live Dashboard (15 characters) and logins work with them.
-- [ ] 2.4 Noticeboard: limit repeated number guessing (accepted risk for now; add a limit later).
+- [x] 2.4 Noticeboard: limit repeated number guessing. Done: 5 wrong numbers lock the visitor's address for a while (`noticeboard_wrong_tries`, `noticeboard-setup.sql`); the owner tested it live (AUDIT_REPORT A3 follow-up). Still to decide: a cheap second check (section 6).
 
 ## 3. Clean
 
@@ -68,9 +72,9 @@ No phone numbers, real names or keys in this file (the repo is public).
 - [x] 3.2 Move the 65 one-off SQL files into `functions-dashboard/supabase/archive/`; keep `schema.sql` as the single current truth.
       Done 25 Dec 2026 (local, not pushed): 65 files on disk = 39 tracked + 26 already git-ignored (left alone). Moved 24 unreferenced one-off files (checks, previews, data fixes + undos) into archive/ with a README. KEPT in place: schema.sql, the 11 migrate-*.sql (code comments, on-screen messages and docs name them in ~40 places), list-missing-phones.sql, and the delete-function-2027 pair (needed for 3.3).
       LATER (new task): confirm schema.sql contains every migrate-*.sql change, then archive those too and update the ~40 references in one pass.
-- [x] 3.3a Delete the 2027 TEST function. Done 25 Dec 2026 with `delete-test-function-2027.sql` (no backup_ tables made; undo was the Koofr backup).
+- [x] 3.3a Delete the 2027 TEST function. Done 26 Dec 2026 by the owner with `delete-test-function-2027.sql` (STEP 1 showed one row: 14 head-tax rows, 14 income lines, 31 expense lines; STEP 3 showed 0 left, 0 orphans, 1 function left). No backup_ tables were made; the undo was the Koofr backup.
       Check result: test function left 0, orphan rows 0 (head tax, income, expense), 1 function left (2026).
-- [x] 3.3b Create the real 2027 function (Dashboard > Admin > Add New Function) and set the start receipt number.
+- [ ] 3.3b Create the real 2027 function (Dashboard > Admin > Add New Function) and set the start receipt number (the receipt counter was NOT reset by the delete). In January.
       Done 25 Dec 2026 by the owner (reported in chat; not checked by me against the database). The delete had not reset the receipt counter, so the owner set the start number by hand.
 - [x] 3.4 Update `AUDIT_REPORT.md` and document the created_at / Overview rule (people added after 16 Jan are missing from that year's Overview).
       Done 25 Dec 2026 (local, not pushed): AUDIT_REPORT.md section 9 added (hardening round + the created_at / 16 January Overview rule), plus a correction in section 8 (the old 'no phone number ever pushed' claim was wrong) and a status pointer. Public-safe: no open gaps listed there.
@@ -83,7 +87,24 @@ No phone numbers, real names or keys in this file (the repo is public).
 
 ## 5. Consistent
 
-- [ ] 5.1 Move code that the two sites repeat into one shared place (DRY).
+- [ ] 5.1 Move code that the two sites repeat into one shared place (DRY). Started 26 Dec: which characters each number box takes is ONE table in `input-rules.js` (three pages); `digits-only.js` is still a second copy of the idea.
 - [ ] 5.2 One release checklist: 360, 390, 430, 1280 px simulation plus a real phone.
 - [ ] 5.3 Automate the `?v=` cache-buster so a missed bump cannot happen.
 - [ ] 5.4 Real-phone checks still pending (Print button, Address Directory, receipts and WhatsApp PDF, iPhone keyboard, noticeboard).
+
+## 6. Long-term privacy and security (planned from the security review; none of these is applied yet)
+
+Do the items in the order that costs least. Each needs the owner's OK first.
+
+- [x] 6.1 A repo guard: `tests/no-personal-data.mjs` fails on a real-looking mobile number, a secret key, a password inside a URL, a login token that is not the public anon key, or a member-list / backup file type in any tracked file. It proves itself with planted samples. Run it before every push. Allowed on purpose: `functions-dashboard/invitation-text.js`.
+- [ ] 6.2 Pin the GitHub Actions in the three workflows to full commit hashes (today they use tags such as `@v4`) and turn on Dependabot for actions.
+- [ ] 6.3 GitHub account (owner): passkey or authenticator login, recovery codes kept offline, secret scanning and push protection on, branch protection on `main` (no force-push), a second trusted admin.
+- [ ] 6.4 Self-host the Google Fonts and the one CDN library (with its hash): visitors' addresses stop going to Google, and the CSP shrinks to the site itself plus Supabase.
+- [ ] 6.5 Database: a read-only login for the Dashboard, no `delete` on people for the app logins (use `avoid`), and a locked year that is locked in the database policies, not only in the page (see AUDIT_REPORT M7).
+- [ ] 6.6 Noticeboard: a cheap second check besides the mobile number, a daily cap on checks, and an answer that never says whether a number exists. Weigh it against the elderly visitors the page is built for.
+- [ ] 6.7 Real security headers (HSTS, frame protection, referrer policy) need something in front of GitHub Pages; same decision as 4.3 (Cloudflare).
+- [ ] 6.8 A restore drill every quarter, timed, with the result written in `RESTORE.md`; a monitor that emails the owner when a page or the backup job stops.
+- [ ] 6.9 A short privacy note (Tamil and English) on the Noticeboard and in the booklet, with a way to ask for a correction or removal; an opt-out line in the WhatsApp invitation message.
+- [ ] 6.10 Owner's own Mac: disk encryption (FileVault) on, private folders owner-only, member files kept in one place, and the WhatsApp device unlinked and its saved login deleted when a sending campaign ends.
+- [ ] 6.11 A second trusted person who can recover each critical account (GitHub, Supabase, domain, backup storage, the backup decryption key), and a yearly renewal and review calendar.
+- [ ] 6.12 A full security, privacy and safety audit by an independent AI session using the local audit prompt (`audit-prompt/`, git-ignored). Its report stays local and is shared by chat, never committed.

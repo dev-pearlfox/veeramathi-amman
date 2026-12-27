@@ -25,7 +25,8 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 6. **CDN scripts keep their SRI hash.** Bumping a pinned version means regenerating the hash (command in
    HEART_LOGIC.md #11).
 7. **No secrets and no real people's details in the repo.** It is PUBLIC. No real names, addresses or phone numbers in code, SQL, tests, docs or commit messages
-   (use made-up ones such as 9000000000). `backups/`, `Invitation and address final source/` and every PDF in `Invitation-softcopy/` are git-ignored. The one file that
+   (use made-up ones such as 9000000000). `backups/`, `Invitation and address final source/`, `whatsapp-invitations/` (the WhatsApp sender: real numbers and a logged-in WhatsApp session), `audit-prompt/` and every PDF in `Invitation-softcopy/` are git-ignored.
+   `node tests/no-personal-data.mjs` fails on a real-looking mobile number, a secret key or a member-list file in any tracked file: run it before every push. In tests and examples use only the made-up shapes listed at the top of that file. The one file that
    holds real names and the committee's printed contact numbers on purpose is `functions-dashboard/invitation-text.js` (the owner decided to keep it, 26 Dec; asked again 27 Dec and kept: it also holds the gift givers' names and towns, and all of it is printed in the booklet anyway).
    On 26 Dec a PDF that had been committed was wiped from the whole history with `git filter-repo` and a force-push, which changed EVERY commit ID. Do not rewrite
    history again without the owner, and never cite a commit by its ID in a doc for long: say what it did.
@@ -75,6 +76,7 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 - Tables use literal px column widths. Header and body tables must share the exact same widths.
 
 ### Verifying a change
+0. Before a push: `node tests/no-personal-data.mjs` (no browser needed) must pass.
 1. `node --check` on every changed JS file, then the tests in `tests/` that touch what you changed (README, "Tests"). `node tests/receipt-design-lock.mjs` fails on ANY change to the receipt picture.
 2. Measure layout in headless Chrome against a stripped copy with a fake Supabase (pages are login-gated). Measure
    first, then look at the screenshot.

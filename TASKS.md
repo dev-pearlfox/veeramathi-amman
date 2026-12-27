@@ -1,6 +1,6 @@
 # Tasks: Sri Veeramathi Amman Thunai
 
-The single backlog. Status as of commit `2384bb7` (29 Dec 2026) plus the uncommitted work in section 000000000 below. Context and reasons live in [MEMORY.md](./MEMORY.md); product
+The single backlog. Status: kept in step with `main` (the latest commit is in `git log -1`). Context and reasons live in [MEMORY.md](./MEMORY.md); product
 intent in [PRD.md](./PRD.md); working rules in [RULES.md](./RULES.md).
 
 Legend: `[x]` done, `[ ]` open. **P1** = do soon, **P2** = worthwhile, **P3** = nice to have. Priorities are the
@@ -9,26 +9,68 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 
 ---
 
-## 00. Add Function confirmation popup---
+## Privacy and security work (27 Dec 2026)
 
-## 00000000000. 23 Dec 2026 (demo tomorrow, go-live first week of January)
+- [x] `tests/no-personal-data.mjs`: fails on a real-looking phone number, a secret key or a member-list file in any tracked file (self-proving, prints only masked hints).
+- [x] A full security and privacy audit prompt for all three sites exists locally (`audit-prompt/`, git-ignored; not for GitHub). Suggestions are listed in `HARDENING-PLAN.md` section 6.
+- [x] `HARDENING-PLAN.md` 2.4 ticked: the Noticeboard attempt limit is done and was tested live.
+- [ ] **P1 (owner)** Turn on FileVault on the working Mac (System Settings, Privacy and Security) and keep the recovery key off the Mac.
+- [ ] **P2** Next quick wins: pin the workflow actions to commit hashes (6.2); an opt-out line and a do-not-contact status in the WhatsApp sender (6.9). Each needs the owner's OK.
+- [ ] **P2 (owner)** WhatsApp sender (`whatsapp-invitations/`, local only): the first test went to the owner's own number; test the other two test numbers one at a time, then decide about the real send (09:00 to 20:00 only; a real `send` would message the owner's own number a second time). Delete the old failed PDF message in the owner's own chat. The Tamil wording is mine and has not been read by a Tamil speaker.
+- [ ] **P3 (owner)** Run the local security and privacy audit prompt in a fresh AI session when ready (HARDENING-PLAN 6.12).
 
-- [x] Post Address sheets: 8 mm bottom margin and a smaller safety gap (pushed, `487b93e`).
-- [x] No red "No roll no. · Link" button on the பௌர்ணமி tab (pushed, `a551627`); the rename to "உறுப்பினர் விவரம்" (pushed, `4dc84cc`).
+## 27 Dec 2026 (receipt name, address and date)
+- [x] Donation receipts print the person's NAME and ADDRESS from Members, found by the line's Roll No. (`incomePersonOf`; committed `a945f65`, `a5f5c8b`, pushed). Owner checked: working.
+- [x] Head-tax receipt prints the day the box was ticked (`paid-date.js`, `ledger_entries.paid_on`; committed `d34a488`, NOT pushed yet). SQL run by the owner: column added; 86 head taxes of 2026 set to 15.01.2026 (lock rule back on). Undo: `migrate-paid-date-undo.sql`.
+- [ ] Owner decision 28 Dec: ALL 2026 receipts print 16/01/2026 (head taxes and donation lines, overwriting 15 Jan and other typed days). SQL given: `migrate-paid-date-2026-16jan.sql` (undo file next to it); owner has not run it yet. After it runs: update RECEIPT_RULES.md line 153 and `HEART_LOGIC.md` line ~396 (they still say 15/01/2026; the HEART_LOGIC edit needs "Warning: Heart Logic" and permission). 2027 rule is already the code: tick = that day, money typed + Enter = that day in the Date box. 2026 thirupani lines have no receipt on purpose; 2027 thirupani gets receipts like the rest.
+- [ ] Owner device check: refresh, open a 2026 head-tax receipt (must say 16/01/2026 after the SQL); tick a 2027 box (today's date), Cancel.
+- [ ] The 4 ticked 2027 head taxes have no saved day (receipt prints today). Untick and tick again to give them one, if they are real payments.
+- [x] Phone on donation receipts: already the Members number first, the typed one only as fallback (`incomeReceiptDetails`, tested). Owner (28 Dec): from Members yes, and NO mobile number printed on the receipt picture (it is not: the picture has no mobile field).
+- [x] Owner (28 Dec): the Rs 5,001 thirupani line has a blank receipt number on purpose: that donor was not given a receipt. Nothing to fix.
+
+## 26 Dec 2026 (one person one list, filters, number boxes, privacy)
+
+- [x] One person, ONE list: loose name rule, a confirm box for a mobile or English name in the other list (HEART_LOGIC); the duplicate rows were merged in Supabase and the three backup tables dropped.
+- [x] Both name filter boxes search both names; taller filter rows; English Name filter apricot peach (Accounts and Members).
+- [x] Receipt popup in two columns on desktop and tablet (HEART_LOGIC 13h note added); the function label is `name - year` on the invitation too.
+- [x] Number boxes refuse letters (`input-rules.js`, `tests/input-rules.mjs`); receipt numbers stay with `digits-only.js`.
+- [x] Privacy: the 2026 invitation PDF and a first name in two SQL files were wiped from the whole history; invitation PDFs are git-ignored; every commit ID changed and the docs were re-mapped.
+- [x] **P1 (owner, device, done 27 Dec)** On the real phone or tablet, working well: the receipt popup of a person with two receipts, letters refused in the S.No. and Roll No. filters, the clear (x) button on the new filter row.
+- [x] **P1 (owner, device, done 27 Dec)** Working well: adding a donor with a head-tax member's mobile number (the confirm box appears), and the filled border on the new filter row.
+- [x] Roll numbers of the first 86 heads renumbered in sheet order (26 Dec): 56 people changed, 13 donation lines followed (`renumber-rolls-1` to `-4` in `functions-dashboard/supabase/`; HEART_LOGIC 9b).
+- [x] **P1 (owner, done 27 Dec, both tests passed)** Run `functions-dashboard/supabase/never-reuse-roll-numbers.sql` once (a roll or D number is never given twice, even after the highest holder is deleted), then its CHECK 2 (ends in an error on purpose: the message must say roll 1089).
+- [x] **P1 (owner, done 27 Dec, both tests passed)** Run `functions-dashboard/supabase/lock-roll-numbers.sql` once (the database then refuses ANY change of a roll number) and run its CHECK 2: it must fail with "A Roll No. never changes".
+- [x] DONE 28 Dec: owner ran the drop SQL (success); the four `renumber-rolls-*.sql` files moved to `supabase/archive/`. (old note:) Keep `backup_people_before_roll` and `backup_income_before_roll` a few more days (owner, 27 Dec). Then ask for the drop SQL and move `renumber-rolls-*.sql` to `supabase/archive/`. S.No. 16 showing roll 1031 was checked OK on 27 Dec. The drop SQL: `drop table backup_people_before_roll; drop table backup_income_before_roll;` (the undo script needs them until then).
+- [ ] **P1 (owner)** After the renumbering: open one person who had a donation line (a Roll No. from 1034 to 1038). The donation must still show under their own name. (Roll 1031 at S.No. 16 was checked OK on 27 Dec.)
+- [ ] **P2 (owner)** Roll 1031 (was 1083, table 2 S.No. 16): 28 Dec checked on the real data: the POSTAL address (Coimbatore) is already filled, nothing to do. Still empty: the HOME address (Omalur; `address` is null; no file has the street, only the town) and `name_en` (null). Ask the family for the Omalur street and door; then give the SQL. (Real address text is not written here: public repo.)
+- [x] CANCELLED 27 Dec: closing up the rolls from 1087 up. The owner said a roll never changes, and the database now refuses it (`lock-roll-numbers.sql`).
+- [x] The 2027 TEST function was deleted on 26 Dec (14 head-tax rows, 14 income lines, 31 expense lines; check: 0 left, 0 orphans). Still to do in January: create the real 2027 function (Admin > Add New Function) and set its start receipt number, because the receipt counter was not reset.
+- [ ] **P3** Keep `functions-dashboard/invitation-text.js` (real first names, committee contact numbers, donors' towns) only while the repo is public by choice: it was kept on the owner's decision (26 Dec). Revisit before the repo is shared more widely.
+- [ ] **P3** `tests/` only runs on this Mac (a hard-coded Chromium path, and `playwright-core` is not in any `package.json`). Add a small `package.json` and a path from an environment variable if the tests must run elsewhere.
+- [ ] **P3** `input-rules.js` and `digits-only.js` do the same job in two files. Merging them would give every number box the red flash, but `.digits-nudge` lives in `function-expenses/style.css` (Heart Logic file): ask first.
+- [x] The pre-wipe backup folder (`Websites/_repo-backup-before-wipe`) was deleted by the owner's request on 26 Dec. The removed PDF now exists only in the local git-ignored `Invitation-softcopy/`.
+
+---
+
+
+## 23 Dec 2026 (demo tomorrow, go-live first week of January)
+
+- [x] Post Address sheets: 8 mm bottom margin and a smaller safety gap (pushed, `d6446f1`).
+- [x] No red "No roll no. · Link" button on the பௌர்ணமி tab (pushed, `2cf553f`); the rename to "உறுப்பினர் விவரம்" (pushed, `a8bd71e`).
 - [x] Pre-launch audit (read-only) and the Roll No. clean-up of the 2026 நன்கொடை / திருப்பணி lines (owner ran the SQL; see MEMORY.md 5i and AUDIT_REPORT.md section 8).
 - [ ] **P1 (owner, before the demo)** Lock the 2026 function again (Dashboard, Admin, Completed functions), then try editing a 2026 line and check it is refused.
 - [ ] **P1 (owner, before the demo)** Supabase Authentication check (sign-ups OFF, anonymous sign-ins OFF, exactly 2 users, strong passwords) and fresh CSV exports kept off GitHub.
 - [ ] **P1 (device, owner)** The 10-item real-phone demo run: Accounts (login, tick a payment, add a வரவு line, WhatsApp receipt, Members) and Dashboard (Overview, charts, Compare, unpaid, S23 row overlap, Print PDF, Address Directory and Post view, rotation).
-- [ ] **P1 (before go-live)** Write and run a fresh delete script for the 2027 TEST function; run `fix-anon-functions.sql` and test a save in an open function plus a refused edit in locked 2026; drop the `backup_*` tables (`drop-backup-tables.sql`, add the newer ones); then update AUDIT_REPORT.md.
+- [ ] **P1 (before go-live)** Test a save in an open function and a refused edit in the locked 2026 function. (The 2027 test function is deleted, 26 Dec; `fix-anon-functions.sql` and `drop-backup-tables.sql` no longer exist in the folder.) Then update AUDIT_REPORT.md.
 - [ ] **P1 (owner, January)** Create the real 2027 function and set its start receipt number.
 - [ ] **P2** Tidy the 101 new donor names (place into its own column); families' addresses and phones for them.
-- [ ] **P2 (owner)** Gap list of 71 people: pincodes and districts from the families; check 1086 and D75, 1084 and D76; D4 district; the placeholder phone shared by three people.
+- [ ] **P2 (owner)** Gap list of 71 people: pincodes and districts from the families; check 1086 and D75, 1084 and D76; D4 district; the placeholder phone shared by three people. STALE NUMBERS: the rolls were renumbered on 26 Dec, so "1086" and "1084" are other people now. Re-read the list before using it.
 - [ ] **P3** Post Address: if the bottom gap stays large on real data, try the 0.78 rem text; check that the printer does not clip the 8 mm bottom or 6 mm side margins.
 - [ ] **P3** Cosmetic: one city name in Tamil, one spelling, the header title about 20 px left of centre at 360 px.
 
 ---
 
-## 0000000000. New tasks from the owner (30 Dec)
+## New tasks from the owner (30 Dec)
 
 - [x] **P1 (owner request, done and pushed 30 Dec)** Admin page: **Address Directory** card under Invitation Design. Open shows an A4 sheet with ONE TABLE PER PERSON (the owner's design, mocked up first in `../address-directory-mockup/index.html`, outside the repo): Roll No. and name; Home (left) and Postal (right) Address side by side, all nine lines on every card (empty = red, Town blank); last row `1st - ` and `2nd - ` mobile (none = red `?????????????`); anything missing is shown as red question marks; Postal empty or the same as Home = ONE merged box "Same as Home Address" over the nine Postal rows (owner request, 22 Dec 2026: `adSameAsHome` in `address-directory.js`, all nine details equal ignoring spaces and capitals; `.ad-same` in the CSS; a different detail shows both columns row by row; tested at 360, 390, 430 and 1280 px and in the print layout with made-up people, not pushed yet); rounded card corners; Print / Save as PDF. **Post Address view** (owner request, 22 Dec 2026): two buttons before Print / Save as PDF in the preview (Directory view | Post Address view, the one on screen is white) switch between the cards and a compact list like the final address PDF: two columns (one on a phone), each entry = Roll No. / D-number, the Tamil name (English only when there is none), ONE address text (the Postal Address, or the Home Address when there is no Postal one; repeated neighbours such as Salem, Salem are printed once; India is left out), and a bold Cell line. About 20 entries per A4 page, so about 12 pages for 228 people. BOTH views are drawn as real A4 sheets (210 x 297 mm) one under another, each with "Page n of N", and the print prints the same sheets (owner request, 22 Dec 2026: `address-pages.js` measures every block in a hidden box, packs them onto pages; a phone shrinks the sheets with CSS `zoom`; printing uses `@page ad` with no margin). Tested: print pages = sheets on screen (43 and 5 for 108 made-up people), 360 / 390 / 430 / 1280 px. The view is chosen on screen and Print / Save as PDF prints it (`#ad-post-members`, `adPostHtml`, `adSetView` in `address-directory.js`). Tested at 360, 390, 430 and 1280 px and in the print layout with made-up people; not pushed yet. New files `address-directory.js/.css`; `functions-dashboard/index.html` has the card, the overlay and two tags. Checked only in headless Chrome with a fake database at 360, 390, 430 and 1280 px and a 150-person PDF export (60 pages after the all-nine-rows change, cards never split, "Page X of Y").
 - [ ] **P1 (device, owner)** Open the Address Directory on a real phone with the real data: look at a few real cards (the order Door, Street, Area, Town, City, District, Country, State, Pincode; Home on the left, Postal on the right), press Print / Save as PDF and check the saved PDF on a phone and on paper.
@@ -47,7 +89,7 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 
 ---
 
-## 000000000. Cleanup and receipt fit (29 Dec, NOT committed yet)
+## Cleanup and receipt fit (29 Dec, committed)
 
 - [x] The + menu items are buttons (`data-add`), `add-member-arrive.js` deleted, `members.js` no longer reads `?add=`. Files: `add-member-fab.js/.css`, `index.html`, `members.html`, `members.js`.
 - [x] Receipt text switches at the start of the slide, buttons locked while it runs (`receipt.js`, `receipt-carousel.js`). Tested at 390 and 1280: double press ignored, close mid-slide clean, no errors.
@@ -58,9 +100,9 @@ the owner can take. Items marked **(device)** need a real phone, tablet or lapto
 - [ ] **P2 (device)** Does a real phone ever show the "Choose Receipts folder" row? The code says only desktop Chrome / Edge do (`showDirectoryPicker`).
 - [ ] **P2 (owner)** Roll 1 WhatsApp "this number is not on WhatsApp": it comes from WhatsApp, not our code (`receiptPhone` builds the link right). Check the number, or use Print / Save. An optional hint under the button was offered, not chosen.
 - [ ] **P3 (owner)** Capsule colour `#3b2515`: light enough? The gap above the first temple line is a little smaller than the gap under the address (offered to even out, not answered).
-- [ ] **P3** The line-tab total label ("மொத்த நன்கொடை") spills over the pinned name when scrolled sideways; the pinned name cell flashes see-through during the row blink.
+- [x] (28 Dec: fixed, every income total label is now just மொத்தம்) **P3** The line-tab total label ("மொத்த நன்கொடை") spills over the pinned name when scrolled sideways; the pinned name cell flashes see-through during the row blink.
 - [ ] **P3 (owner, device)** The S23 Ultra overlap (right columns paint over the pinned name mid-swipe in Chrome): the owner said "leave it for now"; not reproducible headless.
-- [ ] **(owner)** Commit and push when happy. Run `git status` and `git fetch` first and stage only my own files; the Invitation PDF stays out (the other session's gate and dashboard files are already committed in `2384bb7`).
+- [x] **(owner)** Commit and push when happy. Run `git status` and `git fetch` first and stage only my own files; the Invitation PDF stays out (the other session's gate and dashboard files are already committed). (done: committed and on GitHub, checked 27 Dec)
 
 ### The device test round (function 2027, the real phone and database): DONE, totals matched (29 Dec)
 
@@ -83,12 +125,12 @@ The owner entered head-tax, donor and other rows on the real 2027 function on a 
 - The sums were done from screenshots of the rows; the owner compared them with the Admin page and said they match. The Admin page itself was not seen by the assistant.
 - The earlier "baseline" (income 74,591, head tax 6,003, 87 members) was NOT for function 2027 and was dropped; the planned six-scenario table was dropped with it.
 - Not covered: whether each WhatsApp message was sent; the receipt numbers; the printed receipt.
-- [ ] **P2 (owner)** The 2027 function still holds two test-looking rows: the description `jgvhj` (உண்டியல், 500) and the description `6000` (முந்தைய இருப்பு, 6,000). Edit or delete them in the app if they are not real. Nothing here changes them.
+- [x] The two test-looking rows in the 2027 function (`jgvhj`, `6000`) went with the whole test function on 26 Dec.
 
 
 ---
 
-## 00000000. Receipts: carousel and the new picture (26-28 Dec; committed in `64cff73`)
+## Receipts: carousel and the new picture (26-28 Dec; committed in `4aa8e98`)
 
 - [x] The receipt box shows all of a person's receipts in the open function (head tax first, then every paid line) with arrows, a count, a number box, faded neighbours and a smooth slide (`receipt-set.js`, `receipt-carousel.js/css`; `all-payments.js` no longer limits the icon to one line).
 - [x] The picture (`receipt-image.js`): temple lines under the orange banner, the Amma on the cream card, amount in words (`amount-words.js`), "/-" after the amount, right-aligned brown Powered by capsule, compact bottom. 1080 x 1618.
@@ -100,7 +142,7 @@ The owner entered head-tax, donor and other rows on the real 2027 function on a 
 
 ---
 
-## 0000000. Add member popup on the Accounts page (25 Dec; committed by the other session in `603f412`)
+## Add member popup on the Accounts page (25 Dec; committed by the other session in `70b11f7`)
 
 - [x] The + shows on EVERY tab (`add-member-fab.css`); its menu opens the popup instead of the Members page (`add-member-fab.js`). 29 Dec: the menu items are buttons now; the old `members.html?add=` links and `add-member-arrive.js` are deleted (uncommitted).
 - [x] `add-member-popup.js/css`: full screen on a phone, centred card on a laptop/tablet. Fields: பெயர், English Name, Home Address, Postal Address (the existing popup), Mobile + code, Another Mobile + code, பிறந்த தேதி. S.No. and Roll No. shown, filled in when saved.
@@ -115,39 +157,39 @@ The owner entered head-tax, donor and other rows on the real 2027 function on a 
 
 ---
 
-## 000000. Mobile view pass (22 Dec, committed in `5842b7c`, `1524e6b`, `e4bcbe7`)
+## Mobile view pass (22 Dec, committed in `3813673`, `93852fe`, `0fd0f21`)
 
 - [x] Dropdown instead of the வரவு pills on a phone (`tabs-menu.js/css`).
 - [x] Draggable sideways scrollbar on top of the red footer (`hbar.js/css`).
 - [x] Only the Tamil name pinned on a phone on every tab, 210px, one shared number (`NAME_PHONE_PX`); Overview, line tabs, செலவு, தலைக்கட்டு.
 - [x] No delete cross on a completed function, locked or not (`function-lock.js/css`).
-- [x] Swipe on a long name box scrolls the table, not the text (`touch-scroll.css/js`, 22 Dec, committed in `1524e6b`).
+- [x] Swipe on a long name box scrolls the table, not the text (`touch-scroll.css/js`, 22 Dec, committed in `93852fe`).
 - [x] Pinned name above sliding text boxes (`pin-layer.css`, 22 Dec): headless tests clean on all six views.
 - [ ] **P1 (owner, device)** S23 Ultra, hard reload: swipe left on Overview, a line tab, செலவு and தலைக்கட்டு: does any row still paint over the Tamil name? If yes, send a mid-swipe screenshot.
 - [ ] **P2 (owner, device)** On a real iPhone: tap a name, a note and an amount: does the keyboard open, and does the caret land at the end? Same swipe on the Members page is not changed.
 - [ ] **P1 (owner, device)** Look at all of it on a real phone, with real long Tamil names: the pinned 210px name leaves about 130 to 150px for the rest.
-- [ ] **P2** The total label ("மொத்த நன்கொடை") on the line tabs spills over the pinned name when scrolled sideways: move it into the name column on a phone.
+- [x] (28 Dec: fixed, every income total label is now just மொத்தம்) **P2** The total label ("மொத்த நன்கொடை") on the line tabs spills over the pinned name when scrolled sideways: move it into the name column on a phone.
 - [x] Dropdown items stay about 32px tall (owner decision, 29 Dec: no change).
-- [x] The page opens on Overview after login and then remembers the last tab (`9c7630e`).
+- [x] The page opens on Overview after login and then remembers the last tab (`59f46bb`).
 - [ ] **P3** Test a function with the head tax off (no Ab. column) on a phone.
 
-## 00000. List of people with no mobile number (20 Dec, committed in `b723d53`)
+## List of people with no mobile number (20 Dec, committed in `b278fed`)
 
 - [x] `functions-dashboard/supabase/list-missing-phones.sql`: a READ-ONLY query (changes nothing) for thalaikattu members and donors with no `mobile`: type, Roll No. (1001... or D1...), Tamil and English name, home city (Home Address city, then town, Postal Address city, then `place`), and the second number if any. People marked Avoid are left out (one line to change). Not run: I never touch the database.
 - [x] A printable A4 sheet of the same list, built live from the members (20 Dec): `function-expenses/missing-phones.html/js/css`. Open `https://veeramathi.pearlfox.io/function-expenses/missing-phones.html` after signing in on the Members or Accounts page (it reuses that sign-in, it has no password box). Thalaikattu table, then Donors table: No., Roll No., name (Tamil, English under it), home city (same rule as the SQL), an empty box for the number (a second number is shown small if there is one). Buttons: order by Roll No. or by Home city, and Print / save as PDF. Read-only. Not linked from any page yet (members.html is being edited by someone else). Tested with a fake database in headless Chrome: 2 A4 pages for 29 people, both orders, and the not-signed-in message. NOT tested: the real data, a real printer, a phone.
 - [ ] **P1 (owner)** Open the page above (or run the SQL for a CSV), print it, and give it to the one who collects the numbers. If it says a column does not exist, tell me which (the schema notes some columns came from later migrations).
 
-## 0000. WhatsApp thumbnail sheet for the Rich Festive PDF (20 Dec, pushed)
+## WhatsApp thumbnail sheet for the Rich Festive PDF (20 Dec, pushed)
 
 - [x] A new first sheet in the Rich Festive PDF only (`invitation-thumb.js/css`, hook in `printInvitation`, wording in `INV_TEXT.thumb`): 12 x 3.65 in banner (the strip WhatsApp shows: about 3.3 to 1, seen on the owner's phone 20 Dec; the first try, 12 x 8, was cropped by WhatsApp), the top of the Amman photo
   in a cream arched window on the LEFT, maroon and gold. Right: one column, one row under the other: "உ" and a line, the title on one line, a divider, the festival badge (name and year), then "அழைப்பிதழ்"; one font size (29pt) for all of it. No wishes (the owner did not want them). The other pages stay 9 x 12 in portrait. The Color and plain WhatsApp PDFs are unchanged.
 - [x] Photo: the 1080 x 1457 original (`invitation/amma-hd.jpg`, from backups/logo-gate-original-1080x1457.png), embedded as is, about 212 pixels per inch on the sheet.
 - [x] PDF file name (Rich Festive only): `ஸ்ரீ வீரமாத்தி அம்மன் அழைப்பிதழ் - தை திருவிழா 2027` (accounts year 2026) (`INV_TEXT.shareFileName`; the year is the festival year, like the booklet).
-- [ ] **P1 (owner)** Save the real PDF from the Dashboard (Invitation, Print, Rich Festive), send it to yourself on WhatsApp and look at the picture (the first 12 x 8 try showed only a strip; this one is the strip).
+- [x] Owner 28 Dec: the Rich Festive PDF looks good on WhatsApp. (old note) Save the real PDF from the Dashboard (Invitation, Print, Rich Festive), send it to yourself on WhatsApp and look at the picture (the first 12 x 8 try showed only a strip; this one is the strip).
 - [ ] **P2 (owner)** Pick the final file name and wording (options given in chat); each is one line in invitation-text.js.
 - [x] Pushed 20 Dec (first layout, then the image-left layout). Files: invitation-thumb.js/css, invitation/amma-hd.jpg, invitation-text.js, invitation.js, index.html (cache-busters).
 
-## 000. "Ab." (absent) column (19 Dec, committed in `905166b`)
+## "Ab." (absent) column (19 Dec, committed in `0fb5de7`)
 
 - [x] An Ab. box before பெயர் on the தலைக்கட்டு Ledger Sheet and on the All tab (`absent.js`, `absent.css`; `app.js`, `all-view.js`, `all-view.css`, `style.css`,
   `index.html`, `print.js`, `print-table.js`). Per person AND per function, on `ledger_entries.absent`. Ticked = absent for THIS function only: the head-tax
@@ -159,11 +201,11 @@ The owner entered head-tax, donor and other rows on the real 2027 function on a 
   column, so the Dashboard cannot break. Invitation: an absent person never prints (`invitation-pages.js`).
 - [x] **P0 (owner)** `functions-dashboard/supabase/migrate-absent.sql` was run in Supabase (19 Dec, owner reported Success). Undo: `migrate-absent-undo.sql`.
 - [x] Heart Logic: the widths (Ab. 44, பெயர் 450 to 406, 1280px total) and the fourth pinned column on the All tab are in HEART_LOGIC.md.
-- [ ] **P1 (owner)** Decide the phone layout of the All tab: four pinned columns leave about 88px for the rest at 390px (was 132px). Options: keep, shave about
+- [x] DONE 28 Dec (commit 955734a, pushed; owner checked on a real phone 28 Dec: all good): only S.No pinned on a phone, edge to edge. (old note) Decide the phone layout of the All tab: four pinned columns leave about 88px for the rest at 390px (was 132px). Options: keep, shave about
   16px from Roll No. / Ab. on phones only, or do not pin Ab. on phones.
 - [ ] **P1 (device)** Try the Ab. box on a real phone, and print the Accounts sheet once to see the Ab. column on paper; neither was tested.
 - [ ] Not tested against the real Supabase (only a fake database in headless Chrome). First real tick: watch that it saves and survives a refresh.
-- [ ] Commit only when told. Stage only my files: others' work and the `Invitation-softcopy/` PDFs stay out.
+- [x] Commit only when told. Stage only my files: others' work and the `Invitation-softcopy/` PDFs stay out. (done: committed and on GitHub, checked 27 Dec)
 
  with the function's tabs (13-14 Dec; both parts are committed)
 
@@ -174,10 +216,10 @@ The owner entered head-tax, donor and other rows on the real 2027 function on a 
 - [x] **P0 (owner)** `functions-dashboard/supabase/migrate-hidden-tabs.sql` was run in Supabase (14 Dec, owner reported Success; the file was rewritten into short lines on 14 Dec: the
   one-line version broke when pasted, "not n / ull"). Until then the - buttons on the standard tabs in the popup are greyed out (new custom tabs work).
 - [ ] **P1 (device)** Try the Add Function popup on a real phone; not tested there.
-- [ ] Commit the Accounts part (`tab-manage.js/css`, hooks in `income.js`, `function-expenses/index.html`): stage only my parts, others' unpushed edits are in them.
+- [x] Commit the Accounts part (`tab-manage.js/css`, hooks in `income.js`, `function-expenses/index.html`): stage only my parts, others' unpushed edits are in them. (done: committed and on GitHub, checked 27 Dec)
   Until then the Accounts page still shows a tab that was switched off in the popup.
 
-## 0. Invitation booklet 2026 Final proof (12 Dec, committed)
+## Invitation booklet 2026 Final proof (12 Dec, committed)
 
 - [x] Page 2 (the letter): the corner flowers are now at all four corners, joined by the thin lines like the cover (`invitation-cover.js` `?v=20261216a`; it was top corners only before, which was our reading of the printed letter). The bottom flowers sit close to the table's bottom corners and the 1.00 pm note; the gap was judged by eye, not measured. Then fixed after the owner's two crops: the greeting is 0.08in lower (clear of the thin top line), and the programme table sits higher (row padding 0.03in to 0.02in, a little less space round the title and date; `invitation.css` `?v=20261216d`). Measured: the last note box now ends at y=986 and the flowers start at y=993 (it overlapped by 9px before).
 - [x] Page 3 (donors): the closing paragraph and the sign-off are big now and sit lower. The appeal is 12pt in the proof's eight lines (`INV_TEXT.appeal`, `invitation-text.js` `?v=20261216b`), the sign-off 15pt, and a little more space above it (`invitation.css` `?v=20261216f`). 13pt was tried first, but one line wrapped to a ninth line because our font is wider than the proof's. Measured: eight one-line rows, then moved down once more on request (more space under the total, `invitation.css` `?v=20261216g`): then the gap under the total was widened again (0.45in, `?v=20261216h`): the paragraph starts 43px under the total, the sign-off ends at y=1036, the page-number badge starts at y=1054; the total value was moved right so it ends under the amount column (both end at x=778; the line is as wide as the list with the same side padding), and the "மொத்தம்" label is right-aligned next to the value, ending at x=687 (`invitation.css` `?v=20261216j`); the bottom flowers sit at the sides, away from the centred text. The owner also pasted the Dashboard prices screen with this message; it was ignored (nothing to do with page 3).
@@ -197,7 +239,7 @@ Source: `Invitation-softcopy/Veeramathiymman Kula thaiva valipadu_2026_Final.pdf
 - [ ] **P1 (owner)** Send `Doubts-and-changes-2026.pdf` to the committee head. Then send the designer the 5 points in its part 4 (page 7 serial 20 twice; page 3
   SM.Ramesh Raja amount touches the bracket; page 11 "thiruvizhaviRku" spelling; page 10 Kamalakannan and Osur spellings).
 - [ ] **P1 (owner)** The 4 new head-tax members: fill mobile, address and English name on the Members page, and confirm their towns (read from the proof).
-- [ ] **P1** Commit when the owner says so (the 3 changed files in `functions-dashboard/`, plus `index.html` for the cache-busters). Not mine to mix in:
+- [x] **P1** Commit when the owner says so (the 3 changed files in `functions-dashboard/`, plus `index.html` for the cache-busters). Not mine to mix in: (done: committed and on GitHub, checked 27 Dec)
   `function-expenses/app.js`, `index.html`, `members.html`, `style.css`, `entrance.css`.
 - [ ] **P2 (device)** Real print and real phone of the new page 12 (corner ornaments vs the contact list is tight: 0.01in spare) and page 3.
 - [ ] **P2** Compare the whole app booklet with the 2026 proof, page by page (started 12 Dec): done = donor order (changed, see MEMORY 5a), page 1 (added the small உ above the title), page 2 (two times fixed), page 3 (the long SM.Ramesh Raja row was cut off with an ellipsis: list text 10pt, amount column 0.95in); pages 4 to 9 (all 86 head-tax rows and 132 donors match the proof by serial, receipt and amount; a long name plus town was cut off with an ellipsis, now shrunk to fit one row); festival wording matched to the proof (head-tax and donor titles say "திருவிழா" without "தை", page 12 says "தைத்திருவிழா" in two places, and "ஆண்டுன்" was fixed to "ஆண்டின்"; amounts keep their comma, owner's choice); pages 10 and 11 (gifts and expenses text match the proof; the line-10 spelling "புற்கள்" was already right in the real database (checked 12 Dec: the harness CSV was a stale copy); line 5 "அடார்னர்ஸ்" was fixed in the real database on 12 Dec (owner ran 5-fix-adarners.sql; undo file beside it); all 28 expense lines then read back from the real database and match the proof; the proof's corner ornaments on the gifts page, praying-hands artwork and large appeal on page 11 are designer layout, left to P3); next = a last full read of the whole booklet, then head-tax lists, gifts, expenses.
@@ -223,13 +265,13 @@ Everything below was only tested in headless Chrome with a fake database.
   "Add to" picker (last table by default, "New table" at the end), adding to Others (no Roll No.), printing, the Accounts order, and the invitation
   pages 4 to 6 against the printed 2026 booklet. Real phone: the one-row buttons + Print. Others are now on Accounts and the Dashboard (22 Nov): listed after the members, never counted as unpaid, on the invitation only if they paid. Check on the real data.
   (Tested only in headless Chrome with fake data so far. Moving a member between tables is not built.)
-- [ ] **P1** Filter clear (x) button: on a real phone, type in a column filter (Members, Accounts, Dashboard), confirm the orange / green border and the x
+- [x] **P1** Filter clear (x) button: on a real phone, type in a column filter (Members, Accounts, Dashboard), confirm the orange / green border and the x (done 27 Dec: the owner checked it, working well)
   show, tapping the x empties the box and the list refilters, and the dropdown filters (ஊர், தலைக்கட்டு வரி) do the same.
 - [ ] **P1** Receipt settings pill: open it on a real phone, set a number, tick a member, confirm the number lands in
   the receipt field and the row saves to the real database.
 - [ ] **P1** Row 1 tap / swipe fix (`#sheet-title { pointer-events: none }` on the வரவு / செலவு view): confirm on a real
   phone that row 1 can be tapped, the date opens, and the sideways swipe works.
-- [ ] **P1** Real WhatsApp PDF from **Rich festive**: print to PDF from the Dashboard, open it in WhatsApp on a phone.
+- [x] **P1** Real WhatsApp PDF from **Rich festive**: print to PDF from the Dashboard, open it in WhatsApp on a phone. (same as the Rich Festive PDF item in the 20 Dec section)
   The full-dashboard "Save as PDF" hangs in the headless test; only a small test page exported cleanly.
 - [ ] **P2** Receipt WhatsApp share on the tablet; Ctrl+V into WhatsApp Web on the laptop.
 - [ ] **P2** Receipt folder: the real `showDirectoryPicker`, and whether Chrome re-asks permission after a reopen
@@ -242,21 +284,21 @@ Everything below was only tested in headless Chrome with a fake database.
 
 ## 2. Questions for the owner (owner)
 
-- [ ] **P2** Which invitation pages should get the Rich festive look, and should the page size change? Assumed: all
+- [x] Owner 28 Dec: all pages get the Rich festive look, 9 x 12 in kept. (old note) Which invitation pages should get the Rich festive look, and should the page size change? Assumed: all
   pages, 9 x 12 in kept.
-- [ ] **P2** Ganesha and Murugan on the cover are 1.7 in tall. Bigger?
-- [ ] **P2** The originals of the Ganesha and Murugan pictures (2.5 MB each) were removed from the project. Copies are
+- [x] Owner 28 Dec: keep the size (now 1.56 in). (old note) Ganesha and Murugan on the cover are 1.7 in tall. Bigger?
+- [x] Owner 28 Dec: nobody has the 2.5 MB originals; the 0.7 MB files in `functions-dashboard/invitation/` are the only copies (they are also on GitHub). Do not delete them. (old note) The originals of the Ganesha and Murugan pictures (2.5 MB each) were removed from the project. Copies are
   in `/tmp/lr/originals/` on the dev machine, which may be cleared. Keep them somewhere permanent?
-- [ ] **P2** Fix the same invisible-strip overhang on the தலைக்கட்டு sheet's first row? It is Heart Logic and needs
+- [x] DONE 28 Dec (owner permission; commit 70b72c3, pushed; owner checked the first-row taps and the Print and tab buttons 28 Dec: working). (old note) Fix the same invisible-strip overhang on the தலைக்கட்டு sheet's first row? It is Heart Logic and needs
   fresh permission. Which tab is the "first tab" that works?
 - [ ] **P2** Add a duplicate receipt number guard?
 - [ ] **P2** Should the other income tabs also say just "மொத்தம்"? (carry-forward, உண்டியல், பௌர்ணமி already do.)
-- [ ] **P2** Widths for திருப்பணி நன்கொடை and நன்கொடை: the owner's images did not arrive. Typed numbers please. And was
+- [x] (closed, owner chose to leave the widths as they are) **P2** Widths for திருப்பணி நன்கொடை and நன்கொடை: the owner's images did not arrive. Typed numbers please. And was
   பௌர்ணமி / முடி காணிக்கை meant to take the same widths as முந்தைய இருப்பு?
 - [ ] **P3** Blue focus ring on a tapped income pill: hide it or make it orange?
 - [ ] **P2** Page 10 (gifts in kind): the Tamil transcription needs proofreading. "கிரீடம்" and "ஓசூர்" were changed
   without being asked.
-- [ ] **P2** Is "4.31" a typo for 4.30? Are the phone numbers and the Thai 2 date rule for 2027 to 2029 right?
+- [x] "4.31" was in an OLD draft PDF (10 Dec, "Old output file before final"); the program in `invitation-text.js` is newer (4.45, 3.18 ...). Owner 28 Dec: follow the latest invitation, so no change. Thai 2 date rule (16.01.2028, 15.01.2029, 15.01.2030) confirmed by the owner 28 Dec. Still open: are the phone numbers right?
 - [ ] **P2** Were the names SQL run and PDF rows 66 and 70 typed in?
 - [ ] **P3** Is the green outline on the Invitation edit page wanted? Does pull-to-refresh blocking work on a real
   phone? Does the toolbar wrap acceptably at phone width?
@@ -278,7 +320,7 @@ Everything below was only tested in headless Chrome with a fake database.
 - [ ] **P3** Cache-buster drift: files carry many different `?v=` values. Harmless, but untidy.
 - [ ] **P3** `syncPillsCardCollapse` exists twice (Heart Logic: ask first).
 - [ ] **P3** No Content Security Policy. `lang="ta"` is not set on every page.
-- [ ] **P3** HEART_LOGIC.md #12 still says "GitHub account to be decided". The repo is `dev-pearlfox/veeramathi-amman`.
+- [x] **P3** HEART_LOGIC.md #12 still says "GitHub account to be decided". The repo is `dev-pearlfox/veeramathi-amman`. (done: the text is no longer in the file)
 - [ ] **P3** The gate motion JS (`blinkGateError`, `playGateSuccess`, the `unlockApp` slide) is now written twice, in `function-expenses/app.js` and `functions-dashboard/app.js`,
   and the gate CSS twice (`entrance.css` in each folder; the colours differ). Left alone on purpose so the working Accounts page was not touched. If a third
   page needs it, move it to one shared file in the root.
@@ -331,13 +373,13 @@ Everything below was only tested in headless Chrome with a fake database.
 - [ ] **P1** Proofread the Tamil names and addresses of the Others people (read by eye from the PDF; review file `backups/others-import-preview.csv`),
   and check the Others tab on a real phone. The undo file for the import is `backups/others-import-undo.sql`.
 
-- [x] Receipt box, WhatsApp / Print / Save image / SMS (`01593ca`).
-- [x] Receipt numbering ("Next 107" pill after செலவு), receipt folder, receipt file names (`4962390`).
-- [x] Row 1 tap fix on the வரவு / செலவு view (`4962390`).
-- [x] உண்டியல் total label "மொத்தம்" (`4962390`).
-- [x] Invitation cover with Ganesha and Murugan, grey in the booklet, colour for WhatsApp (`202c4b8`).
-- [x] WhatsApp **Rich festive** option (`202c4b8`).
-- [x] Invitation preview: pinch to zoom, red "Edit Mode" banner (`c9462fc` to `16b1456`).
+- [x] Receipt box, WhatsApp / Print / Save image / SMS (`7ce2744`).
+- [x] Receipt numbering ("Next 107" pill after செலவு), receipt folder, receipt file names (`71f7879`).
+- [x] Row 1 tap fix on the வரவு / செலவு view (`71f7879`).
+- [x] உண்டியல் total label "மொத்தம்" (`71f7879`).
+- [x] Invitation cover with Ganesha and Murugan, grey in the booklet, colour for WhatsApp (`88e0f04`).
+- [x] WhatsApp **Rich festive** option (`88e0f04`).
+- [x] Invitation preview: pinch to zoom, red "Edit Mode" banner (`7eba0ab` to `0dd6d83`).
 - [x] Audit H1, H2, H3 (errors), M1, M4, M5, M6 (see AUDIT_REPORT.md section 2a).
 - [x] Invitation empty pages (14 Dec, committed): with the real 2026 data (132 donors) the donor list took 4 pages, so the booklet padded to 16 with 3 blank pages. Donor and fund rows are now `INV.donorRowH` 0.18in (was 0.20), so they fit 3 pages and the booklet is 12 pages. The WhatsApp and festive PDFs also skip the folding padding pages (`data-padding`, `invIsPaddingPage`) and renumber. Files: `invitation-pages.js`, `invitation.js` (`?v=20261214a`).
 - [ ] Not tested for the empty-pages fix: a real printer, the festive PDF (headless `printToPDF` hung), and years other than 2026. Please eyeball the donor pages for squeezed rows.
@@ -437,7 +479,7 @@ Status: ? = I am not sure what is meant (question pending); ok = clear.
 24. ?  On the address, add "Kamarajar Nagar" (whose address, where?).
 (The photo numbers skip around 12-14; I numbered them in order.)
 
-## 25. Admin > Receipt View (built 24 Dec, NOT pushed yet)
+## 25. Admin > Receipt View (built 24 Dec, pushed)
 - Card next to Address Directory; full-screen table: Roll No., Tamil name, English name, receipt carousel. Look only, tap to enlarge.
 - One function at a time (buttons in the bar, newest first). People with nothing: "No receipt yet".
 - Files: functions-dashboard/receipt-view.js, receipt-view.css, index.html; function-expenses/receipt-image.js (Amma path now found next to the file) and function-expenses/index.html (cache-buster).

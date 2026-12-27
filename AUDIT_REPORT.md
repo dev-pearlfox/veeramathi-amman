@@ -280,3 +280,32 @@ A person belongs to a function only if `people.created_at` is **on or before the
 - **`created_at` is set by the database** (default `now()`) when the person is inserted, and is not edited in the page. The Members page shows it in the "Created" column.
 - **Watch out:** when a member is added late for an earlier year and should appear in it, the Created date is the thing to check first. Changing it changes who is counted in that year's totals, so do it deliberately.
 - Restoring from a backup keeps `created_at` (the data is copied row for row).
+
+## 9. Follow-up check of the public repo (26 Dec 2026)
+
+Found: the 2026 invitation PDF had been tracked since the first commit; a person's first name was in two archived SQL files. Both were removed from the latest version AND from the whole history
+(`git filter-repo`, force-push). Phone-like numbers in tracked files are made-up test values only (9000000000, 9000000001, 9876543210). The backup public key file is a public key.
+Open by the owner's choice: `functions-dashboard/invitation-text.js` holds real first names, the committee's printed contact numbers and donors' towns. Old commits stay reachable by link on GitHub
+for a while (only GitHub Support can purge them), and earlier clones keep a copy.
+
+## 7. Audit of 27 Dec 2026 (Accounts, Members, Dashboard, Noticeboard; read-only, nothing changed)
+
+Method: read the code, grep for risky patterns, ran all 24 tests (all pass; `receipt-samples` is a helper, not a test), loaded every page in a headless browser
+(phone and desktop, outside network blocked, so "supabase is not defined" in that run is my test setup, not a bug). NOT done: real phone, real data, live database.
+
+| ID | Severity | Where | Finding |
+|----|----------|-------|---------|
+| A1 | FIXED (committed locally, not pushed) | Accounts | `printSheet` is defined twice (`print.js` and `receipt-sheet.js`). The later one wins, so the "Print / save as PDF" button on the sheet title (print.js) now calls the receipt-tray printer, not the table printer. Present since the receipt sheet was added (25 Dec). Confirmed in the browser which function is live; NOT yet clicked with real data. Fix: rename the receipt one (e.g. `printReceiptTray`) and its click hook in `receipt-sheet.js:27`. |
+| A2 | CLOSED: owner keeps it (26 and 27 Dec, see RULES.md rule 7) | Public repo | `functions-dashboard/invitation-text.js` (tracked, public, and in history) holds real names with towns (2026 gift givers) and real phone numbers (letter contacts, priest, archaka). Breaks the "no real names or phones in the repo" rule. Needs an owner decision: move the text into the database or a private place; removing it from history needs the owner. |
+| A3 | FIXED in code (limit; the owner must run noticeboard-setup.sql). CORRECTION: created_at and avoid ARE used by the board (function-rules.js), so they stay | Noticeboard | The only key is a mobile number; there is no attempt limit. One valid number returns the whole community's names, roll numbers, family groups and what each paid. Also the function sends `avoid` (the committee's Avoid flag) and `created_at`, which the board never uses. Fix ideas: stop sending the unused fields now; later a limit on wrong tries or a PIN. |
+| A4 | CLOSED: owner keeps shared passwords (27 Dec, PRD non-goals) | All | Two shared passwords. Both Accounts and Dashboard users are "authenticated -> everything" in the database (same as M7 above). Nobody is named in a save. |
+| A5 | CLOSED: owner leaves them (27 Dec, RULES.md) | Code size | Over 600 lines: `style.css` 1595, `members.js` 872, `app.js` 742, Dashboard `index.html` 687. |
+| A6 | Low | Accounts | 63 scripts and 43 style files = 120 requests on a first visit (about 420 KB JS, 210 KB measured). Fine on Wi-Fi; slower on a weak phone. No build step by design; `?v=` numbers are bumped by hand. |
+| A7 | FIXED (committed locally, not pushed; owner approved the picture 27 Dec) | Noticeboard | No description, no preview picture; the link looks plain when shared. |
+| A8 | NOT A BUG: the Dashboard text is about 90% English (3592 vs 386 letters), lang="en" is right | Dashboard | `<html lang="en">` while most of the page is Tamil. |
+| A9 | FIXED (committed locally, not pushed): 2 unused pictures deleted; CSP added to all 7 pages, tests/csp.mjs | Files | `function-expenses/amman_2.png` (2.2 MB) and `og-image.jpg` are not used by any page. No Content-Security-Policy (the code escapes text and pins the CDN scripts with SRI, which is good). |
+
+Good: every CDN script is pinned with an integrity hash; no secrets in the repo (only the public key); `innerHTML` text goes through `esc` / `escapeHtml`; no `eval`; no leftover `console.log`;
+no missing script or style files; no unlabeled inputs or unnamed buttons on the gate pages; no sideways scroll at 390 px; person-named SQL files are git-ignored and never in history; the backup and keep-alive jobs are scheduled.
+
+A3 follow-up (28 Dec): VERIFIED LIVE. The owner typed 5 wrong numbers, got the "too many tries" message, and `noticeboard_wrong_tries` shows one row per real visitor address (5 tries, 7 seconds). The gateway passes each visitor's address, so the limit is per person, not a lockout for everyone. Nothing left to do.
