@@ -514,8 +514,8 @@ function renderSheet() {
   $("sheet-body").innerHTML = visible
     .map(({ p, seq, e }) => { const who = displayName(p); return `<tr data-person="${p.id}"${absentRowClass(e) && ` class="${absentRowClass(e).trim()}"`}>
         <td>${seq}</td>
-        <td><input type="text" class="f-receipt" ${ariaLabelAttr(SHEET_LABELS.receipt, who)} value="${escapeHtml(e.receipt_no || "")}" inputmode="numeric" /></td>
         ${absentCellHtml(e, who)}
+        <td><input type="text" class="f-receipt" ${ariaLabelAttr(SHEET_LABELS.receipt, who)} value="${escapeHtml(e.receipt_no || "")}" inputmode="numeric" /></td>
         <td><input type="text" class="f-name" ${ariaLabelAttr(SHEET_LABELS.name, who)} value="${escapeHtml(displayName(p))}" readonly /></td>
         <td><input type="text" class="f-name-en" ${ariaLabelAttr(SHEET_LABELS.nameEn, who)} value="${escapeHtml(p.name_en ?? "")}" readonly /></td>
         <td><input type="text" class="f-place" ${ariaLabelAttr(SHEET_LABELS.place, who)} value="${escapeHtml(p.place ?? "")}" readonly /></td>

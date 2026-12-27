@@ -1,4 +1,4 @@
-// "Ab." (absent): a box on every தலைக்கட்டு person of the Ledger Sheet and of the All tab, just before the தலைக்கட்டு வரி box. Ticked = this person is not
+// "Ab." (absent): a box on every தலைக்கட்டு person of the Ledger Sheet and of the All tab. On both it sits right after S.No (owner, 30 Dec; the Ledger Sheet had it after the receipt number before). Ticked = this person is not
 // available for THIS function (they come to the next ones), so they do not give the head tax: their head-tax box is switched off, and they are left out of
 // the sheet's Collected / Need numbers, the தலைக்கட்டு - N count and the Dashboard's unpaid list (absentIdsOf, ../function-rules.js).
 // It is stored per person and per function on the ledger row (ledger_entries.absent, functions-dashboard/supabase/migrate-absent.sql), saved by the same
