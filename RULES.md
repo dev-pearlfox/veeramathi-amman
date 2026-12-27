@@ -1,10 +1,10 @@
 # Rules: Sri Veeramathi Amman Thunai
 
-How we work on this repo. These apply to every contributor, human or AI agent. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in [TASKS.md](./TASKS.md).
+How we work on this repo. These apply to every contributor, human or AI agent. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in `TASKS.md` (owner's local notes).
 Hard rules first (breaking one needs the owner's explicit say-so), then conventions.
 
 Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DESIGN.md](./DESIGN.md),
-[TASKS.md](./TASKS.md), [MEMORY.md](./MEMORY.md).
+`TASKS.md` (owner's local notes), [MEMORY.md](./MEMORY.md).
 
 ---
 
@@ -33,7 +33,7 @@ Companion docs: [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md), 
 8. **No emojis** in code, commit messages, docs or replies.
 9. **The receipt design is locked.** Any change to the pixels of the receipt needs the owner to see and approve the picture FIRST. Only then run
    `node tests/receipt-design-lock.mjs --accept` and commit (`function-expenses/RECEIPT_RULES.md`).
-10. **Working notes are not pushed on their own.** `TASKS.md`, `AUDIT_REPORT.md` and `HARDENING-PLAN.md` go online only when the owner says so.
+10. **Working notes stay local.** `TASKS.md`, `AUDIT_REPORT.md` and `HARDENING-PLAN.md` are in `.gitignore`: they live on the owner's Mac only and are never pushed (owner decision, 28 Dec).
 
 ## Working with the owner
 

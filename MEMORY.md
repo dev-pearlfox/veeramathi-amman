@@ -1,7 +1,7 @@
 # Memory: Sri Veeramathi Amman Thunai
 
 Durable project memory: decisions and why, lessons learned, repo state, and what was and was not verified. Read this
-first in a new session. Open work lives in [TASKS.md](./TASKS.md); standing rules in [RULES.md](./RULES.md).
+first in a new session. Open work lives in `TASKS.md` (owner's local notes); standing rules in [RULES.md](./RULES.md).
 Last updated 26 Dec 2026. Kept in step with `main`; what is still open is at the top of TASKS.md.
 
 ---

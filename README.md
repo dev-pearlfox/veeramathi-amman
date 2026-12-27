@@ -6,7 +6,7 @@ invitation booklet. By **PearlFox**, live at <https://veeramathi.pearlfox.io>.
 Two main static websites (Accounts and the Dashboard) and a small public read-only Noticeboard, in one repo, sharing one Supabase database. There is no build step: the HTML files open
 straight in a browser and GitHub Pages serves the repo as it is.
 
-Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in [TASKS.md](./TASKS.md).
+Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in `TASKS.md` (owner's local notes).
 
 ## The two sites
 
@@ -95,10 +95,7 @@ table to `backups/<timestamp>/`. That folder is git-ignored because it holds nam
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | How it is built |
 | [DESIGN.md](./DESIGN.md) | Colours, fonts, layout rules, invitation look |
 | [RULES.md](./RULES.md) | How we work on this repo (hard rules first) |
-| [TASKS.md](./TASKS.md) | What is open |
 | [MEMORY.md](./MEMORY.md) | Decisions and why, lessons, what was and was not tested. Read this first in a new session. |
 | [function-expenses/HEART_LOGIC.md](./function-expenses/HEART_LOGIC.md) | The protected code of the Accounts site |
 | [function-expenses/RECEIPT_RULES.md](./function-expenses/RECEIPT_RULES.md) | The receipt picture's rules and the tests that guard it (the design is locked) |
-| [AUDIT_REPORT.md](./AUDIT_REPORT.md) | The 2026-11-15 audit and what was fixed |
-| [HARDENING-PLAN.md](./HARDENING-PLAN.md) | The step-by-step plan to keep the site clean, safe, secure, fast and consistent |
 | [RESTORE.md](./RESTORE.md) | Restoring the database from a backup |

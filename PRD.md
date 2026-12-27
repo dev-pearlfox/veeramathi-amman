@@ -1,9 +1,9 @@
 # PRD: Sri Veeramathi Amman Thunai
 
-Product requirements. Live at <https://veeramathi.pearlfox.io>. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in [TASKS.md](./TASKS.md).
+Product requirements. Live at <https://veeramathi.pearlfox.io>. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in `TASKS.md` (owner's local notes).
 
 Companion docs: [ARCHITECTURE.md](./ARCHITECTURE.md) (how it is built), [DESIGN.md](./DESIGN.md) (how it looks),
-[RULES.md](./RULES.md) (how we work), [TASKS.md](./TASKS.md) (what is next), [MEMORY.md](./MEMORY.md) (what we decided
+[RULES.md](./RULES.md) (how we work), `TASKS.md` (owner's local notes) (what is next), [MEMORY.md](./MEMORY.md) (what we decided
 and learned).
 
 ---
@@ -150,4 +150,4 @@ table; a swipe on a name or note box scrolls the table instead of the text, a ta
 
 ## 8. Open product questions
 
-See [TASKS.md](./TASKS.md), section "Questions for the owner".
+See `TASKS.md` (owner's local notes), section "Questions for the owner".

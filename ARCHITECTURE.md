@@ -1,6 +1,6 @@
 # Architecture: Sri Veeramathi Amman Thunai
 
-How the app is built. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in [TASKS.md](./TASKS.md). For product intent see [PRD.md](./PRD.md); for visual rules see
+How the app is built. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in `TASKS.md` (owner's local notes). For product intent see [PRD.md](./PRD.md); for visual rules see
 [DESIGN.md](./DESIGN.md); for the protected layout code see
 [function-expenses/HEART_LOGIC.md](./function-expenses/HEART_LOGIC.md).
 

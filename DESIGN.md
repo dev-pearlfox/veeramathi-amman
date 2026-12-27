@@ -2,7 +2,7 @@
 
 The visual and interaction language. The source of truth for the tokens is the `:root` block at the top of
 `function-expenses/style.css` (Accounts) and `functions-dashboard/style.css` (Dashboard); this file explains them and
-records the rules around them. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in [TASKS.md](./TASKS.md). See also [ARCHITECTURE.md](./ARCHITECTURE.md).
+records the rules around them. Status: kept in step with `main` (the latest commit is in `git log -1`); what is still open is in `TASKS.md` (owner's local notes). See also [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ---
 
@@ -96,7 +96,7 @@ reduced-motion` turns the row blink animations off.
 
 Every row control has an `aria-label` like "column - member name". Dialogs have `role="dialog"`, `aria-modal` and
 `aria-labelledby`. Status lines use `role="status"` and `aria-live="polite"`. Remaining gaps (date-picker keyboard
-navigation, focus rings) are in [TASKS.md](./TASKS.md).
+navigation, focus rings) are in `TASKS.md` (owner's local notes).
 
 ## 8. Invitation booklet
 
