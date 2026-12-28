@@ -1,0 +1,138 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Page 11 women: place and size</title>
+<base href="../functions-dashboard/">   <!-- the page code names its pictures as invitation/... : they are looked for next to the dashboard, as in the app -->
+<!-- A tuning page for the two colour women at the bottom of invitation page 11 (owner request, 11 Jan). It draws the REAL page 11 (invitation-pages.js, the real
+     style sheets, made-up expense lines) in Rich Festive or Color; drag a woman, scroll the wheel over her, or type the numbers; "Copy" gives the three numbers
+     to paste to the developer, who puts them into functions-dashboard/invitation.css (--hands-grow, --hands-drop, --hands-out). It sets exactly those three CSS
+     variables, so what is seen here is what the booklet will show. A developer tool: scripts/ is not part of the website (scripts/build-site.sh leaves it out).
+       Open it from the project root:   python3 -m http.server 8099   ->   http://localhost:8099/scripts/women-fit.html -->
+<link rel="stylesheet" href="../functions-dashboard/style.css">
+<link rel="stylesheet" href="../functions-dashboard/invitation.css">
+<link rel="stylesheet" href="../functions-dashboard/invitation-share.css">
+<link rel="stylesheet" href="../functions-dashboard/invitation-festive.css">
+<style>
+  @font-face { font-family: "Noto Sans Tamil"; font-weight: 500; src: url(../functions-dashboard/fonts/NotoSansTamil-500.ttf); }
+  @font-face { font-family: "Noto Sans Tamil"; font-weight: 600; src: url(../functions-dashboard/fonts/NotoSansTamil-600.ttf); }
+  @font-face { font-family: "Noto Sans Tamil"; font-weight: 700; src: url(../functions-dashboard/fonts/NotoSansTamil-700.ttf); }
+  @font-face { font-family: "Noto Sans Tamil"; font-weight: 800; src: url(../functions-dashboard/fonts/NotoSansTamil-800.ttf); }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; font: 14px/1.4 system-ui, sans-serif; background: #2b3344; color: #111; }
+  aside { width: 300px; flex: none; box-sizing: border-box; padding: 14px; background: #f4f1ea; overflow: auto; }
+  aside h1 { font-size: 16px; margin: 0 0 6px; }
+  aside p { margin: 0 0 10px; color: #444; }
+  label { display: block; margin: 10px 0 2px; font-weight: 600; }
+  aside input[type=number], aside select { width: 100%; box-sizing: border-box; padding: 5px; font: inherit; }
+  aside input[type=range] { width: 100%; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  button { padding: 8px 10px; min-height: 0; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid #888; border-radius: 6px; background: #fff; color: #111; box-shadow: none; }   /* the dashboard sheet makes buttons white-on-green: set our own text colour */
+  button.main { background: #0b8f63; color: #fff; border-color: #0b8f63; }
+  #out { width: 100%; box-sizing: border-box; height: 92px; margin-top: 10px; font: 12px/1.4 ui-monospace, monospace; }
+  #state { margin: 10px 0; padding: 6px 8px; border-radius: 6px; background: #e3efe9; }
+  #state.roomy { background: #fbe8c8; }
+  #stage { flex: 1; overflow: auto; padding: 14px; }
+  #zoomer { width: max-content; margin: 0 auto; }
+  /* the page as the other previews draw it (tests use the same lines) */
+  #inv-share { display: block; }
+  #inv-share .inv-page { display: block; position: relative; overflow: hidden; width: 9in; height: 12in; margin: 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+  /* only for this tool: the pictures can be grabbed (the booklet leaves them untouched) */
+  .inv-namaste { pointer-events: auto !important; cursor: grab; }
+  .inv-namaste.dragging { cursor: grabbing; }
+</style>
+<aside>
+  <h1>Page 11: the two women</h1>
+  <p>Drag a woman, or put the mouse over her and turn the wheel to change her size. Both women move together, as a mirror pair. Arrow keys: left = further out, right = further in, up and down as they say (1px, Shift: 5px).</p>
+  <label for="look">Look</label>
+  <select id="look"><option value="inv-sharing inv-festive inv-trend">Rich Festive</option><option value="inv-sharing inv-festive">Color</option></select>
+  <label for="rows">Table lines on this page (your real page: 31)</label>
+  <input id="rows" type="number" min="1" max="45" value="31">
+  <label for="zoom">View</label>
+  <select id="zoom"><option value="1" selected>100% (page is 12in tall: scroll)</option><option value="1.5">150%</option><option value="2">200%</option></select>
+  <div id="state"></div>
+  <label for="size">Size: <span id="sizeText"></span></label>
+  <input id="size" type="range" min="70" max="160" step="1">
+  <div class="row">
+    <div><label for="down">Down (px)</label><input id="down" type="number" step="1"></div>
+    <div><label for="outward">Outward (px)</label><input id="outward" type="number" step="1"></div>
+  </div>
+  <div class="row" style="margin-top: 12px"><button id="reset" type="button">Back to the saved numbers</button><button id="copy" class="main" type="button">Copy</button></div>
+  <textarea id="out" readonly></textarea>
+</aside>
+<div id="stage"><div id="zoomer"><div id="inv-share"></div></div></div>
+<script>var SUPABASE_URL = "x", SUPABASE_ANON_KEY = "y"; window.supabase = { createClient: () => ({ auth: {} }) };</script>
+<script src="../money-format.js"></script>
+<script src="../functions-dashboard/core.js"></script>
+<script src="../functions-dashboard/invitation-text.js"></script>
+<script src="../functions-dashboard/invitation-pages.js"></script>
+<script>
+  const el = (id) => document.getElementById(id);
+  let saved = null;                                   // the numbers now in invitation.css
+  const v = {};                                      // the numbers on screen (they start as the saved ones): grow (1 = as drawn), drop = down in px, out = outward in px
+  const THIN = 1.3;                                   // inches: pages with this much room or less get the women enlarged (invitation.css)
+
+  function drawPage() {
+    document.body.className = el("look").value;
+    window.invExpenseRows = () => Array.from({ length: +el("rows").value }, (_, i) => ["Test expense item " + (i + 1), 1000 + i]);
+    const f = { id: 1, year: 2026, name: "x" }, pages = invFlow([invExpenseSection(f)]), last = pages[pages.length - 1];
+    el("inv-share").innerHTML = invPage(11, `${invBlock(last.frags[0])}${invClosing(f)}`);
+    for (const img of document.querySelectorAll("img[data-photo]")) { img.src = img.dataset.photo; img.classList.add("inv-namaste-photo"); }
+    el("zoomer").style.zoom = el("zoom").value;
+    const hands = document.querySelector(".inv-hands");
+    if (!saved) { const c = getComputedStyle(hands); saved = { grow: parseFloat(c.getPropertyValue("--hands-grow")), drop: parseFloat(c.getPropertyValue("--hands-drop")), out: parseFloat(c.getPropertyValue("--hands-out")) }; Object.assign(v, saved); }
+    apply();
+    el("stage").scrollTop = el("stage").scrollHeight;
+  }
+
+  function apply() {
+    const hands = document.querySelector(".inv-hands");
+    if (!hands) return;
+    hands.style.setProperty("--hands-grow", v.grow);
+    hands.style.setProperty("--hands-drop", v.drop + "px");
+    hands.style.setProperty("--hands-out", v.out + "px");
+    el("size").value = Math.round(v.grow * 100); el("sizeText").textContent = Math.round(v.grow * 100) + "%";
+    el("down").value = v.drop; el("outward").value = v.out;
+    const room = hands.offsetHeight / 96, tight = room <= THIN;
+    el("state").className = tight ? "" : "roomy";
+    el("state").textContent = tight ? `Room for the women: ${room.toFixed(2)} in. A tight page: your numbers apply.` : `Room for the women: ${room.toFixed(2)} in. A roomy page (over ${THIN} in): the women keep their old size here, so nothing changes when you drag. Try 31 lines.`;
+    const line = `--hands-grow: ${+v.grow.toFixed(2)}; --hands-drop: ${v.drop}px; --hands-out: ${v.out}px;`;
+    el("out").value = `Size ${Math.round(v.grow * 100)}%   Down ${v.drop}px   Outward ${v.out}px\n\n${line}`;
+  }
+
+  const set = (next) => { Object.assign(v, next); apply(); };
+
+  // drag: both women together (the left one's "outward" is to the left, the right one's to the right)
+  let drag = null;
+  document.addEventListener("pointerdown", (e) => {
+    const img = e.target.closest(".inv-namaste"); if (!img) return;
+    e.preventDefault(); img.setPointerCapture(e.pointerId); img.classList.add("dragging");
+    drag = { img, x: e.clientX, y: e.clientY, out: v.out, drop: v.drop, side: img.classList.contains("inv-namaste-r") ? 1 : -1 };
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const k = +el("zoom").value;
+    set({ out: Math.round(drag.out + drag.side * (e.clientX - drag.x) / k), drop: Math.round(drag.drop + (e.clientY - drag.y) / k) });
+  });
+  const endDrag = () => { if (drag) drag.img.classList.remove("dragging"); drag = null; };
+  document.addEventListener("pointerup", endDrag); document.addEventListener("pointercancel", endDrag);
+  document.addEventListener("wheel", (e) => {
+    if (!e.target.closest(".inv-namaste")) return;
+    e.preventDefault();
+    set({ grow: Math.min(1.6, Math.max(0.7, Math.round((v.grow - Math.sign(e.deltaY) * 0.01) * 100) / 100)) });
+  }, { passive: false });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, select, textarea") || !e.key.startsWith("Arrow")) return;
+    e.preventDefault();
+    const n = e.shiftKey ? 5 : 1;
+    set({ out: v.out + (e.key === "ArrowLeft" ? n : e.key === "ArrowRight" ? -n : 0), drop: v.drop + (e.key === "ArrowDown" ? n : e.key === "ArrowUp" ? -n : 0) });   // left = towards the left (outer) edge for the left woman
+  });
+
+  el("size").addEventListener("input", () => set({ grow: el("size").value / 100 }));
+  el("down").addEventListener("input", () => set({ drop: Math.round(+el("down").value || 0) }));
+  el("outward").addEventListener("input", () => set({ out: Math.round(+el("outward").value || 0) }));
+  el("reset").addEventListener("click", () => set(saved));
+  el("copy").addEventListener("click", async () => { el("out").select(); try { await navigator.clipboard.writeText(el("out").value); el("copy").textContent = "Copied"; } catch { document.execCommand("copy"); el("copy").textContent = "Copied"; } setTimeout(() => { el("copy").textContent = "Copy"; }, 1500); });
+  for (const id of ["look", "rows", "zoom"]) el(id).addEventListener("change", drawPage);
+
+  document.fonts.ready.then(drawPage);
+</script>

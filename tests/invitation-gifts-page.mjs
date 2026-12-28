@@ -24,6 +24,20 @@ const weight = all.reduce((t, f) => t + fs.statSync(`functions-dashboard/invitat
 ok(all.length === 30 && weight < 400 * 1024, `30 small pictures, ${Math.round(weight / 1024)} KB in all (limit 400 KB: they go into the PDF, see scripts/cut-gift-pictures.py)`);
 ok(files.every((f) => requests.some((u) => u.endsWith("/gifts/" + f))), "the browser really loaded every picture the page uses");
 
+// owner, 28 Dec: the electricity picture carries the word EB (the owner's new picture: gold letters on a maroon plate at the bottom of a wooden board, scripts/cut-gift-pictures.py REPLACEMENTS). Count the pixels in the plate's place.
+const eb = await page.evaluate(async () => {
+  const img = new Image(); img.src = "invitation/gifts/eb-bill.jpg"; await img.decode();
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+  const d = g.getImageData(Math.round(img.width * 0.18), Math.round(img.height * 0.74), Math.round(img.width * 0.64), Math.round(img.height * 0.16)).data;
+  let maroon = 0, gold = 0, total = d.length / 4;
+  for (let i = 0; i < d.length; i += 4) { const [r, gr, b] = [d[i], d[i + 1], d[i + 2]]; if (r > 70 && r < 150 && gr < 60 && b < 70) maroon++; else if (r > 200 && gr > 150 && b < 130) gold++; }
+  return { maroon: maroon / total, gold: gold / total };
+});
+ok(eb.maroon > 0.45 && eb.gold > 0.08, `the electricity picture carries the EB plate: ${Math.round(eb.maroon * 100)}% maroon and ${Math.round(eb.gold * 100)}% gold where the plate is`);
+// owner, 28 Dec: the focus lights are shown without their tripods: two heads side by side make a WIDE picture (with the stands it was almost square, 148 x 160)
+const light = await page.evaluate(async () => { const img = new Image(); img.src = "invitation/gifts/focus-light.jpg"; await img.decode(); return img.width / img.height; });
+ok(light > 1.6, `the focus-light picture is wide, the lights only and no stands (width / height ${light.toFixed(2)})`);
+
 const layout = await page.evaluate(() => {
   const pageBox = document.querySelector(".inv-page").getBoundingClientRect(), box = document.querySelector(".inv-gifts-box").getBoundingClientRect(), last = [...document.querySelectorAll(".inv-gifts tr")].reduce((m, t) => Math.max(m, t.getBoundingClientRect().bottom), 0);
   const title = document.querySelector(".inv-title").getBoundingClientRect();

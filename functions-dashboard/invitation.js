@@ -34,7 +34,8 @@ function invEnsureBuilt() {
   const { sheets, pageCount } = buildInvitation(f);
   $("inv-sheets").innerHTML = sheets;
   $("inv-sheets").querySelectorAll(".inv-page").forEach((page) => page.style.setProperty("--o", page.dataset.page));   // page view: follow each other by page number
-  $("inv-bar-title").textContent = `Invitation: ${invFunctionLabel(f)} (${pageCount} pages)`;
+  const title = `Invitation: ${invFunctionLabel(f)} (${pageCount} pages)`;
+  $("inv-bar-title").textContent = $("inv-bar-title").dataset.base = title;   // (the base is what a look on screen puts back, invitation.js leaveInvitationLook)
   invBuiltFor = invFunctionId;
   invTextFitted = false;
   showInvitationPage(1);
@@ -98,7 +99,6 @@ function setInvitationSheetView(on) {
   const pageNo = invPagesOf(units[invPageNo - 1])[0].dataset.page;
   invSheetView = on;
   $("inv-overlay").classList.toggle("sheet-view", on);
-  $("inv-view-toggle").textContent = on ? "Show pages" : "Show sheets";
   invFitPage();
   showInvitationPage(invUnits().findIndex((u) => invPagesOf(u).some((p) => p.dataset.page === pageNo)) + 1);
 }
@@ -205,7 +205,7 @@ function setInvitationEditing(on) {
   invEditing = on;
   $("inv-overlay").classList.toggle("editing", on);
   document.querySelectorAll("#inv-sheets .inv-page").forEach((p) => { p.contentEditable = on ? "true" : "false"; });
-  ["inv-bar-edit", "inv-bar-download", "inv-bar-print", "inv-bar-close"].forEach((id) => { $(id).disabled = on; });
+  ["inv-bar-edit", "inv-bar-download", "inv-bar-print", "inv-bar-close", "inv-view-toggle"].forEach((id) => { $(id).disabled = on; });
   invFitPage();   // the banner takes room from the page
 }
 function startInvitationEdit() {
@@ -225,6 +225,7 @@ function saveInvitationEdit() {
 }
 
 function closeInvitationPreview() {
+  leaveInvitationLook();
   $("inv-overlay").classList.remove("open");
   document.body.classList.remove("inv-open");
 }
@@ -247,23 +248,31 @@ async function printInvitation(mode) {
   try { await invPrintNow(mode); } finally { invPrintBusy = false; }   // (window.print() returns when the dialog closes)
 }
 
+// The three WhatsApp looks, by their code names ("share" = Normal, "festive" = Color, "trend" = Rich Festive), shared by the print and by the
+// on-screen look: the body classes that switch the look styles on, and the pages copied into #inv-share.
+const invIsFestive = (mode) => mode === "festive" || mode === "trend";   // the trend look is the festive look plus the new cover frame
+const invIsShare = (mode) => mode === "share" || invIsFestive(mode);
+const invLookClasses = (mode) => [...(invIsShare(mode) ? ["inv-sharing"] : []), ...(invIsFestive(mode) ? ["inv-festive"] : []), ...(mode === "trend" ? ["inv-trend"] : [])];
+function invFillShare(mode, forPrint) {
+  $("inv-share").replaceChildren(...invPagesInOrder());   // no folding padding pages, so no empty pages and no gap in the numbers
+  if (forPrint && mode === "trend") $("inv-share").prepend(invThumbPage(invPickedFunction()));   // the picture WhatsApp shows for the file: sheet 1, 12 x 8 in (invitation-thumb.js)
+  if (invIsFestive(mode)) {   // only the two colour looks show the colour woman at the bottom corners; the booklet and the plain WhatsApp PDF keep the line drawing
+    for (const img of $("inv-share").querySelectorAll("img[data-photo]")) { img.src = img.dataset.photo; img.classList.add("inv-namaste-photo"); }
+  }
+}
+
 async function invPrintNow(mode) {
+  leaveInvitationLook();   // a look on screen would be torn down by this print's own clean-up: the print starts from the editing view
   const trend = mode === "trend";
-  const festive = mode === "festive" || trend;   // the trend look is the festive look plus the new cover frame
-  const share = mode === "share" || festive;
+  const festive = invIsFestive(mode);
+  const share = invIsShare(mode);
   invEnsureBuilt();
   await invFitText();
   const originalTitle = document.title;
   document.title = trend ? invShareFileName(invPickedFunction())   // Rich Festive: a nice name for WhatsApp (INV_TEXT.shareFileName)
     : `Invitation ${invFunctionLabel(invPickedFunction())}${share ? " WhatsApp" : ""}${festive ? " color" : ""}`;   // the browser's default PDF file name
-  const bodyClasses = ["inv-printing", ...(share ? ["inv-sharing"] : []), ...(festive ? ["inv-festive"] : []), ...(trend ? ["inv-trend"] : [])];
-  if (share) {
-    $("inv-share").replaceChildren(...invPagesInOrder());   // no folding padding pages, so no empty pages and no gap in the numbers
-    if (trend) $("inv-share").prepend(invThumbPage(invPickedFunction()));   // the picture WhatsApp shows for the file: sheet 1, 12 x 8 in (invitation-thumb.js)
-    if (festive) {   // only the two colour prints show the colour woman at the bottom corners; the booklet and the plain WhatsApp PDF keep the line drawing
-      for (const img of $("inv-share").querySelectorAll("img[data-photo]")) { img.src = img.dataset.photo; img.classList.add("inv-namaste-photo"); }
-    }
-  }
+  const bodyClasses = ["inv-printing", ...invLookClasses(mode)];
+  if (share) invFillShare(mode, true);
   if (festive) await invPreparePrintPictures($("inv-share"));   // the frame pictures and ornaments are CSS pictures of the print layout: fetched now, with a progress bar (invitation-preload.js), or the first preview lacks them
   document.body.classList.add(...bodyClasses);
   await document.fonts.ready;
@@ -277,15 +286,76 @@ async function invPrintNow(mode) {
   window.print();
 }
 
+// The same four choices serve two buttons: Print (print it) and Show pages (show it on screen): see the look functions below.
+let invChooseFor = "print";   // "print" | "look"
 const invChooseOpen = () => $("inv-choose").classList.contains("open");
-function openPrintChooser() {
+function openInvitationChooser(forWhat) {
+  invChooseFor = forWhat;
+  $("inv-choose").classList.toggle("for-look", forWhat === "look");
+  $("inv-choose-title").textContent = forWhat === "look" ? "Show pages as" : "Print for";
   $("inv-choose").classList.add("open");
   $("inv-print-booklet").focus();
 }
-const closePrintChooser = () => { $("inv-choose").classList.remove("open"); $("inv-bar-print").focus(); };
-function printAs(mode) {
+const closeInvitationChooser = () => { $("inv-choose").classList.remove("open"); (invChooseFor === "look" ? $("inv-view-toggle") : $("inv-bar-print")).focus(); };
+function invChosen(mode) {
   $("inv-choose").classList.remove("open");
-  printInvitation(mode);
+  if (invChooseFor === "look") showPagesAs(mode); else printInvitation(mode);
+}
+
+// ---- Show pages: the pages on screen in one of the WhatsApp looks ----
+// The looks (Normal, Color, Rich Festive) are style sheets that only the print used to apply. index.html loads them with media="print" and the mark data-inv-look;
+// while a look is shown, they are switched to media="all" and the pages are copied into #inv-share exactly as the print does it (invFillShare), so what is
+// seen is the print's own pages and styles. Back (or Close, or a print) puts everything back.
+const INV_LOOK_NAMES = { share: "Normal", festive: "Color", trend: "Rich Festive" };
+const INV_LOOK_BODY_CLASSES = ["inv-looking", "inv-sharing", "inv-festive", "inv-trend"];
+const INV_LOOK_LOCKED = ["inv-prev", "inv-next", "inv-zoom-out", "inv-zoom-fit", "inv-zoom-in", "inv-bar-edit", "inv-bar-download"];   // buttons of the editing view
+let invLook = null;   // the look on screen: "share" | "festive" | "trend", or null
+const invLookStyles = (on) => document.querySelectorAll("link[data-inv-look]").forEach((link) => { link.media = on ? "all" : "print"; });
+// each page is shrunk to the window's width (never enlarged), like the editing view; the column scrolls
+function invFitLook() {
+  const room = $("inv-share").clientWidth - 24;
+  document.documentElement.style.setProperty("--inv-look-zoom", String(Math.max(0.2, Math.min(1, room / (INV.pageW * 96)))));
+}
+async function invLookNow(mode) {
+  leaveInvitationLook();   // from one look straight to another: start clean
+  invEnsureBuilt();
+  await invFitText();
+  invFillShare(mode, false);   // (the thumbnail sheet is for the file's picture in WhatsApp, not a page of the booklet)
+  if (invIsFestive(mode)) await invPreparePrintPictures($("inv-share"));   // the frame pictures and ornaments: with the progress bar, so the first look is not drawn without them
+  invLookStyles(true);
+  document.body.classList.add(...invLookClasses(mode), "inv-looking");
+  $("inv-overlay").classList.add("looking");
+  invLook = mode;
+  $("inv-bar-title").textContent = `${$("inv-bar-title").dataset.base} - ${INV_LOOK_NAMES[mode]}`;
+  INV_LOOK_LOCKED.forEach((id) => { $(id).disabled = true; });
+  $("inv-page-pos").textContent = `${INV_LOOK_NAMES[mode]} look`;
+  invFitLook();
+  await document.fonts.ready;
+  await Promise.all([...$("inv-share").querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+  $("inv-share").scrollTop = 0;
+}
+async function showInvitationLook(mode) {
+  if (invPrintBusy) return;   // the pictures of a print or another look are still coming
+  invPrintBusy = true;
+  try { await invLookNow(mode); } finally { invPrintBusy = false; }
+}
+function leaveInvitationLook() {
+  if (!invLook) return;
+  invLook = null;
+  document.body.classList.remove(...INV_LOOK_BODY_CLASSES);
+  invLookStyles(false);
+  $("inv-share").replaceChildren();
+  $("inv-overlay").classList.remove("looking");
+  $("inv-bar-title").textContent = $("inv-bar-title").dataset.base;
+  setInvitationEditing(false);   // the editing view's buttons are on again (and the zoom buttons are worked out again, invFitPage)
+  showInvitationPage(invPageNo);   // the page counter, Prev and Next
+}
+// What the four choices do when Show pages opened them. "booklet" = the printer's sheets, "pages" = one page at a time for editing, the rest = a look.
+function showPagesAs(mode) {
+  if (invIsShare(mode)) { showInvitationLook(mode); return; }
+  leaveInvitationLook();
+  invViewChosen = true;
+  setInvitationSheetView(mode === "booklet");
 }
 
 $("inv-pills").addEventListener("click", (e) => {
@@ -296,17 +366,19 @@ $("inv-pills").addEventListener("click", (e) => {
   renderInvitationCard();
 });
 $("inv-preview").addEventListener("click", openInvitationPreview);
-$("inv-view-toggle").addEventListener("click", () => { invViewChosen = true; setInvitationSheetView(!invSheetView); });
+$("inv-view-toggle").addEventListener("click", () => openInvitationChooser("look"));
+$("inv-look-back").addEventListener("click", leaveInvitationLook);
 $("inv-bar-edit").addEventListener("click", startInvitationEdit);
 $("inv-edit-cancel").addEventListener("click", cancelInvitationEdit);
 $("inv-edit-save").addEventListener("click", saveInvitationEdit);
-$("inv-bar-print").addEventListener("click", openPrintChooser);
-$("inv-print-booklet").addEventListener("click", () => printAs("booklet"));
-$("inv-print-share").addEventListener("click", () => printAs("share"));
-$("inv-print-festive").addEventListener("click", () => printAs("festive"));
-$("inv-print-trend").addEventListener("click", () => printAs("trend"));
-$("inv-choose-cancel").addEventListener("click", closePrintChooser);
-$("inv-choose").addEventListener("click", (e) => { if (e.target === $("inv-choose")) closePrintChooser(); });   // a click on the dark backdrop
+$("inv-bar-print").addEventListener("click", () => openInvitationChooser("print"));
+$("inv-print-booklet").addEventListener("click", () => invChosen("booklet"));
+$("inv-print-share").addEventListener("click", () => invChosen("share"));
+$("inv-print-festive").addEventListener("click", () => invChosen("festive"));
+$("inv-print-trend").addEventListener("click", () => invChosen("trend"));
+$("inv-look-pages").addEventListener("click", () => invChosen("pages"));
+$("inv-choose-cancel").addEventListener("click", closeInvitationChooser);
+$("inv-choose").addEventListener("click", (e) => { if (e.target === $("inv-choose")) closeInvitationChooser(); });   // a click on the dark backdrop
 $("inv-bar-close").addEventListener("click", closeInvitationPreview);
 $("inv-zoom-out").addEventListener("click", () => invZoomBy(-1));
 $("inv-zoom-in").addEventListener("click", () => invZoomBy(1));
@@ -315,7 +387,7 @@ $("inv-prev").addEventListener("click", () => showInvitationPage(invPageNo - 1, 
 $("inv-next").addEventListener("click", () => showInvitationPage(invPageNo + 1, true));
 document.addEventListener("keydown", (e) => {
   if (!$("inv-overlay").classList.contains("open")) return;
-  if (e.key === "Escape") { if (invChooseOpen()) closePrintChooser(); else if (!invEditing) closeInvitationPreview(); }   // while editing, only Save / Cancel leave
+  if (e.key === "Escape") { if (invChooseOpen()) closeInvitationChooser(); else if (!invEditing) closeInvitationPreview(); }   // while editing, only Save / Cancel leave
   else if (!invChooseOpen() && !e.target.closest(".inv-page") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) showInvitationPage(invPageNo + (e.key === "ArrowRight" ? 1 : -1), true);   // not while typing in a page
 });
 // Trackpad pinch (two fingers apart = zoom in, together = zoom out): Chrome and Firefox send it as a wheel event with ctrlKey set
@@ -373,4 +445,4 @@ $("inv-sheets").addEventListener("touchmove", (e) => {
   invSetZoom(Math.min(Math.max(invPinch.level * (f.gap / invPinch.gap), 1), invMaxLevel()), f.x, f.y);
 }, { passive: false });
 $("inv-sheets").addEventListener("touchstart", () => { invPinch = null; }, { passive: true });
-window.addEventListener("resize", () => { if ($("inv-overlay").classList.contains("open")) invFitPage(); });
+window.addEventListener("resize", () => { if ($("inv-overlay").classList.contains("open")) (invLook ? invFitLook : invFitPage)(); });

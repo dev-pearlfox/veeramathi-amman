@@ -123,8 +123,9 @@ Script load order on `index.html` (it matters), after the Supabase script: `supa
 | `completed.js`, `funds.js`, `log-history.js/.css`, `new-function-tabs.js/.css`, `copy-expense-lines.js` | Admin cards: Completed functions (lock), Fund Collections, Log History, the tab list in the Add Function popup, last year's expense lines copied into a new function |
 | `entrance.css`, `gate-look.css` | The Admin page's landing motion; the Admin login card made the same size as the Accounts one |
 | `invitation.css` | Page and print styles (inches) |
-| `invitation-festive.css` | The Rich festive look, all inside `@media print` |
+| `invitation-share.css`, `invitation-festive.css`, `invitation-gifts.css`, `invitation-thumb.css` | The WhatsApp looks (Normal, Color, Rich Festive). Loaded with `media="print"`; the Show pages button (`invitation.js`) switches them to `media="all"` to show the same pages on screen, and back. Every rule starts with a `body.inv-*` class, so none touches the app |
 | `invitation/` | Ornaments and cover pictures |
+| `scripts/women-fit.html` | Developer tool (not part of the website): draws the real invitation page 11 and lets the owner drag and resize the two colour women, then copies the three numbers `--hands-grow`, `--hands-drop`, `--hands-out` that go into `invitation.css`. `tests/invitation-closing-hands.mjs` reads the same three numbers from the CSS |
 | `supabase/schema.sql` | The whole database in one file; `migrate-receipt-no.sql` is a one-time change |
 
 ### 2.3 noticeboard (public, read-only)

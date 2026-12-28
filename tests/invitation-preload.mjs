@@ -6,7 +6,7 @@ import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); c ? pass++ : fail++; };
 const D = "functions-dashboard/", read = (f) => readFileSync(D + f, "utf8");
-const SHEETS = ["invitation.css", "invitation-festive.css", "invitation-gifts.css", "invitation-thumb.css"];
+const SHEETS = ["invitation.css", "invitation-share.css", "invitation-festive.css", "invitation-gifts.css", "invitation-thumb.css"];
 const FIXTURE = `<!doctype html><meta charset=utf-8>${SHEETS.map((s) => `<link rel=stylesheet href="${s}">`).join("")}
 <body><div id="inv-share"></div><div class="inv-prep" id="inv-prep"><p id="inv-prep-text"></p><progress id="inv-prep-bar" max="1" value="0"></progress></div>
 <script>var SUPABASE_URL = "x", SUPABASE_ANON_KEY = "y"; window.supabase = { createClient: () => ({ auth: {} }) };</script>   <!-- core.js makes its Supabase client first; a stand-in is enough here -->

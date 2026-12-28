@@ -37,6 +37,12 @@
 .inv-choice { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 12px 16px; background: #ecfdf5; color: #064e3b; border: 1px solid #a7f3d0; box-shadow: none; }
 .inv-choice:hover, .inv-choice:focus-visible { border-color: #10b981; opacity: 1; }
 .inv-choice span { font-size: 0.85rem; font-weight: 500; color: #374151; }
+.inv-choice em { font-style: normal; }
+/* The same chooser serves two buttons: Print (.for-print: print it) and Show pages (.for-look: show it on screen). */
+.inv-choose.for-look .inv-pdf-hint, .inv-choose:not(.for-look) .inv-look-only { display: none; }   /* "Save as PDF" is about printing; "Pages for editing" only makes sense on screen */
+/* The Show pages button shows one of the WhatsApp looks on screen: the bar then has a Back button, and the page buttons that belong to the editing view are off. */
+#inv-look-back { display: none; }
+#inv-overlay.looking #inv-look-back { display: inline-flex; }
 #inv-share, .inv-art-color { display: none; }   /* only the WhatsApp PDF shows them (below) */
 
 /* Edit mode: the pages are view-only until Edit is pressed. Then a banner at the bottom offers Cancel (red) and Save (green). */
@@ -173,16 +179,25 @@
 .inv-total td.amt { font-size: 10pt; }   /* so a total like 1,74,455 fits the narrow amount column */
 .inv-total td.amt { text-align: right; }
 /* The folded hands at the bottom corners of the expenses page: 0.24in in from the frame, 0.07in above it (the body is inset 0.2in from the frame). */
-.inv-hands { --hands-h: 1.2in; --hands-in: 0.04in; flex: 1 1 0; min-height: 0; margin: calc(-2 * var(--note-fs) * var(--note-lh) - 0.26in) 0 -0.13in; padding: 0 var(--hands-in); box-sizing: border-box; container-type: size; display: flex; justify-content: space-between; align-items: flex-end; }
+.inv-hands { --hands-h: 1.2in; --hands-in: 0.04in; flex: 1 1 0; min-height: 0; margin: calc(-2 * var(--note-fs) * var(--note-lh) - 0.44in) 0 -0.13in; padding: 0 var(--hands-in); box-sizing: border-box; container-type: size; display: flex; justify-content: space-between; align-items: flex-end; }
 .inv-namaste { height: 100%; max-height: var(--hands-h); width: auto; pointer-events: none; user-select: none; }   /* as tall as the empty area allows, never taller than --hands-h */
 /* the page with the closing note: the table, then the closing block that takes all the height that is left (the hands live in it) */
 .inv-body:has(> .inv-closing) { display: flex; flex-direction: column; }
 .inv-body:has(> .inv-closing) > .inv-blk { flex: none; }
-.inv-closing { --note-fs: 16pt; --note-lh: 1.9; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }   /* the note's type size and line height, also used to pull the hands up beside the note's last two lines (and 0.26in more, into the spacing above them, where the note's third line does not reach) */
+.inv-closing { --note-fs: 16pt; --note-lh: 1.9; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }   /* the note's type size and line height, also used to pull the hands up beside the note's last two lines (and 0.44in more, into the spacing above them, where the note's third line does not reach) */
 .inv-note { flex: none; }
 @container (max-height: 0.4in) { .inv-namaste { display: none; } }   /* under 0.4in of empty room a picture would only be a speck (a table that fills the page): no pictures, and nothing else moves */
 /* The two colour prints (Color, Rich Festive) show a colour picture of a woman instead (invitation.js swaps the src): a bit bigger and further in. */
-.inv-hands:has(.inv-namaste-photo) { --hands-h: 1.7in; --hands-in: 0.09in; }   /* 1.3in, then bigger three times at the owner's request (1.43, 1.57, 1.7); 20px (0.21in) further out than the 0.3in before */
+.inv-hands:has(.inv-namaste-photo) { --hands-h: 1.7in; --hands-in: 0.09in; --hands-grow: 1.57; --hands-drop: 65px; --hands-out: 16px; }   /* 1.3in, then bigger three times at the owner's request (1.43, 1.57, 1.7); 20px (0.21in) further out than the 0.3in before */
+/* The colour women are drawn 10% bigger (owner, 11 Jan), then 10px lower (the bigger heads were too close under the note), but only on a page where the room is tight (1.3in or less: the owner's real page, 1.19in): scaled from the bottom corner on the page's outer side, so the outer edge stays where it was and the picture grows up and inward; the shift comes first in the list, so it is a true 10px. A transform changes no layout, so nothing else on the page moves.
+   With more room (a table two or more lines shorter) the bigger picture would touch the first and last letters of the note's third line, so those pages keep the size they always had. The step is smooth: 31 lines draw 1.31in, 30 lines 1.41in. */
+.inv-hands:has(.inv-namaste-photo) .inv-namaste { transform-origin: left bottom; }
+.inv-hands:has(.inv-namaste-photo) .inv-namaste-r { transform-origin: right bottom; }
+/* The three numbers --hands-grow (size), --hands-drop (down) and --hands-out (towards the page's outer edge) are the ones to change; scripts/women-fit.html lets the owner set them by dragging and copies them. */
+@container (max-height: 1.3in) {
+  .inv-hands:has(.inv-namaste-photo) .inv-namaste { transform: translate(calc(-1 * var(--hands-out)), var(--hands-drop)) scale(var(--hands-grow)); }
+  .inv-hands:has(.inv-namaste-photo) .inv-namaste-r { transform: translate(var(--hands-out), var(--hands-drop)) scale(var(--hands-grow)); }
+}
 
 /* page 3: names and amounts without gridlines */
 /* Page 10, gifts in kind: a boxed two-column table whose rows grow with their text (the others are fixed-height). */
@@ -249,7 +264,6 @@
    visible artwork has the proof's size (the picture files have their own white edges). The text sizes were set so each line is as wide as
    the proof's (the proof uses another Tamil font). */
 .inv-page[data-page="1"] .inv-frame { left: 0.4498in; right: 1.0005in; top: 0.7488in; bottom: 0.7488in; border-width: 0.0694in; }
-body.inv-sharing .inv-page[data-page="1"] .inv-frame { left: 0.7252in; right: 0.7251in; }   /* a single page for the phone: centred */
 .inv-page[data-page="1"] .inv-body { inset: 0; }
 .inv-page[data-page="1"] { font-family: "Noto Serif Tamil", "Noto Sans Tamil", "Inter", serif; font-weight: 800; }   /* owner chose Noto Serif Tamil 800 for the cover (closest free look to the proof) */
 .inv-toran, .inv-cover-mark, .inv-dancer, .inv-cover-title, .inv-cover-motto, .inv-cover-year, .inv-cover-name, .inv-cover-date,
@@ -339,13 +353,4 @@ body.inv-sharing .inv-page[data-page="1"] .inv-frame { left: 0.7252in; right: 0.
   .inv-page { display: block; zoom: 1; box-shadow: none; }
   .inv-page:focus-within .inv-frame { box-shadow: none; }
   .inv-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-
-  /* WhatsApp sharing: the pages one by one in page order (invitation.js copies them into #inv-share), the Amman photo in colour */
-  body.inv-sharing .inv-scroll { display: none; }
-  body.inv-sharing #inv-share { display: block; }
-  body.inv-sharing #inv-share .inv-page { display: block; zoom: 1; margin: 0; overflow: hidden; page: inv-share; break-after: page; box-shadow: none; }
-  body.inv-sharing #inv-share .inv-page:last-child { break-after: auto; }
-  body.inv-sharing .inv-art-bw { display: none; }
-  body.inv-sharing .inv-art-color { display: block; }
-  body.inv-sharing .inv-deity { filter: none; }
 }

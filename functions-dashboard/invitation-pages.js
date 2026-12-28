@@ -229,7 +229,7 @@ function invExpenseSection(f) {
 }
 
 // Page 11, under the expenses table: the closing note, and below it the two folded hands in the empty area down to the page's end. The page flow does NOT keep room for them
-// (rows and note stay where they always were); the pictures are as tall as that empty area allows, up to 1.5in, so they never touch the text (invitation.css .inv-hands).
+// (rows and note stay where they always were); the pictures are as tall as that empty area allows, up to 1.7in, so they never touch the text (invitation.css .inv-hands).
 // The booklet shows the proof's line drawing; the two colour prints swap it for a colour woman (data-photo, invitation.js; the left one is the mirrored copy so that both look into the page).
 const invClosing = (f) => `<div class="inv-closing"><div class="inv-note"><p>${INV_TEXT.annadhanamCall(f.year)}</p></div>
   <div class="inv-hands"><img class="inv-namaste" src="invitation/namaste.png" data-photo="invitation/namaste-woman-left.png?v=3" alt=""><img class="inv-namaste inv-namaste-r" src="invitation/namaste.png" data-photo="invitation/namaste-woman-right.png?v=3" alt=""></div></div>`;

@@ -1,32 +1,30 @@
 /* Page 10 (gifts in kind) in the "Rich Festive" print only (body.inv-trend): the same table rows (so the preview can still be edited) drawn as picture cards, two columns of the SAME width that
    read down the left and then down the right, like the owner's poster. Every other print keeps the boxed table (invitation.css). The picture of a row is --pic (invitation-pages.js). */
-@media print {
-  /* the title pill moves up to the top of the frame (between the two top corner flowers): the cards follow it, and the room it frees (and the room of no full-width cards) is used for bigger pictures */
-  body.inv-trend #inv-share .inv-page .inv-body:has(.inv-gifts-box) .inv-title-wrap { margin-top: -0.5in; }
-  /* a taller title pill with the text centred in it: measured on the real picture, the Tamil letters sat 0.042in below the top edge and 0.062in above the bottom edge with equal padding,
-     so the top padding is bigger; both gaps are 0.073in now. (The title band keeps its fixed height, so the cards below do not move.) */
-  body.inv-trend #inv-share .inv-page .inv-body:has(.inv-gifts-box) .inv-title { padding-top: 0.0733in; padding-bottom: 0.053in; }
-  body.inv-trend #inv-share .inv-page .inv-gifts-box { height: auto; margin: 0.12in -0.41in 0;   /* wider than the body: the cards stop about 0.12in short of the gold border line (the line's inner edge is at 0.27in and 8.72in across the 9in page) */ }   /* no fixed height: the browser balances the two columns best when it finds the height itself */
-  body.inv-trend #inv-share .inv-page .inv-gifts {
-    display: block; height: auto; font-size: 8.2pt; line-height: 1.2;
-    --g-maroon: #7a1020; --g-gold: #c8961e; --g-card: transparent;
-    --g-capsule: linear-gradient(90deg, #86202f, #a53a47 50%, #86202f);   /* the capsules: a softer maroon with a mild glow in the middle (the title pill uses a stronger version of the same idea) */
-    colgroup { display: none; }
-    .hon, .loc { display: none; }   /* no Thiru. / Thirumathi. and no place names on the cards (the other prints show them) */
-    tbody { display: block; height: auto; column-count: 2; column-gap: 0; column-fill: balance; counter-reset: gift; }
-    tr { display: grid; grid-template-columns: 0.79in 1fr; grid-template-rows: auto 1fr; column-gap: 0.11in; break-inside: avoid; margin: 0; padding: 0.02in 0.05in 0.02in 0.03in;
-         background: var(--g-card); border: 0.014in solid var(--g-gold); border-radius: 0.09in; counter-increment: gift; }
-    /* the picture */
-    tr::before { content: ""; grid-row: 1 / 3; grid-column: 1; align-self: center; height: 0.74in; background: var(--pic) center / contain no-repeat; mix-blend-mode: multiply; }   /* the pictures are photos on white: multiply melts the white into the page behind the transparent card */
-    /* the number, on the card's top left corner (a grid item in the picture's cell, not an absolute box: those left stray copies at the bottom of the columns) */
-    tr::after { content: counter(gift); grid-row: 1; grid-column: 1; justify-self: start; align-self: start; z-index: 1; margin: -0.055in 0 0 -0.055in; width: 0.22in; height: 0.22in; border-radius: 50%; background: var(--g-maroon); color: #ffe9a8;
-                border: 0.012in solid var(--g-gold); font-weight: 800; font-size: 8pt; line-height: 0.256in; text-align: center; }   /* the line is taller than the 0.22in circle on purpose: measured, the digits sit high in their line, so this pushes them down to the exact middle */
-    td { display: block; border: 0 !important; padding: 0; background: none !important; }
-    /* the item: a maroon ribbon with gold letters; the donors under it */
-    td.item { grid-column: 2; margin: 0 0 0.08in; padding: 0.0425in 0.08in 0.0215in;   /* top-heavy on purpose: measured, the Tamil lettering sits high in its line, so this gives about 0.04in of maroon above and below it */
-      border-radius: 0.07in; background: var(--g-capsule) !important; color: #ffeec2; font-weight: 800; text-align: left; }
-    td.item br { display: none; }   /* the item's typed line breaks: one line of lettering, it wraps by itself */
-    td.who { grid-column: 2; align-self: start; color: #3a0c12; }
-    td.who b { color: var(--g-maroon); }
-  }
+/* the title pill moves up to the top of the frame (between the two top corner flowers): the cards follow it, and the room it frees (and the room of no full-width cards) is used for bigger pictures */
+body.inv-trend #inv-share .inv-page .inv-body:has(.inv-gifts-box) .inv-title-wrap { margin-top: -0.5in; }
+/* a taller title pill with the text centred in it: measured on the real picture, the Tamil letters sat 0.042in below the top edge and 0.062in above the bottom edge with equal padding,
+   so the top padding is bigger; both gaps are 0.073in now. (The title band keeps its fixed height, so the cards below do not move.) */
+body.inv-trend #inv-share .inv-page .inv-body:has(.inv-gifts-box) .inv-title { padding-top: 0.0733in; padding-bottom: 0.053in; }
+body.inv-trend #inv-share .inv-page .inv-gifts-box { height: auto; margin: 0.12in -0.41in 0;   /* wider than the body: the cards stop about 0.12in short of the gold border line (the line's inner edge is at 0.27in and 8.72in across the 9in page) */ }   /* no fixed height: the browser balances the two columns best when it finds the height itself */
+body.inv-trend #inv-share .inv-page .inv-gifts {
+  display: block; height: auto; font-size: 8.2pt; line-height: 1.2;
+  --g-maroon: #7a1020; --g-gold: #c8961e; --g-card: transparent;
+  --g-capsule: linear-gradient(90deg, #86202f, #a53a47 50%, #86202f);   /* the capsules: a softer maroon with a mild glow in the middle (the title pill uses a stronger version of the same idea) */
+  colgroup { display: none; }
+  .hon, .loc { display: none; }   /* no Thiru. / Thirumathi. and no place names on the cards (the other prints show them) */
+  tbody { display: block; height: auto; column-count: 2; column-gap: 0; column-fill: balance; counter-reset: gift; }
+  tr { display: grid; grid-template-columns: 0.79in 1fr; grid-template-rows: auto 1fr; column-gap: 0.11in; break-inside: avoid; margin: 0; padding: 0.02in 0.05in 0.02in 0.03in;
+       background: var(--g-card); border: 0.014in solid var(--g-gold); border-radius: 0.09in; counter-increment: gift; }
+  /* the picture */
+  tr::before { content: ""; grid-row: 1 / 3; grid-column: 1; align-self: center; height: 0.74in; background: var(--pic) center / contain no-repeat; mix-blend-mode: multiply; }   /* the pictures are photos on white: multiply melts the white into the page behind the transparent card */
+  /* the number, on the card's top left corner (a grid item in the picture's cell, not an absolute box: those left stray copies at the bottom of the columns) */
+  tr::after { content: counter(gift); grid-row: 1; grid-column: 1; justify-self: start; align-self: start; z-index: 1; margin: -0.055in 0 0 -0.055in; width: 0.22in; height: 0.22in; border-radius: 50%; background: var(--g-maroon); color: #ffe9a8;
+              border: 0.012in solid var(--g-gold); font-weight: 800; font-size: 8pt; line-height: 0.256in; text-align: center; }   /* the line is taller than the 0.22in circle on purpose: measured, the digits sit high in their line, so this pushes them down to the exact middle */
+  td { display: block; border: 0 !important; padding: 0; background: none !important; }
+  /* the item: a maroon ribbon with gold letters; the donors under it */
+  td.item { grid-column: 2; margin: 0 0 0.08in; padding: 0.0425in 0.08in 0.0215in;   /* top-heavy on purpose: measured, the Tamil lettering sits high in its line, so this gives about 0.04in of maroon above and below it */
+    border-radius: 0.07in; background: var(--g-capsule) !important; color: #ffeec2; font-weight: 800; text-align: left; }
+  td.item br { display: none; }   /* the item's typed line breaks: one line of lettering, it wraps by itself */
+  td.who { grid-column: 2; align-self: start; color: #3a0c12; }
+  td.who b { color: var(--g-maroon); }
 }

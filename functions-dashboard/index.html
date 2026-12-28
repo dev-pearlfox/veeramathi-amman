@@ -24,10 +24,12 @@
 <link rel="stylesheet" href="../pearlfox-mark.css?v=20261230h" />
 <link rel="stylesheet" href="log-history.css?v=20261218a" />
 <link rel="stylesheet" href="entrance.css?v=20261225a" />
-<link rel="stylesheet" href="invitation.css?v=20270110f" />
-<link rel="stylesheet" href="invitation-festive.css?v=20270110e" />
-<link rel="stylesheet" href="invitation-gifts.css?v=20270110b" />
-<link rel="stylesheet" href="invitation-thumb.css?v=20261220o" />
+<link rel="stylesheet" href="invitation.css?v=20270111e" />
+<!-- the WhatsApp looks (invitation-share.css and the three below): media="print", and invitation.js switches them to "all" while a look is shown on screen -->
+<link rel="stylesheet" href="invitation-share.css?v=20270111a" media="print" data-inv-look />
+<link rel="stylesheet" href="invitation-festive.css?v=20270111a" media="print" data-inv-look />
+<link rel="stylesheet" href="invitation-gifts.css?v=20270111a" media="print" data-inv-look />
+<link rel="stylesheet" href="invitation-thumb.css?v=20270111a" media="print" data-inv-look />
 <link rel="stylesheet" href="address-directory.css?v=20270107m" />
 <link rel="stylesheet" href="address-forms.css?v=20270107o" />
 <link rel="stylesheet" href="receipt-view.css?v=20261231q" />
@@ -462,7 +464,8 @@
         <span id="inv-page-pos" aria-live="polite"></span>
         <button type="button" class="secondary" id="inv-next" aria-label="Next page">Next</button>
       </div>
-      <button type="button" class="secondary" id="inv-view-toggle" title="Switch between a whole 18 x 12 in sheet (like the proof PDF) and one 9 x 12 in page">Show sheets</button>
+      <button type="button" class="secondary" id="inv-view-toggle" aria-haspopup="dialog" title="Choose how the pages are shown: the printer's sheets, or the WhatsApp looks (Normal, Color, Rich Festive)">Show pages</button>
+      <button type="button" class="secondary" id="inv-look-back" title="Back to the pages you edit">Back</button>
       <div class="inv-nav" role="group" aria-label="Zoom">
         <button type="button" class="secondary" id="inv-zoom-out" aria-label="Zoom out">&minus;</button>
         <button type="button" class="secondary" id="inv-zoom-fit" aria-label="Fit the page to the screen">Fit</button>
@@ -483,22 +486,26 @@
     </div>
     <div class="inv-choose" id="inv-choose" role="dialog" aria-modal="true" aria-labelledby="inv-choose-title">
       <div class="inv-choose-card">
-        <h2 id="inv-choose-title">Print for</h2>
+        <h2 id="inv-choose-title">Print for</h2>   <!-- invitation.js: "Show pages as" when the Show pages button opened it -->
         <button type="button" class="inv-choice" id="inv-print-booklet">
           <strong>Invitation printing</strong>
           <span>The booklet sheets (18 x 12 in) for the printer, as usual.</span>
         </button>
         <button type="button" class="inv-choice" id="inv-print-share">
           <strong>WhatsApp sharing - Normal</strong>
-          <span>Pages one by one (9 x 12 in), black text on white, with the Amman photo in colour. Choose "Save as PDF".</span>
+          <span>Pages one by one (9 x 12 in), black text on white, with the Amman photo in colour.<em class="inv-pdf-hint"> Choose "Save as PDF".</em></span>
         </button>
         <button type="button" class="inv-choice" id="inv-print-festive">
           <strong>WhatsApp sharing - Color</strong>
-          <span>Same pages in full colour: maroon and gold borders, gold corners, coloured headings and tables. Choose "Save as PDF".</span>
+          <span>Same pages in full colour: maroon and gold borders, gold corners, coloured headings and tables.<em class="inv-pdf-hint"> Choose "Save as PDF".</em></span>
         </button>
         <button type="button" class="inv-choice" id="inv-print-trend">
           <strong>WhatsApp sharing - Rich Festive</strong>
-          <span>The colour pages with the new golden temple-pillar frame on the cover. Choose "Save as PDF".</span>
+          <span>The colour pages with the new golden temple-pillar frame on the cover.<em class="inv-pdf-hint"> Choose "Save as PDF".</em></span>
+        </button>
+        <button type="button" class="inv-choice inv-look-only" id="inv-look-pages">
+          <strong>Pages for editing</strong>
+          <span>One 9 x 12 in page at a time, the way the booklet is edited.</span>
         </button>
         <button type="button" class="secondary" id="inv-choose-cancel">Cancel</button>
       </div>
@@ -670,11 +677,11 @@
 <script src="log-history.js?v=20261227b" defer></script>
 <script src="funds.js?v=20261217b" defer></script>
 <script src="invitation-text.js?v=20270109a" defer></script>
-<script src="invitation-pages.js?v=20270110b" defer></script>
+<script src="invitation-pages.js?v=20270110c" defer></script>
 <script src="invitation-cover.js?v=20261216a" defer></script>
 <script src="invitation-thumb.js?v=20270105a" defer></script>
 <script src="invitation-preload.js?v=20270110a" defer></script>
-<script src="invitation.js?v=20270110a" defer></script>
+<script src="invitation.js?v=20270111a" defer></script>
 <script src="docx-zip.js?v=20261216c" defer></script>
 <script src="docx-pictures.js?v=20261216c" defer></script>
 <script src="docx-fonts.js?v=20261216c" defer></script>

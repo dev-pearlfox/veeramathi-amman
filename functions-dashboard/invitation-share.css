@@ -1,0 +1,20 @@
+/* The page-by-page layout of the three WhatsApp looks (Normal, Color, Rich Festive): used by the WhatsApp print AND by the on-screen look
+   preview (the "Show pages" button, invitation.js). index.html loads this sheet and the look sheets (invitation-festive.css, invitation-gifts.css,
+   invitation-thumb.css) with media="print" and the mark data-inv-look; while a look is shown on screen, invitation.js switches those links to
+   media="all", and back again after. So that nothing here can touch the app itself, every rule starts with body.inv-sharing, body.inv-festive or
+   body.inv-looking (or is about a picture that only the looks make). The order of the links matters: this sheet comes after invitation.css, before the looks. */
+
+/* WhatsApp sharing: the pages one by one in page order (invitation.js copies them into #inv-share), the Amman photo in colour */
+body.inv-sharing .inv-scroll { display: none; }
+body.inv-sharing #inv-share { display: block; }
+body.inv-sharing #inv-share .inv-page { display: block; zoom: 1; margin: 0; overflow: hidden; page: inv-share; break-after: page; box-shadow: none; }
+body.inv-sharing #inv-share .inv-page:last-child { break-after: auto; }
+body.inv-sharing .inv-art-bw { display: none; }
+body.inv-sharing .inv-art-color { display: block; }
+body.inv-sharing .inv-deity { filter: none; }
+body.inv-sharing .inv-page[data-page="1"] .inv-frame { left: 0.7252in; right: 0.7251in; }   /* a single page for the phone: centred */
+
+/* On screen (body.inv-looking): the same pages in one column that scrolls, each shrunk to fit the window's width (--inv-look-zoom, invitation.js),
+   with the shadow of the other preview. These come after the print rules above and have the same weight, so they win. */
+body.inv-looking #inv-share { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 14px 0 4px; }
+body.inv-looking #inv-share .inv-page { margin: 0 auto 14px; zoom: var(--inv-look-zoom, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }

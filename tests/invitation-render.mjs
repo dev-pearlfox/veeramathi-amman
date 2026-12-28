@@ -6,7 +6,7 @@ export const launch = () => chromium.launch({ headless: true, executablePath: pr
 
 const FACES = [500, 600, 700, 800].map((w) => `@font-face { font-family: "Noto Sans Tamil"; font-weight: ${w}; src: url(fonts/NotoSansTamil-${w}.ttf); }`).join("\n");
 const FIXTURE = (mode) => `<!doctype html><meta charset=utf-8>
-<link rel=stylesheet href="style.css"><link rel=stylesheet href="invitation.css"><link rel=stylesheet href="invitation-festive.css"> <link rel=stylesheet href="invitation-gifts.css"><style>${FACES}
+<link rel=stylesheet href="style.css"><link rel=stylesheet href="invitation.css"><link rel=stylesheet href="invitation-share.css"><link rel=stylesheet href="invitation-festive.css"> <link rel=stylesheet href="invitation-gifts.css"><style>${FACES}
 @media screen { #inv-share { display: block !important; } #inv-share .inv-page { display: block; position: relative; overflow: hidden; width: 9in; height: 12in; margin: 0; } }</style>
 <body class="${mode}"><div id="inv-share"></div>
 <script src="core.js"></script><script src="invitation-text.js"></script><script src="invitation-pages.js"></script>`;
