@@ -55,6 +55,10 @@ const state = (page) => page.evaluate(() => {
     pageW: first ? first.getBoundingClientRect().width : 0, boxW: document.getElementById("inv-share").clientWidth, zoom: getComputedStyle(document.documentElement).getPropertyValue("--inv-look-zoom"),
     blackArt: document.querySelector("#inv-share .inv-art-bw") ? getComputedStyle(document.querySelector("#inv-share .inv-art-bw")).display : "-", colorArt: document.querySelector("#inv-share .inv-art-color") ? getComputedStyle(document.querySelector("#inv-share .inv-art-color")).display : "-" };
 });
+// the WhatsApp thumbnail sheet (invitation-thumb.js) in the on-screen look: is it the first sheet, how big does it show, does it fit the box
+const thumbInfo = (page) => page.evaluate(() => { const box = document.getElementById("inv-share"), t = box.querySelector(".inv-thumb"), r = t?.getBoundingClientRect();
+  return { count: box.querySelectorAll(".inv-thumb").length, first: box.firstElementChild?.classList.contains("inv-thumb") ?? false, kids: box.children.length, shown: !!t && getComputedStyle(t).display !== "none" && r.width > 0,
+    w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0, boxW: box.clientWidth, left: r ? Math.round(r.left) : 0, pic: !!t && t.querySelector(".inv-th-stage img")?.complete && t.querySelector(".inv-th-stage img").naturalWidth > 0 }; });
 const pick = async (page, id) => { await page.click("#inv-view-toggle"); await page.click("#" + id); await page.waitForFunction(() => !invPrintBusy, null, { timeout: 30000 }); await page.waitForTimeout(250); };
 
 {
@@ -82,6 +86,9 @@ const pick = async (page, id) => { await page.click("#inv-view-toggle"); await p
   ok(t.media === "all,all,all,all", "Rich Festive: the four look sheets apply on screen now (media=all)");
   ok(t.shareVisible && !t.sheetsVisible, "Rich Festive: the look's pages are shown, the editing sheets are hidden");
   ok(t.pages === 3, `Rich Festive: 3 pages, in order, the blank padding page left out (${t.pages})`);
+  const th = await thumbInfo(page);
+  ok(th.count === 1 && th.first && th.kids === 4 && th.shown && th.pic, `Rich Festive (30 Dec): the small thumbnail sheet is shown FIRST, then the 3 pages (${th.kids} sheets, picture loaded ${th.pic})`);
+  ok(th.w > 0 && th.w <= th.boxW && Math.abs(th.w / th.h - 12 / 3.65) < 0.02, `Rich Festive: the thumbnail sheet fits the box and keeps its 12 x 3.65 in shape (${th.w} x ${th.h}px in a ${th.boxW}px box)`);
   ok(/invitation\/parchment/.test(t.bg), `Rich Festive: the page has the parchment picture as its background (${t.bg.slice(0, 80)})`);
   ok(t.photos === 2 && t.photoLoaded, `Rich Festive: the colour women are in (${t.photos}) and loaded`);
   ok(t.colorArt !== "none" && t.blackArt === "none", `Rich Festive: the colour picture shows, the black drawing does not (${t.colorArt} / ${t.blackArt})`);
@@ -93,9 +100,11 @@ const pick = async (page, id) => { await page.click("#inv-view-toggle"); await p
   // Color, then Normal
   await pick(page, "inv-print-festive");
   const c = await state(page);
+  ok((await thumbInfo(page)).count === 0, "Color: no thumbnail sheet (only Rich Festive has it, as in the print)");
   ok(c.look === "festive" && /inv-festive/.test(c.body) && !/inv-trend/.test(c.body) && /radial-gradient/.test(c.bg) && c.photos === 2, "Color: the colour look without the Rich Festive frame, with the colour women");
   await pick(page, "inv-print-share");
   const n = await state(page);
+  ok((await thumbInfo(page)).count === 0, "Normal: no thumbnail sheet");
   ok(n.look === "share" && /inv-sharing/.test(n.body) && !/inv-festive/.test(n.body) && !/radial-gradient/.test(n.bg) && n.photos === 0 && / - Normal$/.test(n.title), "Normal: black on white, the line drawings of the women, no festive colour");
   ok(n.media === "all,all,all,all" && n.pages === 3, "Normal: the pages are shown the same way (3 pages), one look after the other, no leftovers");
 
@@ -130,6 +139,9 @@ const pick = async (page, id) => { await page.click("#inv-view-toggle"); await p
   await page.setViewportSize({ width: 600, height: 900 }); await page.waitForTimeout(200);
   const b = await state(page);
   ok(b.pageW <= b.boxW && b.pageW > a.pageW, `...and follows the window when it grows (${Math.round(a.pageW)}px, then ${Math.round(b.pageW)}px)`);
+  await page.setViewportSize({ width: 420, height: 900 }); await pick(page, "inv-print-trend");
+  const tn = await thumbInfo(page);
+  ok(tn.first && tn.w > 0 && tn.w <= tn.boxW && tn.left >= 0, `a narrow window: the thumbnail sheet is shrunk to fit too (${tn.w}px in a ${tn.boxW}px box, left edge ${tn.left}px)`);
   await page.close();
 }
 

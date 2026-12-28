@@ -253,9 +253,9 @@ async function printInvitation(mode) {
 const invIsFestive = (mode) => mode === "festive" || mode === "trend";   // the trend look is the festive look plus the new cover frame
 const invIsShare = (mode) => mode === "share" || invIsFestive(mode);
 const invLookClasses = (mode) => [...(invIsShare(mode) ? ["inv-sharing"] : []), ...(invIsFestive(mode) ? ["inv-festive"] : []), ...(mode === "trend" ? ["inv-trend"] : [])];
-function invFillShare(mode, forPrint) {
+function invFillShare(mode) {
   $("inv-share").replaceChildren(...invPagesInOrder());   // no folding padding pages, so no empty pages and no gap in the numbers
-  if (forPrint && mode === "trend") $("inv-share").prepend(invThumbPage(invPickedFunction()));   // the picture WhatsApp shows for the file: sheet 1, 12 x 8 in (invitation-thumb.js)
+  if (mode === "trend") $("inv-share").prepend(invThumbPage(invPickedFunction()));   // the picture WhatsApp shows for the file: sheet 1, 12 x 3.65 in (invitation-thumb.js). In the print AND in Show pages (owner, 30 Dec: Show pages must show it too)
   if (invIsFestive(mode)) {   // only the two colour looks show the colour woman at the bottom corners; the booklet and the plain WhatsApp PDF keep the line drawing
     for (const img of $("inv-share").querySelectorAll("img[data-photo]")) { img.src = img.dataset.photo; img.classList.add("inv-namaste-photo"); }
   }
@@ -272,7 +272,7 @@ async function invPrintNow(mode) {
   document.title = trend ? invShareFileName(invPickedFunction())   // Rich Festive: a nice name for WhatsApp (INV_TEXT.shareFileName)
     : `Invitation ${invFunctionLabel(invPickedFunction())}${share ? " WhatsApp" : ""}${festive ? " color" : ""}`;   // the browser's default PDF file name
   const bodyClasses = ["inv-printing", ...invLookClasses(mode)];
-  if (share) invFillShare(mode, true);
+  if (share) invFillShare(mode);
   if (festive) await invPreparePrintPictures($("inv-share"));   // the frame pictures and ornaments are CSS pictures of the print layout: fetched now, with a progress bar (invitation-preload.js), or the first preview lacks them
   document.body.classList.add(...bodyClasses);
   await document.fonts.ready;
@@ -311,16 +311,18 @@ const INV_LOOK_BODY_CLASSES = ["inv-looking", "inv-sharing", "inv-festive", "inv
 const INV_LOOK_LOCKED = ["inv-prev", "inv-next", "inv-zoom-out", "inv-zoom-fit", "inv-zoom-in", "inv-bar-edit", "inv-bar-download"];   // buttons of the editing view
 let invLook = null;   // the look on screen: "share" | "festive" | "trend", or null
 const invLookStyles = (on) => document.querySelectorAll("link[data-inv-look]").forEach((link) => { link.media = on ? "all" : "print"; });
-// each page is shrunk to the window's width (never enlarged), like the editing view; the column scrolls
+// each page is shrunk to the window's width (never enlarged), like the editing view; the column scrolls. The thumbnail sheet (Rich Festive) is wider than a page
+// (INV_THUMB_W_IN, invitation-thumb.js), so it has its own scale.
 function invFitLook() {
-  const room = $("inv-share").clientWidth - 24;
-  document.documentElement.style.setProperty("--inv-look-zoom", String(Math.max(0.2, Math.min(1, room / (INV.pageW * 96)))));
+  const room = $("inv-share").clientWidth - 24, fit = (widthIn) => String(Math.max(0.2, Math.min(1, room / (widthIn * 96))));
+  document.documentElement.style.setProperty("--inv-look-zoom", fit(INV.pageW));
+  document.documentElement.style.setProperty("--inv-look-thumb-zoom", fit(INV_THUMB_W_IN));
 }
 async function invLookNow(mode) {
   leaveInvitationLook();   // from one look straight to another: start clean
   invEnsureBuilt();
   await invFitText();
-  invFillShare(mode, false);   // (the thumbnail sheet is for the file's picture in WhatsApp, not a page of the booklet)
+  invFillShare(mode);   // Rich Festive: with the thumbnail sheet first, exactly as the print has it
   if (invIsFestive(mode)) await invPreparePrintPictures($("inv-share"));   // the frame pictures and ornaments: with the progress bar, so the first look is not drawn without them
   invLookStyles(true);
   document.body.classList.add(...invLookClasses(mode), "inv-looking");

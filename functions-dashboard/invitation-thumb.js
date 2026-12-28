@@ -3,6 +3,8 @@
 // 12 x 3.65 in: WhatsApp shows only a wide strip (about 3.3 to 1) from the TOP of page 1 and cuts the rest (seen on the owner's WhatsApp, 20 Dec), so the sheet is that strip. The wording is INV_TEXT.thumb
 // (invitation-text.js), the look is invitation-thumb.css. The photo is the 1080 x 1457 original (over 400 pixels per inch here), not the 740 px one of the cover.
 
+const INV_THUMB_W_IN = 12;   // the sheet's width in inches: the same 12in as .inv-thumb in invitation-thumb.css (Show pages shrinks it to the window with this, invitation.js)
+
 const INV_THUMB_ORNAMENT = `<div class="inv-th-orn" aria-hidden="true">
   <img class="inv-th-wing inv-th-wing-left" src="invitation/gold-wing.svg" alt="" /><img class="inv-th-dot" src="invitation/gold-center.svg" alt="" /><img class="inv-th-wing" src="invitation/gold-wing.svg" alt="" />
 </div>`;

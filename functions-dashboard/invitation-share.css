@@ -18,3 +18,5 @@ body.inv-sharing .inv-page[data-page="1"] .inv-frame { left: 0.7252in; right: 0.
    with the shadow of the other preview. These come after the print rules above and have the same weight, so they win. */
 body.inv-looking #inv-share { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 14px 0 4px; }
 body.inv-looking #inv-share .inv-page { margin: 0 auto 14px; zoom: var(--inv-look-zoom, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+/* Rich Festive: the thumbnail sheet comes first (invitation-thumb.js), 12in wide, so it has its own zoom (--inv-look-thumb-zoom) to fit the same window. */
+body.inv-looking #inv-share .inv-thumb { margin: 0 auto 14px; zoom: var(--inv-look-thumb-zoom, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
