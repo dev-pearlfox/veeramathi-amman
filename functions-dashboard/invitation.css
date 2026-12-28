@@ -29,17 +29,29 @@
 .inv-prep-card p { margin: 0; font-weight: 600; text-align: center; }
 .inv-prep-card progress { width: 100%; height: 12px; accent-color: #7a1020; }
 
-/* The Print chooser: Invitation printing (the booklet sheets) or WhatsApp sharing (page-by-page PDF). */
-.inv-choose { display: none; position: absolute; inset: 0; z-index: 5; align-items: center; justify-content: center; padding: 16px; background: rgba(17, 24, 39, 0.65); }
-.inv-choose.open { display: flex; }
-.inv-choose-card { width: min(420px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 14px; background: #fff; color: #111827; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
-.inv-choose-card h2 { margin: 0 0 4px; font-size: 1.15rem; }
-.inv-choice { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 12px 16px; background: #ecfdf5; color: #064e3b; border: 1px solid #a7f3d0; box-shadow: none; }
-.inv-choice:hover, .inv-choice:focus-visible { border-color: #10b981; opacity: 1; }
-.inv-choice span { font-size: 0.85rem; font-weight: 500; color: #374151; }
-.inv-choice em { font-style: normal; }
-/* The same chooser serves two buttons: Print (.for-print: print it) and Show pages (.for-look: show it on screen). */
-.inv-choose.for-look .inv-pdf-hint, .inv-choose:not(.for-look) .inv-look-only { display: none; }   /* "Save as PDF" is about printing; "Pages for editing" only makes sense on screen */
+/* The Show pages dropdown (invitation.js): the printer's sheets, pages for editing, or one of the WhatsApp looks. Print prints the one that is shown. */
+.inv-menu-btn { display: inline-flex; align-items: center; gap: 8px; }
+.inv-chevron { flex: none; transition: transform 0.15s; }
+.inv-menu-btn[aria-expanded="true"] .inv-chevron { transform: rotate(180deg); }
+.inv-view-menu { display: none; position: fixed; z-index: 7; flex-direction: column; gap: 4px; width: min(340px, calc(100vw - 24px)); max-height: calc(100vh - 90px); overflow-y: auto; padding: 8px; border-radius: 12px; background: #fff; color: #111827; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
+.inv-view-menu.open { display: flex; }
+.inv-view-item { display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 0; text-align: left; padding: 9px 12px; background: transparent; color: #064e3b; border: 1px solid transparent; border-radius: 8px; box-shadow: none; }
+.inv-view-item:hover, .inv-view-item:focus-visible { background: #ecfdf5; border-color: #10b981; opacity: 1; }
+.inv-view-item[aria-checked="true"] { background: #d1fae5; border-color: #10b981; }
+.inv-view-item[aria-checked="true"] strong::after { content: " \2713"; }   /* a tick on the view that is shown now */
+.inv-view-item span { font-size: 0.82rem; font-weight: 500; color: #374151; }
+
+/* The page rail on the left (invitation-rail.js): one round button per page (or sheet, or the thumbnail sheet "T"); a click goes there.
+   The work area holds the rail and the pages side by side (not .inv-body: that is the text box inside every page). */
+.inv-workarea { flex: 1; display: flex; min-height: 0; }
+.inv-scroll, #inv-share { min-width: 0; }
+.inv-rail { position: relative; flex: none; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 0; overflow-y: auto; scrollbar-width: none; background: linear-gradient(90deg, #fbeee1, #fff7f0); box-shadow: inset -10px 0 14px -12px rgba(122, 16, 32, 0.35); }
+.inv-rail::-webkit-scrollbar { display: none; }
+.inv-rail-btn { flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; background: #fff6ee; color: #b5482a; border: 2px solid #b5482a; font-size: 0.95rem; font-weight: 700; line-height: 1; box-shadow: 0 4px 12px rgba(181, 72, 42, 0.3); }
+.inv-rail-btn:hover { background: #ffe6d3; opacity: 1; }
+.inv-rail-btn:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.inv-rail-btn.current { background: #b5482a; color: #fff; }
+@media (max-width: 600px) { .inv-rail { width: 52px; gap: 10px; padding: 12px 0; } .inv-rail-btn { width: 38px; height: 38px; font-size: 0.85rem; } }
 /* The Show pages button shows one of the WhatsApp looks on screen: the bar then has a Back button, and the page buttons that belong to the editing view are off. */
 #inv-look-back { display: none; }
 #inv-overlay.looking #inv-look-back { display: inline-flex; }
@@ -345,7 +357,8 @@
   body.inv-printing #inv-overlay, #inv-overlay.open { display: block; position: static; background: none; }
   body.inv-printing #print-summary { display: none; }
   body.inv-printing, body.inv-printing #app { margin: 0; padding: 0; min-height: 0; }   /* the page padding would spill onto a blank extra page */
-  .inv-bar, .inv-editbar, .inv-choose, .inv-prep { display: none; }
+  .inv-bar, .inv-editbar, .inv-view-menu, .inv-rail, .inv-prep { display: none; }
+  .inv-workarea { display: block; }
   .inv-scroll { display: block; overflow: visible; padding: 0; }
   .inv-sheet-wrap { page: inv; break-after: page; height: 12in; overflow: hidden; }   /* exactly one sheet, so no blank page can spill after it */
   .inv-sheet-wrap:last-child { break-after: auto; }

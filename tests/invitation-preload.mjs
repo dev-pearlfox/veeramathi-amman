@@ -100,5 +100,5 @@ const prep = js.indexOf("if (festive) await invPreparePrintPictures"), classes =
 ok(prep > 0 && prep < classes && classes < print, "invitation.js: pictures are fetched (festive only) before the print classes are added and before window.print()");
 ok(/invPrintBusy/.test(js), "invitation.js: a second click while the pictures are coming is ignored");
 ok(html.indexOf("invitation-preload.js") > 0 && html.indexOf("invitation-preload.js") < html.indexOf('src="invitation.js'), "index.html loads invitation-preload.js before invitation.js");
-ok(/id="inv-prep"[\s\S]*<progress id="inv-prep-bar"/.test(html) && /\.inv-prep \{ display: none; \}/.test(read("invitation.css")) && /\.inv-choose, \.inv-prep \{ display: none; \}/.test(read("invitation.css")), "index.html has the progress card; it is hidden on screen until needed and never printed");
+ok(/id="inv-prep"[\s\S]*<progress id="inv-prep-bar"/.test(html) && /\.inv-prep \{ display: none; \}/.test(read("invitation.css")) && /\.inv-view-menu, \.inv-rail, \.inv-prep \{ display: none; \}/.test(read("invitation.css")), "index.html has the progress card; it is hidden on screen until needed and never printed");
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -16,7 +16,7 @@ const FACES = [500, 600, 700, 800].map((w) => `@font-face { font-family: "Noto S
 const FIXTURE = `<!doctype html><meta charset=utf-8><link rel=stylesheet href="style.css">${links.join("")}<style>${FACES}</style>
 <body><div id=inv-pills></div><button id=inv-preview></button><p id=inv-hint></p>${overlay}
 <script>var SUPABASE_URL="x",SUPABASE_ANON_KEY="y";window.supabase={createClient:()=>({auth:{}})};</script>
-<script src="../money-format.js"></script><script src="core.js"></script><script src="invitation-text.js"></script><script src="invitation-pages.js"></script><script src="invitation-cover.js"></script><script src="invitation-thumb.js"></script><script src="invitation-preload.js"></script><script src="invitation.js"></script>`;
+<script src="../money-format.js"></script><script src="core.js"></script><script src="invitation-text.js"></script><script src="invitation-pages.js"></script><script src="invitation-cover.js"></script><script src="invitation-thumb.js"></script><script src="invitation-rail.js"></script><script src="invitation-preload.js"></script><script src="invitation.js"></script>`;
 
 // ---- static: how the files are put together
 const share = read("invitation-share.css"), festive = read("invitation-festive.css"), gifts = read("invitation-gifts.css"), thumb = read("invitation-thumb.css"), base = read("invitation.css");
@@ -67,20 +67,52 @@ const pick = async (page, id) => { await page.click("#inv-view-toggle"); await p
   ok(s0.look === null && s0.media === "print,print,print,print" && s0.sheetsVisible && !s0.shareVisible && !s0.back, "before anything: the editing view, the look sheets are print-only, no Back button");
   ok(await page.textContent("#inv-view-toggle") === "Show pages", "the button reads \"Show pages\"");
 
-  // the chooser from Show pages
+  // Show pages is a dropdown with a chevron (30 Dec); Print asks nothing
+  const menuInfo = () => page.evaluate(() => { const m = document.getElementById("inv-view-menu"), r = m.getBoundingClientRect(), btn = document.getElementById("inv-view-toggle");
+    const shown = getComputedStyle(m).display !== "none"; return { shown, expanded: btn.getAttribute("aria-expanded"), chevron: !!btn.querySelector("svg.inv-chevron"), inside: !shown || (r.left >= 0 && r.right <= innerWidth && r.top >= btn.getBoundingClientRect().bottom - 1),
+      names: [...m.querySelectorAll("strong")].map((e) => e.textContent), checked: [...m.querySelectorAll("[aria-checked=true] strong")].map((e) => e.textContent).join(), dialog: !!document.getElementById("inv-choose") }; });
+  const m0 = await menuInfo();
+  ok(!m0.shown && m0.expanded === "false" && m0.chevron && !m0.dialog, "Show pages: a button with a chevron; its dropdown is closed; the old Print chooser dialog is gone");
   await page.click("#inv-view-toggle");
-  const ch = await page.evaluate(() => { const v = (id) => getComputedStyle(document.getElementById(id)).display !== "none"; const hint = document.querySelector(".inv-pdf-hint");
-    return { open: document.getElementById("inv-choose").classList.contains("open"), title: document.getElementById("inv-choose-title").textContent, shown: ["inv-print-booklet", "inv-print-share", "inv-print-festive", "inv-print-trend", "inv-look-pages"].filter(v).length, hint: getComputedStyle(hint).display, names: [...document.querySelectorAll("#inv-choose .inv-choice strong")].filter((e) => getComputedStyle(e.parentElement).display !== "none").map((e) => e.textContent) }; });
-  ok(ch.open && ch.title === "Show pages as" && ch.hint === "none", `Show pages opens the chooser titled "${ch.title}" (the "Save as PDF" hint is hidden)`);
-  ok(ch.shown === 5 && ch.names.slice(0, 4).join("|") === "Invitation printing|WhatsApp sharing - Normal|WhatsApp sharing - Color|WhatsApp sharing - Rich Festive", `the four options are there, plus "${ch.names[4]}" so the editing pages stay reachable`);
-  await page.click("#inv-choose-cancel");
+  const m1 = await menuInfo();
+  ok(m1.shown && m1.expanded === "true" && m1.inside, "Show pages opens a dropdown under the button, inside the window");
+  ok(m1.names.join("|") === "Pages for editing|Invitation printing|WhatsApp sharing - Normal|WhatsApp sharing - Color|WhatsApp sharing - Rich Festive" && m1.checked === "Invitation printing", `the five views are there, the one shown now has the tick (${m1.checked})`);
+  await page.keyboard.press("Escape");
+  ok(!(await menuInfo()).shown && await page.evaluate(() => document.getElementById("inv-overlay").classList.contains("open")), "Esc closes the dropdown only (the preview stays open)");
+  await page.click("#inv-view-toggle"); await page.click(".inv-bar-title");
+  ok(!(await menuInfo()).shown, "a click anywhere else closes the dropdown");
+  await page.click("#inv-view-toggle"); await page.click("#inv-view-toggle");
+  ok(!(await menuInfo()).shown, "the button again closes it");
+
+  // the rail on the left (30 Dec): the printer's sheets, then single pages
+  const railInfo = () => page.evaluate(() => { const b = [...document.querySelectorAll("#inv-rail button")], rail = document.getElementById("inv-rail").getBoundingClientRect(), box = document.getElementById(invLook ? "inv-share" : "inv-sheets").getBoundingClientRect();
+    return { texts: b.map((x) => x.textContent).join(","), current: b.findIndex((x) => x.classList.contains("current")) + 1, aria: b.filter((x) => x.getAttribute("aria-current")).length, names: b.map((x) => x.title).join(" / "), railRight: Math.round(rail.right), boxLeft: Math.round(box.left), railW: Math.round(rail.width), railH: Math.round(rail.height), boxH: Math.round(box.height), size: b[0] ? Math.round(b[0].getBoundingClientRect().width) : 0 }; });
+  const r0 = await railInfo();
+  ok(r0.texts === "1,2" && r0.current === 1 && r0.aria === 1 && /Sheet 1, pages 4 \| 1/.test(r0.names), `rail, printer's sheets: one button per sheet (${r0.texts}), the first is current, the hover text names the pages (${r0.names.slice(0, 40)})`);
+  ok(r0.railRight <= r0.boxLeft && r0.railW >= 50 && r0.railH === r0.boxH, `the rail stands on the left of the pages, as tall as they are (rail ends at ${r0.railRight}px, pages start at ${r0.boxLeft}px)`);
+  await page.click("#inv-rail button[data-n='2']");
+  ok((await page.evaluate(() => invPageNo)) === 2 && (await railInfo()).current === 2, "a click on 2 goes to sheet 2 and the rail marks it");
+  await pick(page, "inv-view-pages");
+  const r1 = await railInfo();
+  ok(r1.texts === "1,2,3,4" && r1.current === 2 && r1.aria === 1, `rail, single pages: one button per page (${r1.texts}), the mark stays on the page you were on (page ${r1.current})`);
+  await page.click("#inv-rail button[data-n='3']");
+  ok((await page.evaluate(() => invPageNo)) === 3 && (await railInfo()).current === 3, "a click on 3 goes to page 3");
+  await page.evaluate(() => { document.getElementById("inv-sheets").scrollTo({ top: 0, behavior: "instant" }); });
+  await page.waitForFunction(() => document.querySelector("#inv-rail .current")?.dataset.n === "1");
+  ok(true, "scrolling the pages by hand moves the mark in the rail (back to 1)");
+  await pick(page, "inv-view-booklet");
+
+  // Print asks nothing: what is on screen is printed (the printer's sheets here), straight away
+  await page.evaluate(() => { window.__printed = []; window.print = () => window.__printed.push({ body: [...document.body.classList].filter((c) => c !== "inv-open").join(" "), kids: document.querySelectorAll("#inv-share > *").length }); });
   await page.click("#inv-bar-print");
-  const pc = await page.evaluate(() => ({ title: document.getElementById("inv-choose-title").textContent, hint: getComputedStyle(document.querySelector(".inv-pdf-hint")).display, only: getComputedStyle(document.getElementById("inv-look-pages")).display }));
-  ok(pc.title === "Print for" && pc.hint !== "none" && pc.only === "none", "the Print button's chooser is as before: \"Print for\", with the \"Save as PDF\" hints and no extra entry");
-  await page.click("#inv-choose-cancel");
+  await page.waitForFunction(() => window.__printed.length === 1);
+  const pb = await page.evaluate(() => ({ printed: window.__printed[0], chooser: !!document.getElementById("inv-choose") || document.querySelector(".inv-view-menu.open") !== null, title: document.getElementById("inv-bar-print").title }));
+  ok(pb.printed.body === "inv-printing" && !pb.chooser, "Print, the printer's sheets on screen: the print opens at once, no question");
+  ok(/booklet sheets/.test(pb.title), `the Print button says what it prints (\"${pb.title}\")`);
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 
   // Rich Festive on screen
-  await pick(page, "inv-print-trend");
+  await pick(page, "inv-view-trend");
   const t = await state(page);
   ok(t.look === "trend" && /inv-looking/.test(t.body) && /inv-sharing/.test(t.body) && /inv-festive/.test(t.body) && /inv-trend/.test(t.body) && !/inv-printing/.test(t.body), `Rich Festive: the look classes are on the page and the print class is not (${t.body})`);
   ok(t.media === "all,all,all,all", "Rich Festive: the four look sheets apply on screen now (media=all)");
@@ -96,13 +128,34 @@ const pick = async (page, id) => { await page.click("#inv-view-toggle"); await p
   ok(t.locked === "true,true,true,true,true,true,true", "the editing view's buttons (Prev, Next, zoom, Edit, Download) are off while a look is shown");
   ok(t.pageW > 0 && t.pageW <= t.boxW && +t.zoom === 1, `a wide window shows the page at its true size (page ${Math.round(t.pageW)}px in a ${t.boxW}px box)`);
   await page.screenshot({ path: "/tmp/look-trend.png" });
+  const lr = await railInfo();
+  ok(lr.texts === "T,1,2,3" && lr.current === 1 && /thumbnail/i.test(lr.names), `rail, Rich Festive: T for the thumbnail sheet, then the pages (${lr.texts}), T is current at the top`);
+  ok(lr.railRight <= lr.boxLeft && lr.railH === lr.boxH, "rail, a look: on the left of the pages too");
+  await page.click("#inv-rail button[data-n='4']");
+  ok((await railInfo()).current === 4, "a click on page 3 marks it at once");
+  await page.waitForFunction(() => document.getElementById("inv-share").scrollTop > 100);
+  await page.waitForFunction(() => !invGliding);
+  ok((await railInfo()).current === 4 && await page.evaluate(() => { const box = document.getElementById("inv-share"), u = box.children[3]; return Math.abs(u.getBoundingClientRect().top - box.getBoundingClientRect().top) < 60 || box.scrollTop + box.clientHeight >= box.scrollHeight - 2; }), "the look scrolled to that page and the mark stayed there");
+  await page.evaluate(() => { document.getElementById("inv-share").scrollTo({ top: 0, behavior: "instant" }); });
+  await page.waitForFunction(() => document.querySelector("#inv-rail .current")?.dataset.n === "1");
+  ok(true, "scrolling the look by hand moves the mark (back to T)");
+  // Print from the look: the Rich Festive print opens at once, and the look is back on screen afterwards
+  await page.evaluate(() => { window.__printed = []; });
+  await page.click("#inv-bar-print");
+  await page.waitForFunction(() => window.__printed.length === 1);
+  const pl = await page.evaluate(() => ({ printed: window.__printed[0], title: document.getElementById("inv-bar-print").title }));
+  ok(pl.printed.body === "inv-printing inv-sharing inv-festive inv-trend" && pl.printed.kids === 4, `Print while Rich Festive is shown: that one is printed, thumbnail sheet first (${pl.printed.kids} sheets)`);
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await page.waitForFunction(() => invLook === "trend" && document.querySelectorAll("#inv-share > *").length === 4);
+  const back = await state(page);
+  ok(back.look === "trend" && /inv-looking/.test(back.body) && !/inv-printing/.test(back.body) && /Rich Festive/.test(await page.evaluate(() => document.getElementById("inv-bar-print").title)), "after the print the Rich Festive look is back on screen, and the Print button names it");
 
   // Color, then Normal
-  await pick(page, "inv-print-festive");
+  await pick(page, "inv-view-festive");
   const c = await state(page);
   ok((await thumbInfo(page)).count === 0, "Color: no thumbnail sheet (only Rich Festive has it, as in the print)");
   ok(c.look === "festive" && /inv-festive/.test(c.body) && !/inv-trend/.test(c.body) && /radial-gradient/.test(c.bg) && c.photos === 2, "Color: the colour look without the Rich Festive frame, with the colour women");
-  await pick(page, "inv-print-share");
+  await pick(page, "inv-view-share");
   const n = await state(page);
   ok((await thumbInfo(page)).count === 0, "Normal: no thumbnail sheet");
   ok(n.look === "share" && /inv-sharing/.test(n.body) && !/inv-festive/.test(n.body) && !/radial-gradient/.test(n.bg) && n.photos === 0 && / - Normal$/.test(n.title), "Normal: black on white, the line drawings of the women, no festive colour");
@@ -116,14 +169,14 @@ const pick = async (page, id) => { await page.click("#inv-view-toggle"); await p
   ok(!/ - /.test(b.title) && /^Invitation: /.test(b.title) && b.locked === s0.locked, `Back: the title and the editing buttons are back ("${b.title}")`);
 
   // the printer's sheets and the editing pages from the same button
-  await pick(page, "inv-print-booklet");
+  await pick(page, "inv-view-booklet");
   ok((await state(page)).overlay.includes("sheet-view") && (await state(page)).look === null, "\"Invitation printing\": the printer's sheets (18 x 12 in), no look");
-  await pick(page, "inv-print-trend"); await pick(page, "inv-look-pages");
+  await pick(page, "inv-view-trend"); await pick(page, "inv-view-pages");
   const pg = await state(page);
   ok(pg.look === null && !pg.overlay.includes("sheet-view") && pg.sheetsVisible && pg.media === "print,print,print,print", "\"Pages for editing\": leaves the look and shows single pages");
 
   // Close while a look is shown
-  await pick(page, "inv-print-festive"); await page.click("#inv-bar-close");
+  await pick(page, "inv-view-festive"); await page.click("#inv-bar-close");
   const cl = await state(page);
   ok(cl.look === null && cl.body === "" && cl.media === "print,print,print,print" && cl.pages === 0, "Close while a look is shown: everything is put back");
   ok(errors.length === 0, "no script error all along" + (errors.length ? ": " + errors[0] : ""));
@@ -133,13 +186,13 @@ const pick = async (page, id) => { await page.click("#inv-view-toggle"); await p
 // ---- a narrow window (a phone): each page is shrunk to the window's width, and follows it when the window changes
 {
   const { page } = await open(420);
-  await pick(page, "inv-print-share");
+  await pick(page, "inv-view-share");
   const a = await state(page);
   ok(a.pageW > 0 && a.pageW <= a.boxW && +a.zoom < 1 && +a.zoom >= 0.2, `a narrow window: the page is shrunk to fit (page ${Math.round(a.pageW)}px in a ${a.boxW}px box, zoom ${(+a.zoom).toFixed(2)})`);
   await page.setViewportSize({ width: 600, height: 900 }); await page.waitForTimeout(200);
   const b = await state(page);
   ok(b.pageW <= b.boxW && b.pageW > a.pageW, `...and follows the window when it grows (${Math.round(a.pageW)}px, then ${Math.round(b.pageW)}px)`);
-  await page.setViewportSize({ width: 420, height: 900 }); await pick(page, "inv-print-trend");
+  await page.setViewportSize({ width: 420, height: 900 }); await pick(page, "inv-view-trend");
   const tn = await thumbInfo(page);
   ok(tn.first && tn.w > 0 && tn.w <= tn.boxW && tn.left >= 0, `a narrow window: the thumbnail sheet is shrunk to fit too (${tn.w}px in a ${tn.boxW}px box, left edge ${tn.left}px)`);
   await page.close();
@@ -160,7 +213,7 @@ const pick = async (page, id) => { await page.click("#inv-view-toggle"); await p
   ok(after.body === "" && after.pages === 0, "after the print everything is cleaned up");
 
   // printing while a look is on screen: the look is left first, the print is the normal print
-  await pick(page, "inv-print-trend");
+  await pick(page, "inv-view-trend");
   await page.evaluate(() => printInvitation("festive")); const mid = await page.evaluate(() => window.__prints.at(-1));
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   const post = await state(page);

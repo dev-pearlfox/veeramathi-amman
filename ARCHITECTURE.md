@@ -110,7 +110,8 @@ Script load order on `index.html` (it matters), after the Supabase script: `supa
 | `receipt-series.js` | Overview card: the வரவு grouped by receipt number in blocks of 100 (one receipt book each) |
 | `receipt-view.js/.css` | Admin > Receipt View: a look-only table of every person with a carousel of that person's receipts for one function; no WhatsApp, Print or Save |
 | `widgets.js`, `charts.js`, `compare.js`, `unpaid.js`, `print.js` | Pieces of those sections |
-| `invitation.js` | The Admin card, full-screen preview, edit mode, the print chooser |
+| `invitation.js` | The Admin card, full-screen preview, edit mode, the Show pages dropdown (five views); Print has no chooser: it prints the view on screen (a look, else the printer's sheets) |
+| `invitation-rail.js` | The round page buttons on the left of the preview (pages, sheets, or T + pages in Rich Festive); a click goes to that page, the current one is filled |
 | `invitation-pages.js` | Builds every page as HTML and lays them on sheets |
 | `invitation-text.js` | The fixed wording |
 | `invitation-cover.js` | Page 1 (cover) markup |

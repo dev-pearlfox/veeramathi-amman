@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="../pearlfox-mark.css?v=20261230h" />
 <link rel="stylesheet" href="log-history.css?v=20261218a" />
 <link rel="stylesheet" href="entrance.css?v=20261225a" />
-<link rel="stylesheet" href="invitation.css?v=20270111e" />
+<link rel="stylesheet" href="invitation.css?v=20270112b" />
 <!-- the WhatsApp looks (invitation-share.css and the three below): media="print", and invitation.js switches them to "all" while a look is shown on screen -->
 <link rel="stylesheet" href="invitation-share.css?v=20270111b" media="print" data-inv-look />
 <link rel="stylesheet" href="invitation-festive.css?v=20270111a" media="print" data-inv-look />
@@ -464,7 +464,7 @@
         <span id="inv-page-pos" aria-live="polite"></span>
         <button type="button" class="secondary" id="inv-next" aria-label="Next page">Next</button>
       </div>
-      <button type="button" class="secondary" id="inv-view-toggle" aria-haspopup="dialog" title="Choose how the pages are shown: the printer's sheets, or the WhatsApp looks (Normal, Color, Rich Festive)">Show pages</button>
+      <button type="button" class="secondary inv-menu-btn" id="inv-view-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="inv-view-menu" title="Choose how the pages are shown: the printer's sheets, or the WhatsApp looks (Normal, Color, Rich Festive)">Show pages<svg class="inv-chevron" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" class="secondary" id="inv-look-back" title="Back to the pages you edit">Back</button>
       <div class="inv-nav" role="group" aria-label="Zoom">
         <button type="button" class="secondary" id="inv-zoom-out" aria-label="Zoom out">&minus;</button>
@@ -473,42 +473,41 @@
       </div>
       <button type="button" class="secondary" id="inv-bar-edit">Edit</button>
       <button type="button" class="secondary" id="inv-bar-download" title="Download the pages as a Word file to edit on your computer">Download</button>
-      <button type="button" id="inv-bar-print" aria-haspopup="dialog">Print</button>
+      <button type="button" id="inv-bar-print">Print</button>
       <button type="button" class="secondary" id="inv-bar-close">Close</button>
     </div>
-    <div class="inv-scroll" id="inv-sheets"></div>
-    <div id="inv-share" aria-hidden="true"></div>
+    <div class="inv-workarea">
+      <nav class="inv-rail" id="inv-rail" aria-label="Go to a page"></nav>   <!-- one round button per page (or sheet): invitation-rail.js -->
+      <div class="inv-scroll" id="inv-sheets"></div>
+      <div id="inv-share" aria-hidden="true"></div>
+    </div>
     <div class="inv-prep" id="inv-prep" role="status" aria-live="polite">   <!-- the wait before the Color / Rich Festive print opens (invitation-preload.js) -->
       <div class="inv-prep-card">
         <p id="inv-prep-text">Getting the pictures ready...</p>
         <progress id="inv-prep-bar" max="1" value="0"></progress>
       </div>
     </div>
-    <div class="inv-choose" id="inv-choose" role="dialog" aria-modal="true" aria-labelledby="inv-choose-title">
-      <div class="inv-choose-card">
-        <h2 id="inv-choose-title">Print for</h2>   <!-- invitation.js: "Show pages as" when the Show pages button opened it -->
-        <button type="button" class="inv-choice" id="inv-print-booklet">
-          <strong>Invitation printing</strong>
-          <span>The booklet sheets (18 x 12 in) for the printer, as usual.</span>
-        </button>
-        <button type="button" class="inv-choice" id="inv-print-share">
-          <strong>WhatsApp sharing - Normal</strong>
-          <span>Pages one by one (9 x 12 in), black text on white, with the Amman photo in colour.<em class="inv-pdf-hint"> Choose "Save as PDF".</em></span>
-        </button>
-        <button type="button" class="inv-choice" id="inv-print-festive">
-          <strong>WhatsApp sharing - Color</strong>
-          <span>Same pages in full colour: maroon and gold borders, gold corners, coloured headings and tables.<em class="inv-pdf-hint"> Choose "Save as PDF".</em></span>
-        </button>
-        <button type="button" class="inv-choice" id="inv-print-trend">
-          <strong>WhatsApp sharing - Rich Festive</strong>
-          <span>The colour pages with the new golden temple-pillar frame on the cover.<em class="inv-pdf-hint"> Choose "Save as PDF".</em></span>
-        </button>
-        <button type="button" class="inv-choice inv-look-only" id="inv-look-pages">
-          <strong>Pages for editing</strong>
-          <span>One 9 x 12 in page at a time, the way the booklet is edited.</span>
-        </button>
-        <button type="button" class="secondary" id="inv-choose-cancel">Cancel</button>
-      </div>
+    <div class="inv-view-menu" id="inv-view-menu" role="menu" aria-label="Show pages as">   <!-- the Show pages dropdown (invitation.js); Print prints the one that is on screen -->
+      <button type="button" class="inv-view-item" role="menuitemradio" aria-checked="false" id="inv-view-pages">
+        <strong>Pages for editing</strong>
+        <span>One 9 x 12 in page at a time, the way the booklet is edited.</span>
+      </button>
+      <button type="button" class="inv-view-item" role="menuitemradio" aria-checked="false" id="inv-view-booklet">
+        <strong>Invitation printing</strong>
+        <span>The booklet sheets (18 x 12 in) for the printer, as usual.</span>
+      </button>
+      <button type="button" class="inv-view-item" role="menuitemradio" aria-checked="false" id="inv-view-share">
+        <strong>WhatsApp sharing - Normal</strong>
+        <span>Pages one by one (9 x 12 in), black text on white, with the Amman photo in colour.</span>
+      </button>
+      <button type="button" class="inv-view-item" role="menuitemradio" aria-checked="false" id="inv-view-festive">
+        <strong>WhatsApp sharing - Color</strong>
+        <span>Same pages in full colour: maroon and gold borders, gold corners, coloured headings and tables.</span>
+      </button>
+      <button type="button" class="inv-view-item" role="menuitemradio" aria-checked="false" id="inv-view-trend">
+        <strong>WhatsApp sharing - Rich Festive</strong>
+        <span>The colour pages with the golden temple-pillar frame on the cover, and the small thumbnail picture first.</span>
+      </button>
     </div>
     <div class="inv-editbar" id="inv-editbar" role="group" aria-label="Editing the invitation">
       <span class="inv-editbar-text">Edit Mode</span>
@@ -680,6 +679,7 @@
 <script src="invitation-pages.js?v=20270110c" defer></script>
 <script src="invitation-cover.js?v=20261216a" defer></script>
 <script src="invitation-thumb.js?v=20270111a" defer></script>
+<script src="invitation-rail.js?v=20270112b" defer></script>
 <script src="invitation-preload.js?v=20270110a" defer></script>
 <script src="invitation.js?v=20270111b" defer></script>
 <script src="docx-zip.js?v=20261216c" defer></script>

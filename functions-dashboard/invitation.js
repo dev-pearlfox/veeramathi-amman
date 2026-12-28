@@ -39,6 +39,7 @@ function invEnsureBuilt() {
   invBuiltFor = invFunctionId;
   invTextFitted = false;
   showInvitationPage(1);
+  invMarkViewUi();
 }
 
 // The preview is one column of all the pages (or sheets) that scrolls smoothly, like a PDF in Chrome. Edits survive moving around and
@@ -61,6 +62,7 @@ function invMarkCurrent(n) {
     : `Page ${invPageNo} of ${units.length}`;
   $("inv-prev").disabled = invPageNo === 1;
   $("inv-next").disabled = invPageNo === units.length;
+  invRailMark(invPageNo);   // the round button of this page in the left rail (invitation-rail.js)
 }
 
 // Scroll to the top of page / sheet n (smoothly when asked, e.g. the Next button; at once otherwise).
@@ -78,11 +80,15 @@ function showInvitationPage(n, smooth = false) {
 }
 
 // The unit nearest the middle of the window is the current one.
+// (also used by the looks, invitation-rail.js)
+function invNearestUnit(box, units) {
+  const r = box.getBoundingClientRect(), middle = r.top + r.height / 2;
+  const distance = (u) => { const b = u.getBoundingClientRect(); return b.top <= middle && b.bottom >= middle ? 0 : Math.min(Math.abs(b.top - middle), Math.abs(b.bottom - middle)); };
+  return units.reduce((best, u, i) => (distance(u) < distance(units[best]) ? i : best), 0);
+}
 function invSyncCurrent() {
   if (invGliding) return;
-  const box = $("inv-sheets"), r = box.getBoundingClientRect(), middle = r.top + r.height / 2;
-  const distance = (u) => { const b = u.getBoundingClientRect(); return b.top <= middle && b.bottom >= middle ? 0 : Math.min(Math.abs(b.top - middle), Math.abs(b.bottom - middle)); };
-  const units = invUnits(), nearest = units.reduce((best, u, i) => (distance(u) < distance(units[best]) ? i : best), 0);
+  const nearest = invNearestUnit($("inv-sheets"), invUnits());
   if (nearest + 1 !== invPageNo) invMarkCurrent(nearest + 1);
 }
 let invSyncQueued = false;
@@ -101,6 +107,7 @@ function setInvitationSheetView(on) {
   $("inv-overlay").classList.toggle("sheet-view", on);
   invFitPage();
   showInvitationPage(invUnits().findIndex((u) => invPagesOf(u).some((p) => p.dataset.page === pageNo)) + 1);
+  invMarkViewUi();
 }
 
 // Each title box belongs on one row, and so does each name in a list. Text too long for its box gets a smaller font, just
@@ -193,6 +200,7 @@ async function openInvitationPreview() {
   if (!invViewChosen) setInvitationSheetView($("inv-overlay").clientWidth >= INV_SHEET_VIEW_MIN_WIDTH);   // a sheet is two pages wide: only on a wide window
   setInvitationEditing(false);   // always opens as view-only
   showInvitationPage(invPageNo);
+  invMarkViewUi();
   $("inv-bar-close").focus();
   await invFitText();
 }
@@ -225,6 +233,7 @@ function saveInvitationEdit() {
 }
 
 function closeInvitationPreview() {
+  closeViewMenu(false);
   leaveInvitationLook();
   $("inv-overlay").classList.remove("open");
   document.body.classList.remove("inv-open");
@@ -242,11 +251,14 @@ function closeInvitationPreview() {
 //    The booklet's sheets are in printing order, so the pages are copied (edits included) in page order into #inv-share,
 //    which only this print shows (invitation.css).
 let invPrintBusy = false;
-async function printInvitation(mode) {
+async function printInvitation(mode, restoreLook = null) {
   if (invPrintBusy) return;   // a second click while the pictures of the first are still coming would build the pages twice
   invPrintBusy = true;
-  try { await invPrintNow(mode); } finally { invPrintBusy = false; }   // (window.print() returns when the dialog closes)
+  try { await invPrintNow(mode, restoreLook); } finally { invPrintBusy = false; }   // (window.print() returns when the dialog closes)
 }
+// The Print button asks nothing: it prints what is on screen, the look that is shown (Normal, Color, Rich Festive), or else the printer's sheets (owner, 30 Dec).
+// A look is put back on screen when the print is over, so the view stays what the Show pages dropdown says.
+const printWhatIsShown = () => { const look = invLook; return printInvitation(look ?? "booklet", look); };
 
 // The three WhatsApp looks, by their code names ("share" = Normal, "festive" = Color, "trend" = Rich Festive), shared by the print and by the
 // on-screen look: the body classes that switch the look styles on, and the pages copied into #inv-share.
@@ -261,7 +273,7 @@ function invFillShare(mode) {
   }
 }
 
-async function invPrintNow(mode) {
+async function invPrintNow(mode, restoreLook = null) {
   leaveInvitationLook();   // a look on screen would be torn down by this print's own clean-up: the print starts from the editing view
   const trend = mode === "trend";
   const festive = invIsFestive(mode);
@@ -282,24 +294,38 @@ async function invPrintNow(mode) {
     document.body.classList.remove(...bodyClasses);
     $("inv-share").replaceChildren();
     document.title = originalTitle;
+    if (restoreLook) invLookNow(restoreLook);   // (not showInvitationLook: the print's busy flag is still up while the dialog closes)
   }, { once: true });
   window.print();
 }
 
-// The same four choices serve two buttons: Print (print it) and Show pages (show it on screen): see the look functions below.
-let invChooseFor = "print";   // "print" | "look"
-const invChooseOpen = () => $("inv-choose").classList.contains("open");
-function openInvitationChooser(forWhat) {
-  invChooseFor = forWhat;
-  $("inv-choose").classList.toggle("for-look", forWhat === "look");
-  $("inv-choose-title").textContent = forWhat === "look" ? "Show pages as" : "Print for";
-  $("inv-choose").classList.add("open");
-  $("inv-print-booklet").focus();
+// The Show pages dropdown: five views (the ids are in index.html). One click on an entry shows it, a click anywhere else or Esc closes the menu.
+const INV_VIEW_IDS = { pages: "inv-view-pages", booklet: "inv-view-booklet", share: "inv-view-share", festive: "inv-view-festive", trend: "inv-view-trend" };
+const invViewMenuOpen = () => $("inv-view-menu").classList.contains("open");
+function openViewMenu() {
+  const button = $("inv-view-toggle"), menu = $("inv-view-menu");
+  menu.classList.add("open");
+  button.setAttribute("aria-expanded", "true");
+  const r = button.getBoundingClientRect();   // under the button, but never off the edge of the window
+  menu.style.top = `${r.bottom + 6}px`;
+  menu.style.left = `${Math.max(12, Math.min(r.left, window.innerWidth - menu.offsetWidth - 12))}px`;
+  (menu.querySelector('[aria-checked="true"]') ?? menu.firstElementChild).focus();
 }
-const closeInvitationChooser = () => { $("inv-choose").classList.remove("open"); (invChooseFor === "look" ? $("inv-view-toggle") : $("inv-bar-print")).focus(); };
-function invChosen(mode) {
-  $("inv-choose").classList.remove("open");
-  if (invChooseFor === "look") showPagesAs(mode); else printInvitation(mode);
+function closeViewMenu(refocus = true) {
+  if (!invViewMenuOpen()) return;
+  $("inv-view-menu").classList.remove("open");
+  $("inv-view-toggle").setAttribute("aria-expanded", "false");
+  if (refocus) $("inv-view-toggle").focus();
+}
+function invPickView(mode) { closeViewMenu(false); showPagesAs(mode); }
+
+// What is on screen: a look, the printer's sheets, or the single pages. The dropdown shows a tick on it, the Print button says what it will print, and the rail is made again for it.
+const invCurrentView = () => invLook ?? (invSheetView ? "booklet" : "pages");
+function invMarkViewUi() {
+  const now = invCurrentView();
+  for (const [mode, id] of Object.entries(INV_VIEW_IDS)) $(id).setAttribute("aria-checked", String(mode === now));
+  $("inv-bar-print").title = invLook ? `Print the ${INV_LOOK_NAMES[invLook]} look that is shown` : "Print the booklet sheets for the printer";
+  invRailRender();
 }
 
 // ---- Show pages: the pages on screen in one of the WhatsApp looks ----
@@ -335,6 +361,8 @@ async function invLookNow(mode) {
   await document.fonts.ready;
   await Promise.all([...$("inv-share").querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
   $("inv-share").scrollTop = 0;
+  invMarkViewUi();
+  invRailMark(1);
 }
 async function showInvitationLook(mode) {
   if (invPrintBusy) return;   // the pictures of a print or another look are still coming
@@ -351,13 +379,14 @@ function leaveInvitationLook() {
   $("inv-bar-title").textContent = $("inv-bar-title").dataset.base;
   setInvitationEditing(false);   // the editing view's buttons are on again (and the zoom buttons are worked out again, invFitPage)
   showInvitationPage(invPageNo);   // the page counter, Prev and Next
+  invMarkViewUi();
 }
 // What the four choices do when Show pages opened them. "booklet" = the printer's sheets, "pages" = one page at a time for editing, the rest = a look.
 function showPagesAs(mode) {
   if (invIsShare(mode)) { showInvitationLook(mode); return; }
   leaveInvitationLook();
   invViewChosen = true;
-  setInvitationSheetView(mode === "booklet");
+  setInvitationSheetView(mode === "booklet");   // (marks the dropdown and the rail itself)
 }
 
 $("inv-pills").addEventListener("click", (e) => {
@@ -368,19 +397,14 @@ $("inv-pills").addEventListener("click", (e) => {
   renderInvitationCard();
 });
 $("inv-preview").addEventListener("click", openInvitationPreview);
-$("inv-view-toggle").addEventListener("click", () => openInvitationChooser("look"));
+$("inv-view-toggle").addEventListener("click", () => (invViewMenuOpen() ? closeViewMenu() : openViewMenu()));
+document.addEventListener("click", (e) => { if (invViewMenuOpen() && !e.target.closest("#inv-view-menu, #inv-view-toggle")) closeViewMenu(false); });
 $("inv-look-back").addEventListener("click", leaveInvitationLook);
 $("inv-bar-edit").addEventListener("click", startInvitationEdit);
 $("inv-edit-cancel").addEventListener("click", cancelInvitationEdit);
 $("inv-edit-save").addEventListener("click", saveInvitationEdit);
-$("inv-bar-print").addEventListener("click", () => openInvitationChooser("print"));
-$("inv-print-booklet").addEventListener("click", () => invChosen("booklet"));
-$("inv-print-share").addEventListener("click", () => invChosen("share"));
-$("inv-print-festive").addEventListener("click", () => invChosen("festive"));
-$("inv-print-trend").addEventListener("click", () => invChosen("trend"));
-$("inv-look-pages").addEventListener("click", () => invChosen("pages"));
-$("inv-choose-cancel").addEventListener("click", closeInvitationChooser);
-$("inv-choose").addEventListener("click", (e) => { if (e.target === $("inv-choose")) closeInvitationChooser(); });   // a click on the dark backdrop
+$("inv-bar-print").addEventListener("click", printWhatIsShown);
+for (const [mode, id] of Object.entries(INV_VIEW_IDS)) $(id).addEventListener("click", () => invPickView(mode));
 $("inv-bar-close").addEventListener("click", closeInvitationPreview);
 $("inv-zoom-out").addEventListener("click", () => invZoomBy(-1));
 $("inv-zoom-in").addEventListener("click", () => invZoomBy(1));
@@ -389,8 +413,12 @@ $("inv-prev").addEventListener("click", () => showInvitationPage(invPageNo - 1, 
 $("inv-next").addEventListener("click", () => showInvitationPage(invPageNo + 1, true));
 document.addEventListener("keydown", (e) => {
   if (!$("inv-overlay").classList.contains("open")) return;
-  if (e.key === "Escape") { if (invChooseOpen()) closeInvitationChooser(); else if (!invEditing) closeInvitationPreview(); }   // while editing, only Save / Cancel leave
-  else if (!invChooseOpen() && !e.target.closest(".inv-page") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) showInvitationPage(invPageNo + (e.key === "ArrowRight" ? 1 : -1), true);   // not while typing in a page
+  if (invViewMenuOpen() && (e.key === "ArrowDown" || e.key === "ArrowUp")) {   // up and down walk through the dropdown
+    e.preventDefault();
+    const items = [...$("inv-view-menu").querySelectorAll("button")], at = items.indexOf(document.activeElement);
+    items[(at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+  } else if (e.key === "Escape") { if (invViewMenuOpen()) closeViewMenu(); else if (!invEditing) closeInvitationPreview(); }   // while editing, only Save / Cancel leave
+  else if (!invViewMenuOpen() && !e.target.closest(".inv-page") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) showInvitationPage(invPageNo + (e.key === "ArrowRight" ? 1 : -1), true);   // not while typing in a page
 });
 // Trackpad pinch (two fingers apart = zoom in, together = zoom out): Chrome and Firefox send it as a wheel event with ctrlKey set
 // (so does Ctrl + mouse wheel); Safari sends gesture events instead (below). The spot under the fingers stays under them.
