@@ -262,6 +262,7 @@ function syncReceiptActions() {
   receiptEl("receipt-wa").disabled = !phone || !canLeave;
   receiptEl("receipt-print").disabled = receiptEl("receipt-save-close").disabled = !canLeave;
   window.receiptSheet?.sync();   // receipt-sheet.js: the A4 sheet row (optional)
+  window.counterPrint?.sync();   // counter-print.js: Print on the pre-printed form (optional, removable)
   if (!hasNumber) setReceiptStatus("Type the இரசீது எண் first. Nothing can be sent, printed or saved without a receipt number.", true);
   else setReceiptStatus(phone ? "" : "This person has no usable mobile number, so only Print and Save and close are available.", !phone);
 }

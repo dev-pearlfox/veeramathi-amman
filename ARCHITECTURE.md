@@ -86,13 +86,14 @@ noticeboard/              public read-only board (mobile-number login) + Gallery
 | `receipt-image.js` (rules in `RECEIPT_RULES.md`), `receipt-art.js`, `receipt-gods.js` (Ganesha and Murugan beside the Amma, 25 Dec), `amount-words.js` | Draws the receipt as one 1080 x 1618 PNG on a canvas; the Amma photo as a data URL (`receipt-art.js` is loaded after the page, not from `index.html`); the amount in Tamil words |
 | `receipt-pick.js`, `receipt-duplicate.js` | Which number to send to when a person has two; the "number already used anywhere in the project" block and the write guard (one receipt number, one payment) |
 | `receipt-settings.js`, `receipt-folder.js` | The shared receipt counter, the settings pill and dialog; the chosen receipt folder (File System Access API, handle kept in IndexedDB) |
+| `counter-layout.js`, `counter-form.js`, `counter-print.js/.css` | COUNTER PRINT (optional, removable; `RECEIPT_RULES.md` section 15): prints only the changing words, in black, on a pre-printed form. `counter-layout.js` = where each word goes; `counter-form.js` = the blank form for the press; `counter-print.js` = the page and the buttons. `receipt.js` calls it as `window.counterPrint?.sync()` |
 
 Script load order on `index.html` (it matters), after the Supabase script: `supabase-config.js`, `button-zoom.js`, `member-order.js`,
 `country-codes.js`, `shared.js`, `save-failures.js`, `date-picker.js`, the root files (`money-format.js`, `password-toggle.js`, `gate-motion.js`,
 `filter-clear.js`, `expense-lines.js`, `income-categories.js`, `function-rules.js`), `digits-only.js`, `money-rules.js`, `income.js`, `tab-manage.js`,
 `tabs-menu.js`, `function-lock.js`, `name-suggest.js`, `roll-warning.js`, `line-filters.js`, `address-data.js`, `absent.js`, `all-payments.js`,
 `all-view.js`, `all-sums.js`, `all-controls.js`, `print-table.js`, `print.js`, `sheet-note.js`, `amount-words.js`, `receipt-image.js`, `receipt-folder.js`,
-`receipt.js`, `receipt-set.js`, `receipt-carousel.js`, `receipt-fit.js`, `receipt-pick.js`, `receipt-duplicate.js`, `receipt-icon.js`, `receipt-settings.js`,
+`receipt.js`, `receipt-set.js`, `receipt-sheet.js`, `counter-layout.js`, `counter-form.js`, `counter-print.js`, `receipt-carousel.js`, `receipt-fit.js`, `receipt-pick.js`, `receipt-duplicate.js`, `receipt-icon.js`, `receipt-settings.js`,
 `tab-slide.js`, `hbar.js`, `touch-scroll.js`, `confirm-dialog.js`, `member-address.js`, `country-picker.js`, `add-member-popup.js`, `edit-member-popup.js`,
 `add-member-fab.js`, `money-guard.js`, `enter-commit.js`, `app.js`. Receipt files read `app.js` globals only when a tick happens, never at load.
 `receipt-carousel.js` and `receipt-fit.js` are optional: `receipt.js` calls them as `window.receiptCarousel?.` and `window.receiptFit?.`, so the box works without them.

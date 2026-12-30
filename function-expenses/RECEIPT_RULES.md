@@ -179,3 +179,23 @@ Receipts are drawn by ONE file, `receipt-image.js`, for every place (Accounts pa
 - Each picture sits in a fixed 100 x 142mm box (`.print-cell`), (a normal receipt is 100 x 140mm, so it fills it; this is only a safety margin). Tests: `tests/receipt-sheet-long.mjs`.
 - Adding a receipt to the sheet counts as handing it out (Cancel turns into Close).
 - Test: `tests/receipt-sheet.mjs`.
+
+## 15. Counter print: black words on a pre-printed form (owner idea 28 Dec; SEPARATE and REMOVABLE)
+
+What it is: the committee has no printer and the festival lasts a few days a year. A press prints the STATIC design once, in bulk (the blank form). At the counter a rented black-only laser printer prints only the changing words onto it. It does not touch the colour receipt picture: WhatsApp, Save, Print, the A4 sheet and the design lock work exactly as before.
+
+- **Files:** `counter-layout.js` (where each word goes), `counter-form.js` (the blank form), `counter-print.js` (the page, the buttons), `counter-print.css`. The only line in older files is `window.counterPrint?.sync();` in `receipt.js` (`syncReceiptActions`), plus the tags in `index.html`.
+- **To remove it:** delete the three `counter-*.js` files, `counter-print.css` and `tests/counter-print.mjs`; remove their tags from `index.html` and the one `counterPrint?.sync()` line in `receipt.js`; remove the ARCHITECTURE.md row and this section. Nothing else needs changing (`tests/counter-print.mjs`, last test, proves the box works without them).
+- **The form:** the colour receipt with every changing word left out (it is drawn by the receipt's own `drawReceipt` with empty details), and the amount box as an EMPTY box with an orange border and the cream inside, not a solid orange bar (black toner cannot be read on it). Download: Form settings, "Download blank form (for the press)", a 1680 x 2346 px PNG (100 x 139.6 mm, about 427 dpi).
+- **The page:** A5 landscape, 210 x 148 mm. ONE receipt per page: the Kovil copy on the left, the member copy on the right, 100 mm apart, same words except the copy label. Two such pages fit one A4 form sheet; the press prints two strips and the shop cuts it in half.
+- **Words:** the same as the colour receipt (the same function name in Tamil, the same amount and words). Pure black, no background, no picture.
+- **Never cut:** the receipt number, the date, the amount in figures and the amount in words must keep EVERY word. Too long, they shrink, never below 6 pt (the words may wrap onto a second line); if they still do not fit, nothing is printed and the box says so. The name, address, function and the orange box's title lose their last words if needed (after shrinking to 80%), like the colour receipt; ONE word wider than its box is refused, never cut through a letter.
+- **Refused, nothing printed:** no receipt number; an amount that is not a positive whole number or has no words (0, negative, past the crores); any of the above that cannot fit. The message says so and points to the colour Print or WhatsApp.
+- **Safe against fast hands:** the details are copied when the button is pressed; if the box is closed or another receipt opens before the print starts, nothing is printed. A second press while one is working is ignored (a form is pre-printed stock).
+- **Same rules as Print:** needs a receipt number, off for a number another line already has, files the colour picture first, turns Cancel into Close.
+- **Offset:** "Form settings" moves all words up to 6 mm each way (kept in this browser only). "Print alignment test" prints made-up words in thin frames on plain paper: hold it over a blank form against a window and adjust.
+- **The numbers in `counter-layout.js` are copied from `receipt-image.js` on purpose.** Forms already printed cannot change. `tests/counter-print.mjs` fails if the colour receipt's layout stops agreeing with them: then either leave the colour receipt as it is, or print new forms.
+- **The receipt number's place** is measured: the printed label "இரசீது எண்" is 229.7 px wide (36 px), so it ends at x=534.9, and the number starts at x=548.
+- **What is NOT proven:** how the words land on a real form on a real printer. That needs the rented printer: print the alignment test first. The press must use matt paper and no foil or coating where the words print (toner will not stick to it). Order 10 to 15% spare forms.
+- **Test:** `tests/counter-print.mjs` (headless Chromium, made-up people; mutation-checked).
+

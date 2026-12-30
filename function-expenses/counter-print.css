@@ -1,0 +1,26 @@
+/* Counter print (counter-print.js): the buttons in the receipt box, and the black-only page. Separate and removable (RECEIPT_RULES.md "Counter print"). */
+/* The panel floats above its buttons and takes no room: the wide receipt box is a grid with fixed rows (receipt-wide.css), and an open panel in the flow would run under WhatsApp and Print. */
+.counter-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.receipt-main .counter-row { margin: 4px 0 0; }
+.receipt-main .counter-row > button { min-height: 40px; }
+.counter-row > button { flex: 1 1 auto; min-height: 42px; padding: 8px 14px; }
+.counter-row button:disabled { opacity: 0.45; cursor: not-allowed; }
+.counter-panel { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: 12px; background: #fff; border: 1px solid var(--border, #ddd); border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+.counter-panel[hidden] { display: none; }
+.counter-panel label { display: flex; flex-direction: column; font-size: 0.8rem; gap: 2px; }
+.counter-panel input { width: 7rem; }
+.counter-help { flex: 1 1 100%; margin: 0; font-size: 0.8rem; color: var(--muted); }
+
+/* The page: A5 landscape, two forms side by side. Everything is black and nothing else is drawn: the paper already carries the design. */
+.counter-page { position: relative; background: #fff; color: #000; overflow: hidden; }
+.counter-form { position: absolute; }
+.counter-ink { position: absolute; inset: 0; }
+.counter-field { position: absolute; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; font-weight: 500; line-height: 1.25; color: #000; }
+.counter-field > span { display: block; width: 100%; white-space: nowrap; }
+.counter-field[data-lines="2"] > span { white-space: normal; }
+/* The alignment test: the same words, and a thin frame round every field to hold against the blank form. */
+.counter-test .counter-field { outline: 0.15mm solid #000; }
+@media print {
+  @page counter { size: 210mm 148mm; margin: 0; }
+  #print-sheet .counter-page { page: counter; }
+}
